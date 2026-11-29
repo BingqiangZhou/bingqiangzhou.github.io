@@ -21,7 +21,7 @@ Proxifier 支持 **Windows 和 macOS**（官方没有 Linux 版），它能把�
 - **Windows**：从[官网](https://www.proxifier.com/)下载安装包，安装后填写激活码。
 - **macOS**：下载 `.dmg`，把 Proxifier.app 拖进「应用程序」。当前 v3 需要 **Big Sur（11）及以上**（更早的系统只能用 v2）；首次启动按提示允许网络扩展。如果系统里原本设置了代理，先关掉，让应用直连。
 
-Proxifier 是付费软件，激活码哪里找？Google 搜索 “[Proxifier v4 Registration Keys.txt](https://gist.github.com/montasim/11e313f82dc6c2aea28298941158429f)” 。
+Proxifier 是付费软件，激活码哪里找？Google 搜索“[Proxifier v4 Registration Keys.txt](https://gist.github.com/montasim/11e313f82dc6c2aea28298941158429f)” 。
 
 下面的激活码从上面的[Proxifier v4 Registration Keys.txt](https://gist.github.com/montasim/11e313f82dc6c2aea28298941158429f)网页复制而来。
 

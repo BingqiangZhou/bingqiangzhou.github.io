@@ -81,7 +81,7 @@ abbrlink: world-book-day-booklist-roundup
 - **Kyth（小宇宙）×《我还能看到多少次满月升起》**：坂本龙一最后的自传，311 震灾废墟被写作「人类无法企及的超凡艺术」，而他仍在无力感中确认「我们有去享受在自然之中加上两三个声音的权利」。小宇宙创始人的收尾很配这期节目：「书可能是我们触手可及的、成本最低的 VR。」
 - **李乌鸦（有问题鸦）×《中国近代史》**：蒋廷黻十万字小册子里最狠的一刀是「两个林则徐」：士大夫心中百战百胜、只被奸臣耽误的林则徐，和明知中国军器不如西洋、「却怕清议的指摘，不敢公开提倡」的林则徐——「解释历史不应该只有一种声音。」
 
-主题观察：文学占绝对主导（粗略过半），中文当代创作是一大股（双雪涛被两档节目分别推荐、周慧、陈春成、止庵、迟子建、马伯庸）；**心理与自我疗愈类数量惊人**（存在主义心理治疗、Good Inside、深度关系、亲密关系、何以为父、母爱的羁绊、躲在蚊子后面的大象、精神病人的世界等十余本），从原生家庭到情绪管理，精确折射 2024 年「精神内耗与自洽」的大众情绪；**生活方式类成规模出现**（美食书七八本，加上《日日100》《种地书》），并与「另一种生活」叙事（《离岛》两荐、大理、周慧隐居、马可瓦尔多、超单身社会、朝不保夕的人）一起，呼应经济下行期「躺平还是重建生活」的集体议题——井户端更是直接点题「中国正在加速日本化」。AI/科技书不算多但作为时代背景无处不在：郭小寒借卡尔维诺「在星链、AI、ChatGPT 的时代怀念科幻的起源」，刘飞讲辛顿必落到 OpenAI——2024 年播客圈的技术叙事已从憧憬转向「理解真实、自处其境」。参与者构成也显示生态的成熟：小宇宙创始人与员工双双下场，日谈公园三位主播分三段出场，主播身份日益多元——译者、出版人、即将出书的作者、开书店的。另一个坦白的注脚：多位主播承认「最近没怎么读书」（六兽半年只读功能性材料、喵儿姐一读就困、林蓝拖到截止才选书），阅读困难本身被摆上了台面。整体情绪低回而不丧：大量「低谷时读它」「传家宝」式表述，收尾几乎都落在「真实地生活」「享受生活」「坚持下去」。
+主题观察：文学占绝对主导（粗略过半），中文当代创作是一大股（双雪涛被两档节目分别推荐、周慧、陈春成、止庵、迟子建、马伯庸）；**心理与自我疗愈类数量惊人**（存在主义心理治疗、Good Inside、深度关系、亲密关系、何以为父、母爱的羁绊、躲在蚊子后面的大象、精神病人的世界等十余本），从原生家庭到情绪管理，精确折射 2024 年「精神内耗与自洽」的大众情绪；**生活方式类成规模出现**（美食书七八本，加上《日日 100》《种地书》），并与「另一种生活」叙事（《离岛》两荐、大理、周慧隐居、马可瓦尔多、超单身社会、朝不保夕的人）一起，呼应经济下行期「躺平还是重建生活」的集体议题——井户端更是直接点题「中国正在加速日本化」。AI/科技书不算多但作为时代背景无处不在：郭小寒借卡尔维诺「在星链、AI、ChatGPT 的时代怀念科幻的起源」，刘飞讲辛顿必落到 OpenAI——2024 年播客圈的技术叙事已从憧憬转向「理解真实、自处其境」。参与者构成也显示生态的成熟：小宇宙创始人与员工双双下场，日谈公园三位主播分三段出场，主播身份日益多元——译者、出版人、即将出书的作者、开书店的。另一个坦白的注脚：多位主播承认「最近没怎么读书」（六兽半年只读功能性材料、喵儿姐一读就困、林蓝拖到截止才选书），阅读困难本身被摆上了台面。整体情绪低回而不丧：大量「低谷时读它」「传家宝」式表述，收尾几乎都落在「真实地生活」「享受生活」「坚持下去」。
 
 ## 五、三年书单的变与不变
 
@@ -101,7 +101,7 @@ abbrlink: world-book-day-booklist-roundup
 
 | 时间 | 播客 | 主播 | 推荐 |
 | --- | --- | --- | --- |
-| [`3:27`](https://www.xiaoyuzhoufm.com/episode/607e11dfcd1b5613786a2bf5?t=207) | 贝望录 | Bessie李倩玲 | 《不拘一格》 |
+| [`3:27`](https://www.xiaoyuzhoufm.com/episode/607e11dfcd1b5613786a2bf5?t=207) | 贝望录 | Bessie 李倩玲 | 《不拘一格》 |
 | [`6:14`](https://www.xiaoyuzhoufm.com/episode/607e11dfcd1b5613786a2bf5?t=374) | 不合时宜 | 若含 | 《回归故里》 |
 | [`9:53`](https://www.xiaoyuzhoufm.com/episode/607e11dfcd1b5613786a2bf5?t=593) | 不止读书 | 魏小河 | 《暗室手册》 |
 | [`12:00`](https://www.xiaoyuzhoufm.com/episode/607e11dfcd1b5613786a2bf5?t=720) | 痴人之爱 | 阿酌 | 《没有色彩的多崎作和他的巡礼之年》 |
@@ -113,7 +113,7 @@ abbrlink: world-book-day-booklist-roundup
 | [`34:05`](https://www.xiaoyuzhoufm.com/episode/607e11dfcd1b5613786a2bf5?t=2045) | 放晴早安 | 方可成 | 《慢教授》 |
 | [`36:47`](https://www.xiaoyuzhoufm.com/episode/607e11dfcd1b5613786a2bf5?t=2207) | Fishes Wishes | 熊小默 | 《烟与镜》 |
 | [`41:00`](https://www.xiaoyuzhoufm.com/episode/607e11dfcd1b5613786a2bf5?t=2460) | 隔壁电台 | 叨崔 | 《被仰望与被遗忘的》 |
-| [`44:45`](https://www.xiaoyuzhoufm.com/episode/607e11dfcd1b5613786a2bf5?t=2685) | 故事FM | 爱哲 | 《日本遗孤在中国》 |
+| [`44:45`](https://www.xiaoyuzhoufm.com/episode/607e11dfcd1b5613786a2bf5?t=2685) | 故事 FM | 爱哲 | 《日本遗孤在中国》 |
 | [`49:55`](https://www.xiaoyuzhoufm.com/episode/607e11dfcd1b5613786a2bf5?t=2995) | 后视镜 | 我不跑调 / 芥末 | 《蜜月旅行》 |
 | [`53:33`](https://www.xiaoyuzhoufm.com/episode/607e11dfcd1b5613786a2bf5?t=3213) | 环形时间 | 老金 | 《海子诗全集》 |
 | [`56:05`](https://www.xiaoyuzhoufm.com/episode/607e11dfcd1b5613786a2bf5?t=3365) | 后浪剧场 | 大福 | 《男性的衰落》 |
@@ -124,7 +124,7 @@ abbrlink: world-book-day-booklist-roundup
 | [`1:14:36`](https://www.xiaoyuzhoufm.com/episode/607e11dfcd1b5613786a2bf5?t=4476) | 机核网 | An | 《莱伯维茨的赞歌》 |
 | [`1:18:12`](https://www.xiaoyuzhoufm.com/episode/607e11dfcd1b5613786a2bf5?t=4692) | 箭厂电台 | Kit | 《酒徒》 |
 | [`1:21:50`](https://www.xiaoyuzhoufm.com/episode/607e11dfcd1b5613786a2bf5?t=4910) | 姜思达 | 姜思达 | 《审美的人》 |
-| [`1:24:52`](https://www.xiaoyuzhoufm.com/episode/607e11dfcd1b5613786a2bf5?t=5092) | 津津乐道 | 朱峰 | 《UNIX传奇》 |
+| [`1:24:52`](https://www.xiaoyuzhoufm.com/episode/607e11dfcd1b5613786a2bf5?t=5092) | 津津乐道 | 朱峰 | 《UNIX 传奇》 |
 | [`1:27:47`](https://www.xiaoyuzhoufm.com/episode/607e11dfcd1b5613786a2bf5?t=5267) | 看理想电台 | 颠颠 | 《放牧人生》 |
 | [`1:30:31`](https://www.xiaoyuzhoufm.com/episode/607e11dfcd1b5613786a2bf5?t=5431) | 来都来了 | Nicole | 《最好的告别》 |
 | [`1:33:30`](https://www.xiaoyuzhoufm.com/episode/607e11dfcd1b5613786a2bf5?t=5610) | 来都来了 | 丸籽 | 《夜晚的潜水艇》 |
@@ -135,9 +135,9 @@ abbrlink: world-book-day-booklist-roundup
 | [`1:51:35`](https://www.xiaoyuzhoufm.com/episode/607e11dfcd1b5613786a2bf5?t=6695) | 梦呓 | 七个梦 | 《一片叶子落下来》 |
 | [`1:53:58`](https://www.xiaoyuzhoufm.com/episode/607e11dfcd1b5613786a2bf5?t=6838) | 能力有限 | 老崔 | 《天花旧事》 |
 | [`1:58:12`](https://www.xiaoyuzhoufm.com/episode/607e11dfcd1b5613786a2bf5?t=7092) | Nice Try | 文森特 | 《Home Work》 |
-| [`2:00:33`](https://www.xiaoyuzhoufm.com/episode/607e11dfcd1b5613786a2bf5?t=7233) | ONLY YEAH | Narcissus野鬼 | 《面纱》 |
-| [`2:02:17`](https://www.xiaoyuzhoufm.com/episode/607e11dfcd1b5613786a2bf5?t=7337) | 泡腾VC | Momo | 《东京本屋》 |
-| [`2:05:57`](https://www.xiaoyuzhoufm.com/episode/607e11dfcd1b5613786a2bf5?t=7557) | 泡腾VC | Ted | 《棉花帝国》 |
+| [`2:00:33`](https://www.xiaoyuzhoufm.com/episode/607e11dfcd1b5613786a2bf5?t=7233) | ONLY YEAH | Narcissus 野鬼 | 《面纱》 |
+| [`2:02:17`](https://www.xiaoyuzhoufm.com/episode/607e11dfcd1b5613786a2bf5?t=7337) | 泡腾 VC | Momo | 《东京本屋》 |
+| [`2:05:57`](https://www.xiaoyuzhoufm.com/episode/607e11dfcd1b5613786a2bf5?t=7557) | 泡腾 VC | Ted | 《棉花帝国》 |
 | [`2:08:23`](https://www.xiaoyuzhoufm.com/episode/607e11dfcd1b5613786a2bf5?t=7703) | 喷嚏 | 韩夏 | 《女孩们》 |
 | [`2:12:03`](https://www.xiaoyuzhoufm.com/episode/607e11dfcd1b5613786a2bf5?t=7923) | 喷嚏 | 竹子 | 《在群中》 |
 | [`2:15:11`](https://www.xiaoyuzhoufm.com/episode/607e11dfcd1b5613786a2bf5?t=8111) | 三五环 | 刘飞 | 《鱼翅与花椒》 |
@@ -151,8 +151,8 @@ abbrlink: world-book-day-booklist-roundup
 | [`2:43:04`](https://www.xiaoyuzhoufm.com/episode/607e11dfcd1b5613786a2bf5?t=9784) | 随机波动 | 傅适野 | 《巴黎评论·女性作家访谈》 |
 | [`2:46:20`](https://www.xiaoyuzhoufm.com/episode/607e11dfcd1b5613786a2bf5?t=9980) | 谈笑风声 | 琳琳 | 《最好的告别》 |
 | [`2:49:26`](https://www.xiaoyuzhoufm.com/episode/607e11dfcd1b5613786a2bf5?t=10166) | 谈笑风声 | 汤达 | 《我的经验与教训》 |
-| [`2:51:59`](https://www.xiaoyuzhoufm.com/episode/607e11dfcd1b5613786a2bf5?t=10319) | 天才捕手FM | 猛哥 | 《连城诀》 |
-| [`2:54:52`](https://www.xiaoyuzhoufm.com/episode/607e11dfcd1b5613786a2bf5?t=10492) | 跳岛FM | 猫弟 | 《克拉拉与太阳》 |
+| [`2:51:59`](https://www.xiaoyuzhoufm.com/episode/607e11dfcd1b5613786a2bf5?t=10319) | 天才捕手 FM | 猛哥 | 《连城诀》 |
+| [`2:54:52`](https://www.xiaoyuzhoufm.com/episode/607e11dfcd1b5613786a2bf5?t=10492) | 跳岛 FM | 猫弟 | 《克拉拉与太阳》 |
 | [`2:58:29`](https://www.xiaoyuzhoufm.com/episode/607e11dfcd1b5613786a2bf5?t=10709) | 歪波音室 | 拾壹 | 《杀鬼》 |
 | [`3:02:42`](https://www.xiaoyuzhoufm.com/episode/607e11dfcd1b5613786a2bf5?t=10962) | 天地无用 | 3000 | 《虽然人人都说暴力不好》 |
 | [`3:06:01`](https://www.xiaoyuzhoufm.com/episode/607e11dfcd1b5613786a2bf5?t=11161) | 无聊斋 | 教主 | 《弃业医生日志》 |
@@ -170,16 +170,16 @@ abbrlink: world-book-day-booklist-roundup
 | [`3:51:27`](https://www.xiaoyuzhoufm.com/episode/607e11dfcd1b5613786a2bf5?t=13887) | 英美剧漫游指南 | 陆小鸟 | 《我的造梦之路》 |
 | [`3:55:58`](https://www.xiaoyuzhoufm.com/episode/607e11dfcd1b5613786a2bf5?t=14158) | 尤比克电台 | 伍德森 | 《Bone dog》 |
 | [`4:00:16`](https://www.xiaoyuzhoufm.com/episode/607e11dfcd1b5613786a2bf5?t=14416) | 宇宙牌电饭锅 | 东东枪 | 《倒卷皮》 |
-| [`4:03:06`](https://www.xiaoyuzhoufm.com/episode/607e11dfcd1b5613786a2bf5?t=14586) | 文化有限FM | 大壹 | 《爱伦·坡的怪奇物语》 |
-| [`4:08:58`](https://www.xiaoyuzhoufm.com/episode/607e11dfcd1b5613786a2bf5?t=14938) | 文化有限FM | 星光 | 《里程碑文库》 |
-| [`4:11:27`](https://www.xiaoyuzhoufm.com/episode/607e11dfcd1b5613786a2bf5?t=15087) | 文化有限FM | 超哥 | 《9999滴眼泪》 |
+| [`4:03:06`](https://www.xiaoyuzhoufm.com/episode/607e11dfcd1b5613786a2bf5?t=14586) | 文化有限 FM | 大壹 | 《爱伦·坡的怪奇物语》 |
+| [`4:08:58`](https://www.xiaoyuzhoufm.com/episode/607e11dfcd1b5613786a2bf5?t=14938) | 文化有限 FM | 星光 | 《里程碑文库》 |
+| [`4:11:27`](https://www.xiaoyuzhoufm.com/episode/607e11dfcd1b5613786a2bf5?t=15087) | 文化有限 FM | 超哥 | 《9999 滴眼泪》 |
 
 ### 2022 · Vol.122（83 段 · 102 位主播）
 
 | 时间 | 播客 | 主播 | 推荐 |
 | --- | --- | --- | --- |
 | [`1:25`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=85) | 八分 | 梁文道 | 《狐狸在夜晚来临》 |
-| [`7:32`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=452) | 贝望录 | Bessie李倩玲 | 《非普通读者》 |
+| [`7:32`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=452) | 贝望录 | Bessie 李倩玲 | 《非普通读者》 |
 | [`10:00`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=600) | Blow Your Mind | 简里里 | 《如果人生都是猫》 |
 | [`12:55`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=775) | 播客志 | Jessica | 《真幌站前三部曲》 |
 | [`15:51`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=951) | 博物志 | 婉莹 | 《历史学家》 |
@@ -197,10 +197,10 @@ abbrlink: world-book-day-booklist-roundup
 | [`1:01:02`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=3662) | 东亚观察局 | 梵一如/沙青青 | 《身份与暴力》/《静静的顿河》 |
 | [`1:07:13`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=4033) | 读报 | 四楼 | 《新闻的喧嚣》 |
 | [`1:10:50`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=4250) | 多说一点 | 罐儿/小李 | 《桑贝在纽约》/《西线无战事》 |
-| [`1:17:30`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=4650) | 2040书店 | 元婴/玄机 | 《小狗钱钱》 |
+| [`1:17:30`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=4650) | 2040 书店 | 元婴/玄机 | 《小狗钱钱》 |
 | [`1:21:32`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=4892) | 饭不着 | 田螺姑娘 | 《论家用电器》 |
 | [`1:23:54`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=5034) | 隔壁电台 | 叨崔 | 《弃猫》 |
-| [`1:26:46`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=5206) | 故事FM | 爱哲 | 《那些古怪又让人忧心的问题》 |
+| [`1:26:46`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=5206) | 故事 FM | 爱哲 | 《那些古怪又让人忧心的问题》 |
 | [`1:29:35`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=5375) | 怪物尚志 | 汉洋 | 《从绝望开始》 |
 | [`1:31:37`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=5497) | 核市奇谭 | Ann | 《倒错的归结》 |
 | [`1:35:24`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=5724) | 忽左忽右 | 程衍樑 | 《余英时回忆录》 |
@@ -213,35 +213,35 @@ abbrlink: world-book-day-booklist-roundup
 | [`1:54:23`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=6863) | 鲸鱼赫兹 | 乐克/郭爱美/秋蓬/House | 《人间草木》 |
 | [`1:58:56`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=7136) | Justpod | 杨一 | 《走路：独处的实践》 |
 | [`2:03:18`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=7398) | 看理想电台 | 颠颠 | 《暴雨下在病房里》 |
-| [`2:07:52`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=7672) | 科技早知道 | 丁教Diane | 《和这个世界讲讲道理》 |
+| [`2:07:52`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=7672) | 科技早知道 | 丁教 Diane | 《和这个世界讲讲道理》 |
 | [`2:11:38`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=7898) | 来都来了 | Nicole/丸籽 | 《贪婪的多巴胺》/《小王子》 |
-| [`2:19:43`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=8383) | 两室一听 | 陈一日/Sunny | 《秋园》/《N号房追踪记》 |
+| [`2:19:43`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=8383) | 两室一听 | 陈一日/Sunny | 《秋园》/《N 号房追踪记》 |
 | [`2:25:36`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=8736) | 路人抓马 | 悠悠/川 | 《莫失莫忘》/《卡拉马佐夫兄弟》 |
 | [`2:30:50`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=9050) | 螺丝在拧紧 | 吴琦 | 《当代英国观察》 |
 | [`2:35:54`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=9354) | 马探长与驰子 | 马探长/驰子 | 《日本恐怖小说选》 |
 | [`2:38:50`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=9530) | 没理想编辑部 | 林蓝 | 《佐野洋子》 |
 | [`2:41:16`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=9676) | 蒙台啥利 | Momo | 《灰雁的四季》 |
 | [`2:44:27`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=9867) | 能力有限 | 老崔 | 《蔡澜谈友》 |
-| [`2:46:57`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=10017) | Nicetry | 文森特 | 《联合文学2020年11月刊》 |
-| [`2:49:05`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=10145) | 泡腾VC | Momo陈萌萌 | 《一生的旅程》 |
-| [`2:51:53`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=10313) | 喷嚏 | 韩夏 | 《诗人X》 |
-| [`2:54:50`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=10490) | 啤酒事务局 | 吴琦Qi/天宸TIAN | 《把自己作为方法》/《存在主义咖啡馆》 |
+| [`2:46:57`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=10017) | Nicetry | 文森特 | 《联合文学 2020 年 11 月刊》 |
+| [`2:49:05`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=10145) | 泡腾 VC | Momo 陈萌萌 | 《一生的旅程》 |
+| [`2:51:53`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=10313) | 喷嚏 | 韩夏 | 《诗人 X》 |
+| [`2:54:50`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=10490) | 啤酒事务局 | 吴琦 Qi/天宸 TIAN | 《把自己作为方法》/《存在主义咖啡馆》 |
 | [`3:00:13`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=10813) | 人是铁饭是钢/放晴早安 | 崴崴 | 《就係香港》 |
-| [`3:03:53`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=11033) | 时差档 | Meng梦 | 《送你一颗子弹》 |
+| [`3:03:53`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=11033) | 时差档 | Meng 梦 | 《送你一颗子弹》 |
 | [`3:05:53`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=11153) | 三五环 | 刘飞 | 《未来学大会》 |
 | [`3:10:19`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=11419) | 声东击西 | 徐涛 | 《父亲的随笔》 |
 | [`3:13:05`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=11585) | 声动早咖啡 | 孟伊 | 《绝对笑喷之弃业医生日志》 |
 | [`3:17:02`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=11822) | 世界莫名其妙物语 | 见师傅 | 《每日》 |
 | [`3:20:38`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=12038) | 衰仔日记 | 马家辉 | 《大叔》 |
 | [`3:26:16`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=12376) | 撕票俱乐部 | 唐小友/Lucia/大卫 | 《井荻居酒屋》/《宇宙超度指南》/《中国佛教哲学要义》 |
-| [`3:33:46`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=12826) | Steve说 | Steve | 《炼金术士》 |
+| [`3:33:46`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=12826) | Steve 说 | Steve | 《炼金术士》 |
 | [`3:36:50`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=13010) | 随机波动 | 之琪 | 《记忆记忆》 |
 | [`3:41:08`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=13268) | 糖蒜广播 | 喵儿姐 | 《千面英雄》 |
 | [`3:45:22`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=13522) | 天才捕手 | 猛哥 | 《天才职业者访谈录》 |
 | [`3:47:45`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=13665) | 天地无用 | 3000 | 《等云到》 |
 | [`3:52:16`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=13936) | 歪波音室 | 拾壹 | 《月球姓氏》 |
 | [`3:56:47`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=14207) | 无聊斋 | 教主/六兽 | 《李淼罪案故事》/《救猫咪》/《白色游泳衣》 |
-| [`4:06:57`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=14817) | 578广播 | MC鲍 | 《草样年华》 |
+| [`4:06:57`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=14817) | 578 广播 | MC 鲍 | 《草样年华》 |
 | [`4:10:54`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=15054) | 午夜飞行 | VC | 《黑色的歌》 |
 | [`4:15:25`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=15325) | 西四五条 | 郑捕头/杨明 | 《射雕英雄传》/《永远的三毛》 |
 | [`4:20:53`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=15653) | 西夏酒馆 | 伊夏 | 《德累斯顿》 |
@@ -254,30 +254,30 @@ abbrlink: world-book-day-booklist-roundup
 | [`4:58:16`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=17896) | 艺术折叠 | 祝羽捷 | 《荒野上的大师》 |
 | [`5:02:32`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=18152) | 银杏树下 | 普洱猫 | 《讣告》 |
 | [`5:05:34`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=18334) | 英美剧漫游指南 | 陆小鸟/重力泉零号土著 | 《碎片》 |
-| [`5:09:36`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=18576) | 鱼的许愿 | 熊小默 | 《芭蕉·芜村·一茶：俳句三圣新译300》 |
+| [`5:09:36`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=18576) | 鱼的许愿 | 熊小默 | 《芭蕉·芜村·一茶：俳句三圣新译 300》 |
 | [`5:14:18`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=18858) | 宇宙牌电饭锅 | 东东枪 | 《讣告》 |
 | [`5:18:28`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=19108) | 原汤化原食 | 阿福 | 《兰波作品全集》 |
 | [`5:22:10`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=19330) | 知行小酒馆 | 雨白 | 《致富心态》 |
 | [`5:25:44`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=19544) | 主播来了 | Zac | 《小王子》 |
-| [`5:27:22`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=19642) | 自在电台 | 乐小姐 | 《现代艺术150年》 |
+| [`5:27:22`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=19642) | 自在电台 | 乐小姐 | 《现代艺术 150 年》 |
 | [`5:31:34`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=19894) | 文化有限 | 大壹/超哥/星光 | 《边境》/《以书为友》/《契诃夫戏剧全集》 |
 
 ### 2024 · Vol.227（139 段 · 143 位主播）
 
 | 时间 | 播客 | 主播 | 推荐 |
 | --- | --- | --- | --- |
-| [`1:39`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=99) | 八分半 | 梁文道 | 《人性之镜：动物伦理14讲》 |
-| [`9:58`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=598) | 百分之十radio | 胡辛束 | 《你的夏天还好吗？》 |
+| [`1:39`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=99) | 八分半 | 梁文道 | 《人性之镜：动物伦理 14 讲》 |
+| [`9:58`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=598) | 百分之十 radio | 胡辛束 | 《你的夏天还好吗？》 |
 | [`14:04`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=844) | 曝光补偿 | Tim | 《没有人是艺术家，也没有人不是艺术家》 |
 | [`17:34`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=1054) | 贝望录 | 李倩玲 | 《创新者的窘境》 |
 | [`19:55`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=1195) | 菠萝油子 | BiG | 《出发点》《折返点》 |
-| [`24:23`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=1463) | 不开玩笑-史炎 |  | 《箭术与禅心》 |
+| [`24:23`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=1463) | 不开玩笑 - 史炎 |  | 《箭术与禅心》 |
 | [`28:48`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=1728) | 不在场 | 重轻 | 《培养想像》 |
 | [`31:14`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=1874) | 不止读书 | 魏小河 | 《认识我的人慢慢忘了我》 |
 | [`35:06`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=2106) | 吃喝玩乐了不起 | Momo | 《繁花》 |
 | [`40:47`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=2447) | 迟早更新 | 任宁 | 《擸杂》 |
 | [`43:47`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=2627) | 迟早更新 | 枪枪 | 《认识我的人慢慢忘了我》 |
-| [`46:44`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=2804) | 厨此以外 | 田螺 | 《法国餐桌上的10堂食育课》 |
+| [`46:44`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=2804) | 厨此以外 | 田螺 | 《法国餐桌上的 10 堂食育课》 |
 | [`51:45`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=3105) | 纯属叙构 | 毛衣 | 《The War of Art》 |
 | [`56:28`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=3388) | 从菜街到厨房 | 知了 | 《水摆夷风土记》 |
 | [`1:00:30`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=3630) | 从球说起 | 阿冷来 | 《索拉里斯星》 |
@@ -295,13 +295,13 @@ abbrlink: world-book-day-booklist-roundup
 | [`1:52:24`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=6744) | 肥话连篇 | 惠子 | 《是家人也是他人》 |
 | [`1:56:22`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=6982) | fit4life | Weiya | 《真想让我爱的人读读这本书》 |
 | [`2:01:14`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=7274) | fit4life | Giselle | 《躲在蚊子后面的大象》 |
-| [`2:04:27`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=7467) | 故事FM | 爱哲 | 《超单身社会》 |
+| [`2:04:27`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=7467) | 故事 FM | 爱哲 | 《超单身社会》 |
 | [`2:09:09`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=7749) | 高能量 | 李翔 | 《舆论的结晶》 |
 | [`2:11:28`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=7888) | 盒马啵啵啵 | 橙子 | 《吃着吃着就老了》 |
 | [`2:15:06`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=8106) | 核市奇谭 | Ann | 《乳与卵》 |
 | [`2:20:35`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=8435) | 河童打扰了 | 沙拉 | 《离岛：于偏僻之地重建生活》 |
 | [`2:24:40`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=8680) | 黑猫侦探社 | 咪仔 | 《内科学》 |
-| [`2:29:23`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=8963) | 黑水公园 | 金花 | 《华氏451》 |
+| [`2:29:23`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=8963) | 黑水公园 | 金花 | 《华氏 451》 |
 | [`2:33:41`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=9221) | 忽左忽右 | 程衍樑 | 《王赓武回忆录》 |
 | [`2:37:45`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=9465) | 火象三傻妙妙屋 | Mikasa、萌仔、罗宾 | 《献给阿尔吉侬的花束》 |
 | [`2:40:04`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=9604) | 基本无害 | 毛书记 | 《我们爱过又忘记》 |
@@ -329,17 +329,17 @@ abbrlink: world-book-day-booklist-roundup
 | [`3:53:42`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=14022) | 玲珑塔门市部 | 村长 | 《夜晚的潜水艇》 |
 | [`4:02:01`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=14521) | 路人抓马 | 川 | 《直到长出青苔》 |
 | [`4:04:54`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=14694) | 路人抓马 | 小松悠 | 《朝不保夕的人》 |
-| [`4:07:05`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=14825) | 螺丝在拧紧 | 吴琦 | 《单读37期：离散与在场》 |
+| [`4:07:05`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=14825) | 螺丝在拧紧 | 吴琦 | 《单读 37 期：离散与在场》 |
 | [`4:09:41`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=14981) | 马探长与驰子 | 驰子 | 《平原上的摩西》 |
 | [`4:13:59`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=15239) | 没理想编辑部 | 林蓝 | 《不间断的人》 |
-| [`4:16:33`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=15393) | 没折腰FM | 空山 | 《公主之死》 |
+| [`4:16:33`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=15393) | 没折腰 FM | 空山 | 《公主之死》 |
 | [`4:19:42`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=15582) | 霓达播客 | 王哪跑、刘下来 | 《马可瓦尔多》 |
 | [`4:23:00`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=15780) | 霓虹电波 | 魔方 | 《川端康成掌小说百篇》 |
 | [`4:27:23`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=16043) | Nice try | 文森特 | 《被仰望与被遗忘的》 |
 | [`4:31:01`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=16261) | 宁浪别野 | yo yo | 《前世今生》 |
 | [`4:33:13`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=16393) | 宁浪别野 | 猪侨 | 《真的烤箱什么都能做》 |
 | [`4:35:17`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=16517) | 宁浪别野 | 依侬 | 《一只鸟接着一只鸟》 |
-| [`4:37:56`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=16676) | 诺拉A梦 | Norah | 《将熟悉变为陌生》 |
+| [`4:37:56`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=16676) | 诺拉 A 梦 | Norah | 《将熟悉变为陌生》 |
 | [`4:43:28`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=17008) | 喷嚏 | 韩夏 | 《在绝望之巅》 |
 | [`4:46:36`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=17196) | 破产书店 | 小青 | 《离岛：于偏僻之地重建生活》 |
 | [`4:48:35`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=17315) | 前海西街 | 唐拉拉 | 《赤兔博异馆》 |
@@ -364,24 +364,24 @@ abbrlink: world-book-day-booklist-roundup
 | [`6:11:51`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=22311) | 糖蒜广播 | 喵儿姐 | 《千面凡夫》 |
 | [`6:17:57`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=22677) | 天才捕手 | 猛哥 | 《天堂没有入殓师》 |
 | [`6:20:37`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=22837) | 天地无用 | 3000 | 《失物之书》 |
-| [`6:25:58`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=23158) | 跳岛FM | 于是 | 《大地中心的人》 |
-| [`6:29:49`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=23389) | 佟晨洁的“正常生活”- 佟晨洁 |  | 《鞋带》 |
-| [`6:32:09`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=23529) | Top of Japan | 妮子 | 《日日100》 |
+| [`6:25:58`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=23158) | 跳岛 FM | 于是 | 《大地中心的人》 |
+| [`6:29:49`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=23389) | 佟晨洁的“正常生活” - 佟晨洁 |  | 《鞋带》 |
+| [`6:32:09`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=23529) | Top of Japan | 妮子 | 《日日 100》 |
 | [`6:34:04`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=23644) | 头号玩家 | 罗叔 | 《张大小姐》 |
 | [`6:38:19`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=23899) | 推心置腹 | 元婴 | 《女孩之书》 |
 | [`6:41:00`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=24060) | 歪波音室 | 拾壹 | 《歌物件》 |
 | [`6:44:11`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=24251) | 晚点聊 Latetalk | 曼祺 | 《亲密关系》 |
-| [`6:47:04`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=24424) | 温柔一刀 | 刀姐doris | 《深度关系》 |
+| [`6:47:04`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=24424) | 温柔一刀 | 刀姐 doris | 《深度关系》 |
 | [`6:49:44`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=24584) | 无聊斋 | 刘旸教主 | 《意象的帝国：诗的写作课》 |
-| [`6:57:08`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=25028) | 无聊斋 | 六兽 | 《老宅2021年若干烂梗 》 |
+| [`6:57:08`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=25028) | 无聊斋 | 六兽 | 《老宅 2021 年若干烂梗》 |
 | [`7:04:35`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=25475) | 午夜飞行 | VC | 《发现李庄：一个地图上找不到的地方》 |
 | [`7:09:32`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=25772) | 喜番调频 | 梁言 | 《长安的荔枝》 |
 | [`7:13:36`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=26016) | 西四五条 | 郑捕头 | 《一地鸡毛》 |
 | [`7:16:28`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=26188) | 咸柠七 | 曹柠 | 《中西印哲学导论》 |
 | [`7:22:09`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=26529) | 限时肤浅 | 别笑 | 《昨天的云》 |
 | [`7:27:03`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=26823) | 限时肤浅 | Iris | 《无极形》 |
-| [`7:30:25`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=27025) | 小fool人 | 颜怡 | 《红楼梦幻》 |
-| [`7:34:31`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=27271) | 小fool人 | 颜悦 | 《格》 |
+| [`7:30:25`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=27025) | 小 fool 人 | 颜怡 | 《红楼梦幻》 |
+| [`7:34:31`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=27271) | 小 fool 人 | 颜悦 | 《格》 |
 | [`7:41:46`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=27706) | 小宇宙 | Kyth | 《我还能看到多少次满月升起》 |
 | [`7:46:28`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=27988) | 小宇宙 | 芒芒 | 《种地书》 |
 | [`7:51:03`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=28263) | 谐星聊天会 | 石老板 | 《一生的旅程》 |
@@ -399,10 +399,10 @@ abbrlink: world-book-day-booklist-roundup
 | [`8:39:35`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=31175) | 展开讲讲 | 康堤 | 《零诺》 |
 | [`8:44:21`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=31461) | 这是干啥的 | 史妍 | 《骑五花马 披千金裘》 |
 | [`8:48:09`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=31689) | 知行小酒馆 | 雨白 | 《只是投资失利，又不是世界末日》 |
-| [`8:50:59`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=31859) | 中国电影2020-29 | 关雅荻 | 《数学与艺术：一部文化史》 |
+| [`8:50:59`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=31859) | 中国电影 2020-29 | 关雅荻 | 《数学与艺术：一部文化史》 |
 | [`8:54:21`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=32061) | 壮游者 | Yang | 《旅行的艺术》 |
 | [`8:57:14`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=32234) | 自在谈 | 泓舟 | 《母爱的羁绊》 |
-| [`9:01:14`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=32474) | 纵横四海 | 携隐melody | 《我想和你谈谈精神病人的世界》 |
+| [`9:01:14`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=32474) | 纵横四海 | 携隐 melody | 《我想和你谈谈精神病人的世界》 |
 | [`9:05:09`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=32709) | 文化有限 | 星光 | 《批评官员的尺度》 |
 | [`9:07:53`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=32873) | 文化有限 | 超哥 | 《受戒》 |
-| [`9:11:11`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=33071) | 文化有限 | 大壹 | 《如何抵达人心，如何为爱画刻度：骆以军的文学启蒙小说26讲》 |
+| [`9:11:11`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=33071) | 文化有限 | 大壹 | 《如何抵达人心，如何为爱画刻度：骆以军的文学启蒙小说 26 讲》 |
