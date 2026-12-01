@@ -53,7 +53,7 @@ description: "将外部 Markdown 笔记文件添加到当前 Astro 博客仓库�
 
 按已有命名规则重命名文件，常见模式：
 - 英文 PascalCase，无空格无中文
-- `CategoryPrefix-TopicName.md` 格式
+- `CategoryPrefix-TopicName.md` 格式，常用前缀：`LearningNotes-`、`ToolsAndResources-`、`ReadingNotes-`、`DailySummary-`、`DailyJungle-`、`PaperReading-`、`AIRealTest-`、`DailyLog-`、`Repost-`、`Narration-`
 - 与同类别已有文件保持前缀一致
 
 ### 第四步：确认与预览

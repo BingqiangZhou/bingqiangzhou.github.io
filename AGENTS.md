@@ -14,10 +14,8 @@ Upgraded to Astro 7 (2026-08-25). Migration notes: markdown plugins go through
 `markdown.remarkPlugins` form is deprecated); `compressHTML: true` is pinned explicitly to
 keep v6 whitespace behavior for CJK typography; `astro.config.ts` scrubs any machine-level
 `BASE_URL` env var (Vite-reserved — an API-endpoint value leaks into pagefind's bundle path
-on local builds). The old `patches/@qwik.dev__partytown@0.11.2.patch` backport was removed
-after `@astrojs/partytown@2.1.7` moved to partytown 0.13.2 natively. katex stays on 0.16.x
-(rehype-katex@7 depends on katex ^0.16) and typescript on 6.0.x (`@astrojs/check` peer is
-^5 || ^6).
+on local builds). katex stays on 0.16.x (rehype-katex@7 depends on katex ^0.16) and
+typescript on 6.0.x (`@astrojs/check` peer is ^5 || ^6).
 
 ## Commands
 
@@ -29,7 +27,6 @@ pnpm new-post <title-or-path>   # scaffold a post; arg is used as the filename
 pnpm format-posts   # fix CJK punctuation/spacing in all content files
 pnpm lint           # ESLint (antfu config with Astro + UnoCSS)
 pnpm lint:fix       # ESLint with auto-fix
-pnpm update-theme   # merge from upstream radishzzz/astro-theme-retypeset — mind conflicts
 ```
 
 Both `pnpm dev` and `pnpm build` run `astro check`, so type errors fail builds. A pre-commit hook
@@ -50,20 +47,33 @@ The flag leaves `pnpm-lock.yaml` clean (registry deps store only integrity hashe
 
 ### Core config chain
 
-- `src/config.ts` — master config: site metadata, theme colors, comments, SEO, footer.
-- `src/content.config.ts` — Zod schemas for content collections.
+- `src/config.ts` — master config: site metadata, theme colors, SEO verification, footer.
+- `src/content.config.ts` — Zod schemas for content collections (`description` enforced `min(1).max(300)`).
 - `astro.config.ts` — wires integrations + remark/rehype plugins.
 
 ### Key integrations
 
 UnoCSS (Wind3 preset, dark/light theming via oklch), MDX, Pagefind (search), astro-og-canvas,
-Partytown, Sitemap, astro-compress.
+Sitemap.
 
 ### Markdown pipeline
 
-- **remark**: math (`remark-math`), custom container/leaf directives, reading time.
+- **remark**: math (`remark-math`), custom container (`:::note/tip/important/warning/caution/fold/gallery`) and text-directive escape (`remark-text-directives`), reading time.
 - **rehype**: KaTeX, Mermaid, slug, heading anchors, image processing, external links, code-copy.
 - Syntax highlighting via Shiki (github-light/github-dark).
+
+### Home scroll loading & dynamic view transitions
+
+- `src/pages/index.astro` server-renders only the first 30 regular posts (`HOME_INITIAL` in
+  `src/utils/home-feed.ts`). Remaining posts are emitted as static JSON chunks at
+  `/home-feed/[page].json` (`HOME_CHUNK = 30`) and appended on scroll by `HomeInfiniteList.astro`
+  (with chunk count & scroll position restored via `sessionStorage` on Back navigation).
+- **Do not add static `transition:name` to list items (`PostItem.astro` / `PostList.astro`)**:
+  Astro inlines one ~2 KB `<style>` block per named element, which previously bloated the home
+  HTML to 1.6 MB (601 `<style>` blocks). `ListTransition.astro` tags only the clicked /
+  navigated-back row dynamically at runtime instead.
+- `prefetch.defaultStrategy` is `'hover'` (not `'viewport'`) to avoid prefetching dozens of
+  posts while scrolling.
 
 ### Single-language design
 
@@ -76,14 +86,14 @@ re-introduce locale plumbing.
 
 ## Where things live (source map)
 
-- `src/pages/` — all pages (home, post list, tags, about, search, feeds)
-- `src/components/` — Astro components (Comment integrations: Giscus/Twikoo/Waline; Widgets: TOC,
-  CodeCopy, ImageZoom)
-- `src/plugins/` — custom remark/rehype plugins (containers, leaf directives, reading time,
+- `src/pages/` — all pages (home, `home-feed/[page].json.ts`, posts, tags, about, search, feeds, OG)
+- `src/components/` — Astro components (`PostItem`, `PostList`, `Widgets`: TOC, CodeCopyButton,
+  ImageZoom, MediaEmbed, SoundEffect, ListTransition, HomeInfiniteList)
+- `src/plugins/` — custom remark/rehype plugins (container/text directives, reading time,
   KaTeX/Mermaid, slug, heading anchors, image processing, external links, code-copy)
 - `src/layouts/` — Head.astro (SEO/meta/OG), Layout.astro (main wrapper)
-- `src/utils/content.ts` — content querying (posts with date-grouping utilities)
-- `scripts/` — `new-post.ts`, `format-posts.ts`, `apply-lqip.ts`, `update-theme.ts`
+- `src/utils/content.ts` — content querying (posts, tags, slug deduplication)
+- `scripts/` — `new-post.ts`, `format-posts.ts`, `apply-lqip.ts`
 
 ## Content conventions
 
@@ -92,17 +102,17 @@ re-introduce locale plumbing.
 Posts live in `src/content/posts/` as `.md` / `.mdx`. Schema is defined in `src/content.config.ts`.
 
 - **Filename**: `CategoryPrefix-TopicPascalCase.md` — ASCII only, no spaces or CJK. Category
-  prefixes: `DailyJungle-`, `DailySummary-`, `PaperReading-`, `ReadingNotes-`, `Narration-`,
-  `ToolsAndResources-`.
+  prefixes: `LearningNotes-`, `ToolsAndResources-`, `ReadingNotes-`, `DailySummary-`,
+  `DailyJungle-`, `PaperReading-`, `AIRealTest-`, `DailyLog-`, `Repost-`, `Narration-`.
 - **`title`**: `【标签】中文描述` (e.g., `【学习笔记】搭建github.io博客的总结（一）`).
 - **Required frontmatter**: `title`, `published` (YYYY-MM-DD), `description`, `tags`. `description`
-  is a one-line summary — target under 200 chars, hard cap 300 (chars, CJK or ASCII each count 1);
-  plain text only, no Markdown links, no full chapter/episode listings.
+  is a one-line summary — target under 200 chars, schema-enforced hard cap 300 (chars, CJK or
+  ASCII each count 1); plain text only, no Markdown links, no full chapter/episode listings.
 - **Optional**: `updated`, `draft`, `pin` (0-99), `toc`, `abbrlink` (URL slug: lowercase
   alphanumeric + hyphens). Dates use `YYYY-MM-DD`.
-- **Existing tags** (18, as of 2026-08): 学习笔记, 工具分享, 实践记录, 读书笔记, Claude Code,
-  AI前沿, 财商, 论文阅读笔记, AI实测, 碎碎念, WWDC, Apple, 优质转载, Agent Skill, Skill,
-  Agent, 折腾记录, AI图像生成. Prefer reusing an existing tag over minting a new one.
+- **Existing tags** (19, as of 2026-12): 学习笔记, 工具分享, AI前沿, 实践记录, 读书笔记,
+  Claude Code, Agent, 财商, Agent Skill, AI实测, 论文阅读笔记, 每日记录, 碎碎念, Apple,
+  优质转载, 折腾记录, WWDC, Skill, AI图像生成. Prefer reusing an existing tag over minting a new one.
 - **Body**: No H1 (`# title`) in the body — frontmatter `title` renders as the page `<h1>`. Start
   the body directly with text, blockquotes, or H2+.
 - **URL**: post URLs use `abbrlink` if set, otherwise the file's `id` (filename without extension).
@@ -150,8 +160,6 @@ are intentionally **not** redirected — the old posts live only at their Astro 
 - `.astro/data-store.json` caches rendered markdown per entry and survives config changes.
   If rendered output looks stale/wrong after switching configs or Astro versions,
   `rm -rf .astro` and rebuild before debugging anything else.
-- `pnpm update-theme` merges from upstream `radishzzz/astro-theme-retypeset` master branch — be
-  cautious of conflicts with local customizations (upstream still pins the partytown patch we
-  removed, and since the i18n removal its locale-based routing/`src/i18n/` will conflict heavily
-  with our flattened `src/pages/` — treat upstream i18n code as dead on arrival, don't merge it
-  back).
+- Unused theme features were removed on 2026-12-01: comment systems (Giscus/Twikoo/Waline),
+  analytics/Partytown/apiflash/folo, leaf-directive embeds (`::github/youtube/…` & `GithubCard`),
+  typing sound effects, `astro-compress`, and `scripts/update-theme.ts`.

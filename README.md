@@ -37,7 +37,7 @@ pnpm lint
 
 文章存放在 `src/content/posts/` 目录下，使用 Markdown 编写。
 
-**文件命名**：`CategoryPrefix-TopicPascalCase.md`，如 `DailySummary-BuildPersonalBlog.md`
+**文件命名**：`CategoryPrefix-TopicPascalCase.md`（前缀如 `LearningNotes-`、`ToolsAndResources-`、`ReadingNotes-`、`DailySummary-`、`DailyJungle-`、`PaperReading-`、`AIRealTest-`、`DailyLog-`、`Repost-`、`Narration-`）
 
 **Frontmatter 示例**：
 
@@ -50,7 +50,7 @@ tags: [学习笔记]
 ---
 ```
 
-**现有标签**：学习笔记、工具分享、实践记录、读书笔记、Claude Code、AI前沿、财商、论文阅读笔记、AI实测、碎碎念、WWDC、Apple、优质转载、Agent Skill、Skill、Agent、折腾记录、AI图像生成
+**现有标签**：学习笔记、工具分享、AI前沿、实践记录、读书笔记、Claude Code、Agent、财商、Agent Skill、AI实测、论文阅读笔记、每日记录、碎碎念、Apple、优质转载、折腾记录、WWDC、Skill、AI图像生成
 
 ## 技术栈
 
@@ -60,7 +60,6 @@ tags: [学习笔记]
 - [KaTeX](https://katex.org/) — 数学公式渲染
 - [Mermaid](https://mermaid.js.org/) — 图表支持
 - [Pagefind](https://pagefind.app/) — 静态站内搜索
-- [Waline](https://waline.js.org/) / [Giscus](https://giscus.app/) / [Twikoo](https://twikoo.js.org/) — 评论系统（可选）
 
 ## 部署
 

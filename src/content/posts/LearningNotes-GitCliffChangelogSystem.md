@@ -542,7 +542,7 @@ git commit -m "chore: 引入 git-cliff changelog 闭环体系"
 | `<VERSION_FILE>` | 版本源文件路径（无则删 Step 3.5） | `plugins/daily-digest/.claude-plugin/plugin.json` |
 | `<WATCH_DIR>` | release 预览时要分析的「业务变更目录」 | `plugins/daily-digest/skills/` |
 
-```markdown
+````markdown
 ---
 name: release
 version: "1.0"
@@ -725,6 +725,6 @@ push 失败则提示用户稍后手动推送：`git push origin HEAD --tags`
 | push 失败 | 提示手动推送 `git push origin HEAD --tags` |
 | 无上一个 tag | 从版本源文件读首版 / 询问用户，用初始 commit 全量生成 |
 | 0 commits since last tag | 中止："No new commits since <PREV>. Nothing to release." |
-```
+````
 
 > **agent 搭建时的提示**：复制本附录到一个新 `.md` 文件后，用编辑器的全局替换功能把 3 个占位符换掉即可。占位符在 frontmatter 里没有（保持通用），在 body 的命令和链接里出现——逐个确认替换完整，别遗漏 `compare/` 和 `commit/` 两类链接里的 `<OWNER>/<REPO>`。
