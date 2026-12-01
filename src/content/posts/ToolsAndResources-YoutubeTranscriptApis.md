@@ -1,6 +1,7 @@
 ---
 title: 【工具分享】YouTube 转录 API 全景实测：官方死路、自爬苦路与 kome.ai / NoteGPT 免登录接口
 published: 2026-09-10
+updated: 2026-12-01
 description: 想拿一条 YouTube 视频的字幕喂给 AI，官方 Data API 只对视频主人开半扇门，自爬 timedtext 又撞上 PO token 与 IP 封禁。本文实测第三方工具的免登录内部接口——kome.ai 裸奔可用、NoteGPT 靠一次性匿名 UUID、tactiq 已上 Firebase App Check——并盘点 youtube-transcript-api、yt-dlp、Invidious / Piped 与商业 API 的定价和国内可达性。
 tags:
   - 工具分享
@@ -203,6 +204,8 @@ tactiq 给这个内部接口挂上了 **Firebase App Check**：请求必须携�
 
 计费规则：**拿 1 条字幕（含整个视频 / 频道 / 播放列表的元数据）= 1 credit**；视频没有现成字幕、要它家 AI 现场转写的话 1 分钟 = 2 credits；翻译 1 分钟 = 30 credits。免费档每月 100 条对个人工具人其实相当够用。同类还有 RapidAPI 市场里的一票转售商（searchapi、scrapingdog、scrapecreators 等）以及 [youtube-transcript.io](https://www.youtube-transcript.io/)，价位都在同一量级。
 
+- **[GetYouTubeTranscript](https://getyoutubetranscript.com/)**（**2026-12-01 补充，本人未实测**）：收到团队邮件推荐后补充进来——**我自己并没有实测过**，以下信息直接整理自其来信，仅供参考。提供文档化的 REST API，同一请求约 800 毫秒返回字幕，无需轮询任务，失败请求不扣额度；字幕直接取自视频自带的字幕轨，支持视频已有的所有语言，时间戳可选；另有托管的 MCP 服务器，可直接接入 Claude 和 ChatGPT。新账号赠送 100 个免费额度，付费套餐每月 \$5 起（1,000 额度）。
+
 它们与免费路线的本质区别：服务方替你扛了 IP 池、PO token、重试这些脏活，并提供 SLA 与支持——以及，**它们的合规责任也由自己承担**。
 
 ## 五、横向对比总表
@@ -242,5 +245,5 @@ tactiq 给这个内部接口挂上了 **Firebase App Check**：请求必须携�
 - [youtube-transcript-api（GitHub）](https://github.com/jdepoix/youtube-transcript-api)｜[PyPI 1.2.4](https://pypi.org/project/youtube-transcript-api/)｜[issue #606：云 IP 被封](https://github.com/jdepoix/youtube-transcript-api/issues/606)｜[issue #379：代理在服务器上失效](https://github.com/jdepoix/youtube-transcript-api/issues/379)
 - [Stack Overflow：timedtext 的 pot 参数](https://stackoverflow.com/questions/79668836/youtube-caption-extract-timedtext-api-pot-parameter)｜[bgutil-ytdlp-pot-provider（PO token 生成器）](https://github.com/Brainicism/bgutil-ytdlp-pot-provider)｜[用 Cloudflare WARP 绕开 YouTube IP 封禁](https://blog.arfevrier.fr/leveraging-cloudflare-warp-to-bypass-youtubes-api-restrictions/)
 - [kome.ai YouTube Transcript Generator](https://kome.ai/tools/youtube-transcript-generator)｜[NoteGPT 字幕生成器](https://notegpt.io/cn/youtube-transcript-generator)｜[tactiq 转录工具](https://tactiq.io/tools/youtube-transcript)｜[tactiq 端点的存量用法存档（GitHub）](https://github.com/BrainbaseHQ/kafka-master-prompt/blob/main/pipedream_code_test.md)｜[youtubetotranscript.com](https://youtubetotranscript.com/)｜[downsub](https://downsub.com)｜[savesubs](https://savesubs.com)｜[youtubetranscript.com](https://youtubetranscript.com)
-- [supadata 定价](https://supadata.ai/pricing)｜[youtube-transcript.io](https://www.youtube-transcript.io/)｜[Firecrawl：Best YouTube Transcript Extractors 2026](https://www.firecrawl.dev/blog/best-youtube-transcript-extractors)｜[OutlierKit：Every Way to Get Transcripts in 2026](https://outlierkit.com/resources/youtube-transcript-api/)
+- [supadata 定价](https://supadata.ai/pricing)｜[youtube-transcript.io](https://www.youtube-transcript.io/)｜[GetYouTubeTranscript（团队来信补充，未实测）](https://getyoutubetranscript.com/)｜[Firecrawl：Best YouTube Transcript Extractors 2026](https://www.firecrawl.dev/blog/best-youtube-transcript-extractors)｜[OutlierKit：Every Way to Get Transcripts in 2026](https://outlierkit.com/resources/youtube-transcript-api/)
 - 相关旧文：[免费拿推文数据的三条路](/posts/toolsandresources-tweetembedapis/)｜[八大平台的免费 API 全景](/posts/toolsandresources-socialplatformsfreeapis/)｜[突破微信公众号文章反爬](/posts/wechat-mp-article-anti-crawl/)
