@@ -50,7 +50,7 @@ tags: [学习笔记]
 ---
 ```
 
-**现有标签**：学习笔记、工具分享、AI前沿、实践记录、读书笔记、Claude Code、Agent、财商、Agent Skill、AI实测、论文阅读笔记、每日记录、碎碎念、Apple、优质转载、折腾记录、WWDC、Skill、AI图像生成
+**现有标签**：学习笔记、工具分享、AI前沿、实践记录、读书笔记、Claude Code、Agent、财商、Agent Skill、AI实测、论文阅读笔记、每日记录、碎碎念、Apple、优质转载、WWDC
 
 ## 技术栈
 

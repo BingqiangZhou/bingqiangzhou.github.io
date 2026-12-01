@@ -110,9 +110,9 @@ Posts live in `src/content/posts/` as `.md` / `.mdx`. Schema is defined in `src/
   ASCII each count 1); plain text only, no Markdown links, no full chapter/episode listings.
 - **Optional**: `updated`, `draft`, `pin` (0-99), `toc`, `abbrlink` (URL slug: lowercase
   alphanumeric + hyphens). Dates use `YYYY-MM-DD`.
-- **Existing tags** (19, as of 2026-12): 学习笔记, 工具分享, AI前沿, 实践记录, 读书笔记,
+- **Existing tags** (16, as of 2026-12): 学习笔记, 工具分享, AI前沿, 实践记录, 读书笔记,
   Claude Code, Agent, 财商, Agent Skill, AI实测, 论文阅读笔记, 每日记录, 碎碎念, Apple,
-  优质转载, 折腾记录, WWDC, Skill, AI图像生成. Prefer reusing an existing tag over minting a new one.
+  优质转载, WWDC. Prefer reusing an existing tag over minting a new one.
 - **Body**: No H1 (`# title`) in the body — frontmatter `title` renders as the page `<h1>`. Start
   the body directly with text, blockquotes, or H2+.
 - **URL**: post URLs use `abbrlink` if set, otherwise the file's `id` (filename without extension).
