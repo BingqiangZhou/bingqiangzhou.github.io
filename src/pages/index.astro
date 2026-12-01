@@ -1,10 +1,31 @@
 ---
 import PostList from '@/components/PostList.astro'
+import HomeInfiniteList from '@/components/Widgets/HomeInfiniteList.astro'
 import Layout from '@/layouts/Layout.astro'
-import { getPinnedPosts, getPostsByYear } from '@/utils/content'
+import { getPinnedPosts, getRegularPosts } from '@/utils/content'
+import { HOME_CHUNK, HOME_INITIAL } from '@/utils/home-feed'
+import { withBase } from '@/utils/page'
 
 const pinnedPosts = await getPinnedPosts()
-const postsByYear = await getPostsByYear()
+const regularPosts = await getRegularPosts()
+
+// Only the first HOME_INITIAL posts are rendered here; the rest stream in via
+// /home-feed/N.json as the reader scrolls (see HomeInfiniteList.astro).
+const initialPosts = regularPosts.slice(0, HOME_INITIAL)
+const totalPages = Math.ceil(Math.max(regularPosts.length - HOME_INITIAL, 0) / HOME_CHUNK)
+
+// Group by year (UTC, matching the date display); posts are already date-sorted
+const sections: { year: number, posts: typeof initialPosts }[] = []
+for (const post of initialPosts) {
+  const year = post.data.published.getUTCFullYear()
+  const last = sections.at(-1)
+  if (last?.year === year) {
+    last.posts.push(post)
+  }
+  else {
+    sections.push({ year, posts: [post] })
+  }
+}
 ---
 
 <Layout>
@@ -16,11 +37,27 @@ const postsByYear = await getPostsByYear()
     </section>
   )}
 
-  <!-- Regular Posts -->
-  {Array.from(postsByYear.entries(), ([_year, posts]) => (
-    <section class="mb-7.5">
-      <div class="uno-decorative-line" />
-      <PostList posts={posts} />
-    </section>
-  ))}
+  <!-- Regular Posts (first page; the rest loads on scroll) -->
+  <div id="home-feed" data-pages={totalPages} data-base={withBase('/home-feed')}>
+    {sections.map(({ year, posts }) => (
+      <section class="mb-7.5" data-year={year}>
+        <div class="uno-decorative-line" />
+        <PostList posts={posts} />
+      </section>
+    ))}
+  </div>
+
+  {totalPages > 0 && (
+    <>
+      <div id="home-sentinel" class="h-1" aria-hidden="true" />
+      <p id="home-feed-status" class="mb-7.5 hidden text-3.5 c-secondary/60 font-time" />
+      <noscript>
+        <p class="mb-7.5 text-3.5 c-secondary/60">
+          仅显示最近 {HOME_INITIAL} 篇，完整列表请浏览 <a href={withBase('/tags/')}>标签页</a>。
+        </p>
+      </noscript>
+    </>
+  )}
+
+  <HomeInfiniteList />
 </Layout>

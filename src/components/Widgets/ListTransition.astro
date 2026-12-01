@@ -1,0 +1,57 @@
+<script>
+// Shared view-transition names for list rows <-> post page, applied lazily.
+// Static `transition:name` on every row inlines one <style> per row (>1MB on
+// the home page), so only the row being navigated to/from gets a name.
+// Names must match src/pages/posts/[slug].astro (`post-${slug}` / `time-${slug}`).
+function tagRow(li: HTMLElement) {
+  const slug = li.dataset.slug
+  if (!slug) {
+    return
+  }
+  const title = li.querySelector<HTMLElement>('[data-vt="title"]')
+  const time = li.querySelector<HTMLElement>('[data-vt="time"]')
+  if (title) {
+    title.style.viewTransitionName = `post-${slug}`
+    title.setAttribute('data-disable-theme-toggle-transition', '')
+  }
+  if (time) {
+    time.style.viewTransitionName = `time-${slug}`
+    time.setAttribute('data-disable-theme-toggle-transition', '')
+  }
+}
+
+function clearTags() {
+  document.querySelectorAll<HTMLElement>('li[data-slug] [data-vt]').forEach((el) => {
+    el.style.viewTransitionName = ''
+  })
+}
+
+// List -> post: tag the clicked row before the transition snapshot is taken
+document.addEventListener('click', (event) => {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
+    return
+  }
+  const target = event.target as Element | null
+  const li = target?.closest<HTMLElement>('li[data-slug]')
+  if (li && target?.closest('[data-vt="title"]')) {
+    clearTags()
+    tagRow(li)
+  }
+}, true)
+
+// Post -> list (back): tag the matching row in the incoming document
+document.addEventListener('astro:before-swap', (event) => {
+  const match = location.pathname.match(/\/posts\/([^/]+)\/$/)
+  if (!match) {
+    return
+  }
+  const slug = decodeURIComponent(match[1])
+  const li = event.newDocument.querySelector<HTMLElement>(`li[data-slug="${CSS.escape(slug)}"]`)
+  if (li) {
+    tagRow(li)
+  }
+})
+
+// Clear inline view-transition-name after transition settles
+document.addEventListener('astro:page-load', clearTags)
+</script>

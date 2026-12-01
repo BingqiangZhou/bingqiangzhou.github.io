@@ -1,0 +1,202 @@
+<script>
+import type { HomeFeedItem } from '@/utils/home-feed'
+
+// Infinite scroll for the home list. Rows are built client-side from
+// /home-feed/N.json; markup mirrors src/components/PostItem.astro.
+const STATE_KEY = 'home-feed-state'
+
+let observer: IntersectionObserver | null = null
+let loadedPages = 0
+let restoreOnNextInit = false
+let homeBase = ''
+
+function isHome(url: URL | string) {
+  const path = (typeof url === 'string' ? url : url.pathname).replace(/\/$/, '')
+  return path === homeBase
+}
+
+function buildItem(item: HomeFeedItem, base: string): HTMLLIElement {
+  const li = document.createElement('li')
+  li.id = `post-${item.slug}`
+  li.dataset.slug = item.slug
+  li.className = 'mb-5.5 lg:mb-10'
+
+  const h3 = document.createElement('h3')
+  h3.className = 'inline transition-colors c-primary'
+  const a = document.createElement('a')
+  a.className = 'cjk:tracking-wide lg:font-medium lg:text-4.5'
+  a.href = `${base}/posts/${item.slug}/`
+  a.dataset.vt = 'title'
+  a.textContent = item.title
+  h3.append(a)
+
+  const time = document.createElement('div')
+  time.className = 'py-0.8 text-3.5 font-time'
+  time.dataset.vt = 'time'
+  const t = document.createElement('time')
+  t.dateTime = item.date
+  t.textContent = `${item.date} `
+  const span = document.createElement('span')
+  span.className = 'ml-1.5'
+  span.textContent = `${item.minutes} min`
+  time.append(t, span)
+
+  const desc = document.createElement('div')
+  desc.className = 'heti hidden c-secondary/60 lg:mt-2.25 lg:block'
+  const p = document.createElement('p')
+  p.textContent = item.description
+  desc.append(p)
+
+  li.append(h3, time, desc)
+  return li
+}
+
+function appendItems(feed: HTMLElement, items: HomeFeedItem[], base: string) {
+  for (const item of items) {
+    const year = item.date.slice(0, 4)
+    let section = feed.lastElementChild as HTMLElement | null
+    if (!section || section.dataset.year !== year) {
+      section = document.createElement('section')
+      section.className = 'mb-7.5'
+      section.dataset.year = year
+      const line = document.createElement('div')
+      line.className = 'uno-decorative-line'
+      section.append(line, document.createElement('ul'))
+      feed.append(section)
+    }
+    section.querySelector('ul')!.append(buildItem(item, base))
+  }
+}
+
+async function fetchChunk(feedBase: string, page: number): Promise<HomeFeedItem[]> {
+  const response = await fetch(`${feedBase}/${page}.json`)
+  if (!response.ok) {
+    throw new Error(String(response.status))
+  }
+  return await response.json() as HomeFeedItem[]
+}
+
+async function initHomeFeed() {
+  observer?.disconnect()
+  observer = null
+
+  const feed = document.getElementById('home-feed')
+  const sentinel = document.getElementById('home-sentinel')
+  const status = document.getElementById('home-feed-status')
+  if (!feed || !sentinel || !status) {
+    return
+  }
+
+  const totalPages = Number(feed.dataset.pages ?? 0)
+  const feedBase = feed.dataset.base ?? '/home-feed'
+  const base = feedBase.replace(/\/home-feed$/, '')
+  homeBase = base
+  loadedPages = 0
+  let loading = false
+
+  async function loadNext(): Promise<boolean> {
+    if (loading || loadedPages >= totalPages) {
+      return false
+    }
+    loading = true
+    status!.classList.add('hidden')
+    try {
+      const items = await fetchChunk(feedBase, loadedPages + 1)
+      if (!feed!.isConnected) {
+        return false
+      }
+      appendItems(feed!, items, base)
+      loadedPages++
+      if (loadedPages >= totalPages) {
+        observer?.disconnect()
+        observer = null
+      }
+      return true
+    }
+    catch {
+      if (status!.isConnected) {
+        status!.textContent = '加载失败，点击重试'
+        status!.classList.remove('hidden')
+        status!.style.cursor = 'pointer'
+      }
+      return false
+    }
+    finally {
+      loading = false
+    }
+  }
+
+  status.onclick = () => {
+    loadNext().then((ok) => {
+      if (ok && observer && sentinel.isConnected) {
+        observer.unobserve(sentinel)
+        observer.observe(sentinel)
+      }
+    })
+  }
+
+  // Back navigation: fetch previously loaded chunks in parallel, append in order, then restore scroll
+  if (restoreOnNextInit) {
+    restoreOnNextInit = false
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(STATE_KEY) ?? 'null') as { loaded: number, y: number } | null
+      const target = saved ? Math.min(saved.loaded, totalPages) : 0
+      if (target > 0) {
+        const chunks = await Promise.all(
+          Array.from({ length: target }, (_, i) => fetchChunk(feedBase, i + 1)),
+        )
+        if (!feed.isConnected) {
+          return
+        }
+        for (const items of chunks) {
+          appendItems(feed, items, base)
+        }
+        loadedPages = target
+      }
+      if (saved && feed.isConnected) {
+        window.scrollTo({ top: saved.y, behavior: 'instant' })
+      }
+    }
+    catch {}
+  }
+
+  if (loadedPages >= totalPages) {
+    return
+  }
+
+  observer = new IntersectionObserver((entries) => {
+    if (entries.some(e => e.isIntersecting)) {
+      loadNext().then((ok) => {
+        if (ok && observer && sentinel.isConnected) {
+          // Sentinel may still be in view after appending: re-arm the observer
+          observer.unobserve(sentinel)
+          observer.observe(sentinel)
+        }
+      })
+    }
+  }, { rootMargin: '600px 0px' })
+  observer.observe(sentinel)
+}
+
+document.addEventListener('astro:before-preparation', (event) => {
+  // Leaving home: remember how far the reader got
+  if (isHome(event.from)) {
+    try {
+      sessionStorage.setItem(STATE_KEY, JSON.stringify({ loaded: loadedPages, y: window.scrollY }))
+    }
+    catch {}
+  }
+  // Back/forward into home: restore on next init; fresh visits start clean
+  restoreOnNextInit = event.navigationType === 'traverse' && isHome(event.to)
+  if (!restoreOnNextInit && isHome(event.to)) {
+    sessionStorage.removeItem(STATE_KEY)
+  }
+})
+
+document.addEventListener('astro:before-swap', () => {
+  observer?.disconnect()
+  observer = null
+})
+
+document.addEventListener('astro:page-load', initHomeFeed)
+</script>

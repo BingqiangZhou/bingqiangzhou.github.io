@@ -101,41 +101,6 @@ async function _getPinnedPosts() {
 export const getPinnedPosts = memoize(_getPinnedPosts)
 
 /**
- * Group posts by year and sort within each year
- *
- * @returns Map of posts grouped by year (descending), sorted by date within each year
- */
-async function _getPostsByYear(): Promise<Map<number, Post[]>> {
-  const posts = await getRegularPosts()
-  const yearMap = new Map<number, Post[]>()
-
-  posts.forEach((post: Post) => {
-    // YAML date-only values parse as UTC midnight; display uses UTC ISO
-    // strings, so group with UTC getters to stay consistent off-UTC
-    const year = post.data.published.getUTCFullYear()
-    let yearPosts = yearMap.get(year)
-    if (!yearPosts) {
-      yearPosts = []
-      yearMap.set(year, yearPosts)
-    }
-    yearPosts.push(post)
-  })
-
-  // Sort posts within each year by date
-  yearMap.forEach((yearPosts) => {
-    yearPosts.sort((a, b) => {
-      const aDate = a.data.published
-      const bDate = b.data.published
-      return bDate.getUTCMonth() - aDate.getUTCMonth() || bDate.getUTCDate() - aDate.getUTCDate()
-    })
-  })
-
-  return new Map([...yearMap.entries()].sort((a, b) => b[0] - a[0]))
-}
-
-export const getPostsByYear = memoize(_getPostsByYear)
-
-/**
  * Group posts by their tags
  *
  * @returns Map where keys are tag names and values are arrays of posts with that tag
