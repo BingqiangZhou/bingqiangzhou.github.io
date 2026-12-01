@@ -1,7 +1,3 @@
----
-import 'lite-youtube-embed/src/lite-yt-embed.css'
----
-
 <script>
 // Initialize Mermaid diagrams
 async function setupMermaidEmbeds() {
@@ -30,51 +26,6 @@ async function setupMermaidEmbeds() {
   catch (error) {
     console.error('[MediaEmbed] Failed to load Mermaid:', error)
   }
-}
-
-// Load YouTube embed script
-async function setupYouTubeEmbeds() {
-  const youtube = document.querySelectorAll('lite-youtube')
-  if (youtube.length === 0) {
-    return
-  }
-
-  try {
-    // @ts-expect-error - No type definitions available for lite-youtube-embed
-    await import('lite-youtube-embed')
-  }
-  catch (error) {
-    console.error('[MediaEmbed] Failed to load YouTube embed:', error)
-  }
-}
-
-// Initialize Twitter widgets
-async function setupTweetEmbeds() {
-  const tweets = document.querySelectorAll('.twitter-tweet')
-  if (tweets.length === 0) {
-    return
-  }
-
-  tweets.forEach((tweet) => {
-    tweet.setAttribute('data-theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light')
-  })
-
-  // Inject Twitter script (once — client-side navigation re-runs this handler)
-  if (!document.querySelector('script[src*="platform.twitter.com/widgets.js"]')) {
-    const script = document.createElement('script')
-    script.src = 'https://platform.twitter.com/widgets.js'
-    script.async = true
-    document.head.appendChild(script)
-  }
-}
-
-// Initialize all media embeds
-async function setupMediaEmbeds() {
-  await Promise.allSettled([
-    setupYouTubeEmbeds(),
-    setupTweetEmbeds(),
-    setupMermaidEmbeds(),
-  ])
 }
 
 // Re-render Mermaid diagrams on theme change
@@ -126,7 +77,7 @@ function handleGalleryWheel(e: WheelEvent) {
   e.preventDefault()
 }
 
-document.addEventListener('astro:page-load', setupMediaEmbeds)
+document.addEventListener('astro:page-load', setupMermaidEmbeds)
 document.addEventListener('theme-changed', updateMermaidTheme)
 document.addEventListener('wheel', handleGalleryWheel, { passive: false })
 </script>

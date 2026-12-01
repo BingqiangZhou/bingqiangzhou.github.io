@@ -1,75 +1,30 @@
 import type { CollectionEntry } from 'astro:content'
-import MarkdownIt from 'markdown-it'
 
 type ExcerptScene = 'list' | 'meta' | 'og' | 'feed'
 
-const markdownParser = new MarkdownIt()
-// CJK excerpt lengths — all site content is Chinese
-const excerptLengths: Record<ExcerptScene, number> = {
-  list: 120,
-  meta: 120,
-  og: 70,
-  feed: 70,
-}
+// OG card description length limit (CJK)
+const OG_EXCERPT_LENGTH = 70
 
-const htmlEntityMap: Record<string, string> = {
-  '&lt;': '<',
-  '&gt;': '>',
-  '&amp;': '&',
-  '&quot;': '"',
-  '&apos;': '\'',
-  '&nbsp;': ' ',
-}
+function truncateForOg(text: string): string {
+  const cleanText = text
+    .replace(/\s+/g, ' ')
+    .replace(/([。？！："」』])\s+/g, '$1')
+    .trim()
 
-// Creates a clean text excerpt with length limits by scene
-function getExcerpt(text: string, scene: ExcerptScene): string {
-  const length = excerptLengths[scene]
-
-  // Remove HTML tags
-  let cleanText = text.replace(/<[^>]*>/g, '')
-
-  // Decode HTML entities
-  Object.entries(htmlEntityMap).forEach(([entity, char]) => {
-    cleanText = cleanText.replace(new RegExp(entity, 'g'), char)
-  })
-
-  // Normalize whitespace
-  cleanText = cleanText.replace(/\s+/g, ' ')
-
-  // Normalize CJK punctuation spacing
-  cleanText = cleanText.replace(/([。？！："」』])\s+/g, '$1')
-
-  const excerpt = cleanText.slice(0, length).trim()
-
-  // Remove trailing punctuation and add ellipsis
-  if (cleanText.length > length) {
-    return `${excerpt.replace(/\p{P}+$/u, '')}...`
+  if (cleanText.length <= OG_EXCERPT_LENGTH) {
+    return cleanText
   }
 
-  return excerpt
+  const excerpt = cleanText.slice(0, OG_EXCERPT_LENGTH).trim()
+  return `${excerpt.replace(/\p{P}+$/u, '')}...`
 }
 
-// Generates post description from existing description or content
+// Returns the post description, truncated for OG cards
 export function getPostDescription(
   post: CollectionEntry<'posts'>,
   scene: ExcerptScene,
 ): string {
-  if (post.data.description) {
-    // Only truncate for og scene, return full description for other scenes
-    return scene === 'og'
-      ? getExcerpt(post.data.description, scene)
-      : post.data.description
-  }
-
-  const rawContent = post.body || ''
-  const cleanContent = rawContent
-    .replace(/<!--[\s\S]*?-->/g, '') // Remove HTML comments
-    .replace(/```[\s\S]*?```/g, '') // Remove code blocks
-    .replace(/^\s*#{1,6}\s+\S.*$/gm, '') // Remove Markdown headings
-    .replace(/^\s*::.*$/gm, '') // Remove directive containers
-    .replace(/^\s*>\s*\[!.*\]$/gm, '') // Remove GitHub admonition markers
-    .replace(/\n{2,}/g, '\n\n') // Normalize newlines
-
-  const renderedContent = markdownParser.render(cleanContent)
-  return getExcerpt(renderedContent, scene)
+  return scene === 'og'
+    ? truncateForOg(post.data.description)
+    : post.data.description
 }

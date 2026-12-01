@@ -1,9 +1,7 @@
 import process from 'node:process'
 import { unified } from '@astrojs/markdown-remark'
 import mdx from '@astrojs/mdx'
-import partytown from '@astrojs/partytown'
 import sitemap from '@astrojs/sitemap'
-import Compress from 'astro-compress'
 import pagefind from 'astro-pagefind'
 import { defineConfig } from 'astro/config'
 import rehypeKatex from 'rehype-katex'
@@ -19,21 +17,15 @@ import { rehypeHeadingAnchor } from './src/plugins/rehype-heading-anchor.mjs'
 import { rehypeImageProcessor } from './src/plugins/rehype-image-processor.mjs'
 import { rehypeKatexCjkWarning } from './src/plugins/rehype-katex-cjk-warning.mjs'
 import { remarkContainerDirectives } from './src/plugins/remark-container-directives.mjs'
-import { remarkLeafDirectives } from './src/plugins/remark-leaf-directives.mjs'
 import { remarkReadingTime } from './src/plugins/remark-reading-time.mjs'
 import { remarkTextDirectives } from './src/plugins/remark-text-directives.mjs'
 
 const { url: site } = themeConfig.site
-const { imageHostURL } = themeConfig.preload ?? {}
 
 // Vite reserves BASE_URL for the site base path; a machine-level BASE_URL env
 // var (e.g. an API endpoint) leaks into import.meta.env.BASE_URL and breaks
 // pagefind's bundle path on local builds — scrub it before Vite reads env.
 delete process.env.BASE_URL
-
-const imageConfig = imageHostURL
-  ? { image: { domains: [imageHostURL], remotePatterns: [{ protocol: 'https' }] } }
-  : {}
 
 export default defineConfig({
   site,
@@ -44,28 +36,15 @@ export default defineConfig({
   compressHTML: true,
   prefetch: {
     prefetchAll: true,
-    defaultStrategy: 'viewport', // hover, tap, viewport, load
+    defaultStrategy: 'hover', // hover, tap, viewport, load
   },
-  ...imageConfig,
   integrations: [
     UnoCSS({
       injectReset: true,
     }),
     mdx(),
-    partytown({
-      config: {
-        forward: ['dataLayer.push', 'gtag'],
-      },
-    }),
     sitemap(),
     pagefind(),
-    Compress({
-      CSS: true,
-      HTML: true,
-      Image: false,
-      JavaScript: true,
-      SVG: false,
-    }),
   ],
   markdown: {
     processor: unified({
@@ -74,7 +53,6 @@ export default defineConfig({
         remarkTextDirectives,
         remarkMath,
         remarkContainerDirectives,
-        remarkLeafDirectives,
         remarkReadingTime,
       ],
       rehypePlugins: [

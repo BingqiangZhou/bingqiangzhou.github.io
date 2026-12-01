@@ -7,7 +7,6 @@ import { getPostDescription } from '@/utils/description'
 
 const markdownParser = new MarkdownIt()
 const { title, description, url, author } = themeConfig.site
-const { folo } = themeConfig.seo ?? {}
 
 /**
  * >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
@@ -91,17 +90,6 @@ export async function generateFeed() {
       }],
       published: publishDate,
       date: updateDate,
-    })
-  }
-
-  // Add folo verification if available
-  if (folo?.feedID && folo?.userID) {
-    feed.addExtension({
-      name: 'folo_challenge',
-      objects: {
-        feedId: folo.feedID,
-        userId: folo.userID,
-      },
     })
   }
 

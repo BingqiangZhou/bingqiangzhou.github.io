@@ -1,6 +1,5 @@
 ---
 import { themeConfig } from '@/config'
-import { withBase } from '@/utils/page'
 
 const { author } = themeConfig.site
 const { links, startYear } = themeConfig.footer
@@ -11,40 +10,10 @@ const year = Number(startYear) === currentYear
   : `${startYear}-${currentYear}`
 
 const socialLinks = links.map(({ name, url }) => {
-  const isRSS = url === '/atom.xml' || url === '/rss.xml'
-  const isEmail = /^[\w.-]+@[\w.-]+\.[a-z]{2,}$/i.test(url)
-
-  if (isRSS) {
-    const href = import.meta.env.DEV
-      ? `${withBase(url)}/`
-      : withBase(url)
-
-    return {
-      name,
-      href,
-      target: '_blank',
-      rel: 'noopener noreferrer',
-    }
+  if (/^[\w.-]+@[\w.-]+\.[a-z]{2,}$/i.test(url)) {
+    return { name, href: `mailto:${url}` }
   }
-
-  if (isEmail) {
-    const href = `mailto:${url}`
-    return {
-      name,
-      href,
-      'data-umami-event': 'outbound-link-click',
-      'data-umami-event-url': href,
-    }
-  }
-
-  return {
-    name,
-    'href': url,
-    'target': '_blank',
-    'rel': 'noopener noreferrer',
-    'data-umami-event': 'outbound-link-click',
-    'data-umami-event-url': url,
-  }
+  return { name, href: url, target: '_blank', rel: 'noopener noreferrer' }
 })
 ---
 
@@ -66,6 +35,6 @@ const socialLinks = links.map(({ name, url }) => {
   </p>
 
   <p>
-    Powered by <a class="highlight-hover py-0.8 transition-colors after:bottom-0.35em hover:c-primary" href="https://astro.build/" target="_blank" rel="noopener noreferrer" data-umami-event="outbound-link-click" data-umami-event-url="https://astro.build/">Astro</a> and <a class="highlight-hover py-0.8 transition-colors after:bottom-0.35em hover:c-primary" href="https://github.com/radishzzz/astro-theme-retypeset" target="_blank" rel="noopener noreferrer" data-umami-event="outbound-link-click" data-umami-event-url="https://github.com/radishzzz/astro-theme-retypeset">Retypeset</a>
+    Powered by <a class="highlight-hover py-0.8 transition-colors after:bottom-0.35em hover:c-primary" href="https://astro.build/" target="_blank" rel="noopener noreferrer">Astro</a> and <a class="highlight-hover py-0.8 transition-colors after:bottom-0.35em hover:c-primary" href="https://github.com/radishzzz/astro-theme-retypeset" target="_blank" rel="noopener noreferrer">Retypeset</a>
   </p>
 </footer>

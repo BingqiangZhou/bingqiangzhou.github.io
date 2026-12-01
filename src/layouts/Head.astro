@@ -16,9 +16,8 @@ const { postTitle, postDescription, postSlug } = Astro.props
 const { title, subtitle, description, author, favicon } = themeConfig.site
 const { mode: defaultMode, light: { background: lightMode }, dark: { background: darkMode } } = themeConfig.color
 const { katex: katexEnabled, reduceMotion } = themeConfig.global
-const { verification = {}, twitterID = '', googleAnalyticsID = '', umamiAnalyticsID = '', apiflashKey = '' } = themeConfig.seo ?? {}
+const { verification = {}, twitterID = '' } = themeConfig.seo ?? {}
 const { google = '', bing = '', yandex = '', baidu = '' } = verification
-const { customGoogleAnalyticsJS = '', customUmamiAnalyticsJS = '' } = themeConfig.preload ?? {}
 
 // Site Metadata
 const metaTheme = defaultMode === 'dark' ? darkMode : lightMode
@@ -32,9 +31,7 @@ const pageDescription = postDescription || siteDescription
 // OGP requires og:image to be an absolute URL — social crawlers do not resolve relative paths
 const pageImage = postSlug
   ? new URL(`${base}/og/${postSlug}.png`, Astro.url.origin)
-  : apiflashKey
-    ? `https://api.apiflash.com/v1/urltoimage?access_key=${apiflashKey}&url=${Astro.url}&format=png&width=1500&height=788&ttl=259200&wait_until=network_idle&no_tracking=true`
-    : new URL(`${base}/icons/og-default.png`, Astro.url.origin)
+  : new URL(`${base}/icons/og-default.png`, Astro.url.origin)
 
 // The 404 page is served for every unknown URL — it must not declare itself canonical
 const is404 = Astro.url.pathname.startsWith('/404')
@@ -145,51 +142,4 @@ const is404 = Astro.url.pathname.startsWith('/404')
   initMotionPref()
 })()
 </script>
-
-<!-- Google Analytics -->
-<!-- Define gtag on window object for proper Partytown forwarding -->
-<!-- See https://github.com/QwikDev/partytown/issues/382 -->
-{googleAnalyticsID && (
-  <>
-    <script
-      is:inline
-      type="text/partytown"
-      src={customGoogleAnalyticsJS || `https://www.googletagmanager.com/gtag/js?id=${googleAnalyticsID}`}
-    />
-    <script
-      is:inline
-      type="text/partytown"
-      define:vars={{
-        googleAnalyticsID,
-        customGoogleAnalyticsJS,
-      }}
-    >
-      window.dataLayer = window.dataLayer || []
-      window.gtag = function () {
-        // eslint-disable-next-line prefer-rest-params
-        dataLayer.push(arguments)
-      }
-      window.gtag('js', new Date())
-
-      if (customGoogleAnalyticsJS) {
-        window.gtag('config', googleAnalyticsID, {
-          transport_url: new URL(customGoogleAnalyticsJS).origin,
-        })
-      }
-      else {
-        window.gtag('config', googleAnalyticsID)
-      }
-    </script>
-  </>
-)}
-
-<!-- Umami Analytics -->
-{umamiAnalyticsID && (
-  <script
-    is:inline
-    type="text/partytown"
-    src={customUmamiAnalyticsJS || 'https://cloud.umami.is/script.js'}
-    data-website-id={umamiAnalyticsID}
-  />
-)}
 </head>

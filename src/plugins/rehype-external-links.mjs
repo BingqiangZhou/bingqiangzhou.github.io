@@ -1,9 +1,8 @@
 import { visit } from 'unist-util-visit'
 
 /**
- * Open external links in a new tab with outbound tracking, but leave links
- * pointing at this site's own origin alone (same-site links should not open
- * new tabs or pollute outbound analytics).
+ * Open external links in a new tab, leaving links pointing at this site's own
+ * origin alone so same-site navigation stays in the current tab.
  */
 export function rehypeExternalLinks(options = {}) {
   const siteOrigin = options.site
@@ -28,10 +27,6 @@ export function rehypeExternalLinks(options = {}) {
       }
       node.properties.target = '_blank'
       node.properties.rel = ['noopener', 'noreferrer']
-
-      // Add Umami outbound link tracking
-      node.properties.dataUmamiEvent = 'outbound-link-click'
-      node.properties.dataUmamiEventUrl = href
     })
   }
 }

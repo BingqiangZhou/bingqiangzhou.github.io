@@ -9,8 +9,8 @@ const posts = defineCollection({
     // required
     title: z.string(),
     published: z.date(),
+    description: z.string().min(1).max(300),
     // optional
-    description: z.string().optional().default(''),
     updated: z.preprocess(
       val => val === '' ? undefined : val,
       z.date().optional(),

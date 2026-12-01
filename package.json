@@ -13,23 +13,18 @@
     "lint:fix": "eslint . --fix",
     "new-post": "tsx scripts/new-post.ts",
     "apply-lqip": "tsx scripts/apply-lqip.ts",
-    "format-posts": "tsx scripts/format-posts.ts",
-    "update-theme": "tsx scripts/update-theme.ts"
+    "format-posts": "tsx scripts/format-posts.ts"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "^7.2.4",
     "@astrojs/mdx": "^7.0.8",
-    "@astrojs/partytown": "^2.1.7",
     "@astrojs/sitemap": "^3.7.3",
-    "@waline/client": "^3.15.2",
     "astro": "^7.2.6",
-    "astro-compress": "^2.4.3",
     "astro-og-canvas": "^0.13.0",
     "astro-pagefind": "^2.0.1",
     "canvaskit-wasm": "0.42.0",
     "feed": "^6.0.0",
     "katex": "^0.16.47",
-    "lite-youtube-embed": "^0.3.4",
     "markdown-it": "^15.0.0",
     "mdast-util-to-string": "^4.0.0",
     "mermaid": "^11.17.1",
@@ -42,7 +37,6 @@
     "remark-math": "^6.0.0",
     "sanitize-html": "^2.17.7",
     "sharp": "^0.35.3",
-    "twikoo": "^1.7.20",
     "unist-util-visit": "^5.1.0"
   },
   "devDependencies": {
