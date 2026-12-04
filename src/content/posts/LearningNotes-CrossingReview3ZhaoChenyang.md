@@ -6,7 +6,7 @@ tags: [学习笔记, AI前沿, Agent]
 abbrlink: crossing-2026-review-3-zhao-chenyang
 ---
 
-[上一篇](/posts/crossing-2026-review-2-gu-yu/)整理了《十字路口》年终复盘第二期谷雨的 10 个 Aha Moments，这一篇是系列收官的第三期——**《用 Kimi 加速 Kimi：RSI 前夜，一个 AI infra 人的 10 个 Aha Moments｜对话赵晨阳》**（全长 66 分钟，[小宇宙链接](https://www.xiaoyuzhoufm.com/episode/6af936ea14d01a26f8a9fd94)，[系列导读](/posts/crossing-2026-review-series/)）。录制当天恰好是 Fable 5.2 发布的次日。素材同样是节目音频的全文机器转录，专有名词按公开信息做了校正。
+[上一篇](/posts/crossing-2026-review-2-gu-yu/)整理了《十字路口》年终复盘第二期谷雨的 10 个 Aha Moments，这一篇是同系列第三期——**《用 Kimi 加速 Kimi：RSI 前夜，一个 AI infra 人的 10 个 Aha Moments｜对话赵晨阳》**（全长 66 分钟，[小宇宙链接](https://www.xiaoyuzhoufm.com/episode/6af936ea14d01a26f8a9fd94)，[系列导读](/posts/crossing-2026-review-series/)）。录制当天恰好是 Fable 5.2 发布的次日。素材同样是节目音频的全文机器转录，专有名词按公开信息做了校正。
 
 先介绍嘉宾。**赵晨阳**生于 2002 年 9 月，24 岁，天秤座：初中就读成都市实验外国语学校，高中成都外国语学校，本科清华大学计算机系，之后在 UCLA 攻读了 15 个月的 PhD，现在休学创业。他是 lmsys.org 成员、开源推理框架 SGLang 的核心贡献者和 RL Lead（2024 年 7 月起参与 SGLang 开发），主导多模态语音推理方向的 SGLang-Omni，在 NVIDIA GTC 2025 和 PyTorch Conference 上做过演讲；现在是 RadixArk 的创始成员——这家公司由 SGLang 团队创立，做大规模开源模型的服务与训练，此前还与 Google Cloud 合作把 SGLang 引入了 TPU。一年前他在 Amazon 旧金山的 AGI Lab 做过 tool use 方向的训练研究。他对自己在 SGLang 核心工作的定义是：**Interactive Intelligence System（交互式智能系统）**——这次的十个瞬间里有一大半都跟这个词有关。
 
@@ -77,3 +77,5 @@ Fable 5.2 本身他反而不能多评价（出于商业上的矛盾），但他�
 收官拜早年：祝大家新年快乐，希望大家都有时间思考未来我们人类社会要如何和 AI 共存，在 AI 时代更要承担起责任——以及多支持 SGLang-Omni 的工作，试试语音输入法，「非常强」。
 
 三期连起来看恰好是三种视角：庄明浩是投资人/观察者视角的奇观与粗糙，谷雨是创业者视角的认知松动，赵晨阳则是一线 infra 研究者视角的 RSI 工程学——而三个人不约而同都把 2026 的关键词给了 RSI，也都在奇观频出的年头各自找回了点人味：一个去做公路播客，一个靠拼豆自习室和 B 站僵尸片解压，一个靠健身、戒游戏和明史。
+
+[下一篇](/posts/crossing-2026-review-4-kazike/)是系列第四期：设计师出身、虚实传媒创始人与 AIHOT 作者数字生命卡兹克的 10 个 Aha Moments——被荷兰 IP 爬虫刷掉 8000 块的惊魂三天、国庆五天自搓公司中台当自己的 FDE，以及「最伟大的乐趣一定都来自于亲手创造」。
