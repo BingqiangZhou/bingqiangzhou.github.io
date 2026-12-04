@@ -25,6 +25,8 @@ NVIDIA-SMI 相关命令，参考[NVIDIA-SMI 系列命令总结](https://www.cnbl
 
 获取进程相关信息的包[psutil (python system and process utilities)](https://psutil.readthedocs.io/en/latest/)。
 
+:::fold[展开完整代码（65 行）]
+
 ```python
 # references:
 #     https://www.cnblogs.com/omgasw/p/10218180.html
@@ -92,3 +94,5 @@ def get_gpu_info():
 
 pprint(get_gpu_info())
 ```
+
+:::

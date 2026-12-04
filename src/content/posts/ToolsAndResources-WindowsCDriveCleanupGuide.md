@@ -385,7 +385,7 @@ Remove-Item "C:\Users\用户名\.nuget_backup" -Recurse -Force
 
 ## 八、常见问题
 
-### Q1：哪些文件绝对不能删除？
+:::fold[Q1：哪些文件绝对不能删除？]
 
 ❌ 不要删除：
 - `C:\Windows` 系统文件夹
@@ -393,7 +393,9 @@ Remove-Item "C:\Users\用户名\.nuget_backup" -Recurse -Force
 - `C:\ProgramData` 程序数据
 - `C:\Users\用户名\AppData\Roaming` 应用数据
 
-### Q2：如何查看 C 盘空间占用？
+:::
+
+:::fold[Q2：如何查看 C 盘空间占用？]
 
 ```powershell
 # 查看各文件夹大小
@@ -407,7 +409,9 @@ Get-ChildItem C:\ -Directory | ForEach-Object {
 } | Sort-Object 'Size(GB)' -Descending
 ```
 
-### Q3：迁移后软件还能用吗？
+:::
+
+:::fold[Q3：迁移后软件还能用吗？]
 
 | 项目 | 影响 |
 |------|------|
@@ -415,6 +419,8 @@ Get-ChildItem C:\ -Directory | ForEach-Object {
 | WSL | 需重新设置默认用户 |
 | node_modules | 需重新 `npm install` |
 | 用户文件夹 | 无影响，无缝迁移 |
+
+:::
 
 ---
 

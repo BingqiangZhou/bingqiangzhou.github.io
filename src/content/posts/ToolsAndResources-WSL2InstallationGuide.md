@@ -273,7 +273,7 @@ wsl -d kali-linux cat /etc/os-release
 
 ## 9. 常见问题排查
 
-### ❌ 错误：`WslRegisterDistribution failed with error: 0x80370102`
+:::fold[❌ 错误：WslRegisterDistribution failed with error: 0x80370102]
 
 **原因**：虚拟化未启用。
 
@@ -284,7 +284,9 @@ wsl -d kali-linux cat /etc/os-release
    - AMD：`SVM Mode` → 设为 `Enabled`
 3. 保存并重启
 
-### ❌ 错误：`0x800701bc` 或 `0x800f0801`
+:::
+
+:::fold[❌ 错误：0x800701bc 或 0x800f0801]
 
 **原因**：WSL2 内核组件未安装或版本过旧。
 
@@ -295,7 +297,9 @@ wsl --update
 
 如果仍无法解决，手动下载安装内核更新包：https://aka.ms/wsl2kernel
 
-### ❌ 错误：`0x80072ee2` 或网络超时
+:::
+
+:::fold[❌ 错误：0x80072ee2 或网络超时]
 
 **原因**：网络连接问题。
 
@@ -307,7 +311,9 @@ wsl --update
    ```
 3. 如果使用代理，确保 PowerShell 代理配置正确
 
-### ❌ WSL 内存占用过高
+:::
+
+:::fold[❌ WSL 内存占用过高]
 
 **解决**：创建或编辑 `%UserProfile%\.wslconfig` 文件限制资源：
 
@@ -321,7 +327,9 @@ localhostForwarding=true
 
 修改后运行 `wsl --shutdown` 使配置生效。
 
-### ❌ 无法访问 localhost 上的服务
+:::
+
+:::fold[❌ 无法访问 localhost 上的服务]
 
 **解决**：确保 `.wslconfig` 中 `localhostForwarding=true`（默认已启用），然后重启 WSL：
 
@@ -329,11 +337,15 @@ localhostForwarding=true
 wsl --shutdown
 ```
 
-### ❌ 文件系统性能差
+:::
+
+:::fold[❌ 文件系统性能差]
 
 **最佳实践**：
 - **将项目文件存放在 WSL 文件系统内**（如 `\\wsl$\Ubuntu\home\user\project`），而非 Windows 文件系统（`/mnt/c/`）
 - 跨文件系统（Windows ↔ Linux）的 I/O 性能显著低于原生文件系统
+
+:::
 
 ---
 

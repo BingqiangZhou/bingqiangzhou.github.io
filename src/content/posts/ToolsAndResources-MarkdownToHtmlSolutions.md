@@ -89,6 +89,8 @@ html = markdown.markdown(
 
 ### 方案 2：`mistune` — 性能最佳
 
+:::fold[展开 mistune 完整代码（72 行）]
+
 ````python
 # pip install mistune
 import mistune
@@ -163,6 +165,8 @@ renderer = WeChatRenderer(escape=False)
 markdown = mistune.create_markdown(renderer=renderer)
 html = markdown(md_text)
 ````
+
+:::
 
 ### 方案 3：`markdown2` — 简洁灵活
 
@@ -266,6 +270,8 @@ for name, desc in list_themes().items():
 
 微信公众号**不支持 `<style>` 标签和 class**，所有样式必须写成 **内联 style**。以下是一个完整的适配方案：
 
+:::fold[展开完整适配脚本（约 99 行）]
+
 ````python
 # pip install markdown
 import markdown
@@ -367,6 +373,8 @@ def hello():
 </html>""")
     print("✅ 已保存到 wechat_article.html，可在浏览器中预览效果")
 ````
+
+:::
 
 ## 四、方案选型建议
 

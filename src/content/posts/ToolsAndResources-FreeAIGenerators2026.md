@@ -501,7 +501,7 @@ soft studio lighting, white background, commercial quality
 
 ## 附录：各工具详解
 
-### Leonardo AI
+:::fold[Leonardo AI]
 
 [Leonardo.ai](https://leonardo.ai/) 是目前免费额度最慷慨的综合型 AI 生图平台之一。每天提供 150 个 tokens（约可生成 18-30 张图），支持 FLUX、SDXL 等多种模型，涵盖写实、动漫、概念艺术等多种风格。
 
@@ -509,7 +509,9 @@ soft studio lighting, white background, commercial quality
 
 **局限**：免费层生成的所有图片公开可见，无法设为私密；不同模型消耗 tokens 数量不同，高质量模型消耗更快。
 
-### Microsoft Designer (Bing Image Creator)
+:::
+
+:::fold[Microsoft Designer (Bing Image Creator)]
 
 [Microsoft Designer](https://designer.microsoft.com/) 是访问 DALL-E 模型最便捷的免费途径。拥有微软账号即可使用（Outlook、Xbox、Windows 账号通用），每天约 15 个加速额度用完后仍可无限慢速生成。
 
@@ -517,7 +519,9 @@ soft studio lighting, white background, commercial quality
 
 **局限**：免费层仅限个人使用；加速额度用完后速度明显变慢；部分输出带水印。
 
-### Krea.ai
+:::
+
+:::fold[Krea.ai]
 
 [Krea.ai](https://www.krea.ai/) 在免费工具中占据一个独特位置：无需注册、无使用限制、无水印，且使用 FLUX.1 模型——出图质量远超多数免费方案。打开网页即可直接生成，是所有工具中"摩擦最小"的选择。
 
@@ -525,7 +529,9 @@ soft studio lighting, white background, commercial quality
 
 **局限**：高峰期可能排队等待；商用条款需自行确认；功能相对单一，无编辑工具链。
 
-### Ideogram 3.0
+:::
+
+:::fold[Ideogram 3.0]
 
 [Ideogram](https://ideogram.ai/) 的杀手锏是**文字渲染**——在生成图片中嵌入可读文字的能力远超所有竞争对手。免费层提供每周 10 个慢速积分（约 40 张图），无水印。
 
@@ -533,7 +539,9 @@ soft studio lighting, white background, commercial quality
 
 **局限**：免费额度按周计算，相对较少；所有免费层图片公开可见；免费层不可用于商业用途。
 
-### Adobe Firefly
+:::
+
+:::fold[Adobe Firefly]
 
 [Adobe Firefly](https://firefly.adobe.com/) 是唯一一款训练数据完全来自合法授权内容的 AI 生图工具，版权方面最为安全。免费层每月 25 个积分，无水印。
 
@@ -541,7 +549,9 @@ soft studio lighting, white background, commercial quality
 
 **局限**：每月仅 25 积分，不足以支撑持续创作。
 
-### Google ImageFX
+:::
+
+:::fold[Google ImageFX]
 
 [Google ImageFX](https://imagefx.google/) 背后是 Google 的 Imagen 3 模型，在照片级写实风格上表现出色。免费额度较为慷慨（约 100 张/天），仅需 Google 账号。
 
@@ -549,7 +559,9 @@ soft studio lighting, white background, commercial quality
 
 **局限**：所有输出带有 SynthID 不可见水印；商用条款需仔细阅读。
 
-### ChatGPT (DALL-E 3)
+:::
+
+:::fold[ChatGPT (DALL-E 3)]
 
 通过 [ChatGPT](https://chat.openai.com/) 免费版可直接使用 DALL-E 3 生图。最大优势是对话式交互——你可以用自然语言反复描述和调整需求。
 
@@ -557,7 +569,9 @@ soft studio lighting, white background, commercial quality
 
 **局限**：免费层有未公开的日额度限制（约 2 次/天）；仅限 DALL-E 3，不如 GPT Image 模型。
 
-### Raphael AI
+:::
+
+:::fold[Raphael AI]
 
 [Raphael AI](https://raphael.app/) 运行 FLUX.1-Dev 模型，无需注册即可无限生成。自动化友好，无 Cloudflare 防护。
 
@@ -565,7 +579,9 @@ soft studio lighting, white background, commercial quality
 
 **局限**：输出带可见水印；商用条款不明确。
 
-### Stable Diffusion（本地部署）
+:::
+
+:::fold[Stable Diffusion（本地部署）]
 
 [Stable Diffusion](https://github.com/Automatic1111/stable-diffusion-webui) 是唯一完全免费、无限量、无水印、可商用的方案——前提是愿意在本地部署。
 
@@ -573,7 +589,9 @@ soft studio lighting, white background, commercial quality
 
 **局限**：需要 NVIDIA GPU（最低 8GB 显存）；安装配置有技术门槛；出图写实度不如 FLUX 系列。
 
-### Pollinations.ai
+:::
+
+:::fold[Pollinations.ai]
 
 [Pollinations.ai](https://pollinations.ai/) 是一个开源 AI 生成平台，提供**极其简洁的免费 API**——无需注册、无需 API Key，直接通过 URL 即可生成图片。支持 Flux、GPT Image（1 Mini 免费，2 付费）、Seedream 等多种模型，还同时支持文本、音频和视频生成。
 
@@ -581,7 +599,9 @@ soft studio lighting, white background, commercial quality
 
 **局限**：免费层图片带水印；匿名用户限速严格（15 秒/次）；偶尔超时（~5-10%）。
 
-### Perchance AI（浏览器端运行，最隐私）
+:::
+
+:::fold[Perchance AI（浏览器端运行，最隐私）]
 
 [Perchance AI](https://perchance.org/ai-image-generator) 所有计算完全在浏览器端完成，提示词和图片不会发送到任何服务器。无需注册、无水印、无限制，支持 60+ 艺术风格。用户拥有所有输出图像的完整权利，可自由商用。
 
@@ -589,7 +609,9 @@ soft studio lighting, white background, commercial quality
 
 **局限**：基于 Stable Diffusion，质量不如 FLUX；分辨率上限 512×512；首次需下载浏览器端模型。
 
-### AIFreeForever（720 张/天）
+:::
+
+:::fold[AIFreeForever（720 张/天）]
 
 [AIFreeForever](https://www.aifreeforever.com/) 提供每天 720 张免费图片，支持 Imagen 4、FLUX、Qwen 等顶级模型。无需注册，1024×1024 分辨率。
 
@@ -597,7 +619,9 @@ soft studio lighting, white background, commercial quality
 
 **局限**：高峰期可能排队；商用条款需自行确认。
 
-### 通义万相 2.1（阿里）
+:::
+
+:::fold[通义万相 2.1（阿里）]
 
 [通义万相](https://tongyi.aliyun.com) 是国内综合最强的 AI 生图工具。中文提示词理解能力远超海外工具，完全无需翻墙，延迟低。API 新用户 1000 次免费调用，百炼平台新用户 90 天免费体验额度。
 
@@ -605,7 +629,9 @@ soft studio lighting, white background, commercial quality
 
 **局限**：最高分辨率 1024×1024（基础版）；创意风格多样性不如海外顶级工具。
 
-### 豆包（字节跳动）
+:::
+
+:::fold[豆包（字节跳动）]
 
 [豆包](https://doubao.com) 网页版不限量使用，速度快基本无排队。APP 版和 Windows 客户端互通，用户交互细节和易用性做得好，支持多模态。
 
@@ -613,7 +639,9 @@ soft studio lighting, white background, commercial quality
 
 **局限**：画质上限不如 Midjourney/Flux；风格控制选项较少。
 
-### 文心一格（百度）
+:::
+
+:::fold[文心一格（百度）]
 
 [文心一格](https://yige.baidu.com) 是百度出品的 AI 生图工具，中国风和文创设计优势明显，国内直接访问。
 
@@ -621,7 +649,9 @@ soft studio lighting, white background, commercial quality
 
 **局限**：仅 APP 版不限量、网页版有限制；整体画质中上。
 
-### 海艺 AI (SeaArt)
+:::
+
+:::fold[海艺 AI (SeaArt)]
 
 [海艺 AI](https://seaart.ai) 拥有 80 万 + 模型资源，生图功能限时免费不限量，无水印导出，国内直连访问。支持 Stable Diffusion 生态模型。
 
@@ -629,7 +659,9 @@ soft studio lighting, white background, commercial quality
 
 **局限**：免费政策可能调整；社区规模不如国际平台。
 
-### Kolors/可图（快手）
+:::
+
+:::fold[Kolors/可图（快手）]
 
 Kolors 是快手开源的 AI 图像生成模型，中文表现优秀，色彩表现力强。可在本地部署运行，完全免费无限。
 
@@ -637,13 +669,17 @@ Kolors 是快手开源的 AI 图像生成模型，中文表现优秀，色彩表
 
 **局限**：需要 GPU 资源；部署有一定技术门槛。
 
-### FLUX Schnell（第三方平台）
+:::
+
+:::fold[FLUX Schnell（第三方平台）]
 
 FLUX.1 Schnell 是 Black Forest Labs 推出的开源快速模型，通过 [FluxAI.pro](https://fluxai.pro/fast-flux)、[FreeImgEn.com](https://freeimgen.com/flux-ai-image-generator/) 等多个第三方平台可免费使用，多数无需注册。
 
 **优势**：开源免费，多平台可用。
 
 **局限**：不同平台政策差异大；Schnell 版本质量略低于 FLUX.1-Dev。
+
+:::
 
 ## 参考
 

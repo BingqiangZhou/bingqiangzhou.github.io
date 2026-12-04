@@ -1302,7 +1302,7 @@ color = "white"
 
 ## 10. 附录：快速对比表
 
-### 10.1 一分钟选型表
+:::fold[10.1 一分钟选型表]
 
 | 你的需求 | 推荐工具 | 备选 |
 |---------|---------|------|
@@ -1314,7 +1314,9 @@ color = "white"
 | Markdown 技术演示 | Slidev MCP | - |
 | Windows Office 集成 | pptx-mcp-win32 | - |
 
-### 10.2 Star 数排名
+:::
+
+:::fold[10.2 Star 数排名]
 
 | 排名 | 工具 | Stars | 状态 |
 |-----|------|-------|------|
@@ -1328,6 +1330,8 @@ color = "white"
 | 8 | **Presenton** | 7,300+ | Docker部署 |
 | 9 | **guizang-ppt-skill** | 11,600+ | 设计经验 |
 | 10 | **frontend-slides** | 16,000+ | HTML动画 |
+
+:::
 
 ---
 

@@ -896,7 +896,7 @@ OpenCode 支持通过 MCP（Model Context Protocol）服务扩展功能，可以
 
 ## 第十章 常见问题排查
 
-### 10.1 Windows 下 `opencode` 命令未找到
+:::fold[10.1 Windows 下 opencode 命令未找到]
 
 **错误信息**：
 
@@ -964,6 +964,8 @@ npx opencode-ai
 | 想避免 PATH 问题 | 改用 `choco install opencode` 或 `scoop install opencode`，这些包管理器会自动配好 PATH |
 
 > 💡 官方推荐 Windows 用户使用 **WSL**（Windows Subsystem for Linux）以获得最佳体验。
+
+:::
 
 ---
 

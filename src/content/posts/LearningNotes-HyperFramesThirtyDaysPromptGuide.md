@@ -100,7 +100,7 @@ abbrlink: hyperframes-thirty-days-prompt-guide
 
 官方定位：**调试渲染或手编组合时的查表页**——几乎每条规则都在前文语境教过，几条更窄的 lint 规则只在这里出现（它们先以报错现身、后于提示词起作用）。
 
-### 6.1 七条必知规则
+:::fold[6.1 七条必知规则]
 
 1. **所有时间线注册在 `window.__timelines`**——渲染器无法 seek 它不知道的动画；
 2. **视频元素必须 `muted`**——声音放独立 `<audio>`，渲染器才能混音；
@@ -112,7 +112,9 @@ abbrlink: hyperframes-thirty-days-prompt-guide
 
 前五条是技术要求（违反即错误渲染），后两条是技能默认应用的最佳实践。
 
-### 6.2 冷 seek 可见性（live 预览对、冷渲染错的一类）
+:::
+
+:::fold[6.2 冷 seek 可见性（live 预览对、冷渲染错的一类）]
 
 冷渲染 worker **非线性地直接 seek 到目标帧**，所以一切依赖「何时/按什么顺序运行」的值都可能和预览不同：
 
@@ -122,18 +124,24 @@ abbrlink: hyperframes-thirty-days-prompt-guide
 
 **位级确定性的一个但书**：并行 worker 之间**不保证比特级一致**——同一冻结帧在默认多 worker 渲染下可能出现 ±1 级像素的栅格化方差（每个 Chrome 进程不同）。有意义的确定性完好：同一 worker seek 同一时间渲染同一帧。**要位级精确（哈希帧、证明保持、diff 两次渲染）就传 `--workers 1`**，且比对无损帧而非编码后的 MP4（编码有自己的噪声）。
 
-### 6.3 seek 顺序安全（四条同根：冷 worker 非线性 seek）
+:::
+
+:::fold[6.3 seek 顺序安全（四条同根：冷 worker 非线性 seek）]
 
 1. **别把相对 tween 叠在另一写者还在动的属性上**——`"+=50"` 在 tween 初始化时锁定基数：顺序播放时在另一写者中途初始化，冷 worker 落点靠后从其终态初始化，同一帧两个位置。**写绝对终值，或不重叠**；
 2. **别把 `repeatRefresh: true` 与相对值组合**——相对偏移按迭代累积，直 seek 到第 N 轮的 worker 没做过前面的累积就落错地方；要任意 seek 正确就用 `fromTo()` 绝对端点；
 3. **函数值 tween vars 收到的是 `(index, target, targets)`**——第一个参数是数字不是元素；别让函数对第一参数调元素方法、或读对变换敏感的布局（结果会依赖 worker 自己的 seek 顺序）；用第二参数拿元素、用 `(i) => i * 20` 这类索引算术、或构建期一次算好；
 4. **别在时间线回调里量 DOM 几何**——`getBoundingClientRect()` / `getTotalLength()` / `getComputedStyle()` 依赖回调触发那一刻的 DOM 状态，且回调每次 seek 都重新触发；几何在构建期一次算好。
 
-### 6.4 SVG draw-on 三条
+:::
+
+:::fold[6.4 SVG draw-on 三条]
 
 「线自己画出来」（strokeDasharray / strokeDashoffset 动画）另有三种渲染成静态未画线的途径：① **别在 GSAP 动画的同一元素上声明多值 CSS `stroke-dasharray`**——GSAP 逐分量合并 dash 列表，CSS 里的 gap 活过动画，draw-on 的隐藏只覆盖一个 gap 的量，整场线都可见；要装饰性虚线就放到独立元素上（`svg_drawon_css_dasharray_conflict`）；② **`stroke-linecap: round` 在零 dash 长度时画出一个点**——未画的描边不是「无」，圆头从第 0 帧起在路径起点渲染一个可见杂点；要么等 draw 开始再放开组透明度，要么用 butt 端帽；③ **量它之前先给路径静态 `d` 属性**——`d` 只在还没跑的函数里赋值或根本没作为静态属性赋上时，Chrome 的 `getTotalLength()` 返回 0，建在 0 长路径上的 dash 动画静默死掉（`svg_measure_before_path_d`）。
 
-### 6.5 布局豁免，与咬人的那一条
+:::
+
+:::fold[6.5 布局豁免，与咬人的那一条]
 
 `hyperframes check` 把「文字块被别的元素盖住」标记为 `text_occluded`，两个属性可豁免：`data-layout-allow-overlap`（有意的层叠）与 `data-layout-allow-occlusion`（刻意把东西画在文字上）——设计成坐在抠像主体身后的字幕就需要其一。用前须知三条：
 
@@ -143,7 +151,9 @@ abbrlink: hyperframes-thirty-days-prompt-guide
 
 **更便宜的修法通常是构图**：把粒子爆发放到文字**后面**而不是前面——字的墨切过去、阅读保持干净、不需要任何豁免。
 
-### 6.6 提示词层反例（官方七条，各附引擎原因）
+:::
+
+:::fold[6.6 提示词层反例（官方七条，各附引擎原因）]
 
 1. **别要 React / Vue 组件**——组合是带 `data-*` 属性与 GSAP 时间线的普通 HTML，框架组件强制引入翻译步骤。❌ `build a React component for the intro` ✅ `build the intro scene`；
 2. **别过度指定分辨率与帧率**——默认 1920x1080、30fps 渲染快且好看，更高规格显著拖慢渲染。❌ 社交短片要 `render in 4K 60fps` ✅ 不说，或只在交付目标真需要时提 4K；
@@ -152,6 +162,8 @@ abbrlink: hyperframes-thirty-days-prompt-guide
 5. **别假设代理认识你的资产**——它会去找，但路径直接跳过搜索。❌ `use my logo` ✅ `use assets/logo.svg`；
 6. **别对抗工作流的设计风格**——每个工作流技能自带艺术指导预设，对抗它得到的是折衷不是你的主题。❌ `/pr-to-video ... dark theme` ✅ 让预设带观感，或要完全风格控制时走自由构建；
 7. **别给逐字脚本硬定时长**——给了旁白文本，时长跟随口播。❌ `a 60-second explainer from this script: ...` ✅ `a ~60-second explainer from this script: ...`。
+
+:::
 
 ## 七、Level 4 / 5 / 7 的位置
 

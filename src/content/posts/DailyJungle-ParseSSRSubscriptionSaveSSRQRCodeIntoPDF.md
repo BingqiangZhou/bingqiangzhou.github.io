@@ -74,6 +74,8 @@ pip install git+git://github.com/yourname/projectname.git
 
 最简单的方式是解析好，放在腾讯服务器上。
 
+:::fold[展开完整代码（49 行）]
+
 ```python
 import base64
 import requests
@@ -125,3 +127,5 @@ if response.status_code == 200:
     df = pd.DataFrame.from_dict(ssrs_dict)
     df.to_csv('ssr_links.txt', sep='\n', header=False, index=False)
 ```
+
+:::

@@ -110,6 +110,8 @@ POST https://api.weixin.qq.com/cgi-bin/freepublish/get?access_token={TOKEN}
 
 ## 三、完整 Python 代码实现
 
+:::fold[展开完整 Python 代码（224 行）]
+
 ```python
 import requests
 import json
@@ -336,6 +338,8 @@ if __name__ == "__main__":
 
     print(f"🎉 发布完成！publish_id: {publish_id}")
 ```
+
+:::
 
 ## 四、重要注意事项
 

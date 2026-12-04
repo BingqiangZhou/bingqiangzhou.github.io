@@ -325,7 +325,7 @@ ollama run tinyllama             # 超小体积
 
 ## 常见问题
 
-### Q: 如何查看所有可用模型？
+:::fold[Q: 如何查看所有可用模型？]
 
 ```bash
 # 访问官方模型库
@@ -335,7 +335,9 @@ open https://ollama.com/library
 ollama search llama
 ```
 
-### Q: 模型下载太慢？
+:::
+
+:::fold[Q: 模型下载太慢？]
 
 ```bash
 # 设置镜像源（国内）
@@ -345,14 +347,18 @@ export OLLAMA_HOST=https://region.ollama.ai
 export HTTP_PROXY=http://127.0.0.1:7890
 ```
 
-### Q: 如何同时运行多个模型？
+:::
+
+:::fold[Q: 如何同时运行多个模型？]
 
 ```bash
 # 在不同端口启动多个实例
 OLLAMA_HOST=127.0.0.1:11435 ollama serve
 ```
 
-### Q: 如何自定义模型参数？
+:::
+
+:::fold[Q: 如何自定义模型参数？]
 
 创建 `Modelfile`：
 
@@ -372,6 +378,8 @@ SYSTEM "你是一个有用的助手"
 ollama create my-model -f Modelfile
 ollama run my-model
 ```
+
+:::
 
 ---
 

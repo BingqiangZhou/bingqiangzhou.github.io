@@ -97,7 +97,7 @@ abbrlink: world-book-day-booklist-roundup
 
 以下按年份整理三期节目的全部推荐（播客名以 shownotes 首字母排序为准），时间戳点击可直接跳转小宇宙对应位置收听。书名与主播名以节目 shownotes 为准，个别 ASR 转写可能存在误差。
 
-### 2021 · Vol.70（72 段 · 76 位主播）
+:::fold[2021 · Vol.70（72 段 · 76 位主播）]
 
 | 时间 | 播客 | 主播 | 推荐 |
 | --- | --- | --- | --- |
@@ -174,7 +174,9 @@ abbrlink: world-book-day-booklist-roundup
 | [`4:08:58`](https://www.xiaoyuzhoufm.com/episode/607e11dfcd1b5613786a2bf5?t=14938) | 文化有限 FM | 星光 | 《里程碑文库》 |
 | [`4:11:27`](https://www.xiaoyuzhoufm.com/episode/607e11dfcd1b5613786a2bf5?t=15087) | 文化有限 FM | 超哥 | 《9999 滴眼泪》 |
 
-### 2022 · Vol.122（83 段 · 102 位主播）
+:::
+
+:::fold[2022 · Vol.122（83 段 · 102 位主播）]
 
 | 时间 | 播客 | 主播 | 推荐 |
 | --- | --- | --- | --- |
@@ -262,7 +264,9 @@ abbrlink: world-book-day-booklist-roundup
 | [`5:27:22`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=19642) | 自在电台 | 乐小姐 | 《现代艺术 150 年》 |
 | [`5:31:34`](https://www.xiaoyuzhoufm.com/episode/625dee3dba4871047a879034?t=19894) | 文化有限 | 大壹/超哥/星光 | 《边境》/《以书为友》/《契诃夫戏剧全集》 |
 
-### 2024 · Vol.227（139 段 · 143 位主播）
+:::
+
+:::fold[2024 · Vol.227（139 段 · 143 位主播）]
 
 | 时间 | 播客 | 主播 | 推荐 |
 | --- | --- | --- | --- |
@@ -406,3 +410,5 @@ abbrlink: world-book-day-booklist-roundup
 | [`9:05:09`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=32709) | 文化有限 | 星光 | 《批评官员的尺度》 |
 | [`9:07:53`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=32873) | 文化有限 | 超哥 | 《受戒》 |
 | [`9:11:11`](https://www.xiaoyuzhoufm.com/episode/6626ece8db5f58a80d0d31db?t=33071) | 文化有限 | 大壹 | 《如何抵达人心，如何为爱画刻度：骆以军的文学启蒙小说 26 讲》 |
+
+:::

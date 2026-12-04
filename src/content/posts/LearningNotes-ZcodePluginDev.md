@@ -213,6 +213,8 @@ rollout 记录长这样（节选，去掉了响应正文和 headers）：
 
 原理很简单：watch rollout 目录，只读新增行，算一个打一个。完整脚本：
 
+:::fold[展开速度计完整脚本（约 70 行）]
+
 ```python
 #!/usr/bin/env python3
 """zcode_tps.py — ZCode 实时 token 速度计（旁路读取 rollout 落盘记录，不侵入 ZCode）
@@ -286,6 +288,8 @@ if __name__ == "__main__":
     main()
 ```
 
+:::
+
 **安装**：把脚本存到任意目录（本文统一用 `~/zcode-tps/` 指代这个目录），终端里 `python zcode_tps.py` 常驻即可。想开机自启就丢进计划任务或用 Windows Terminal 固定一个标签页。
 
 **实测输出**（挂上之后我继续跟 ZCode 对话，下面这行就是当时那一轮的真实数据）：
@@ -335,6 +339,8 @@ watching ~/.zcode/cli/rollout  (Ctrl+C 退出，只显示启动之后的新请�
 结论：**协议收下了 `systemMessage` 字段、hook 的执行在 UI 上可见，但当前版本桌面端不把消息文本渲染出来**。速度数字的实际出口是脚本自写的 `hook-fired.log`（或方案 A 的终端）。另一个顺手的观察：连「一问一答」这种最小轮次在 rollout 里也是 2 次模型请求（26~39 tok），数据粒度比 UI 呈现的细得多。
 
 **hook 脚本**（与方案 A 读同一数据源，按 `turnId` 聚合本轮全部请求）：
+
+:::fold[展开 hook 完整脚本（约 100 行）]
 
 ```python
 #!/usr/bin/env python3
@@ -441,6 +447,8 @@ def main():
 if __name__ == "__main__":
     main()
 ```
+
+:::
 
 **安装**（ZCode 的 hooks 配置在 session 启动时形成快照，改完必须**新开会话**才生效）：
 

@@ -218,6 +218,8 @@ GET https://integrate.api.nvidia.com/v1/models
 
 通过 `GET https://integrate.api.nvidia.com/v1/models` 获取到的所有模型 ID（共 130+ 个）：
 
+:::fold[展开完整模型列表（130 行）]
+
 ```
 01-ai/yi-large
 abacusai/dracarys-llama-3.1-70b-instruct
@@ -350,6 +352,8 @@ writer/palmyra-med-70b-32k
 yentinglin/llama-3-taiwan-70b-instruct
 zyphra/zamba2-7b-instruct
 ```
+
+:::
 
 > **注意**：API 端点返回的模型列表与 build.nvidia.com 网页上的模型列表可能不完全一致。网页端有更多新模型（如 `deepseek-v4-flash`、`minimax-m2.7`、`glm-4.7` 等），建议以网页端为准。
 

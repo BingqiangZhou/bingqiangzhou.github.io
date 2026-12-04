@@ -257,7 +257,7 @@ ollama run qwen3-tts:12hz-0.6b-voicedesign
 
 ## 常见问题
 
-### Q: RTX 4050 提示 OOM？
+:::fold[Q: RTX 4050 提示 OOM？]
 
 ```powershell
 # 使用 0.6B 模型
@@ -267,7 +267,9 @@ ollama run qwen3-tts:12hz-0.6b-voicedesign
 ollama run qwen3-tts:12hz-1.7b-voicedesign --streaming
 ```
 
-### Q: Mac 提示内存不足？
+:::
+
+:::fold[Q: Mac 提示内存不足？]
 
 ```bash
 # 使用 0.6B 模型
@@ -276,9 +278,13 @@ ollama run qwen3-tts:12hz-0.6b-voicedesign
 # 关闭其他应用释放内存
 ```
 
-### Q: 为什么 Mac 比 NVIDIA 慢？
+:::
+
+:::fold[Q: 为什么 Mac 比 NVIDIA 慢？]
 
 TTS 模型在 NVIDIA 上有 CUDA + TensorRT 深度优化。Mac 使用 Metal 后端，优化程度不如 CUDA。但 Mac 的统一内存架构可以加载更大模型，且能效比更高。
+
+:::
 
 ---
 
