@@ -26,7 +26,7 @@ export async function generateFeed() {
     language: 'zh',
     copyright: `Copyright © ${new Date().getFullYear()} ${author}`,
     updated: new Date(),
-    generator: 'Astro-Theme-Retypeset with Feed for Node.js',
+    generator: `${title} (Astro)`,
 
     feedLinks: {
       rss: new URL(`${base}/rss.xml`, url).toString(),

@@ -58,7 +58,7 @@ Sitemap.
 
 ### Markdown pipeline
 
-- **remark**: math (`remark-math`), custom container (`:::note/tip/important/warning/caution/fold/gallery`) and text-directive escape (`remark-text-directives`), reading time.
+- **remark**: math (`remark-math`), custom container (`:::note/tip/important/warning/caution`) and text-directive escape (`remark-text-directives`), reading time.
 - **rehype**: KaTeX, Mermaid, slug, heading anchors, image processing, external links, code-copy.
 - Syntax highlighting via Shiki (github-light/github-dark).
 
