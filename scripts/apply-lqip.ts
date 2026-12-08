@@ -131,6 +131,14 @@ async function scanAndAnalyzeImages(): Promise<{ fileMappings: FileMapping[], im
   }
 }
 
+function sortLqipMap(map: LqipMap): LqipMap {
+  return Object.fromEntries(
+    Object.keys(map)
+      .sort()
+      .map(key => [key, map[key]]),
+  )
+}
+
 function cleanLqipMap(existingMap: LqipMap, fileMappings: FileMapping[]): LqipMap {
   return fileMappings.reduce((acc, { webUrl }) => {
     if (existingMap[webUrl] !== undefined) {
@@ -166,10 +174,11 @@ async function processNewImages(fileMappings: FileMapping[], stats: ImageStats, 
   console.log(`✅ Generated LQIP styles for ${stats.new} new images`)
 
   const isNewFile = Object.keys(cleanedMap).length === 0
-  await fs.writeFile(lqipMapPath, `${JSON.stringify(newMap, null, 2)}\n`)
+  const sortedMap = sortLqipMap(newMap)
+  await fs.writeFile(lqipMapPath, `${JSON.stringify(sortedMap, null, 2)}\n`)
   console.log(`📁 LQIP mapping ${isNewFile ? 'saved to' : 'updated in'} ${lqipMapPath}`)
 
-  return newMap
+  return sortedMap
 }
 
 function processImage(img: HTMLElement, lqipMap: LqipMap): boolean {
@@ -258,7 +267,7 @@ async function main() {
     lqipMap = cleanedMap
 
     if (Object.keys(existingMap).length > Object.keys(cleanedMap).length) {
-      await fs.writeFile(lqipMapPath, `${JSON.stringify(cleanedMap, null, 2)}\n`)
+      await fs.writeFile(lqipMapPath, `${JSON.stringify(sortLqipMap(cleanedMap), null, 2)}\n`)
     }
   }
 
