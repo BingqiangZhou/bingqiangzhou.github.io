@@ -16,66 +16,9 @@ toc: true
 
 ---
 
-> **本系列**
+> **本系列**：《CMU 11-768 AI Agents（2026 秋）》14 讲课程笔记（共 15 篇）
 >
-> ：《CMU 11-768 AI Agents（2026 秋）》14 讲课程笔记（共 15 篇）
-> **（0）课程总览**
->
-> （本篇）｜
->
-> [（一）什么是 Agent](/posts/cmu-agents-2026-01/)
->
-> ｜
->
-> [（二）工具调用](/posts/cmu-agents-2026-02/)
->
-> ｜
->
-> [（三）长上下文](/posts/cmu-agents-2026-03/)
->
-> ｜
->
-> [（四）记忆与技能](/posts/cmu-agents-2026-04/)
->
-> ｜
->
-> [（五）规划与多智能体](/posts/cmu-agents-2026-05/)
->
-> ｜
->
-> [（六）编码 Agent](/posts/cmu-agents-2026-06/)
->
-> ｜
->
-> [（七）Computer Use](/posts/cmu-agents-2026-07/)
->
-> ｜
->
-> [（八）SFT](/posts/cmu-agents-2026-08/)
->
-> ｜
->
-> [（九）RL 基础](/posts/cmu-agents-2026-09/)
->
-> ｜
->
-> [（十）深度研究](/posts/cmu-agents-2026-10/)
->
-> ｜
->
-> [（十一）进阶 RL](/posts/cmu-agents-2026-11/)
->
-> ｜
->
-> [（十二）RL 系统](/posts/cmu-agents-2026-12/)
->
-> ｜
->
-> [（十三）Agent 安全](/posts/cmu-agents-2026-13/)
->
-> ｜
->
-> [（十四）OpenHands](/posts/cmu-agents-2026-14/)
+> **（0）课程总览**（本篇）｜[（一）什么是 Agent](/posts/cmu-agents-2026-01/)｜[（二）工具调用](/posts/cmu-agents-2026-02/)｜[（三）长上下文](/posts/cmu-agents-2026-03/)｜[（四）记忆与技能](/posts/cmu-agents-2026-04/)｜[（五）规划与多智能体](/posts/cmu-agents-2026-05/)｜[（六）编码 Agent](/posts/cmu-agents-2026-06/)｜[（七）Computer Use](/posts/cmu-agents-2026-07/)｜[（八）SFT](/posts/cmu-agents-2026-08/)｜[（九）RL 基础](/posts/cmu-agents-2026-09/)｜[（十）深度研究](/posts/cmu-agents-2026-10/)｜[（十一）进阶 RL](/posts/cmu-agents-2026-11/)｜[（十二）RL 系统](/posts/cmu-agents-2026-12/)｜[（十三）Agent 安全](/posts/cmu-agents-2026-13/)｜[（十四）OpenHands](/posts/cmu-agents-2026-14/)
 
 这是一门我很想早点看到的课。
 
