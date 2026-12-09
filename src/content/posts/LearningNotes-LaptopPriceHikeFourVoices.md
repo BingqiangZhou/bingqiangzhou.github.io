@@ -5,6 +5,7 @@ description: '笔吧评测室 2026 年 12 月上线的《笔吧采访5》全长 
 tags: [学习笔记]
 toc: true
 abbrlink: laptop-price-hike-four-voices
+column: video-notes
 ---
 
 2026 年 12 月 6 日，笔吧评测室上线了《[笔记本电脑为何涨价？我找了四位不同身份的人聊了聊，看看他们怎么说【笔吧采访 5】](https://www.bilibili.com/video/BV1cgCMzDEoL)》，全长 90 分钟。片子的问题意识很直接：2026 年下半年，5060 笔记本涨到万元以上，创下历史新高——这波涨价到底是谁造成的？对不同身份的人意味着什么？什么时候才会降？

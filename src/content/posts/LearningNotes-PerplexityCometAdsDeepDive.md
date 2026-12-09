@@ -4,6 +4,7 @@ published: 2026-10-25
 description: '深读 Silicon Valley Girl 播客对 Perplexity 创始人 Aravind Srinivas 的访谈：先速览全场（增长、Comet、职业与创业），再深读其广告商业模式论述：过去十年最强的 AI 一直握在广告巨头手里，用户侧 agent 第一次抹平这种不对称，广告将从对人投放降格为向助手竞价并分成，未来广告利润率必然下降；最后对照其后一年多的行业现实做检验与追问。'
 tags: [学习笔记, AI前沿]
 abbrlink: perplexity-comet-ads-deepdive
+column: podcast-notes
 ---
 
 > 「无论如何，未来广告利润率都会下降，这是毫无疑问的。因为这是第一次，AI 真正掌握在用户手中。」

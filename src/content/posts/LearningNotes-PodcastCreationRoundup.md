@@ -4,8 +4,7 @@ published: 2026-11-03
 description: '整理四期播客创作主题播客的核心观点：刘飞在三小时单口里给出从动机、定位、设备到商业化的完整创作手册，核心是「草率的开始胜过深谋远虑的蛰伏」与「播客是睡后的 BD」；小宇宙 CEO Kyth 讲平台如何在饱和时代靠编辑推荐与评论区提供稀缺价值；《贝望录》以章泽天首播为切片拆解名人做播客的期待错位；律师专场覆盖合伙、权属与危机公关。四期视角互相咬合，末尾附合并行动清单。'
 tags: [学习笔记]
 abbrlink: podcast-creation-roundup
-column: podcast-roundup
-columnOrder: 7
+column: podcast-notes
 ---
 
 这篇笔记整理自四期播客创作主题的播客，素材是四份节目纪要与全文转录：

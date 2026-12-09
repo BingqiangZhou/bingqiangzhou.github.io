@@ -5,6 +5,7 @@ description: 邵艾伦（Alan Shao）的《如何练出薄肌？训练、饮食�
 tags: [学习笔记]
 toc: true
 abbrlink: lean-muscle-bible-notes
+column: video-notes
 ---
 
 上一篇[《对话孙宇晨：年轻人如何抓住 AI 时代的机会？》全总结](/posts/justin-sun-ai-era-interview/)里反复出现一个词：**薄肌圣经**。孙宇晨说自己看了之后「两周张罗起一整套系统，未来 44 年就靠它了」，还把视频下载下来「逐帧逐句喂给 AI」。这篇就把它讲清楚——邵艾伦（Alan Shao）的[《如何练出薄肌？训练、饮食、减脂一次讲透》](https://www.bilibili.com/video/BV1httT6LEfy)，2026 年 9 月 1 日上线，B 站播放 **87 万**、收藏 4.4 万，全片 **18 分 22 秒**（YouTube 有[同款镜像](https://www.youtube.com/watch?v=vQp8G-BHnI8)）。

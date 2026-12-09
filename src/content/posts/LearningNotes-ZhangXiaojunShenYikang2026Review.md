@@ -5,6 +5,7 @@ description: '前 xAI 预训练团队成员沈驿康的 2026 年度复盘：黄�
 tags: [学习笔记, AI前沿, Agent]
 toc: true
 abbrlink: zhangxiaojun-shen-yikang-2026-review
+column: podcast-notes
 ---
 
 > 「所有这些东西都是后面的零。如果最前面的方向不对，前面那个 1 不存在，很多东西都没有用。」
