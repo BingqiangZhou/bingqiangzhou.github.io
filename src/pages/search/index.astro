@@ -101,7 +101,7 @@ let activeObserver: IntersectionObserver | undefined
 
 function loadPagefind() {
   if (!pagefindPromise) {
-    pagefindPromise = import(pagefindUrl)
+    pagefindPromise = import(/* @vite-ignore */ pagefindUrl)
       .then(async (pagefind: PagefindModule) => {
         try {
           await pagefind.options?.({ excerptLength: 24 })
