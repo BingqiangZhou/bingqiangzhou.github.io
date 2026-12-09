@@ -1,11 +1,22 @@
 ---
 title: 【工具分享】Proxifier 的作用、底层原理与开源替代方案
 published: 2026-12-09
-description: Proxifier 本身不提供代理节点，而是通过系统级流量拦截把不支持代理的软件送进本地 SOCKS/HTTP 代理。本文梳理它的核心作用、Windows（LSP/WFP）与 macOS（Network Extension）底层原理，并按平台和使用场景整理了 ProxyBridge、sing-box/Clash TUN、proxychains-ng 等开源替代方案。
+updated: 2026-12-09
+description: Proxifier 不提供代理节点，而是把不支持代理的软件强制送进本地 SOCKS/HTTP 代理。本文梳理它的作用、Windows（LSP/WFP）与 macOS（Network Extension）底层原理，并整理 ProxyBridge、sing-box/Clash TUN、proxychains-ng 等开源替代。注：Antigravity 2.39.0 起已原生遵循系统代理，文中相应场景不再需要 Proxifier。
 tags: [工具分享, 学习笔记]
 abbrlink: proxifier-principles-and-alternatives
 toc: true
 ---
+
+:::warning[2026-12-08 更新：Antigravity 已不需要 Proxifier，也不再需要 TUN]
+Antigravity 2.39.0（2026-12-08 发布）修复了「Windows 与 macOS 上的登录和后台请求忽略操作系统代理设置、只有设置代理环境变量才不会超时」的问题，官方更新日志原文：
+
+> Fixed an issue where sign-in and backend requests on Windows and macOS ignored OS system proxy settings and timed out unless proxy environment variables were set.
+
+修复之后，代理客户端只要打开**系统代理（System Proxy）**就够了：Antigravity 会直接读系统代理设置来完成登录和模型请求，TUN 虚拟网卡和 Proxifier 按进程分流**都不再必要**。
+
+本文的通用部分（Proxifier 的作用、底层原理、开源替代方案与选型表）依然成立，只有「专门给 Antigravity 配 Proxifier」这一个具体用例已经过时，相关段落可以当作历史背景看。
+:::
 
 之前写过一篇实战记录，介绍如何[在 Proxifier 中为 Antigravity 配置按进程分流](/posts/proxifier-antigravity-setup/)。这篇把视角拉远一点，系统梳理一下 Proxifier 到底解决什么问题、在操作系统底层是如何工作的，以及如果你不想折腾付费激活码或需要 Linux / UDP 支持，有哪些靠谱的开源替代方案。
 

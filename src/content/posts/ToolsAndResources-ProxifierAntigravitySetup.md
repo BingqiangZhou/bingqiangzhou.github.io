@@ -2,15 +2,25 @@
 title: 【工具分享】在 Proxifier 中配置 Antigravity（Windows / macOS）
 published: 2026-11-25
 updated: 2026-12-09
-description: Antigravity 用 TUN 模式副作用太大，改用 Proxifier 按进程分流，只给它自己和语言服务等进程单独挂 Socks5 代理；本文整理了 Windows 与 macOS 的配置步骤、进程清单和排查方法。
+description: Antigravity 用 TUN 模式副作用太大，改用 Proxifier 按进程分流，只给它自己和语言服务等进程单独挂 Socks5 代理；本文整理了 Windows 与 macOS 的配置步骤、进程清单和排查方法。注意：Antigravity 2.39.0 起已原生遵循系统代理，TUN 与 Proxifier 都不再需要，本文仅对旧版本有效。
 tags: [工具分享]
 abbrlink: proxifier-antigravity-setup
 toc: true
 ---
 
+:::warning[2026-12-08 更新：Antigravity 2.39.0 起本文方案已不再需要]
+Antigravity 2.39.0（2026-12-08 发布）修复了「Windows 与 macOS 上的登录和后台请求忽略操作系统代理设置、只有设置代理环境变量才不会超时」的问题，官方更新日志原文：
+
+> Fixed an issue where sign-in and backend requests on Windows and macOS ignored OS system proxy settings and timed out unless proxy environment variables were set.
+
+也就是说，只要代理客户端打开**系统代理（System Proxy）**，Antigravity 自己就能正常登录、正常调用模型，既不需要 TUN 模式，也不需要 Proxifier 按进程分流。
+
+本文的配置步骤仅对 **Antigravity ≤ 2.38.0** 成立，2.39.0 及以上版本请直接升级并改用系统代理，不必再安装 Proxifier。
+:::
+
 ## 背景
 
-Antigravity 刚上线时，通过 TUN 模式（虚拟网卡全局接管）也能正常登录，但 TUN 的副作用太大——全机流量都被绕进代理，会干扰其他网络需求。更精细的做法是用 Proxifier 按进程分流：只把 Antigravity 相关的几个进程送进本地 Socks5，其余流量保持直连。
+Antigravity 刚上线时并不读取系统代理设置，只能靠 TUN 模式（虚拟网卡全局接管）才登录得上，但 TUN 的副作用太大——全机流量都被绕进代理，会干扰其他网络需求。更精细的做法是用 Proxifier 按进程分流：只把 Antigravity 相关的几个进程送进本地 Socks5，其余流量保持直连。
 
 Proxifier 支持 **Windows 和 macOS**（官方没有 Linux 版），它能把指定进程 / 主机 / 端口的流量转发到代理。下面把两个平台的步骤合在一起写，差异标在对应位置。
 
