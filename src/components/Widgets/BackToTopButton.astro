@@ -1,0 +1,22 @@
+---
+import GoBackIcon from '@/assets/icons/go-back.svg'
+---
+
+<button
+  id="back-to-top-button"
+  type="button"
+  data-back-to-top
+  class="group flex items-center gap-1.5 text-3.5 c-secondary/60 transition-colors ease-out hover:c-primary active:scale-95!"
+  aria-label="返回顶部"
+>
+  {/* Same chevron as the "back home" link, rotated to point up */}
+  <GoBackIcon
+    aria-hidden="true"
+    class="aspect-square w-3.5 rotate-90 transition-transform ease-out group-hover:-translate-y-0.5"
+    fill="currentColor"
+  />
+  {/* Same text style as the "back home" link (heti link style: semibold + underline) */}
+  <span class="font-semibold underline underline-0.075em decoration-secondary/80 underline-offset-0.1em transition-colors ease-out lg:underline-0.1em group-hover:decoration-primary/80">返回顶部</span>
+</button>
+
+{/* Click handling lives in BackToTopFloat.astro (shared [data-back-to-top] delegation) */}

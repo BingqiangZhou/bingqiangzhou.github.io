@@ -144,10 +144,14 @@ html[data-theme-changing] [data-disable-theme-toggle-transition] {
 }
 
 @media (min-width: 1536px) {
-  #back-button {
+  #back-button,
+  #back-to-top-button {
     opacity: 0;
     animation: fadeInRight 0.5s cubic-bezier(0.165, 0.84, 0.44, 1) forwards;
     animation-delay: 0.2s;
+  }
+  #back-to-top-button {
+    animation-delay: 0.25s;
   }
 }
 
@@ -165,7 +169,8 @@ html.reduce-motion {
   #post-content > *,
   #toc-desktop-icon,
   #toc-links-list > *,
-  #back-button {
+  #back-button,
+  #back-to-top-button {
     opacity: 1;
     transform: translate(0);
     animation: none;

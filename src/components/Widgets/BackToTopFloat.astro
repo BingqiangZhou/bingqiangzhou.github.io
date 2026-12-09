@@ -1,0 +1,99 @@
+---
+import GoBackIcon from '@/assets/icons/go-back.svg'
+
+interface Props {
+  // When the desktop TOC (with its inline back-to-top link) is shown, hide the float on 2xl
+  hasToc?: boolean
+}
+
+const { hasToc = false } = Astro.props
+---
+
+<button
+  id="back-to-top-float"
+  type="button"
+  data-back-to-top
+  class:list={[
+    'fixed bottom-6 right-5 z-50 flex size-9 items-center justify-center rounded-full',
+    'bg-background/80 c-secondary/80 shadow-sm backdrop-blur transition-[opacity,color] duration-300 ease-out',
+    'hover:c-primary active:scale-90',
+    'opacity-0 pointer-events-none',
+    hasToc ? '2xl:hidden' : '',
+  ]}
+  aria-label="返回顶部"
+  tabindex="-1"
+>
+  {/* Reading progress ring */}
+  <svg
+    aria-hidden="true"
+    viewBox="0 0 36 36"
+    class="absolute inset-0 size-full -rotate-90"
+    fill="none"
+  >
+    <circle cx="18" cy="18" r="16.5" stroke-width="1.5" class="stroke-secondary/15" />
+    <circle
+      id="back-to-top-progress"
+      cx="18"
+      cy="18"
+      r="16.5"
+      stroke-width="1.5"
+      stroke-linecap="round"
+      stroke-dasharray="103.67"
+      stroke-dashoffset="103.67"
+      class="stroke-primary/80"
+    />
+  </svg>
+  <GoBackIcon
+    aria-hidden="true"
+    class="relative aspect-square w-3.5 rotate-90"
+    fill="currentColor"
+  />
+</button>
+
+<script>
+// Handlers are bound once on document / window, so they survive ClientRouter page swaps
+const SHOW_AFTER = 400
+const CIRCUMFERENCE = 2 * Math.PI * 16.5
+
+let ticking = false
+
+function update() {
+  ticking = false
+  const button = document.getElementById('back-to-top-float')
+  if (!button) {
+    return
+  }
+
+  const y = window.scrollY
+  const visible = y > SHOW_AFTER
+  button.classList.toggle('opacity-0', !visible)
+  button.classList.toggle('pointer-events-none', !visible)
+  button.tabIndex = visible ? 0 : -1
+
+  const progress = document.getElementById('back-to-top-progress')
+  if (progress) {
+    const max = document.documentElement.scrollHeight - window.innerHeight
+    const ratio = max > 0 ? Math.min(Math.max(y / max, 0), 1) : 0
+    progress.setAttribute('stroke-dashoffset', String(CIRCUMFERENCE * (1 - ratio)))
+  }
+}
+
+function requestUpdate() {
+  if (!ticking) {
+    ticking = true
+    window.requestAnimationFrame(update)
+  }
+}
+
+document.addEventListener('click', (e) => {
+  if (!(e.target instanceof Element) || !e.target.closest('[data-back-to-top]')) {
+    return
+  }
+  const reduce = document.documentElement.classList.contains('reduce-motion')
+  window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' })
+})
+
+window.addEventListener('scroll', requestUpdate, { passive: true })
+window.addEventListener('resize', requestUpdate, { passive: true })
+document.addEventListener('astro:page-load', update)
+</script>

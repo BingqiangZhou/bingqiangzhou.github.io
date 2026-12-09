@@ -2,6 +2,7 @@
 import type { MarkdownHeading } from 'astro'
 import TocIcon from '@/assets/icons/toc-icon.svg'
 import BackButton from '@/components/Widgets/BackButton.astro'
+import BackToTopButton from '@/components/Widgets/BackToTopButton.astro'
 import { ui } from '@/ui'
 
 interface Props {
@@ -93,6 +94,11 @@ const filteredHeadings = headings.filter(heading => heading.depth >= 2 && headin
           ))}
         </ul>
       </nav>
+    </div>
+
+    {/* Back to Top - desktop only, below the TOC list (mobile uses the floating button) */}
+    <div class="hidden pb-1 pt-3.5 2xl:block">
+      <BackToTopButton />
     </div>
   </div>
 )}

@@ -12,12 +12,12 @@ const { slug = '' } = Astro.props
 <a
   id="back-button"
   href={slug ? withBase(`/#post-${slug}`) : withBase('/')}
-  class="flex items-center gap-1.5 text-3.5 c-secondary/60 transition-colors ease-out hover:c-primary active:scale-95!"
+  class="group flex items-center gap-1.5 text-3.5 c-secondary/60 transition-colors ease-out hover:c-primary active:scale-95!"
   aria-label="Go back"
 >
   <GoBackIcon
     aria-hidden="true"
-    class="aspect-square w-3.5"
+    class="aspect-square w-3.5 transition-transform ease-out group-hover:-translate-x-0.5"
     fill="currentColor"
   />
   <span>返回首页</span>

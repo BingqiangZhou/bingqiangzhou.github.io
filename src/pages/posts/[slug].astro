@@ -3,6 +3,7 @@ import type { CollectionEntry } from 'astro:content'
 import { getCollection, render } from 'astro:content'
 import PostDate from '@/components/PostDate.astro'
 import TagList from '@/components/TagList.astro'
+import BackToTopFloat from '@/components/Widgets/BackToTopFloat.astro'
 import TOC from '@/components/Widgets/TOC.astro'
 import Layout from '@/layouts/Layout.astro'
 import { checkPostSlugDuplication } from '@/utils/content'
@@ -34,6 +35,7 @@ const { post } = Astro.props
 const slug = post.data.abbrlink || post.id
 const description = getPostDescription(post, 'meta')
 const { Content, headings, remarkPluginFrontmatter } = await render(post)
+const hasToc = Boolean(post.data.toc) && headings.some(h => h.depth >= 2 && h.depth <= 4)
 ---
 
 <Layout
@@ -86,4 +88,5 @@ const { Content, headings, remarkPluginFrontmatter } = await render(post)
       )}
     </div>
   </article>
+  <BackToTopFloat hasToc={hasToc} />
 </Layout>
