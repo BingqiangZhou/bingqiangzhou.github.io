@@ -4,6 +4,8 @@ published: 2026-07-01
 description: '《Agentic Design Patterns》系列第三篇，讲第 8–11 章的高级模式：Memory（短期与长期记忆二分、ADK 三概念）、Learning（PPO 与 DPO 对齐、SICA 自改代码案例）、MCP（与 function calling 的区别）、Goal Setting（Planning 的另一半）。前两篇讲编排调用，本篇讲让 Agent 持久存在、持续改进的基础设施。'
 tags: [学习笔记]
 abbrlink: agentic-advanced-patterns
+column: agentic-design-patterns
+columnOrder: 3
 ---
 
 > 整理日期：2026-07-01

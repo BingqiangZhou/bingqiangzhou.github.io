@@ -4,6 +4,8 @@ published: 2026-12-04
 description: 《十字路口》2026 年终复盘系列第四期整理：嘉宾数字生命卡兹克（设计师出身、虚实传媒创始人、AIHOT 作者）分享 10 个 Aha Moments——上线 CDN 后被荷兰 IP 爬虫半天刷掉 8000 元的惊魂三天、国庆五天自搓公司中台当自己的 FDE、Seedance 2.0 与 GPT-6 Astra 与 Opus 5.5 三个年度模型、REA 逆向现实世界硬件、巴塞罗那三公里后开始写日记、外婆家小板凳上的活人感、AI 游戏搭子与零剧透攻略、用 GPT image 2 画拔智齿冰敷图、用代码生成 60 页品牌 VI，以及 DiDi_OK《牌子》带来的短剧与时间厚度之辩。
 tags: [学习笔记, AI前沿]
 abbrlink: crossing-2026-review-4-kazike
+column: crossing-2026-review
+columnOrder: 4
 ---
 
 [上一篇](/posts/crossing-2026-review-3-zhao-chenyang/)整理了《十字路口》年终复盘第三期赵晨阳的 10 个 Aha Moments，这一篇是系列第四期——**《对话卡兹克：伟大的乐趣、惊魂的三天、特别的十个瞬间》**（全长 63 分钟，[小宇宙链接](https://www.xiaoyuzhoufm.com/episode/6b1105341cf81347ed7f857a)，[系列导读](/posts/crossing-2026-review-series/)）。素材同样是节目音频的全文机器转录，专有名词按公开信息做了校正。

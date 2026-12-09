@@ -4,6 +4,8 @@ published: 2026-08-25
 description: 'HyperFrames「30 天」系列总览篇，把官方三十天日更课程梳理成一张三阶段能力地图：Days 1-9 九种输入跑通成片、Days 10-19 用提示词结构与 Studio 预览精修、Days 20-30 组件、变量与云渲染的工程化交付，每天提炼一条可直接上手的事实并附官方文档直链。末尾总结「视频即文本资产」的产品哲学与 skills、Catalog、CLI 的生态飞轮，并附对照自己实践的动手清单；机制细节的全文收录见系列（二）至（七）篇。'
 tags: [学习笔记]
 abbrlink: hyperframes-thirty-days-notes
+column: hyperframes
+columnOrder: 5
 ---
 
 > **系列导航**：**（一）总览（本篇）** → [（二）Start and create](/posts/hyperframes-thirty-days-phase-1/) → [（三）Direct and refine](/posts/hyperframes-thirty-days-phase-2/) → [（四）Extend and ship](/posts/hyperframes-thirty-days-phase-3/) → [（五）创作场所](/posts/hyperframes-thirty-days-creation-paths/) → [（六）Prompt Guide](/posts/hyperframes-thirty-days-prompt-guide/) → [（七）Catalog](/posts/hyperframes-thirty-days-catalog/)

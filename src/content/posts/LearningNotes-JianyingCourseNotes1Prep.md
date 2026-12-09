@@ -5,6 +5,8 @@ description: 影视飓风剪辑全能必修课系列笔记第一篇。导学课�
 tags: [学习笔记]
 abbrlink: jianying-course-notes-1-prep
 toc: true
+column: jianying-course
+columnOrder: 1
 ---
 
 > 📌 **内容来源**：本文为影视飓风「剪辑全能必修课」的系列学习笔记（共四篇）。课程由 Tim 讲授，原文稿与思维导图整理自课程资源。以下为我对课程内容的归纳与要点提炼，配图为各课思维导图，非逐字转录。

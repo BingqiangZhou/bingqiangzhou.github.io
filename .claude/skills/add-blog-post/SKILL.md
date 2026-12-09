@@ -58,9 +58,10 @@ description: "将外部 Markdown 笔记文件添加到当前 Astro 博客仓库�
 
 ### 第四步：检查专栏归属
 
-检查新文章是否属于 `src/data/columns.ts` 中已有的连载专栏（如「十字路口 2026 年终 AI 复盘」「播客连听笔记」「AI 内容生产流水线实战」等），或本批导入构成一个全新的系列专栏：
-- 若属于已有专栏，按阅读顺序将新文章的文件名（不含 `.md`）追加到对应专栏的 `posts` 数组中；
-- 若属于独立单篇，则无需修改 `src/data/columns.ts`。
+扫描 `src/content/columns/` 确认新文章是否属于已有连载专栏（如 `daily-log`、`crossing-2026-review`、`podcast-roundup`、`ai-content-pipeline` 等），或本批导入构成一个全新的系列专栏：
+- 若属于已有专栏，直接在文章 frontmatter 中添加 `column: <slug>`（需要固定章节顺序时再加 `columnOrder: <数字>`，按发布日期排序的专栏如 `daily-log` 可省略 `columnOrder`）；
+- 若构成全新专栏，在 `src/content/columns/<slug>.md` 新建对应的专栏元数据文件（`title`、`description`、`status` 等），并在每篇文章 frontmatter 中写入 `column` 与 `columnOrder`；
+- 若属于独立单篇，则不写 `column` 字段。
 
 ### 第五步：确认与预览
 

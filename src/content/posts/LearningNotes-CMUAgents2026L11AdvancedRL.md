@@ -5,6 +5,8 @@ description: CMU 11-768 第十一讲完整笔记：用 bug 修复任务串起组
 tags: [学习笔记, Agent]
 abbrlink: cmu-agents-2026-11
 toc: true
+column: cmu-agents-2026
+columnOrder: 11
 ---
 
 > **本系列**：《CMU 11-768 AI Agents（2026 秋）》14 讲课程笔记（共 15 篇）

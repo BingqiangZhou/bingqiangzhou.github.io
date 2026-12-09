@@ -5,6 +5,8 @@ description: CMU 11-768 第八讲完整笔记：SFT 在预训练/中训练/RL �
 tags: [学习笔记, Agent]
 abbrlink: cmu-agents-2026-08
 toc: true
+column: cmu-agents-2026
+columnOrder: 8
 ---
 
 > **本系列**：《CMU 11-768 AI Agents（2026 秋）》14 讲课程笔记（共 15 篇）

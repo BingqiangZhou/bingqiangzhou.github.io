@@ -4,6 +4,8 @@ published: 2026-07-23
 description: 上一篇拆了 HyperFrames 的架构，这篇落到运行流程——faceless-explainer、product-launch-video、pr-to-video、music-to-video、motion-graphics、website-to-video、slideshow、talking-head-recut、embedded-captions、remotion-to-hyperframes 这十个工作流子 skill，各自从输入到产物的每一步是什么、哪里卡 gate、哪里派子代理。附三种工作流范式对比与选型建议。
 tags: [学习笔记, Agent Skill]
 abbrlink: hyperframes-workflow-runbook
+column: hyperframes
+columnOrder: 4
 ---
 
 上一篇《[拆解 HyperFrames](/posts/hyperframes-skills-deep-dive)》我讲了这套体系的整体架构——入口分诊、意图层、核心契约、动画、CLI、技能生命周期。这篇换一个视角，**落到地面上**：HyperFrames 的入口把请求路由到具体工作流之后，**每个工作流子 skill 内部到底是怎么一步步跑的**。

@@ -4,6 +4,8 @@ published: 2026-09-05
 description: 'AIHOT 聚合站的黑盒实测拆解（与开源后的白盒续篇相区分）：数百信源分钟级抓取、便宜模型预筛、强模型单次调用出五维分数与中文摘要、代码公式合成 0-100 分判精选、embedding 聚类、零 LLM 拼装日报，整条流水线经公开 API、MCP、Agent Skill 与 robots.txt 考古逐项实测，并经 about 页自述坐实「卡兹克内部流水线外溢」。最值得读的是创作者 11 版评分迭代史与「能用脚本就别用 Agent」的定型教训。'
 tags: [学习笔记, AI前沿]
 abbrlink: aihot-website-deep-dive
+column: aihot-deep-dive
+columnOrder: 0
 ---
 
 > 调研日期：2026-09-04（全部一手实测当日核验）

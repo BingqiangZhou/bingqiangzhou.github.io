@@ -5,6 +5,8 @@ description: 影视飓风剪辑课第二单元笔记。第6课关键帧与曲线
 tags: [学习笔记]
 abbrlink: jianying-course-notes-3-pro-tools
 toc: true
+column: jianying-course
+columnOrder: 3
 ---
 
 > 📌 **内容来源**：本文为影视飓风「剪辑全能必修课」系列笔记第三篇。课程由 Tim 讲授，原文稿与思维导图整理自课程资源。以下为我对课程内容的归纳与要点提炼，非逐字转录。

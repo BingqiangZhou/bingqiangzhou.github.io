@@ -5,6 +5,8 @@ description: CMU 11-768 第五讲完整笔记：用一次真实的 GPU 采购说
 tags: [学习笔记, Agent]
 abbrlink: cmu-agents-2026-05
 toc: true
+column: cmu-agents-2026
+columnOrder: 5
 ---
 
 > **本系列**：《CMU 11-768 AI Agents（2026 秋）》14 讲课程笔记（共 15 篇）

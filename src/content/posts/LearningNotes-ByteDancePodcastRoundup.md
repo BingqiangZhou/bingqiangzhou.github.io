@@ -4,6 +4,8 @@ published: 2026-11-04
 description: '整理两期「半拿铁 | 商业沉浮录」的全程笔记：No.186 讲张一鸣与今日头条——从酷讯、微软、饭否、九九房的换赛道轨迹与餐巾纸上的框架图，到推荐系统搭建、融资至暗时刻、版权大战与「算法没有价值观」风波；No.188 讲短视频世界大战——Musical.ly、快手、抖音的后发制人，TikTok 逆浪出征与特朗普风波，以及字节帝国的多元化尝试和「Develop a company as a product」的组织哲学。'
 tags: [学习笔记]
 abbrlink: bytedance-podcast-roundup
+column: podcast-roundup
+columnOrder: 9
 ---
 
 这篇笔记整理自两期「半拿铁 | 商业沉浮录」（主播刘飞、潇磊）「中国互联网故事」系列的节目全文转录，素材是两份机器转录文稿：

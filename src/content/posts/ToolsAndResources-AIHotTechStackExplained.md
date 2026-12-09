@@ -4,6 +4,8 @@ published: 2026-09-29
 description: 'AIHOT 拆解系列第六篇（技术栈番外）：先厘清 React 是 UI 库、Next.js 是建在其上的全栈框架，不是同层竞争；再讲开源快照的选型——React Router v8 SSR、Fastify、pg-boss、PostgreSQL 17 与五容器拓扑各管一摊，亮点是队列白送省掉 Redis、热度计算下沉 SQL、安全边界做成物理隔离。共性：组件少、每层可控、适合单机自部署。'
 tags: [学习笔记, 工具分享, AI前沿]
 abbrlink: aihot-tech-stack-explained
+column: aihot-deep-dive
+columnOrder: 6
 ---
 
 > 整理日期：2026-09-29

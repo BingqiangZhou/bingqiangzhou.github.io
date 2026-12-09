@@ -4,6 +4,8 @@ published: 2026-07-13
 description: AI 内容生成流水线从 4.0 升到 5.0，三件改动：产出多了视频（两件变三件）、架构从一个 agent 内联拆成调度员加六个独立 agent（接口定死、各管一件产物）、把插图和播客音频按分段对位拼成视频。上次做减法定型，这次做加法，反而更顺了。
 tags: [实践记录, 工具分享]
 abbrlink: content-generation-pipeline-5
+column: ai-content-pipeline
+columnOrder: 3
 ---
 
 之前在[《一段录音变文章和播客，这条 AI 流水线我大改了三次》](https://mp.weixin.qq.com/s/CZN9SAb6Bo9zEBtlkC3Hjg)里，我聊过这条流水线在 4.0 版本怎么靠「做减法」定型。最近，我又大改了一版，也就是现在的 5.0。

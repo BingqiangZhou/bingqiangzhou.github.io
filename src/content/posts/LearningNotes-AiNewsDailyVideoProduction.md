@@ -4,6 +4,8 @@ published: 2026-09-18
 description: '拿一期 15 条速览的《AI 日报》当原料，设计资讯视频化的日产级流水线：从时效、量产、完播率三个硬约束出发对比五种形态，选定「数据驱动渲染做骨架、TTS 做声音、生成式画面只给头条锦上添花」，并给出从 markdown 解析、LLM 口语化改写到 TTS 时间戳字幕的完整管线与 MVP 路线图。核心论点：资讯视频化的本质是把「制作」整个换成「渲染」——拍摄由 TTS 和渲染替代、后期被模板吸收，人只守开场钩子与数字事实两道关。'
 tags: [学习笔记, AI前沿]
 abbrlink: ai-news-daily-video-production
+column: ai-content-pipeline
+columnOrder: 8
 ---
 
 > 整理日期：2026-09-18

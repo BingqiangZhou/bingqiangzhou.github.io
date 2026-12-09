@@ -4,6 +4,8 @@ published: 2026-09-29
 description: 'AIHOT 拆解系列第二篇，专拆信源与抓取层：worker 每分钟调度到期信源，RSS、网页、JSON、X、公众号、推送六种读取器各带针对性设计——从 ETag 条件请求、JS chunk 逆向适配到 X 的水位线增量。最有迁移价值的是判重与时间线引擎的五条规则（身份键三级回退、跨源不改写、历史版本记忆、丢字符等价比较、48 小时陈旧裁决），加上出站 HTTP 的 SSRF 防护与单一超时预算；几乎每条规则背后都是一个真实翻车故事。'
 tags: [学习笔记, 工具分享, AI前沿]
 abbrlink: aihot-sources-fetch-deep-dive
+column: aihot-deep-dive
+columnOrder: 2
 ---
 
 > 整理日期：2026-09-29

@@ -4,6 +4,8 @@ published: 2026-07-01
 description: 'Antonio Gulli《Agentic Design Patterns》读书笔记系列的总览篇：把全书 21 种设计模式按「核心、高级、生产、企业」四层梳理成一张全景图，并与 Andrew Ng 四模式、Anthropic 五大工作流交叉对照，附按用途选型的决策表。核心心智模型是「谁在掌舵」——workflow 由开发者编排，agent 由模型自己决定下一步；最重要的工程直觉则是能简单就别复杂。'
 tags: [学习笔记]
 abbrlink: agentic-design-patterns-overview
+column: agentic-design-patterns
+columnOrder: 0
 ---
 
 > 整理日期：2026-07-01

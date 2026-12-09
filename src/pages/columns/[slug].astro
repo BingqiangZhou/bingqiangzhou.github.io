@@ -1,5 +1,6 @@
 ---
 import type { ResolvedColumn } from '@/types'
+import { render } from 'astro:content'
 import GoBackIcon from '@/assets/icons/go-back.svg'
 import PostDate from '@/components/PostDate.astro'
 import Layout from '@/layouts/Layout.astro'
@@ -21,6 +22,8 @@ interface Props {
 }
 
 const { column } = Astro.props
+const hasBody = Boolean(column.entry.body?.trim())
+const { Content } = hasBody ? await render(column.entry) : { Content: null }
 
 function formatIsoDate(date: Date) {
   return date.toISOString().split('T')[0]
@@ -56,12 +59,13 @@ function formatIsoDate(date: Date) {
     </h1>
 
     <div class="mb-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-3.5 c-secondary/70 font-time">
-      <span class:list={[
-        'inline-block rounded-full px-2 py-0.25 text-2.75 leading-tight',
-        column.status === 'ongoing'
-          ? 'border border-secondary/35 c-primary'
-          : 'border border-secondary/20 c-secondary/80',
-      ]}
+      <span
+        class:list={[
+          'inline-block rounded-full px-2 py-0.25 text-2.75 leading-tight',
+          column.status === 'ongoing'
+            ? 'border border-secondary/35 c-primary'
+            : 'border border-secondary/20 c-secondary/80',
+        ]}
       >
         {column.status === 'ongoing' ? ui.columnOngoing : ui.columnCompleted}
       </span>
@@ -76,7 +80,7 @@ function formatIsoDate(date: Date) {
     </div>
 
     <div class="heti c-secondary/80">
-      <p>{column.description}</p>
+      {Content ? <Content /> : <p>{column.description}</p>}
     </div>
   </header>
 
@@ -87,17 +91,24 @@ function formatIsoDate(date: Date) {
   <ol>
     {column.posts.map((post, index) => {
       const slug = post.data.abbrlink || post.id
-      const chapterNo = formatChapterNumber(index, column.startFromZero)
+      const chapterNo = column.numbered
+        ? formatChapterNumber(post, index, column.startFromZero)
+        : ''
 
       return (
         <li
           id={`post-${slug}`}
           data-slug={slug}
-          class="mb-6 flex items-baseline gap-3.5 lg:(mb-8.5 gap-4.5)"
+          class:list={[
+            'mb-6 lg:mb-8.5',
+            column.numbered ? 'flex items-baseline gap-3.5 lg:gap-4.5' : '',
+          ]}
         >
-          <span class="w-6 shrink-0 select-none text-3.5 c-secondary/45 font-time lg:(w-7 text-4)">
-            {chapterNo}
-          </span>
+          {column.numbered && (
+            <span class="w-6 shrink-0 select-none text-3.5 c-secondary/45 font-time lg:(w-7 text-4)">
+              {chapterNo}
+            </span>
+          )}
           <div class="min-w-0 flex-1">
             <h2 class="inline c-primary transition-colors">
               <a

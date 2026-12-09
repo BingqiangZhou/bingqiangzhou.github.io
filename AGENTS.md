@@ -87,13 +87,13 @@ re-introduce locale plumbing.
 ## Where things live (source map)
 
 - `src/pages/` — all pages (home, `home-feed/[page].json.ts`, columns, posts, tags, about, search, feeds, OG)
-- `src/data/columns.ts` — curated column (专栏) definitions (`slug`, `title`, `description`, `status`, ordered `posts` or `matchPrefix`)
+- `src/content/columns/` — column (专栏) collection Markdown files (`<slug>.md` with `title`, `description`, `status`, `sort`, `numbered`, `startFromZero`, `pin`, plus optional body intro)
 - `src/components/` — Astro components (`PostItem`, `PostList`, `Widgets`: TOC, ColumnNav, CodeCopyButton,
   ImageZoom, MediaEmbed, SoundEffect, ListTransition, HomeInfiniteList)
 - `src/plugins/` — custom remark/rehype plugins (container/text directives, reading time,
   KaTeX/Mermaid, slug, heading anchors, image processing, external links, code-copy)
 - `src/layouts/` — Head.astro (SEO/meta/OG), Layout.astro (main wrapper)
-- `src/utils/` — content querying (`content.ts`), column resolution & build-time validation (`columns.ts`), page helpers (`page.ts`)
+- `src/utils/` — content querying (`content.ts`), column aggregation & build-time validation (`columns.ts`), page helpers (`page.ts`)
 - `scripts/` — `new-post.ts`, `format-posts.ts`, `apply-lqip.ts`
 
 ## Content conventions
@@ -110,7 +110,9 @@ Posts live in `src/content/posts/` as `.md` / `.mdx`. Schema is defined in `src/
   is a one-line summary — target under 200 chars, schema-enforced hard cap 300 (chars, CJK or
   ASCII each count 1); plain text only, no Markdown links, no full chapter/episode listings.
 - **Optional**: `updated`, `draft`, `pin` (0-99), `toc`, `abbrlink` (URL slug: lowercase
-  alphanumeric + hyphens). Dates use `YYYY-MM-DD`.
+  alphanumeric + hyphens), `column` (column slug matching `src/content/columns/<slug>.md`, or
+  column title), `columnOrder` (integer chapter order; omit to sort by `published` date). Dates
+  use `YYYY-MM-DD`.
 - **Existing tags** (16, as of 2026-12): 学习笔记, 工具分享, AI前沿, 实践记录, 读书笔记,
   Claude Code, Agent, 财商, Agent Skill, AI实测, 论文阅读笔记, 每日记录, 碎碎念, Apple,
   优质转载, WWDC. Prefer reusing an existing tag over minting a new one.

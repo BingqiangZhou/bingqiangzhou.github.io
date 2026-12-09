@@ -3,6 +3,8 @@ title: "【学习笔记】有效的个人生产力 EPP（0）：总览 — 一�
 published: 2026-12-06
 description: "EPP 六讲课程总览：一条从「时间资本」到「高回报活动」，再到目标、优先顺序、沟通、授权与团队生产力的主线，附六课地图、三个反直觉结论和这套经典管理训练在今天的适用边界。"
 tags: [学习笔记]
+column: effective-personal-productivity
+columnOrder: 0
 ---
 
 > **本系列**：《有效的个人生产力（EPP）》六讲课程笔记（共 7 篇）

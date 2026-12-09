@@ -4,6 +4,8 @@ published: 2026-07-01
 description: 'Agentic 设计模式系列第六篇（末篇），速览《Agentic Design Patterns》附录 A 至 G——一组横向参考资料而非新模式：附录 A 的提示工程全谱系点出 context engineering 正在取代 prompt engineering 的趋势，附录 F 让六大模型自述推理步骤并提醒那只是行为示例而非内部计算的真实描述，此外还有 GUI 自动化环境、十二个框架选型对比、四大 CLI Agent 与人主导的 Coding Agent 团队等实用图鉴，共同拼出实战落地所需的手段与选型地图。'
 tags: [学习笔记]
 abbrlink: agentic-patterns-appendices
+column: agentic-design-patterns
+columnOrder: 6
 ---
 
 > 整理日期：2026-07-01

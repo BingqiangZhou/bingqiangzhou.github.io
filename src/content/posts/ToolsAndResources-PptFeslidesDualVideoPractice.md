@@ -4,6 +4,8 @@ published: 2026-09-05
 description: '用 PPT 管线与 frontend-slides 双线复刻同一期 AI 日报视频。PPT 线的放映录屏被 8 轮实验否决（WPS 连自动动画都不执行），终态为无头转 PDF 加 ffmpeg 后期动效与 ASS 逐词字幕；FES 线产出竖版 deck，Playwright 无头录制一次成功，词级字幕内嵌、元素级动效最接近原片。结论：FES 线底座最健康，PPT 线的最优形态是渲染而非放映。'
 tags: [实践记录]
 abbrlink: ppt-feslides-dual-video-practice
+column: ai-content-pipeline
+columnOrder: 7
 ---
 
 实践日期：2026-09-04。任务：分别用 PPT 管线与 frontend-slides 方案生成 `ai-news/2026/09/2026-09-03_0500_4cb05e_AI日报/_video/视频.mp4` 类似效果的视频，全部中间件留档于本目录（`ppt-line/`、`feslides-line/`），对比实际效果。

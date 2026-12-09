@@ -1,90 +1,109 @@
 import type { Post, PostColumnContext, ResolvedColumn } from '@/types'
 import { getCollection } from 'astro:content'
-import { columnDefinitions } from '@/data/columns'
 import { memoize } from '@/utils/cache'
 import { getPosts } from '@/utils/content'
 
 const SLUG_RE = /^[a-z0-9-]+$/
 
-function normalizeKey(value: string) {
-  return value.replace(/\.(?:md|mdx)$/i, '').toLowerCase()
+function compareColumnPosts(a: Post, b: Post, sort: 'asc' | 'desc') {
+  const aOrder = a.data.columnOrder
+  const bOrder = b.data.columnOrder
+
+  if (aOrder !== undefined && bOrder !== undefined && aOrder !== bOrder) {
+    return aOrder - bOrder
+  }
+  if (aOrder !== undefined && bOrder === undefined) {
+    return -1
+  }
+  if (aOrder === undefined && bOrder !== undefined) {
+    return 1
+  }
+
+  const timeDiff = sort === 'desc'
+    ? b.data.published.valueOf() - a.data.published.valueOf()
+    : a.data.published.valueOf() - b.data.published.valueOf()
+  if (timeDiff !== 0) {
+    return timeDiff
+  }
+
+  return a.id.localeCompare(b.id)
 }
 
 /**
- * Resolve all columns against the posts collection with build-time validation.
- * Draft posts are silently skipped in production (matching getPosts()), while
- * genuinely missing post references or duplicate slugs fail the build immediately.
+ * Resolve all columns from `src/content/columns/*.md` and aggregate posts by
+ * each post's frontmatter `column` (matching column filename slug or title).
+ * Fails the build immediately if a column slug is invalid or a post references
+ * a non-existent column.
  */
 async function _getColumns(): Promise<ResolvedColumn[]> {
-  const [visiblePosts, allRawPosts] = await Promise.all([
+  const [columnEntries, visiblePosts, allRawPosts] = await Promise.all([
+    getCollection('columns'),
     getPosts(),
     getCollection('posts'),
   ])
 
-  const visibleById = new Map<string, Post>()
-  for (const post of visiblePosts) {
-    visibleById.set(post.id.toLowerCase(), post)
+  const slugByKey = new Map<string, string>()
+  const entryBySlug = new Map<string, (typeof columnEntries)[number]>()
+  const errors: string[] = []
+
+  for (const entry of columnEntries) {
+    const slug = entry.id.toLowerCase()
+    if (!SLUG_RE.test(slug)) {
+      errors.push(`Invalid column filename "${entry.id}": use lowercase letters, numbers, and hyphens only`)
+      continue
+    }
+    entryBySlug.set(slug, entry)
+    slugByKey.set(slug, slug)
+    slugByKey.set(entry.data.title.trim(), slug)
   }
 
-  const allExistingIds = new Set(allRawPosts.map(p => p.id.toLowerCase()))
-  const seenSlugs = new Set<string>()
-  const errors: string[] = []
+  // Validate column references across all posts (including drafts) to catch typos early
+  for (const post of allRawPosts) {
+    const ref = post.data.column?.trim()
+    if (!ref) {
+      continue
+    }
+    if (!slugByKey.has(ref.toLowerCase()) && !slugByKey.has(ref)) {
+      errors.push(`Post "${post.id}" references unknown column "${ref}" (expected a file in src/content/columns/)`)
+    }
+  }
+
+  if (errors.length > 0) {
+    throw new Error(`Invalid column configuration:\n${errors.join('\n')}`)
+  }
+
+  // Group visible posts (drafts excluded in production) by column slug
+  const postsBySlug = new Map<string, Post[]>()
+  for (const post of visiblePosts) {
+    const ref = post.data.column?.trim()
+    if (!ref) {
+      continue
+    }
+    const slug = slugByKey.get(ref.toLowerCase()) ?? slugByKey.get(ref)
+    if (!slug) {
+      continue
+    }
+    let list = postsBySlug.get(slug)
+    if (!list) {
+      list = []
+      postsBySlug.set(slug, list)
+    }
+    list.push(post)
+  }
+
   const resolved: ResolvedColumn[] = []
-
-  for (const def of columnDefinitions) {
-    if (!SLUG_RE.test(def.slug)) {
-      errors.push(`Invalid column slug "${def.slug}": use lowercase letters, numbers, and hyphens only`)
+  for (const [slug, entry] of entryBySlug.entries()) {
+    const posts = postsBySlug.get(slug)
+    if (!posts || posts.length === 0) {
       continue
     }
-    if (seenSlugs.has(def.slug)) {
-      errors.push(`Duplicate column slug "${def.slug}"`)
-      continue
-    }
-    seenSlugs.add(def.slug)
 
-    const matchedPosts: Post[] = []
-    const seenPostIds = new Set<string>()
-
-    if (def.posts?.length) {
-      for (const ref of def.posts) {
-        const key = normalizeKey(ref)
-        if (seenPostIds.has(key)) {
-          errors.push(`Column "${def.slug}" lists duplicate post "${ref}"`)
-          continue
-        }
-        seenPostIds.add(key)
-
-        if (!allExistingIds.has(key)) {
-          errors.push(`Column "${def.slug}" references missing post "${ref}"`)
-          continue
-        }
-
-        const post = visibleById.get(key)
-        if (post) {
-          matchedPosts.push(post)
-        }
-      }
-    }
-    else if (def.matchPrefix) {
-      const prefix = def.matchPrefix.toLowerCase()
-      const direction = def.sort ?? 'desc'
-      const matched = visiblePosts
-        .filter(p => p.id.toLowerCase().startsWith(prefix))
-        .sort((a, b) => direction === 'asc'
-          ? a.data.published.valueOf() - b.data.published.valueOf()
-          : b.data.published.valueOf() - a.data.published.valueOf(),
-        )
-      matchedPosts.push(...matched)
-    }
-
-    if (matchedPosts.length === 0) {
-      continue
-    }
+    posts.sort((a, b) => compareColumnPosts(a, b, entry.data.sort))
 
     let totalMinutes = 0
     let latestMs = -Infinity
     let earliestMs = Infinity
-    for (const post of matchedPosts) {
+    for (const post of posts) {
       totalMinutes += post.remarkPluginFrontmatter.minutes
       const ms = post.data.published.valueOf()
       if (ms > latestMs) {
@@ -96,21 +115,20 @@ async function _getColumns(): Promise<ResolvedColumn[]> {
     }
 
     resolved.push({
-      slug: def.slug,
-      title: def.title,
-      description: def.description,
-      status: def.status,
-      pin: def.pin ?? 0,
-      startFromZero: def.startFromZero ?? false,
-      posts: matchedPosts,
+      entry,
+      slug,
+      title: entry.data.title,
+      description: entry.data.description,
+      status: entry.data.status,
+      sort: entry.data.sort,
+      numbered: entry.data.numbered,
+      startFromZero: entry.data.startFromZero,
+      pin: entry.data.pin,
+      posts,
       totalMinutes,
       latestDate: new Date(latestMs),
       earliestDate: new Date(earliestMs),
     })
-  }
-
-  if (errors.length > 0) {
-    throw new Error(`Invalid column configuration:\n${errors.join('\n')}`)
   }
 
   // Sort by pin priority descending, then latest updated post date descending
@@ -160,7 +178,7 @@ export async function getPostColumnContexts(postId: string): Promise<PostColumnC
   return map.get(postId.toLowerCase()) ?? []
 }
 
-export function formatChapterNumber(index: number, startFromZero: boolean): string {
-  const num = startFromZero ? index : index + 1
+export function formatChapterNumber(post: Post, index: number, startFromZero: boolean): string {
+  const num = post.data.columnOrder ?? (startFromZero ? index : index + 1)
   return String(num).padStart(2, '0')
 }

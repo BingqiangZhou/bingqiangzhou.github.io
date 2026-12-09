@@ -5,6 +5,8 @@ description: CMU 11-768 第十四讲完整笔记：从 Copilot、SWE-bench、Dev
 tags: [学习笔记, Agent]
 abbrlink: cmu-agents-2026-14
 toc: true
+column: cmu-agents-2026
+columnOrder: 14
 ---
 
 > **本系列**：《CMU 11-768 AI Agents（2026 秋）》14 讲课程笔记（共 15 篇）

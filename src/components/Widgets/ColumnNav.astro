@@ -68,13 +68,20 @@ const { contexts, variant } = Astro.props
             <ol class="mt-3 max-h-68 overflow-y-auto border-t border-secondary/10 pt-2.5 text-3.5 space-y-1.5">
               {column.posts.map((chapter, chapterIdx) => {
                 const chapterSlug = chapter.data.abbrlink || chapter.id
-                const chapterNo = formatChapterNumber(chapterIdx, column.startFromZero)
+                const chapterLabel = column.numbered
+                  ? formatChapterNumber(chapter, chapterIdx, column.startFromZero)
+                  : chapter.data.published.toISOString().split('T')[0]
                 const isCurrent = chapterIdx === index
 
                 return (
                   <li class="flex items-baseline gap-2.5 leading-snug">
-                    <span class="w-5.5 shrink-0 text-3 c-secondary/45 font-time">
-                      {chapterNo}
+                    <span
+                      class:list={[
+                        'shrink-0 text-3 c-secondary/45 font-time',
+                        column.numbered ? 'w-5.5' : 'w-21',
+                      ]}
+                    >
+                      {chapterLabel}
                     </span>
                     {isCurrent
                       ? (

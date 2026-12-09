@@ -4,6 +4,8 @@ published: 2026-07-07
 description: "把 Hyperframes 自带的留存工艺与 2026 年短视频行业基准双向对照：2 秒跳出靠 Hook 工程，完播靠节奏、结尾与合规的无缝循环。"
 tags: ["学习笔记", "工具分享"]
 abbrlink: hyperframes-video-retention
+column: hyperframes
+columnOrder: 2
 ---
 
 > 本文把 **Hyperframes 技能库自带的留存工艺**与 **2026 年 TikTok / Reels / YouTube Shorts 行业基准**双向对照，整理出一份可直接落地的检查清单。

@@ -5,6 +5,8 @@ description: 影视飓风剪辑课第三单元笔记。第10课综艺包装与�
 tags: [学习笔记]
 abbrlink: jianying-course-notes-4-replicate-works
 toc: true
+column: jianying-course
+columnOrder: 4
 ---
 
 > 📌 **内容来源**：本文为影视飓风「剪辑全能必修课」系列笔记第四篇（完结篇）。课程由 Tim 讲授，原文稿与思维导图整理自课程资源。以下为我对课程内容的归纳与要点提炼，非逐字转录。
