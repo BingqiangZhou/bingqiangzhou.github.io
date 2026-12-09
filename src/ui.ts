@@ -1,7 +1,6 @@
 // UI strings for the single-language (zh) site
 export const ui = {
   posts: '文章',
-  tags: '标签',
   about: '关于',
   toc: '目录',
   search: '搜索',

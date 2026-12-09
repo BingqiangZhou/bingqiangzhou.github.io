@@ -47,6 +47,11 @@ const hasToc = Boolean(post.data.toc) && headings.some(h => h.depth >= 2 && h.de
     class="heti"
     data-pagefind-body
   >
+    <!-- Pagefind filters: type separates posts from other pages, tag powers the search page chips -->
+    <meta data-pagefind-filter="type[content]" content="post" />
+    {post.data.tags?.map(tag => (
+      <meta data-pagefind-filter="tag[content]" content={tag} />
+    ))}
     <div class="relative">
       <!-- Title -->
       <h1 id="post-title-top" class="post-title" data-pagefind-meta="title">
@@ -67,6 +72,7 @@ const hasToc = Boolean(post.data.toc) && headings.some(h => h.depth >= 2 && h.de
       data-disable-theme-toggle-transition
       data-pagefind-ignore
       data-pagefind-meta={`date:${post.data.published.toISOString().split('T')[0]}`}
+      data-pagefind-sort={`date:${post.data.published.toISOString().split('T')[0]}`}
     >
       <PostDate
         date={post.data.published}

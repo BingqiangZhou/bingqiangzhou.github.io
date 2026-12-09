@@ -4,21 +4,29 @@ import { withBase } from '@/utils/page'
 interface Props {
   tags: string[]
   currentTag?: string
+  /** Tag the chips as client-side filters (search page); hrefs stay as no-JS fallback */
+  filterable?: boolean
 }
 
-const { tags, currentTag = '' } = Astro.props
+const { tags, currentTag = '', filterable = false } = Astro.props
+
+const activeClass = 'border-secondary/80 c-primary font-medium ring-0.2'
+const inactiveClass = 'ring-0'
 ---
 
-<div class="no-heti mb-10.5 flex flex-wrap gap-x-3 gap-y-3.2">
+<div
+  class="no-heti mb-10.5 flex flex-wrap gap-x-3 gap-y-3.2"
+  data-active-class={filterable ? activeClass : undefined}
+  data-inactive-class={filterable ? inactiveClass : undefined}
+>
   {tags.map(tag => (
     <a
       href={withBase(`/tags/${encodeURIComponent(tag)}/`)}
+      data-tag={filterable ? tag : undefined}
       class:list={[
         'relative inline-block border border-secondary/25 rounded-full px-3.2 py-0.7 ring-secondary/80',
         'transition-[colors,box-shadow] ease-out hover:(border-secondary/80 c-primary font-medium ring-0.2)',
-        currentTag === tag
-          ? 'border-secondary/80 c-primary font-medium ring-0.2'
-          : 'ring-0',
+        currentTag === tag ? activeClass : inactiveClass,
       ]}
     >
       <span class="absolute inset-0 flex items-center justify-center whitespace-nowrap transition-font-weight">

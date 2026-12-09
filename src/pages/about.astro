@@ -13,6 +13,7 @@ const { Content } = aboutEntry ? await render(aboutEntry) : { Content: null }
   <div class="uno-decorative-line" />
   <!-- About Page Content -->
   <div class="heti" data-pagefind-body>
+    <meta data-pagefind-filter="type[content]" content="page" />
     {Content && <Content />}
   </div>
 </Layout>

@@ -5,8 +5,8 @@ import { getPageInfo, withBase } from '@/utils/page'
 const { isHome, isPost, isTag, isAbout, isSearch } = getPageInfo(Astro.url.pathname)
 
 const isPostActive = isHome || isPost
-const isSearchActive = isSearch
-const isTagActive = isTag
+// Tag pages are part of the unified search/browse section
+const isSearchActive = isSearch || isTag
 const isAboutActive = isAbout
 
 function getNavItemClass(isActive: boolean) {
@@ -20,11 +20,6 @@ const navItems = [
     href: '/',
     label: ui.posts,
     className: getNavItemClass(isPostActive),
-  },
-  {
-    href: '/tags/',
-    label: ui.tags,
-    className: getNavItemClass(isTagActive),
   },
   {
     href: '/search/',

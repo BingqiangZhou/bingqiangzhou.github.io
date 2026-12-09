@@ -31,6 +31,10 @@ export default defineConfig({
   site,
   base,
   trailingSlash: 'always', // Not recommended to change
+  // Tag index merged into the search page (individual /tags/[tag]/ pages remain)
+  redirects: {
+    '/tags/': `${base}/search/`,
+  },
   // Astro 7 defaults to 'jsx' mode which collapses whitespace between inline
   // elements — keep legacy whitespace handling for CJK typography
   compressHTML: true,
