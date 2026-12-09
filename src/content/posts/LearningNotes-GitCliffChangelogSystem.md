@@ -409,7 +409,7 @@ awk 逻辑：找到 `## v1.0.0` 行开始输出，遇到**下一个** `## ` 行�
 **场景**：你的 agent 工作目录（如 `.zcode/`、`.claude/`、`.idea/` 等）整体被 `.gitignore` 忽略，但你想把其中的某个子目录（比如 release skill）纳入版本控制。
 
 **坑**：直觉写法**不生效**：
-```gitignore
+```plaintext
 .zcode/          # ❌ 忽略整个目录
 !.zcode/skills/  # ❌ git 不会进入 .zcode/，这条反忽略永远不被评估
 ```
@@ -417,7 +417,7 @@ awk 逻辑：找到 `## v1.0.0` 行开始输出，遇到**下一个** `## ` 行�
 **根因**：git 的规则——**一旦一个目录被忽略，git 不会「进入」它，里面的反忽略规则永远不会被评估**。
 
 **解决**：逐层反忽略——先放开目录本身让 git 能进入，再放开目标子目录：
-```gitignore
+```plaintext
 .zcode/*                    # 忽略 .zcode 下所有内容（但不忽略 .zcode 本身）
 !.zcode/skills/             # 放开 skills 子目录 → git 能进入
 .zcode/skills/*             # 再次忽略 skills 下所有内容

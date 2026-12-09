@@ -12,7 +12,7 @@ tags: ["学习笔记"]
 ## 第一步、克隆仓库并去掉部分无关的文件 ##
 
 1. 克隆仓库
-```git
+```bash
 git clone https://github.com/kitian616/jekyll-TeXt-theme.git
 ```
 
