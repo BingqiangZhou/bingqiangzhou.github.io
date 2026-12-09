@@ -365,3 +365,5 @@ Manus 发布时的传播，常被归因于「营销」。张涛给了一个更�
 | 营销归因 | 70% 品类开创者 + 30% 创始人自拍的发布视频 |
 
 原文：[对话 Manus 张涛：做 AI 产品要学会放手，放手越多，智能越强](https://mp.weixin.qq.com/s/1WzEJWSvMaXp2W2GSBLekQ)
+
+**续篇**：[Today AI 齐俊元：大厂都在做的 Personal AI，创业公司还有「两线生机」](/posts/today-qi-junyuan-personal-ai/)
