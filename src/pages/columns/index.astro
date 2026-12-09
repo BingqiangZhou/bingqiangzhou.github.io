@@ -1,0 +1,69 @@
+---
+import Layout from '@/layouts/Layout.astro'
+import { ui } from '@/ui'
+import { getColumns } from '@/utils/columns'
+import { withBase } from '@/utils/page'
+
+const columns = await getColumns()
+const uniquePostCount = new Set(columns.flatMap(col => col.posts.map(p => p.id))).size
+
+function formatIsoDate(date: Date) {
+  return date.toISOString().split('T')[0]
+}
+---
+
+<Layout
+  postTitle={ui.columns}
+  postDescription="按主题整理的系列连载、课程笔记与源码深度拆解专栏"
+>
+  <!-- Decorative Line -->
+  <div class="uno-decorative-line" />
+
+  <!-- Summary Meta -->
+  <p class="mb-7.5 text-3.5 c-secondary/60 font-time lg:mb-9">
+    共 {columns.length} 个专栏 · 收录 {uniquePostCount} 篇文章
+  </p>
+
+  <!-- Columns List -->
+  <ul>
+    {columns.map(column => (
+      <li class="mb-7.5 lg:mb-10">
+        <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+          <h2 class="inline c-primary transition-colors">
+            <a
+              href={withBase(`/columns/${column.slug}/`)}
+              class="lg:(text-4.5 font-medium) cjk:tracking-wide hover:(underline underline-offset-4)"
+            >
+              {column.title}
+            </a>
+          </h2>
+          {column.status === 'ongoing' && (
+            <span class="inline-block border border-secondary/30 rounded-full px-2 py-0.25 text-2.75 c-primary/90 leading-tight">
+              {ui.columnOngoing}
+            </span>
+          )}
+        </div>
+
+        <div class="py-0.8 text-3.5 c-secondary/70 font-time">
+          <span>共 {column.posts.length} 篇</span>
+          <span class="mx-1.5 c-secondary/40">·</span>
+          <span>{column.totalMinutes} min</span>
+          <span class="mx-1.5 c-secondary/40">·</span>
+          <time datetime={formatIsoDate(column.latestDate)}>
+            更新于 {formatIsoDate(column.latestDate)}
+          </time>
+          {column.status === 'completed' && (
+            <>
+              <span class="mx-1.5 c-secondary/40">·</span>
+              <span>{ui.columnCompleted}</span>
+            </>
+          )}
+        </div>
+
+        <div class="heti mt-1.5 c-secondary/60 lg:mt-2.25">
+          <p>{column.description}</p>
+        </div>
+      </li>
+    ))}
+  </ul>
+</Layout>

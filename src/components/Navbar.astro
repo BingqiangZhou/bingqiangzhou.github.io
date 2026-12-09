@@ -2,9 +2,10 @@
 import { ui } from '@/ui'
 import { getPageInfo, withBase } from '@/utils/page'
 
-const { isHome, isPost, isTag, isAbout, isSearch } = getPageInfo(Astro.url.pathname)
+const { isHome, isPost, isTag, isAbout, isSearch, isColumn } = getPageInfo(Astro.url.pathname)
 
 const isPostActive = isHome || isPost
+const isColumnActive = isColumn
 // Tag pages are part of the unified search/browse section
 const isSearchActive = isSearch || isTag
 const isAboutActive = isAbout
@@ -20,6 +21,11 @@ const navItems = [
     href: '/',
     label: ui.posts,
     className: getNavItemClass(isPostActive),
+  },
+  {
+    href: '/columns/',
+    label: ui.columns,
+    className: getNavItemClass(isColumnActive),
   },
   {
     href: '/search/',
@@ -42,7 +48,7 @@ const navItems = [
     isPost ? 'hidden lg:block' : '',
   ]}
 >
-  <ul class="flex gap-x-8 lg:block">
+  <ul class="flex gap-x-6 lg:block sm:gap-x-8">
     {navItems.map(item => (
       <li>
         <a

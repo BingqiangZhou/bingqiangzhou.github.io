@@ -4,8 +4,10 @@ import { getCollection, render } from 'astro:content'
 import PostDate from '@/components/PostDate.astro'
 import TagList from '@/components/TagList.astro'
 import BackToTopFloat from '@/components/Widgets/BackToTopFloat.astro'
+import ColumnNav from '@/components/Widgets/ColumnNav.astro'
 import TOC from '@/components/Widgets/TOC.astro'
 import Layout from '@/layouts/Layout.astro'
+import { getPostColumnContexts } from '@/utils/columns'
 import { checkPostSlugDuplication } from '@/utils/content'
 import { getPostDescription } from '@/utils/description'
 
@@ -36,6 +38,7 @@ const slug = post.data.abbrlink || post.id
 const description = getPostDescription(post, 'meta')
 const { Content, headings, remarkPluginFrontmatter } = await render(post)
 const hasToc = Boolean(post.data.toc) && headings.some(h => h.depth >= 2 && h.depth <= 4)
+const columnContexts = await getPostColumnContexts(post.id)
 ---
 
 <Layout
@@ -67,7 +70,10 @@ const hasToc = Boolean(post.data.toc) && headings.some(h => h.depth >= 2 && h.de
     <!-- Date -->
     <div
       id="post-date"
-      class="mb-10 block c-primary font-time"
+      class:list={[
+        'block c-primary font-time',
+        columnContexts.length > 0 ? 'mb-4' : 'mb-10',
+      ]}
       transition:name={`time-${slug}`}
       data-disable-theme-toggle-transition
       data-pagefind-ignore
@@ -80,6 +86,8 @@ const hasToc = Boolean(post.data.toc) && headings.some(h => h.depth >= 2 && h.de
         minutes={remarkPluginFrontmatter.minutes}
       />
     </div>
+    <!-- Column Banner -->
+    {columnContexts.length > 0 && <ColumnNav contexts={columnContexts} variant="banner" />}
     <!-- TOC -->
     {post.data.toc && <TOC headings={headings} postTitle={post.data.title} slug={slug} />}
     <!-- Content -->
@@ -87,6 +95,8 @@ const hasToc = Boolean(post.data.toc) && headings.some(h => h.depth >= 2 && h.de
       <Content />
       <!-- Copyright -->
       <div id="post-copyright" />
+      <!-- Column Navigation -->
+      {columnContexts.length > 0 && <ColumnNav contexts={columnContexts} variant="footer" />}
       <!-- Tag List -->
       {post.data.tags?.length > 0 && (
         <div class="mt-12.6 uno-decorative-line" />

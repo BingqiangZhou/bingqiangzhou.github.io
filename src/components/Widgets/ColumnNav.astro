@@ -1,0 +1,138 @@
+---
+import type { PostColumnContext } from '@/types'
+import { ui } from '@/ui'
+import { formatChapterNumber } from '@/utils/columns'
+import { withBase } from '@/utils/page'
+
+interface Props {
+  contexts: PostColumnContext[]
+  variant: 'banner' | 'footer'
+}
+
+const { contexts, variant } = Astro.props
+---
+
+{variant === 'banner' && contexts.length > 0 && (
+  <div
+    class="no-heti mb-7 space-y-2"
+    data-pagefind-ignore
+  >
+    {contexts.map(({ column, index }) => (
+      <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 border-l-2 border-secondary/30 pl-3 text-3.5 c-secondary/75">
+        <span class="c-secondary/55">{ui.columns}</span>
+        <span class="c-secondary/35">·</span>
+        <a
+          href={withBase(`/columns/${column.slug}/`)}
+          class="c-primary font-medium transition-colors hover:(underline underline-offset-3)"
+        >
+          {column.title}
+        </a>
+        <span class="c-secondary/55 font-time">
+          （第 {index + 1} / {column.posts.length} 篇）
+        </span>
+      </div>
+    ))}
+  </div>
+)}
+
+{variant === 'footer' && contexts.length > 0 && (
+  <aside
+    aria-label="专栏导航"
+    class="no-heti mt-12 space-y-5"
+    data-pagefind-ignore
+  >
+    {contexts.map(({ column, index, prev, next }) => {
+      const prevSlug = prev ? (prev.data.abbrlink || prev.id) : ''
+      const nextSlug = next ? (next.data.abbrlink || next.id) : ''
+
+      return (
+        <section class="border border-secondary/15 rounded bg-secondary/3 p-4.5 lg:p-5.5">
+          {/* Column Header */}
+          <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+            <a
+              href={withBase(`/columns/${column.slug}/`)}
+              class="text-4 c-primary font-medium transition-colors cjk:tracking-wide hover:(underline underline-offset-4)"
+            >
+              {ui.columns} · {column.title}
+            </a>
+            <span class="text-3.25 c-secondary/60 font-time">
+              第 {index + 1} / {column.posts.length} 篇
+            </span>
+          </div>
+
+          {/* Collapsible Full Chapter List */}
+          <details class="mt-3">
+            <summary class="cursor-pointer select-none text-3.5 c-secondary/70 transition-colors hover:c-primary">
+              {ui.columnCatalog}
+            </summary>
+            <ol class="mt-3 max-h-68 overflow-y-auto border-t border-secondary/10 pt-2.5 text-3.5 space-y-1.5">
+              {column.posts.map((chapter, chapterIdx) => {
+                const chapterSlug = chapter.data.abbrlink || chapter.id
+                const chapterNo = formatChapterNumber(chapterIdx, column.startFromZero)
+                const isCurrent = chapterIdx === index
+
+                return (
+                  <li class="flex items-baseline gap-2.5 leading-snug">
+                    <span class="w-5.5 shrink-0 text-3 c-secondary/45 font-time">
+                      {chapterNo}
+                    </span>
+                    {isCurrent
+                      ? (
+                          <span class="c-primary font-medium">
+                            {chapter.data.title}
+                            <span class="ml-1.5 text-3 c-secondary/60 font-normal">（当前）</span>
+                          </span>
+                        )
+                      : (
+                          <a
+                            href={withBase(`/posts/${chapterSlug}/`)}
+                            class="c-secondary/80 transition-colors hover:c-primary"
+                          >
+                            {chapter.data.title}
+                          </a>
+                        )}
+                  </li>
+                )
+              })}
+            </ol>
+          </details>
+
+          {/* Prev / Next Navigation */}
+          {(prev || next) && (
+            <nav
+              aria-label={`${column.title} 上下篇导航`}
+              class="grid grid-cols-1 mt-4 gap-3 border-t border-secondary/10 pt-4 sm:grid-cols-2"
+            >
+              <div>
+                {prev && (
+                  <a
+                    href={withBase(`/posts/${prevSlug}/`)}
+                    class="group block text-left"
+                  >
+                    <span class="block text-3 c-secondary/55 font-time">← {ui.columnPrev}</span>
+                    <span class="mt-0.5 block text-3.5 c-secondary/85 transition-colors group-hover:c-primary">
+                      {prev.data.title}
+                    </span>
+                  </a>
+                )}
+              </div>
+              <div class="sm:text-right">
+                {next && (
+                  <a
+                    href={withBase(`/posts/${nextSlug}/`)}
+                    class="group block sm:text-right"
+                  >
+                    <span class="block text-3 c-secondary/55 font-time">{ui.columnNext} →</span>
+                    <span class="mt-0.5 block text-3.5 c-secondary/85 transition-colors group-hover:c-primary">
+                      {next.data.title}
+                    </span>
+                  </a>
+                )}
+              </div>
+            </nav>
+          )}
+        </section>
+      )
+    })}
+  </aside>
+)}

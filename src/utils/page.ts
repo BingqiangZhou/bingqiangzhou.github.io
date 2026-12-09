@@ -42,6 +42,18 @@ export function isSearchPage(path: string) {
   return matchPageType(path, 'search')
 }
 
+export function isColumnPage(path: string) {
+  return matchPageType(path, 'columns')
+}
+
+export function isColumnDetailPage(path: string) {
+  const pathWithoutBase = base && path.startsWith(base)
+    ? path.slice(base.length)
+    : path
+  const normalizedPath = pathWithoutBase.replace(/^\/|\/$/g, '')
+  return normalizedPath.startsWith('columns/') && normalizedPath.length > 'columns/'.length
+}
+
 // Prefix a site-root path (e.g. '/rss.xml') with the configured base
 export function withBase(path: string): string {
   return base ? `${base}${path}` : path
@@ -55,5 +67,7 @@ export function getPageInfo(path: string) {
     isTag: isTagPage(path),
     isAbout: isAboutPage(path),
     isSearch: isSearchPage(path),
+    isColumn: isColumnPage(path),
+    isColumnDetail: isColumnDetailPage(path),
   }
 }

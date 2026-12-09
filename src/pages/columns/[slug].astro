@@ -1,0 +1,130 @@
+---
+import type { ResolvedColumn } from '@/types'
+import GoBackIcon from '@/assets/icons/go-back.svg'
+import PostDate from '@/components/PostDate.astro'
+import Layout from '@/layouts/Layout.astro'
+import { ui } from '@/ui'
+import { formatChapterNumber, getColumns } from '@/utils/columns'
+import { getPostDescription } from '@/utils/description'
+import { withBase } from '@/utils/page'
+
+export async function getStaticPaths() {
+  const columns = await getColumns()
+  return columns.map(column => ({
+    params: { slug: column.slug },
+    props: { column },
+  }))
+}
+
+interface Props {
+  column: ResolvedColumn
+}
+
+const { column } = Astro.props
+
+function formatIsoDate(date: Date) {
+  return date.toISOString().split('T')[0]
+}
+---
+
+<Layout
+  postTitle={column.title}
+  postDescription={column.description}
+>
+  <!-- Back to Columns -->
+  <div class="mb-5">
+    <a
+      href={withBase('/columns/')}
+      class="group inline-flex items-center gap-1.5 text-3.5 c-secondary/60 transition-colors ease-out hover:c-primary active:scale-95!"
+    >
+      <GoBackIcon
+        aria-hidden="true"
+        class="aspect-square w-3.5 transition-transform ease-out group-hover:-translate-x-0.5"
+        fill="currentColor"
+      />
+      <span>{ui.columnBack}</span>
+    </a>
+  </div>
+
+  <!-- Decorative Line -->
+  <div class="uno-decorative-line" />
+
+  <!-- Column Header -->
+  <header class="mb-9 lg:mb-11">
+    <h1 class="mb-3 text-7 c-primary font-bold leading-1.35em lg:text-8 cjk:tracking-wide">
+      {column.title}
+    </h1>
+
+    <div class="mb-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-3.5 c-secondary/70 font-time">
+      <span class:list={[
+        'inline-block rounded-full px-2 py-0.25 text-2.75 leading-tight',
+        column.status === 'ongoing'
+          ? 'border border-secondary/35 c-primary'
+          : 'border border-secondary/20 c-secondary/80',
+      ]}
+      >
+        {column.status === 'ongoing' ? ui.columnOngoing : ui.columnCompleted}
+      </span>
+      <span class="c-secondary/40">·</span>
+      <span>共 {column.posts.length} 篇</span>
+      <span class="c-secondary/40">·</span>
+      <span>共 {column.totalMinutes} min</span>
+      <span class="c-secondary/40">·</span>
+      <time datetime={formatIsoDate(column.latestDate)}>
+        更新于 {formatIsoDate(column.latestDate)}
+      </time>
+    </div>
+
+    <div class="heti c-secondary/80">
+      <p>{column.description}</p>
+    </div>
+  </header>
+
+  <!-- Chapter List Divider -->
+  <div class="uno-decorative-line" />
+
+  <!-- Ordered Chapters -->
+  <ol>
+    {column.posts.map((post, index) => {
+      const slug = post.data.abbrlink || post.id
+      const chapterNo = formatChapterNumber(index, column.startFromZero)
+
+      return (
+        <li
+          id={`post-${slug}`}
+          data-slug={slug}
+          class="mb-6 flex items-baseline gap-3.5 lg:(mb-8.5 gap-4.5)"
+        >
+          <span class="w-6 shrink-0 select-none text-3.5 c-secondary/45 font-time lg:(w-7 text-4)">
+            {chapterNo}
+          </span>
+          <div class="min-w-0 flex-1">
+            <h2 class="inline c-primary transition-colors">
+              <a
+                class="lg:(text-4.25 font-medium) cjk:tracking-wide"
+                href={withBase(`/posts/${slug}/`)}
+                data-vt="title"
+              >
+                {post.data.title}
+              </a>
+            </h2>
+
+            <div class="py-0.8 text-3.5 font-time" data-vt="time">
+              <PostDate
+                date={post.data.published}
+                minutes={post.remarkPluginFrontmatter.minutes}
+              />
+            </div>
+
+            <div
+              class="heti hidden c-secondary/60"
+              lg="mt-1.75 block"
+            >
+              <p>{getPostDescription(post, 'list')}</p>
+            </div>
+          </div>
+        </li>
+      )
+    })}
+  </ol>
+</Layout>

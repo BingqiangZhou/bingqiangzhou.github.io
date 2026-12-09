@@ -86,13 +86,14 @@ re-introduce locale plumbing.
 
 ## Where things live (source map)
 
-- `src/pages/` — all pages (home, `home-feed/[page].json.ts`, posts, tags, about, search, feeds, OG)
-- `src/components/` — Astro components (`PostItem`, `PostList`, `Widgets`: TOC, CodeCopyButton,
+- `src/pages/` — all pages (home, `home-feed/[page].json.ts`, columns, posts, tags, about, search, feeds, OG)
+- `src/data/columns.ts` — curated column (专栏) definitions (`slug`, `title`, `description`, `status`, ordered `posts` or `matchPrefix`)
+- `src/components/` — Astro components (`PostItem`, `PostList`, `Widgets`: TOC, ColumnNav, CodeCopyButton,
   ImageZoom, MediaEmbed, SoundEffect, ListTransition, HomeInfiniteList)
 - `src/plugins/` — custom remark/rehype plugins (container/text directives, reading time,
   KaTeX/Mermaid, slug, heading anchors, image processing, external links, code-copy)
 - `src/layouts/` — Head.astro (SEO/meta/OG), Layout.astro (main wrapper)
-- `src/utils/content.ts` — content querying (posts, tags, slug deduplication)
+- `src/utils/` — content querying (`content.ts`), column resolution & build-time validation (`columns.ts`), page helpers (`page.ts`)
 - `scripts/` — `new-post.ts`, `format-posts.ts`, `apply-lqip.ts`
 
 ## Content conventions

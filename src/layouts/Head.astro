@@ -65,7 +65,7 @@ const is404 = Astro.url.pathname.startsWith('/404')
 <link rel="alternate" href={`${base}/atom.xml`} type="application/atom+xml" title="Atom Feed" />
 
 <!-- Open Graph -->
-<meta property="og:type" content={postTitle ? 'article' : 'website'} />
+<meta property="og:type" content={postSlug ? 'article' : 'website'} />
 {!is404 && <meta property="og:url" content={Astro.url} />}
 <meta property="og:title" content={pageTitle} />
 <meta property="og:description" content={pageDescription} />

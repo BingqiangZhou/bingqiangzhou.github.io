@@ -56,12 +56,19 @@ description: "将外部 Markdown 笔记文件添加到当前 Astro 博客仓库�
 - `CategoryPrefix-TopicName.md` 格式，常用前缀：`LearningNotes-`、`ToolsAndResources-`、`ReadingNotes-`、`DailySummary-`、`DailyJungle-`、`PaperReading-`、`AIRealTest-`、`DailyLog-`、`Repost-`、`Narration-`
 - 与同类别已有文件保持前缀一致
 
-### 第四步：确认与预览
+### 第四步：检查专栏归属
+
+检查新文章是否属于 `src/data/columns.ts` 中已有的连载专栏（如「十字路口 2026 年终 AI 复盘」「播客连听笔记」「AI 内容生产流水线实战」等），或本批导入构成一个全新的系列专栏：
+- 若属于已有专栏，按阅读顺序将新文章的文件名（不含 `.md`）追加到对应专栏的 `posts` 数组中；
+- 若属于独立单篇，则无需修改 `src/data/columns.ts`。
+
+### 第五步：确认与预览
 
 向用户展示每个文件的：
 - 文件名（新旧对比）
 - frontmatter 内容
 - 标签选择
+- 专栏归属（如有变动）
 
 然后启动开发服务器预览效果。
 
