@@ -1,11 +1,11 @@
 ---
 name: sync-theme-release
-description: "将 main 分支上的主题代码、样式、组件、插件与依赖更新同步到纯净主题分支 retypeset-zh，并生成 CHANGELOG.md 与 Release Tag（推送后由 GitHub Actions 自动创建 GitHub Release）。当用户说'同步主题'、'更新主题分支'、'发布主题新版本'、'发一个 release'、'sync theme'、'release theme'时使用此 skill。"
+description: "将 main 分支上的主题代码、样式、组件、插件与依赖更新同步到独立主题模板仓库 BingqiangZhou/astro-retypeset-blog（通过本地桥接分支 retypeset-zh 推送至 theme 远端 main），并更新 CHANGELOG.md 与 vX.Y.Z Release Tag（推送后由 GitHub Actions 自动创建 GitHub Release）。当用户说'同步主题'、'更新主题分支'、'发布主题新版本'、'发一个 release'、'sync theme'、'release theme'时使用此 skill。"
 ---
 
-# 同步主题更新并发布 `retypeset-zh` 新版本
+# 同步主题更新并发布 `astro-retypeset-blog`（`retypeset-zh`）新版本
 
-将 `main` 分支上自上次发版以来积累的**纯主题改动**安全同步到独立孤儿分支 `retypeset-zh`，更新版本号与 `CHANGELOG.md`，验证构建与隐私零残留后打附注标签 `retypeset-zh-vX.Y.Z`；推送 Tag 后由 `.github/workflows/release-theme.yml` 自动发布正式 GitHub Release。
+将 `main` 分支上自上次发版以来积累的**纯主题改动**安全同步到本地独立孤儿桥接分支 `retypeset-zh`（对应独立模板仓库 `theme` 远端 `BingqiangZhou/astro-retypeset-blog` 的 `main` 分支），更新版本号与 `CHANGELOG.md`，验证构建与隐私零残留后打附注标签 `vX.Y.Z`；推送到 `theme` 远端后由 `.github/workflows/release-theme.yml` 自动在新仓库发布正式 GitHub Release。
 
 ## 核心原则
 
@@ -46,7 +46,7 @@ pnpm exec tsx .claude/skills/sync-theme-release/scripts/sync-theme.ts inspect
 
 向用户展示：
 1. 待同步的主题 commits 清单
-2. 建议的新版本号（如 `v1.1.0`，对应 Tag `retypeset-zh-v1.1.0`）
+2. 建议的新版本号（如 `v1.1.0`，对应 Tag `v1.1.0`）
 3. 拟写入 `CHANGELOG.md` 的中文更新要点（分为「新增」「优化」「修复」「升级注意」等小节，面向主题使用者而非个人博客读者）
 
 得到用户确认版本号与更新范围后再进入 Step 3。
@@ -98,7 +98,7 @@ pnpm exec tsx .claude/skills/sync-theme-release/scripts/sync-theme.ts apply \
 - ...
 ```
 
-4. **`README.md` / `AGENTS.md`**（按需）：若本次新增了面向用户的特性、命令或配置项，顺带更新 `<temp-dir>/retypeset-zh/README.md` 与 `AGENTS.md`（若 README 中有示例版本的 `git clone -b retypeset-zh-v...` 命令，也同步更新为新版本号）。
+4. **`README.md` / `AGENTS.md`**（按需）：若本次新增了面向用户的特性、命令或配置项，顺带更新 `<temp-dir>/retypeset-zh/README.md` 与 `AGENTS.md`（若 README 中有示例版本的 `git clone -b v...` 命令，也同步更新为新版本号）。
 
 ---
 
@@ -129,7 +129,7 @@ pnpm --dir <temp-dir>/retypeset-zh lint
 ```bash
 git -C <temp-dir>/retypeset-zh add -A
 git -C <temp-dir>/retypeset-zh commit -m "chore(release): release retypeset-zh v<X.Y.Z>" -m "Synced-From: <main-sha>"
-git -C <temp-dir>/retypeset-zh tag -a retypeset-zh-v<X.Y.Z> -m "Release retypeset-zh v<X.Y.Z>"
+git -C <temp-dir>/retypeset-zh tag -a v<X.Y.Z> -m "Release retypeset-zh v<X.Y.Z>"
 ```
 
 > 注：在 Windows 环境下若一次暂存几十个代码文件导致 `lint-staged` 报错 `The command line is too long`，在已确认全量 `pnpm lint` 0 错误通过的前提下，可使用 `git commit --no-verify` 完成提交，并向用户说明。
@@ -153,13 +153,13 @@ git worktree prune
 
 向用户汇报：
 - `retypeset-zh` 新提交 SHA 与 `Synced-From` 基线
-- 新建的本地 Tag `retypeset-zh-v<X.Y.Z>`
+- 新建的本地 Tag `v<X.Y.Z>`
 - 变更文件摘要与验证结果
 
-**征得用户明确确认后**，执行推送触发 GitHub Actions 自动创建正式 Release：
+**征得用户明确确认后**，执行推送到独立模板仓库 `theme`（`BingqiangZhou/astro-retypeset-blog`）触发 GitHub Actions 自动创建正式 Release（**注意：推到 `theme` 而不是 `origin`**）：
 
 ```bash
-git push origin retypeset-zh retypeset-zh-v<X.Y.Z>
+git push theme retypeset-zh:main v<X.Y.Z>
 ```
 
-推送后，`.github/workflows/release-theme.yml` 会自动从 `CHANGELOG.md` 提取 `## [v<X.Y.Z>]` 章节并发布 GitHub Release（附带纯净的 `Source code (zip)` 与 `Source code (tar.gz)`）。
+推送后，`BingqiangZhou/astro-retypeset-blog` 的 `.github/workflows/release-theme.yml` 会自动从 `CHANGELOG.md` 提取 `## [v<X.Y.Z>]` 章节并发布 GitHub Release（附带纯净的 `Source code (zip)` 与 `Source code (tar.gz)`）。

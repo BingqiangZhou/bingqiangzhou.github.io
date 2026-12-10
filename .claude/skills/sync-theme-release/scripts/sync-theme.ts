@@ -20,7 +20,7 @@ import process from 'node:process'
 const DEFAULT_SOURCE = 'main'
 const DEFAULT_TARGET = 'retypeset-zh'
 const THEME_PACKAGE_NAME = 'retypeset-zh'
-const TAG_PREFIX = 'retypeset-zh-v'
+const TAG_PREFIX = 'v'
 
 // Directories mirrored verbatim from `main` (deleted files in `main` are also removed)
 const MIRROR_DIRS = [
@@ -87,6 +87,7 @@ const PRIVACY_EXCLUDED_FILES = new Set([
   'README.md',
   'CHANGELOG.md',
   'LICENSE',
+  '.github/workflows/deploy.yml',
   '.github/workflows/release-theme.yml',
 ])
 const BINARY_EXTS = new Set([

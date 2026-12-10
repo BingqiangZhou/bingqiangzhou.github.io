@@ -135,10 +135,11 @@ improvising:
 - **`repost-article`** — faithfully repost an external web article verbatim with attribution,
   downloading images locally into `public/assets/images/`. Produces a `【优质转载】` post. Use this
   only for verbatim reposts, not for writing your own notes about a source.
-- **`sync-theme-release`** — sync pure theme updates from `main` to the standalone orphan branch
-  `retypeset-zh` via temporary `git worktree`, update `CHANGELOG.md`, run build/lint/privacy checks,
-  and create a `retypeset-zh-vX.Y.Z` tag (which triggers `.github/workflows/release-theme.yml` to
-  publish a GitHub Release). Trigger phrases include "同步主题", "更新主题分支", "发布主题新版本",
+- **`sync-theme-release`** — sync pure theme updates from `main` to the standalone template repo
+  `BingqiangZhou/astro-retypeset-blog` (via local orphan bridge branch `retypeset-zh` and remote
+  `theme`), update `CHANGELOG.md`, run build/lint/privacy checks, and create a `vX.Y.Z` tag
+  (which triggers `.github/workflows/release-theme.yml` in the template repo to publish a GitHub
+  Release). Trigger phrases include "同步主题", "更新主题分支", "发布主题新版本",
   "sync theme", "release theme".
 
 All skills' descriptions are in Chinese. Follow the relevant skill rather than improvising.
@@ -154,9 +155,10 @@ are intentionally **not** redirected — the old posts live only at their Astro 
 
 - The deploy workflow (`.github/workflows/deploy.yml`) triggers on **push to `main`** (also
   `workflow_dispatch`). Pushing to `main` publishes.
-- The standalone orphan branch **`retypeset-zh`** holds the clean public blog theme without personal
-  posts or images; pushing `retypeset-zh-v*` tags on that branch triggers
-  `.github/workflows/release-theme.yml` to publish a GitHub Release.
+- The standalone template repository **`BingqiangZhou/astro-retypeset-blog`** (tracked locally via
+  orphan branch `retypeset-zh` and remote `theme`) holds the clean public blog theme without
+  personal posts or images; pushing `retypeset-zh:main` and `v*` tags to `theme` triggers
+  `.github/workflows/release-theme.yml` in that repo to publish a GitHub Release.
 - The old Jekyll-era `master` branch and legacy `Dockerfile.dev` were removed (2026-08-25);
   `origin/HEAD` points at `main`.
 

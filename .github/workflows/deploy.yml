@@ -16,6 +16,8 @@ concurrency:
 
 jobs:
   build:
+    # Skip deployment in the standalone theme template repository itself
+    if: github.repository != 'BingqiangZhou/astro-retypeset-blog'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
