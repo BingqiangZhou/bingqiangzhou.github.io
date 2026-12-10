@@ -30,7 +30,7 @@ cd my-blog && rm -rf .git && git init -b main
 npx degit BingqiangZhou/bingqiangzhou.github.io#retypeset-zh my-blog
 ```
 
-修改 `src/config.ts` 与 `src/content/about/about.md` 后推送到你的 GitHub 仓库，并在 **Settings → Pages** 中将 Source 设为 **GitHub Actions** 即可自动部署。详细配置与写作说明见 [`retypeset-zh` 分支 README](https://github.com/BingqiangZhou/bingqiangzhou.github.io/blob/retypeset-zh/README.md)。
+修改 `src/config.ts` 与 `src/content/about/about.md` 后推送到你的 GitHub 仓库，并在 **Settings → Pages** 中将 Source 设为 **GitHub Actions** 即可自动部署。详细配置、更新日志与稳定版下载见 [`retypeset-zh` 分支 README](https://github.com/BingqiangZhou/bingqiangzhou.github.io/blob/retypeset-zh/README.md) 与 [Releases](https://github.com/BingqiangZhou/bingqiangzhou.github.io/releases)。
 
 ## 项目结构
 

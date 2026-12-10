@@ -124,9 +124,9 @@ Posts live in `src/content/posts/` as `.md` files. Schema is defined in `src/con
   saved). Convert new screenshots/photos to WebP before committing (sharp is installed). PNG only
   where tooling demands it (`public/icons/favicon.png`, `og-logo.png` for astro-og-canvas).
 
-## Adding content — use the skills
+## Repo workflows — use the skills
 
-Two canonical skills under `.claude/skills/` define the real workflows; prefer them over
+Three canonical skills under `.claude/skills/` define the real workflows; prefer them over
 improvising:
 
 - **`add-blog-post`** — import an external Markdown note as a new blog post. Establishes the
@@ -135,9 +135,13 @@ improvising:
 - **`repost-article`** — faithfully repost an external web article verbatim with attribution,
   downloading images locally into `public/assets/images/`. Produces a `【优质转载】` post. Use this
   only for verbatim reposts, not for writing your own notes about a source.
+- **`sync-theme-release`** — sync pure theme updates from `main` to the standalone orphan branch
+  `retypeset-zh` via temporary `git worktree`, update `CHANGELOG.md`, run build/lint/privacy checks,
+  and create a `retypeset-zh-vX.Y.Z` tag (which triggers `.github/workflows/release-theme.yml` to
+  publish a GitHub Release). Trigger phrases include "同步主题", "更新主题分支", "发布主题新版本",
+  "sync theme", "release theme".
 
-Both skills' descriptions are in Chinese. When the user asks to add/repost content, follow the
-relevant skill rather than the generic steps above.
+All skills' descriptions are in Chinese. Follow the relevant skill rather than improvising.
 
 ## Legacy Jekyll URLs
 
@@ -150,6 +154,9 @@ are intentionally **not** redirected — the old posts live only at their Astro 
 
 - The deploy workflow (`.github/workflows/deploy.yml`) triggers on **push to `main`** (also
   `workflow_dispatch`). Pushing to `main` publishes.
+- The standalone orphan branch **`retypeset-zh`** holds the clean public blog theme without personal
+  posts or images; pushing `retypeset-zh-v*` tags on that branch triggers
+  `.github/workflows/release-theme.yml` to publish a GitHub Release.
 - The old Jekyll-era `master` branch and legacy `Dockerfile.dev` were removed (2026-08-25);
   `origin/HEAD` points at `main`.
 
