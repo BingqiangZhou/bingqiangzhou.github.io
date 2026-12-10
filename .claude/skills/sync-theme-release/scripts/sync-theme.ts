@@ -1,10 +1,15 @@
 /**
- * Sync pure theme code from `main` to the standalone `retypeset-zh` branch.
+ * Sync pure theme code from this blog repo (`main`) to the standalone template
+ * repository (`BingqiangZhou/astro-retypeset-blog`).
+ *
+ * Works zero-config on any computer: if the local cache directory does not exist,
+ * the script clones `astro-retypeset-blog` automatically; before each inspect/sync,
+ * it fetches tags and fast-forwards `main` so multiple machines stay aligned.
  *
  * Subcommands:
- *   inspect [--source main] [--target retypeset-zh]
- *   apply   --worktree <dir> [--source main] [--version <x.y.z>]
- *   check   --worktree <dir>
+ *   inspect [--target .cache/astro-retypeset-blog] [--source main] [--no-pull]
+ *   sync    [--target .cache/astro-retypeset-blog] [--source main] [--version <x.y.z>] [--no-pull]
+ *   check   [--target .cache/astro-retypeset-blog]
  *
  * Usage:
  *   pnpm exec tsx .claude/skills/sync-theme-release/scripts/sync-theme.ts inspect
@@ -18,7 +23,9 @@ import path from 'node:path'
 import process from 'node:process'
 
 const DEFAULT_SOURCE = 'main'
-const DEFAULT_TARGET = 'retypeset-zh'
+const THEME_REPO_URL = 'https://github.com/BingqiangZhou/astro-retypeset-blog.git'
+const THEME_REPO_SLUG = 'astro-retypeset-blog'
+const DEFAULT_TARGET_DIR = '.cache/astro-retypeset-blog'
 const THEME_PACKAGE_NAME = 'retypeset-zh'
 const TAG_PREFIX = 'v'
 
@@ -147,8 +154,60 @@ function parseArgs(argv: string[]): { command: string, flags: Record<string, str
   return { command, flags }
 }
 
-function getSyncedFromSha(targetBranch: string): string | null {
-  const message = tryGit(['log', '-1', '--format=%B', targetBranch])
+async function ensureThemeRepo(
+  targetDir: string,
+  options: { allowDirty: boolean, noPull: boolean },
+): Promise<string> {
+  const resolved = path.resolve(targetDir)
+
+  if (!existsSync(resolved)) {
+    console.log(`📦 Local theme cache not found; cloning ${THEME_REPO_URL} into ${resolved}...`)
+    await fs.mkdir(path.dirname(resolved), { recursive: true })
+    execFileSync('git', ['clone', THEME_REPO_URL, resolved], {
+      stdio: 'inherit',
+    })
+    return resolved
+  }
+
+  if (!existsSync(path.join(resolved, '.git'))) {
+    console.error(`❌ Target directory exists but is not a git repository: ${resolved}`)
+    process.exit(1)
+  }
+
+  const originUrl = tryGit(['remote', 'get-url', 'origin'], resolved) ?? ''
+  if (!originUrl.includes(THEME_REPO_SLUG)) {
+    console.error(`❌ Refusing to operate on "${resolved}": origin "${originUrl}" does not match "${THEME_REPO_SLUG}".`)
+    process.exit(1)
+  }
+
+  const branch = git(['rev-parse', '--abbrev-ref', 'HEAD'], resolved)
+  if (branch !== 'main') {
+    console.error(`❌ Target repo is on branch "${branch}". Expected "main".`)
+    process.exit(1)
+  }
+
+  const dirty = git(['status', '--porcelain'], resolved)
+  if (dirty && !options.allowDirty) {
+    console.error(`❌ Target repo "${resolved}" has uncommitted changes. Commit or clean it before syncing.`)
+    process.exit(1)
+  }
+
+  if (!options.noPull) {
+    if (dirty) {
+      console.log('⚠️  Target repo has local changes; skipping automatic git pull.')
+    }
+    else {
+      console.log(`🔄 Fetching latest refs and tags in ${resolved}...`)
+      git(['fetch', 'origin', '--tags', '--prune'], resolved)
+      git(['pull', '--ff-only', 'origin', 'main'], resolved)
+    }
+  }
+
+  return resolved
+}
+
+function getSyncedFromSha(targetDir: string): string | null {
+  const message = tryGit(['log', '-1', '--format=%B', 'main'], targetDir)
   if (!message) {
     return null
   }
@@ -157,8 +216,8 @@ function getSyncedFromSha(targetBranch: string): string | null {
   return match ? match[1] : null
 }
 
-function getLatestThemeTag(): string | null {
-  const tags = tryGit(['tag', '--list', `${TAG_PREFIX}*`, '--sort=-v:refname'])
+function getLatestThemeTag(targetDir: string): string | null {
+  const tags = tryGit(['tag', '--list', `${TAG_PREFIX}*`, '--sort=-v:refname'], targetDir)
   if (!tags) {
     return null
   }
@@ -166,13 +225,9 @@ function getLatestThemeTag(): string | null {
   return tags.split(/\r?\n/)[0] || null
 }
 
-function getTargetVersion(targetBranch: string): string | null {
-  const pkgRaw = tryGit(['show', `${targetBranch}:package.json`])
-  if (!pkgRaw) {
-    return null
-  }
-
+async function getTargetVersion(targetDir: string): Promise<string | null> {
   try {
+    const pkgRaw = await fs.readFile(path.join(targetDir, 'package.json'), 'utf-8')
     const pkg = JSON.parse(pkgRaw) as { version?: string }
     return pkg.version ?? null
   }
@@ -181,34 +236,30 @@ function getTargetVersion(targetBranch: string): string | null {
   }
 }
 
-function runInspect(source: string, target: string): void {
+async function runInspect(source: string, targetDir: string, noPull: boolean): Promise<void> {
+  const resolvedTarget = await ensureThemeRepo(targetDir, { allowDirty: true, noPull })
   const sourceHead = git(['rev-parse', '--short', source])
-  const targetHead = tryGit(['rev-parse', '--short', target])
-  if (!targetHead) {
-    console.error(`❌ Target branch "${target}" does not exist.`)
-    process.exit(1)
-  }
-
-  const lastSynced = getSyncedFromSha(target)
-  const latestTag = getLatestThemeTag()
-  const currentVersion = getTargetVersion(target)
+  const targetHead = git(['rev-parse', '--short', 'HEAD'], resolvedTarget)
+  const lastSynced = getSyncedFromSha(resolvedTarget)
+  const latestTag = getLatestThemeTag(resolvedTarget)
+  const currentVersion = await getTargetVersion(resolvedTarget)
 
   console.log('=== Theme Sync Inspection ===')
   console.log(`Source branch : ${source} (${sourceHead})`)
-  console.log(`Target branch : ${target} (${targetHead})`)
+  console.log(`Theme repo    : ${resolvedTarget} (main @ ${targetHead})`)
   console.log(`Current ver   : ${currentVersion ?? '(unknown)'}`)
   console.log(`Latest tag    : ${latestTag ?? '(none)'}`)
   console.log(`Synced-From   : ${lastSynced ?? '(not recorded yet)'}`)
   console.log('')
 
   if (!lastSynced) {
-    console.log('⚠️  No `Synced-From:` trailer found on the latest commit of the target branch.')
-    console.log('    Pass a baseline commit or record `Synced-From: <sha>` on the next sync commit.')
+    console.log('⚠️  No `Synced-From:` trailer found on the latest commit of the theme repo.')
+    console.log('    Record `Synced-From: <sha>` on the next sync commit to enable incremental tracking.')
     return
   }
 
   if (tryGit(['cat-file', '-e', `${lastSynced}^{commit}`]) === null) {
-    console.error(`❌ Baseline commit "${lastSynced}" not found in git history.`)
+    console.error(`❌ Baseline commit "${lastSynced}" not found in local git history (try git fetch).`)
     process.exit(1)
   }
 
@@ -239,93 +290,6 @@ function runInspect(source: string, target: string): void {
   }
 }
 
-async function runApply(worktreeDir: string, source: string, version?: string): Promise<void> {
-  const resolvedWorktree = path.resolve(worktreeDir)
-  if (!existsSync(resolvedWorktree)) {
-    console.error(`❌ Worktree directory does not exist: ${resolvedWorktree}`)
-    process.exit(1)
-  }
-
-  const currentBranch = git(['rev-parse', '--abbrev-ref', 'HEAD'], resolvedWorktree)
-  if (currentBranch !== DEFAULT_TARGET) {
-    console.error(`❌ Refusing to apply into branch "${currentBranch}". Expected "${DEFAULT_TARGET}".`)
-    process.exit(1)
-  }
-
-  if (version && !SEMVER_RE.test(version)) {
-    console.error(`❌ Invalid SemVer version "${version}". Expected format like 1.1.0.`)
-    process.exit(1)
-  }
-
-  const sourceHead = git(['rev-parse', '--short', source])
-  const lastSynced = getSyncedFromSha(DEFAULT_TARGET)
-
-  console.log(`🔄 Syncing theme files from ${source} (${sourceHead}) into ${resolvedWorktree}...`)
-
-  // 1. Remove mirrored directories so files deleted on `main` are also deleted in `retypeset-zh`
-  for (const dir of MIRROR_DIRS) {
-    const targetPath = path.join(resolvedWorktree, dir)
-    await fs.rm(targetPath, { recursive: true, force: true })
-  }
-
-  // 2. Extract all mirrored directories and whitelisted overwrite files via `git archive` + `tar`
-  const existingPaths = [...MIRROR_DIRS, ...OVERWRITE_FILES].filter(
-    p => tryGit(['cat-file', '-e', `${source}:${p}`]) !== null,
-  )
-
-  const tmpTar = path.join(os.tmpdir(), `retypeset-zh-sync-${Date.now()}.tar`)
-  try {
-    execFileSync('git', ['archive', '--format=tar', '-o', tmpTar, source, '--', ...existingPaths], {
-      stdio: ['ignore', 'pipe', 'pipe'],
-    })
-    execFileSync('tar', ['-xf', tmpTar, '-C', resolvedWorktree], {
-      stdio: ['ignore', 'pipe', 'pipe'],
-    })
-  }
-  finally {
-    await fs.rm(tmpTar, { force: true })
-  }
-
-  console.log(`✅ Mirrored ${MIRROR_DIRS.length} directories and overwritten ${OVERWRITE_FILES.length} files.`)
-
-  // 3. Smart-merge package.json (sync dependencies/scripts, preserve theme name & version)
-  const sourcePkg = JSON.parse(git(['show', `${source}:package.json`])) as Record<string, unknown>
-  const targetPkgPath = path.join(resolvedWorktree, 'package.json')
-  const targetPkg = JSON.parse(await fs.readFile(targetPkgPath, 'utf-8')) as Record<string, unknown>
-
-  const mergedPkg: Record<string, unknown> = {
-    name: THEME_PACKAGE_NAME,
-    type: sourcePkg.type ?? targetPkg.type ?? 'module',
-    version: version ?? targetPkg.version ?? '1.0.0',
-  }
-
-  for (const key of SYNCED_PKG_KEYS) {
-    if (key === 'type') {
-      continue
-    }
-    if (sourcePkg[key] !== undefined) {
-      mergedPkg[key] = sourcePkg[key]
-    }
-  }
-
-  await fs.writeFile(targetPkgPath, `${JSON.stringify(mergedPkg, null, 2)}\n`, 'utf-8')
-  console.log(`✅ Merged package.json (name="${THEME_PACKAGE_NAME}", version="${String(mergedPkg.version)}").`)
-
-  // 4. Warn if watched files changed on `main` since last sync
-  if (lastSynced && tryGit(['cat-file', '-e', `${lastSynced}^{commit}`]) !== null) {
-    const manualFiles = ['src/config.ts', 'scripts/new-post.ts']
-    for (const file of manualFiles) {
-      const diff = git(['diff', `${lastSynced}..${source}`, '--', file])
-      if (diff) {
-        console.log(`⚠️  Watch file changed on ${source} since ${lastSynced}: ${file}`)
-        console.log('    Review diff with `inspect` and merge structural changes without leaking personal info.')
-      }
-    }
-  }
-
-  console.log(`📌 Remember to include trailer in commit message:\n    Synced-From: ${sourceHead}`)
-}
-
 async function collectFiles(rootDir: string, currentDir = rootDir): Promise<string[]> {
   const entries = await fs.readdir(currentDir, { withFileTypes: true })
   const results: string[] = []
@@ -346,19 +310,19 @@ async function collectFiles(rootDir: string, currentDir = rootDir): Promise<stri
   return results
 }
 
-async function runCheck(worktreeDir: string): Promise<void> {
-  const resolvedWorktree = path.resolve(worktreeDir)
-  if (!existsSync(resolvedWorktree)) {
-    console.error(`❌ Worktree directory does not exist: ${resolvedWorktree}`)
+async function runCheck(targetDir: string): Promise<void> {
+  const resolved = path.resolve(targetDir)
+  if (!existsSync(resolved)) {
+    console.error(`❌ Target directory does not exist: ${resolved}`)
     process.exit(1)
   }
 
-  const files = await collectFiles(resolvedWorktree)
+  const files = await collectFiles(resolved)
   const violations: string[] = []
   let scanned = 0
 
   for (const filePath of files) {
-    const relPath = path.relative(resolvedWorktree, filePath).replace(/\\/g, '/')
+    const relPath = path.relative(resolved, filePath).replace(/\\/g, '/')
     if (PRIVACY_EXCLUDED_FILES.has(relPath)) {
       continue
     }
@@ -378,26 +342,23 @@ async function runCheck(worktreeDir: string): Promise<void> {
     })
   }
 
-  // Check lqip-map.json does not contain stale personal image entries
-  const lqipPath = path.join(resolvedWorktree, 'src/assets/lqip-map.json')
+  const lqipPath = path.join(resolved, 'src/assets/lqip-map.json')
   if (existsSync(lqipPath)) {
     const lqipMap = JSON.parse(await fs.readFile(lqipPath, 'utf-8')) as Record<string, string>
     for (const webUrl of Object.keys(lqipMap)) {
-      const publicCandidate = path.join(resolvedWorktree, 'public', webUrl.replace(/^\//, ''))
+      const publicCandidate = path.join(resolved, 'public', webUrl.replace(/^\//, ''))
       if (!existsSync(publicCandidate)) {
         violations.push(`src/assets/lqip-map.json: orphan entry "${webUrl}" has no matching file in public/`)
       }
     }
   }
 
-  // Ensure personal favicon.png was not accidentally re-introduced
-  if (existsSync(path.join(resolvedWorktree, 'public/icons/favicon.png'))) {
-    violations.push('public/icons/favicon.png: personal favicon should not exist on retypeset-zh')
+  if (existsSync(path.join(resolved, 'public/icons/favicon.png'))) {
+    violations.push('public/icons/favicon.png: personal favicon should not exist in theme repo')
   }
 
-  // Ensure personal skills directory was not copied over
-  if (existsSync(path.join(resolvedWorktree, '.claude'))) {
-    violations.push('.claude/: personal agent skills/config should not exist on retypeset-zh')
+  if (existsSync(path.join(resolved, '.claude'))) {
+    violations.push('.claude/: personal agent skills/config should not exist in theme repo')
   }
 
   if (violations.length > 0) {
@@ -411,43 +372,126 @@ async function runCheck(worktreeDir: string): Promise<void> {
   console.log(`✅ Privacy & hygiene check passed (scanned ${scanned} text files, 0 issues).`)
 }
 
+async function runSync(source: string, targetDir: string, version: string | undefined, noPull: boolean): Promise<void> {
+  if (version && !SEMVER_RE.test(version)) {
+    console.error(`❌ Invalid SemVer version "${version}". Expected format like 1.1.0.`)
+    process.exit(1)
+  }
+
+  const resolvedTarget = await ensureThemeRepo(targetDir, { allowDirty: false, noPull })
+  const sourceHead = git(['rev-parse', '--short', source])
+  const lastSynced = getSyncedFromSha(resolvedTarget)
+
+  const lockfilePath = path.join(resolvedTarget, 'pnpm-lock.yaml')
+  const prevLockfile = existsSync(lockfilePath) ? await fs.readFile(lockfilePath, 'utf-8') : ''
+
+  console.log(`🔄 Syncing theme files from ${source} (${sourceHead}) into ${resolvedTarget}...`)
+
+  // 1. Remove mirrored directories so deleted files on `main` are also removed in theme repo
+  for (const dir of MIRROR_DIRS) {
+    await fs.rm(path.join(resolvedTarget, dir), { recursive: true, force: true })
+  }
+
+  // 2. Extract mirrored directories and whitelisted files via `git archive` + `tar`
+  const existingPaths = [...MIRROR_DIRS, ...OVERWRITE_FILES].filter(
+    p => tryGit(['cat-file', '-e', `${source}:${p}`]) !== null,
+  )
+
+  const tmpTar = path.join(os.tmpdir(), `astro-retypeset-blog-sync-${Date.now()}.tar`)
+  try {
+    execFileSync('git', ['archive', '--format=tar', '-o', tmpTar, source, '--', ...existingPaths], {
+      stdio: ['ignore', 'pipe', 'pipe'],
+    })
+    execFileSync('tar', ['-xf', tmpTar, '-C', resolvedTarget], {
+      stdio: ['ignore', 'pipe', 'pipe'],
+    })
+  }
+  finally {
+    await fs.rm(tmpTar, { force: true })
+  }
+
+  console.log(`✅ Mirrored ${MIRROR_DIRS.length} directories and overwritten ${OVERWRITE_FILES.length} files.`)
+
+  // 3. Smart-merge package.json (sync dependencies/scripts, preserve theme name & version)
+  const sourcePkg = JSON.parse(git(['show', `${source}:package.json`])) as Record<string, unknown>
+  const targetPkgPath = path.join(resolvedTarget, 'package.json')
+  const targetPkg = JSON.parse(await fs.readFile(targetPkgPath, 'utf-8')) as Record<string, unknown>
+
+  const mergedPkg: Record<string, unknown> = {
+    name: THEME_PACKAGE_NAME,
+    type: sourcePkg.type ?? targetPkg.type ?? 'module',
+    version: version ?? targetPkg.version ?? '1.0.0',
+  }
+
+  for (const key of SYNCED_PKG_KEYS) {
+    if (key === 'type') {
+      continue
+    }
+    if (sourcePkg[key] !== undefined) {
+      mergedPkg[key] = sourcePkg[key]
+    }
+  }
+
+  await fs.writeFile(targetPkgPath, `${JSON.stringify(mergedPkg, null, 2)}\n`, 'utf-8')
+  console.log(`✅ Merged package.json (name="${THEME_PACKAGE_NAME}", version="${String(mergedPkg.version)}").`)
+
+  // 4. Check lockfile / node_modules status
+  const nextLockfile = existsSync(lockfilePath) ? await fs.readFile(lockfilePath, 'utf-8') : ''
+  const hasNodeModules = existsSync(path.join(resolvedTarget, 'node_modules'))
+  if (!hasNodeModules || prevLockfile !== nextLockfile) {
+    console.log('📦 Dependencies need install/update in target repo (run `pnpm install --frozen-lockfile`).')
+  }
+  else {
+    console.log('⚡ Lockfile unchanged and node_modules already cached — ready for direct `pnpm build && pnpm lint`.')
+  }
+
+  // 5. Warn if watched files changed on `main` since last sync
+  if (lastSynced && tryGit(['cat-file', '-e', `${lastSynced}^{commit}`]) !== null) {
+    for (const file of ['src/config.ts', 'scripts/new-post.ts']) {
+      const diff = git(['diff', `${lastSynced}..${source}`, '--', file])
+      if (diff) {
+        console.log(`⚠️  Watch file changed on ${source} since ${lastSynced}: ${file}`)
+        console.log('    Review diff with `inspect` and merge structural changes without leaking personal info.')
+      }
+    }
+  }
+
+  // 6. Run privacy & hygiene check automatically
+  await runCheck(resolvedTarget)
+
+  console.log(`📌 Commit trailer for target repo:\n    Synced-From: ${sourceHead}`)
+}
+
 function printHelp(): void {
   console.log(`Usage:
   pnpm exec tsx .claude/skills/sync-theme-release/scripts/sync-theme.ts <command> [options]
 
 Commands:
-  inspect [--source main] [--target retypeset-zh]
-    Show theme commits and watched file diffs on source since last Synced-From SHA.
+  inspect [--target ${DEFAULT_TARGET_DIR}] [--source ${DEFAULT_SOURCE}] [--no-pull]
+    Auto-clone/pull astro-retypeset-blog and show pending theme commits & watched file diffs.
 
-  apply --worktree <dir> [--source main] [--version <x.y.z>]
-    Mirror theme directories, overwrite whitelisted files, and merge package.json.
+  sync [--target ${DEFAULT_TARGET_DIR}] [--source ${DEFAULT_SOURCE}] [--version <x.y.z>] [--no-pull]
+    Auto-clone/pull, mirror theme dirs, overwrite whitelisted files, merge package.json, and run privacy check.
 
-  check --worktree <dir>
-    Scan the target worktree for personal info leaks, stale LQIP entries, or forbidden files.`)
+  check [--target ${DEFAULT_TARGET_DIR}]
+    Run standalone privacy & hygiene check on the target repo directory.`)
 }
 
 async function main(): Promise<void> {
   const { command, flags } = parseArgs(process.argv.slice(2))
   const source = flags.source ?? DEFAULT_SOURCE
-  const target = flags.target ?? DEFAULT_TARGET
+  const targetDir = flags.target ?? DEFAULT_TARGET_DIR
+  const noPull = flags['no-pull'] === 'true'
 
   switch (command) {
     case 'inspect':
-      runInspect(source, target)
+      await runInspect(source, targetDir, noPull)
       break
-    case 'apply':
-      if (!flags.worktree) {
-        console.error('❌ Missing required option: --worktree <dir>')
-        process.exit(1)
-      }
-      await runApply(flags.worktree, source, flags.version)
+    case 'sync':
+      await runSync(source, targetDir, flags.version, noPull)
       break
     case 'check':
-      if (!flags.worktree) {
-        console.error('❌ Missing required option: --worktree <dir>')
-        process.exit(1)
-      }
-      await runCheck(flags.worktree)
+      await runCheck(targetDir)
       break
     default:
       printHelp()

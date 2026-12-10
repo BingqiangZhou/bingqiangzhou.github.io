@@ -33,3 +33,6 @@ package-lock.json
 .workbuddy/memory/
 .zcode/tmp/
 .zcode/plans/
+
+# auto-managed standalone theme sync cache (see .claude/skills/sync-theme-release)
+.cache/
