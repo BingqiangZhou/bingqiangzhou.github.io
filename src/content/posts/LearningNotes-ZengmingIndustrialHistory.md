@@ -4,7 +4,7 @@ published: 2026-09-12
 description: '张小珺《商业访谈录》第 153 期对阿里前总参谋长曾鸣两小时半长谈的全文总结。曾鸣以产业史观给 AI 定位：颠覆性技术产业化分「基础设施化、应用大爆发、原生应用」三阶段，2026 年 token 成为度量衡、第一阶段收官，但浏览器时刻还没到——如今领跑的模型公司大概率只是未来的 AI 云，OpenAI、Anthropic 未必是原生时代的大赢家；未来三到五年最值得赌的是统一 Agent 标准与入口的「AI 时代浏览器」；科层制公司终将衰亡，战略从规划变成生成。文末附给创业者与个人的建议速查。'
 tags: [学习笔记, AI前沿]
 abbrlink: zengming-industrial-history
-column: podcast-notes
+collection: podcast-notes
 ---
 
 这两天把张小珺《商业访谈录》第 153 期——[《和曾鸣聊产业史观：残酷的真相、会消亡的公司、优秀≠卓越、"OAI、Anth 大概率不是原生时代大赢家"》](https://www.xiaoyuzhoufm.com/episode/6a97f287f03e74ee6b03ea5b)（2026 年 9 月初上线，时长 2 小时 34 分）的**官方文字稿**通读了一遍。文稿 31572 字，发表在张小珺工作室的公众号「语言即世界 language is world」，标题是《和曾鸣聊产业史观：我的非共识判断》（[搜狗微信直达](https://weixin.sogou.com/weixin?type=2&query=%E5%92%8C%E6%9B%BE%E9%B8%A3%E8%81%8A%E4%BA%A7%E4%B8%9A%E5%8F%B2%E8%A7%82)，认准公众号「语言即世界」）。这篇笔记是全文的完整总结——按官方文稿的十一个观点逐一展开，关键判断尽量保留原话。文中关于组织、个人、战略与产品的十七段对话，我另摘出原文做了一篇精读：[《曾鸣访谈文稿精读：AI 时代的组织、个人、战略与产品（十七段原文）》](/posts/zengming-transcript-highlights/)。

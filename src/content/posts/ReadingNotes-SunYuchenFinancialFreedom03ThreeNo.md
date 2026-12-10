@@ -3,8 +3,8 @@ title: "【读书笔记】孙宇晨·财务自由革命之路（3）：90 后三
 published: 2026-08-08
 description: 拆解第 39-62 集：孙宇晨如何把"成年"重新定义为"自由选择并担责"，并把婚姻还原为经济联盟、房子还原为投资品、车还原为负债，发起"30 岁前三不"十年实验。
 tags: [读书笔记, 财商]
-column: sun-yuchen-financial-freedom
-columnOrder: 3
+collection: sun-yuchen-financial-freedom
+collectionOrder: 3
 ---
 
 > **本系列**：《孙宇晨：财务自由革命之路》156 集音频节目读书笔记（共 13 篇）

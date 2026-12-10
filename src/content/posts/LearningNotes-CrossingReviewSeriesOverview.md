@@ -5,8 +5,8 @@ updated: 2026-12-04
 description: 《十字路口 Crossing》2026 年终 AI 复盘系列四期总览：节目不做大而全的新闻盘点，而是请身处 AI 一线的创业者、研究员、投资人和创作者各分享 10 个真正触动自己的 Aha Moments——投资人视角的庄明浩（RSI 来了、天天看奇观然后想要一点粗糙）、创业者视角的谷雨（RSI 是 NeoLab 的机会、灭火器还是砖头）、Infra 研究者视角的赵晨阳（用 Kimi 加速 Kimi、评估是 RSI 的核心、从明史读出的权责对等）、设计师出身的创作者视角的卡兹克（惊魂三天、亲手造一个世界），本文概括每期看点并附导航链接。
 tags: [学习笔记, AI前沿]
 abbrlink: crossing-2026-review-series
-column: crossing-2026-review
-columnOrder: 0
+collection: crossing-2026-review
+collectionOrder: 0
 ---
 
 《十字路口 Crossing》的 2026 年终 AI 复盘系列目前已出四期。今年节目不做大而全的新闻盘点（原话是「交给 AI 总结就够啦」），而是邀请十字路口身处 AI 一线的朋友们——创业者、研究员、投资人和创作者——各自分享 10 个真正触动自己的 AI 瞬间（Aha Moments）。四期嘉宾分别是《屠龙之术》主播庄明浩、NeoCognition 联合创始人谷雨、SGLang 核心贡献者与 RadixArk 创始成员赵晨阳、数字生命卡兹克。

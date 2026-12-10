@@ -4,8 +4,8 @@ published: 2026-06-12
 description: WWDC26（2026 年 6 月 8–12 日）的读者导读——一句话头条、去哪看导航与 13 大主题速览，深度内容链接到《全部视频讲座总结》与《全部 Group Lab 要点》两篇。
 tags: [学习笔记, Apple, WWDC]
 toc: true
-column: wwdc-2026
-columnOrder: 1
+collection: wwdc-2026
+collectionOrder: 1
 ---
 
 > WWDC26 于 2026 年 6 月 8–12 日举行。Apple 官方视频目录共 138 项，其中 **119 场视频**（Keynote、Platforms State of the Union、100+ 场技术会话、特别演讲与 Dub Dub Daily）+ **19 场 Group Lab（小组讨论）**。本篇是面向读者的**导读**：用最少的篇幅说清“WWDC26 到底讲了啥”，并告诉你深度内容去哪看。技术讲座逐场要点见[《WWDC 2026 全部视频讲座总结》](/posts/learningnotes-wwdc26allsessionssummary/)，互动讨论见[《WWDC 2026 开幕直播与全部 Group Lab 要点》](/posts/learningnotes-wwdc26grouplabs/)。

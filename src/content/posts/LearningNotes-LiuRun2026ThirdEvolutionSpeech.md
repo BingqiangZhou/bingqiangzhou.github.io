@@ -5,7 +5,7 @@ description: 2026 年 11 月 28 日，第六届进化的力量·刘润年度演�
 tags: [学习笔记, AI前沿]
 toc: true
 abbrlink: liu-run-2026-third-evolution
-column: video-notes
+collection: video-notes
 ---
 
 > 「在平台期，只要方向还朝着大海，蜿蜒，也是前进。」

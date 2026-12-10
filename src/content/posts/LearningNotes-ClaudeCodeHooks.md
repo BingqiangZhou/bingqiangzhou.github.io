@@ -3,8 +3,8 @@ title: 【学习笔记】Claude Code 插件系统（四）：Hooks 详解
 published: 2026-06-04
 description: 全面讲解生命周期事件体系、hooks.json 配置、五种 Hook 类型、Matcher 过滤、输入输出格式及实战模式。
 tags: [学习笔记, Claude Code]
-column: claude-code-plugin-system
-columnOrder: 4
+collection: claude-code-plugin-system
+collectionOrder: 4
 ---
 
 > 学习笔记系列 · 第四篇

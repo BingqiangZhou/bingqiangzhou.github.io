@@ -16,8 +16,8 @@ const posts = defineCollection({
       z.date().optional(),
     ),
     tags: z.array(z.string()).optional().default([]),
-    column: z.string().optional(),
-    columnOrder: z.number().int().optional(),
+    collection: z.string().optional(),
+    collectionOrder: z.number().int().optional(),
     // Advanced
     draft: z.boolean().optional().default(false),
     pin: z.number().int().min(0).max(99).optional().default(0),
@@ -29,8 +29,8 @@ const posts = defineCollection({
   }),
 })
 
-const columns = defineCollection({
-  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/columns' }),
+const collectionEntries = defineCollection({
+  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/collections' }),
   schema: z.object({
     title: z.string().min(1),
     description: z.string().min(1).max(300),
@@ -47,4 +47,4 @@ const about = defineCollection({
   schema: z.object({}),
 })
 
-export const collections = { posts, columns, about }
+export const collections = { posts, collections: collectionEntries, about }

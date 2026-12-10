@@ -3,8 +3,8 @@ title: 【读书笔记】Sequoia AI Ascent 2026（六）：Andrej Karpathy — �
 published: 2026-05-13
 description: 红杉资本 AI Ascent 活动中 Andrej Karpathy 的访谈笔记，探讨软件 3.0 范式、参差不齐的智能、氛围编程与智能体工程的区别，以及人类在 AI 时代的不可替代性。
 tags: [读书笔记, AI前沿]
-column: sequoia-ai-ascent-2026
-columnOrder: 6
+collection: sequoia-ai-ascent-2026
+collectionOrder: 6
 ---
 
 ## 引言与程序员的"落后感"

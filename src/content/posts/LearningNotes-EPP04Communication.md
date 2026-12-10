@@ -3,8 +3,8 @@ title: "【学习笔记】有效的个人生产力 EPP（4）：通过沟通提�
 published: 2026-12-06
 description: "EPP 第四讲拆解：沟通为什么是双向过程，同理心与同意的边界，自我主张与情绪反应两个维度如何划出分析型、驾驭型、表达型、亲和型四种沟通风格，以及提问、完整聆听和清晰书面表达的具体技巧。"
 tags: [学习笔记]
-column: effective-personal-productivity
-columnOrder: 4
+collection: effective-personal-productivity
+collectionOrder: 4
 ---
 
 > **本系列**：《有效的个人生产力（EPP）》六讲课程笔记（共 7 篇）

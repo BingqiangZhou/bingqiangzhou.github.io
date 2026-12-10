@@ -4,8 +4,8 @@ published: 2026-10-08
 description: 系列收官篇——《3000 高频词》三册（1st/2nd/3rd 1000，共 357 页）的词条结构拆解与「听 → 跟读 → 遮词回忆」三步跟读法，如何用音标课拆解词条发音、用拼读规则反推拼写，让「声音印象 → 拼写」的方向贯穿词汇学习；以及《粉丝投稿范文》里 9 篇格林童话英汉对照的三遍精读法（通听 → 对照精读 → 朗读录音），最后给出整条学习链的结业自测清单与循环建议
 tags: [学习笔记]
 abbrlink: phonics-words-and-reading
-column: phonics-series
-columnOrder: 5
+collection: phonics-series
+collectionOrder: 5
 ---
 
 > 整理日期：2026-10-08

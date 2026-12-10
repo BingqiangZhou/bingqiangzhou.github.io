@@ -4,8 +4,8 @@ published: 2026-06-12
 description: WWDC26 开幕直播（Keynote、PSOTU）与全部 19 场 Group Lab（小组讨论）的要点合集，按天分组整理；补全官方目录中遗漏的场次，附编号与日期的存疑说明。
 tags: [学习笔记, Apple, WWDC]
 toc: true
-column: wwdc-2026
-columnOrder: 2
+collection: wwdc-2026
+collectionOrder: 2
 ---
 
 > 想快速了解 WWDC26 全貌与导航，见[《WWDC 2026 总览》导读](/posts/learningnotes-wwdc26overview/)。Group Lab（小组讨论）是 WWDC26 中由 Apple 工程师与设计师主持的在线实时问答与讨论环节，每场约 1 小时，开发者可以倾听、提问、获取建议并参与讨论。本篇合并自原先按天记录的 Day 2 / Day 3 / Day 4 三篇笔记中的 Lab 段落，并据 [Apple 开发者官网目录](https://developer.apple.com/videos/wwdc2026/) 补全了原笔记遗漏的 9 场，覆盖官方目录中全部 **19 场 Group Lab**，并在第 1 天简要记录大会开幕直播（Keynote、PSOTU）。这两场及相关技术讲座的逐场深度要点另见《WWDC 2026 全部视频讲座总结》一篇，本篇仅作提要、不重复展开。

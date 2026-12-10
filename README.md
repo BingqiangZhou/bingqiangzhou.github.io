@@ -4,12 +4,12 @@
 
 [Bingqiang Zhou](https://github.com/BingqiangZhou) 的个人博客，始于 2019 年，用来更系统地学习与沉淀知识——涵盖 AI / Agent 实践、技术学习笔记、读书与播客/视频笔记、效率工具等。基于 [Astro 7](https://astro.build/) 构建，主题深度定制自 [astro-theme-retypeset](https://github.com/radishzzz/astro-theme-retypeset)。
 
-[在线阅读](https://bingqiangzhou.github.io/) · [专栏](https://bingqiangzhou.github.io/columns/) · [搜索](https://bingqiangzhou.github.io/search/) · [关于](https://bingqiangzhou.github.io/about/) · [RSS](https://bingqiangzhou.github.io/rss.xml) · [Atom](https://bingqiangzhou.github.io/atom.xml)
+[在线阅读](https://bingqiangzhou.github.io/) · [合集](https://bingqiangzhou.github.io/collections/) · [搜索](https://bingqiangzhou.github.io/search/) · [关于](https://bingqiangzhou.github.io/about/) · [RSS](https://bingqiangzhou.github.io/rss.xml) · [Atom](https://bingqiangzhou.github.io/atom.xml)
 
 ## 特性
 
 - **极简排版**：中文字体排印与亮/暗双色主题（oklch 色彩体系），聚焦阅读体验
-- **专栏体系**：支持精选专栏与文章内系列章节导航（`src/content/columns/`）
+- **合集体系**：支持精选合集与文章内系列章节导航（`src/content/collections/`）
 - **全文检索**：基于 Pagefind 的静态站内搜索，整合标签筛选
 - **轻量性能**：首页分片无限滚动 + 动态 View Transitions、全站 WebP 图片与构建期 LQIP 模糊占位
 - **写作增强**：支持 Shiki 语法高亮、KaTeX 数学公式、Mermaid 图表、自定义提示框（`:::note/tip/important/warning/caution`）与阅读时长统计
@@ -21,7 +21,7 @@
 ├── src/
 │   ├── content/
 │   │   ├── posts/        # 博客文章（Markdown / MDX）
-│   │   ├── columns/      # 专栏配置与简介
+│   │   ├── collections/  # 合集配置与简介
 │   │   └── about/        # 关于页内容
 │   ├── pages/            # 页面路由、首页分片数据与 RSS/Atom/OG 端点
 │   ├── components/       # 页面组件与交互小部件

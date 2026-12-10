@@ -5,7 +5,7 @@ description: '邵艾伦《你需要黄毛思维》（B 站播放 23 万）的完
 tags: [学习笔记]
 toc: true
 abbrlink: huangmao-mindset-notes
-column: video-notes
+collection: video-notes
 ---
 
 「孙学 + 薄肌 + 黄毛」的三部曲到齐了。前两篇——[《对话孙宇晨》4 小时对谈全总结](/posts/justin-sun-ai-era-interview/)和[《薄肌圣经全拆解》](/posts/lean-muscle-bible-notes/)——分别覆盖了认知和身体；这一篇讲第三套操作系统：**黄毛思维**。邵艾伦（Alan Shao）的[《你需要黄毛思维》](https://www.bilibili.com/video/BV15ge76FE85)，B 站播放 **23 万**，全片 **17 分钟**。

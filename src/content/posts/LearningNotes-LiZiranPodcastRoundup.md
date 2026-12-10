@@ -4,7 +4,7 @@ published: 2026-11-03
 description: '整理两期李自然的播客核心观点：《AI 产品观察》第 70 期深度拆解独立开发者标杆 levelsio——70 多个产品 95% 失败、公开月收入近 27 万美元，Nomad List、Interior AI 等爆款背后「快速做、公开发、让市场投票」的霰弹枪哲学；《李自然说》讲出海增长从 0 到 0.1 的系统方法论——Product Hunt 发布策略、增长渠道优先级、SEO 深水区与各平台打法，末尾附出海行动清单。'
 tags: [学习笔记, AI前沿]
 abbrlink: liziran-indie-growth-roundup
-column: podcast-notes
+collection: podcast-notes
 ---
 
 这篇笔记整理自两期李自然的播客，素材是两份节目全文转录（转录稿存在同音字误差，人名与个别数字以原音频为准）：

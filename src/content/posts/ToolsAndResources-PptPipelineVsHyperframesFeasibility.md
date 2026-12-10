@@ -4,8 +4,8 @@ published: 2026-09-05
 description: '「PPT 管线能否替代 hyperframes 承担 AI 日报视频线」的可行性判定：技术上可以替代，但不建议切换主产线——帧渲染只占全流程约 15-20%，切线总时长收益不足 15%，建议立项为月度演练保鲜的备份产线。文中逐能力对表找缺口：词级字幕可用 ASS 卡拉OK 逐词高亮补齐，出片前 QA 预览是最大盲区；并梳理 WPS 放映录屏、装 Office、frontend-slides 无头组合三条出片路线与死路清单，末附备份产线蓝图与明确不替代的范围。'
 tags: [实践记录]
 abbrlink: ppt-pipeline-vs-hyperframes-feasibility
-column: ai-content-pipeline
-columnOrder: 6
+collection: ai-content-pipeline
+collectionOrder: 6
 ---
 
 分析日期：2026-09-04（同日追记 frontend-slides 第三路线）。范围：仅 ai-news-digest 视频线（article-to-video 明确不动，用户点名）；出片路径约束：**不走 WPS「输出为视频」**（用户点名）。证据来源：2026-09-03/04 本机一手实测（详见[《PPT 转视频方案分析与 HyperFrames 对比》](/posts/ppt-to-video-vs-hyperframes/)§七实操增补）+ 交付面盘点（ai-news-digest references/scripts 精确引用）+ 动效验证稿实测（放映/advTm/音频三环节）+ frontend-slides 全量克隆审读（[《frontend-slides 调研报告》](/posts/frontend-slides-skill-survey/)）。

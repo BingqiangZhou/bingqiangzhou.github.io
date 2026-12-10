@@ -3,8 +3,8 @@ title: "【学习笔记】有效的个人生产力 EPP（1）：生产力的本�
 published: 2026-12-06
 description: "EPP 第一讲拆解：生产力为什么是「有效性」而非「效率」，时间资本怎么算账，影响时间使用的五种态度，以及用 80/20 找出高回报活动、给自己建立生产力基准线的方法。"
 tags: [学习笔记]
-column: effective-personal-productivity
-columnOrder: 1
+collection: effective-personal-productivity
+collectionOrder: 1
 ---
 
 > **本系列**：《有效的个人生产力（EPP）》六讲课程笔记（共 7 篇）

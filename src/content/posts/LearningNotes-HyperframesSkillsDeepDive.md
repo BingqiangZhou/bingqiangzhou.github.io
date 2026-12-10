@@ -4,8 +4,8 @@ published: 2026-07-23
 description: 深度拆解 HeyGen 的 HyperFrames——用 HTML 声明时序、可 seek 的动画运行时、框架托管媒体播放，把视频渲染变成确定性的"逐帧采样"。本文从入口路由、核心契约、动画运行时、CLI 开发闭环到工作流派发，拆解这套 skill 体系的架构设计，以及它对写 agent skill 的启示。
 tags: [学习笔记, Agent Skill]
 abbrlink: hyperframes-skills-deep-dive
-column: hyperframes
-columnOrder: 3
+collection: hyperframes
+collectionOrder: 3
 ---
 
 前面几篇我聊过 [Agent Skill 怎么写](/posts/agent-skill-writing-tips)、怎么把别人的好 skill 当教材。这一篇换个角度：拿一个**工业级**的 skill 体系做一次完整拆解，看看当一套 skill 复杂到要管"从一句话需求到一条渲染好的 mp4"的全流程时，它是怎么组织自己的。

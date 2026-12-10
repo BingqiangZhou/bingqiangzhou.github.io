@@ -3,8 +3,8 @@ title: "【读书笔记】孙宇晨·财务自由革命之路（12）：一周�
 published: 2026-08-08
 description: 拆解第 144-156 集（完结篇）：明治维新式的价值观革命、两位听众案例点评、比特币五年回顾，以及终章"我们就是这个时代的既得利益者"。
 tags: [读书笔记, 财商]
-column: sun-yuchen-financial-freedom
-columnOrder: 12
+collection: sun-yuchen-financial-freedom
+collectionOrder: 12
 ---
 
 > **本系列**：《孙宇晨：财务自由革命之路》156 集音频节目读书笔记（共 13 篇）

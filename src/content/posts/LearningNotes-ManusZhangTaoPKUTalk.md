@@ -5,7 +5,7 @@ description: 'Manus 联合创始人张涛在北京大学的两小时分享：为
 tags: [学习笔记, AI前沿, Agent]
 toc: true
 abbrlink: manus-zhangtao-pku-talk
-column: video-notes
+collection: video-notes
 ---
 
 > 「创业的时候，钱是最不值钱的，时间才最可怕。」

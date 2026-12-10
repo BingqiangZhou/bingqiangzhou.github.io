@@ -4,8 +4,8 @@ published: 2026-08-25
 description: 'HyperFrames「30 天」系列第二篇，全内容拆解 Days 1-9「Start and create」阶段：九种输入路径对号入座九条工作流（一段话全自动安装、PR、音乐、文章、口播、Figma 设计稿各有成片路径），FRAME.md 设计系统「品牌只对色与字体是真理」等七条原则，Days 3-7 五条工作流的请求模板与评审清单，以及 TTS 引擎顺序、BGM 响度目标、Figma「图片留图片、会动的重建为 HTML」等媒体与设计工具细则。目标是读完本篇无需再翻官方文档。'
 tags: [学习笔记]
 abbrlink: hyperframes-thirty-days-phase-1
-column: hyperframes
-columnOrder: 6
+collection: hyperframes
+collectionOrder: 6
 ---
 
 > **系列导航**：[（一）总览](/posts/hyperframes-thirty-days-notes/) → **（二）Start and create（本篇）** → [（三）Direct and refine](/posts/hyperframes-thirty-days-phase-2/) → [（四）Extend and ship](/posts/hyperframes-thirty-days-phase-3/) → [（五）创作路径](/posts/hyperframes-thirty-days-creation-paths/) → [（六）Prompt Guide](/posts/hyperframes-thirty-days-prompt-guide/) → [（七）Catalog](/posts/hyperframes-thirty-days-catalog/)

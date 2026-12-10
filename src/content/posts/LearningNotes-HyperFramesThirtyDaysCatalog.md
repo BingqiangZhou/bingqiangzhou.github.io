@@ -4,8 +4,8 @@ published: 2026-08-25
 description: 'HyperFrames 30 天拆解系列第七篇（完结篇），深读官方 Catalog 组件目录：block 与 component 的双层结构及接线差异，370 余个条目归并为十类目录地图（字幕、转场、图表、VFX 等），按意图检索的两档排名模型与英文查询规则，以及 search-miss 反馈闭环。核心结论：「检索即接口、缺口即路线图」——点名类别让代理检索安装，远快于手写动效。'
 tags: [学习笔记]
 abbrlink: hyperframes-thirty-days-catalog
-column: hyperframes
-columnOrder: 11
+collection: hyperframes
+collectionOrder: 11
 ---
 
 > **系列导航**：[（一）总览](/posts/hyperframes-thirty-days-notes/) → [（二）Start and create](/posts/hyperframes-thirty-days-phase-1/) → [（三）Direct and refine](/posts/hyperframes-thirty-days-phase-2/) → [（四）Extend and ship](/posts/hyperframes-thirty-days-phase-3/) → [（五）创作路径](/posts/hyperframes-thirty-days-creation-paths/) → [（六）Prompt Guide 深读](/posts/hyperframes-thirty-days-prompt-guide/) → **（七）Catalog 全景（本篇，系列完结）**

@@ -2,14 +2,14 @@
 import { themeConfig } from '@/config'
 import { getPageInfo, withBase } from '@/utils/page'
 
-const { isPost, isColumnDetail } = getPageInfo(Astro.url.pathname)
+const { isPost, isCollectionDetail } = getPageInfo(Astro.url.pathname)
 const { title, subtitle } = themeConfig.site
 
 const headerTitle = title
 const headerSubtitle = subtitle
 
 const isDetailPage = isPost
-const hasOwnHeading = isPost || isColumnDetail
+const hasOwnHeading = isPost || isCollectionDetail
 const TitleTag = hasOwnHeading ? 'h2' : 'h1'
 const SubtitleTag = hasOwnHeading ? 'div' : 'h2'
 ---

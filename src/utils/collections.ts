@@ -1,13 +1,13 @@
-import type { Post, PostColumnContext, ResolvedColumn } from '@/types'
+import type { Post, PostCollectionContext, ResolvedCollection } from '@/types'
 import { getCollection } from 'astro:content'
 import { memoize } from '@/utils/cache'
 import { getPosts } from '@/utils/content'
 
 const SLUG_RE = /^[a-z0-9-]+$/
 
-function compareColumnPosts(a: Post, b: Post, sort: 'asc' | 'desc') {
-  const aOrder = a.data.columnOrder
-  const bOrder = b.data.columnOrder
+function compareCollectionPosts(a: Post, b: Post, sort: 'asc' | 'desc') {
+  const aOrder = a.data.collectionOrder
+  const bOrder = b.data.collectionOrder
 
   if (aOrder !== undefined && bOrder !== undefined && aOrder !== bOrder) {
     return aOrder - bOrder
@@ -30,26 +30,26 @@ function compareColumnPosts(a: Post, b: Post, sort: 'asc' | 'desc') {
 }
 
 /**
- * Resolve all columns from `src/content/columns/*.md` and aggregate posts by
- * each post's frontmatter `column` (matching column filename slug or title).
- * Fails the build immediately if a column slug is invalid or a post references
- * a non-existent column.
+ * Resolve all collections from `src/content/collections/*.md` and aggregate posts by
+ * each post's frontmatter `collection` (matching collection filename slug or title).
+ * Fails the build immediately if a collection slug is invalid or a post references
+ * a non-existent collection.
  */
-async function _getColumns(): Promise<ResolvedColumn[]> {
-  const [columnEntries, visiblePosts, allRawPosts] = await Promise.all([
-    getCollection('columns'),
+async function _getCollections(): Promise<ResolvedCollection[]> {
+  const [collectionEntries, visiblePosts, allRawPosts] = await Promise.all([
+    getCollection('collections'),
     getPosts(),
     getCollection('posts'),
   ])
 
   const slugByKey = new Map<string, string>()
-  const entryBySlug = new Map<string, (typeof columnEntries)[number]>()
+  const entryBySlug = new Map<string, (typeof collectionEntries)[number]>()
   const errors: string[] = []
 
-  for (const entry of columnEntries) {
+  for (const entry of collectionEntries) {
     const slug = entry.id.toLowerCase()
     if (!SLUG_RE.test(slug)) {
-      errors.push(`Invalid column filename "${entry.id}": use lowercase letters, numbers, and hyphens only`)
+      errors.push(`Invalid collection filename "${entry.id}": use lowercase letters, numbers, and hyphens only`)
       continue
     }
     entryBySlug.set(slug, entry)
@@ -57,25 +57,25 @@ async function _getColumns(): Promise<ResolvedColumn[]> {
     slugByKey.set(entry.data.title.trim(), slug)
   }
 
-  // Validate column references across all posts (including drafts) to catch typos early
+  // Validate collection references across all posts (including drafts) to catch typos early
   for (const post of allRawPosts) {
-    const ref = post.data.column?.trim()
+    const ref = post.data.collection?.trim()
     if (!ref) {
       continue
     }
     if (!slugByKey.has(ref.toLowerCase()) && !slugByKey.has(ref)) {
-      errors.push(`Post "${post.id}" references unknown column "${ref}" (expected a file in src/content/columns/)`)
+      errors.push(`Post "${post.id}" references unknown collection "${ref}" (expected a file in src/content/collections/)`)
     }
   }
 
   if (errors.length > 0) {
-    throw new Error(`Invalid column configuration:\n${errors.join('\n')}`)
+    throw new Error(`Invalid collection configuration:\n${errors.join('\n')}`)
   }
 
-  // Group visible posts (drafts excluded in production) by column slug
+  // Group visible posts (drafts excluded in production) by collection slug
   const postsBySlug = new Map<string, Post[]>()
   for (const post of visiblePosts) {
-    const ref = post.data.column?.trim()
+    const ref = post.data.collection?.trim()
     if (!ref) {
       continue
     }
@@ -91,14 +91,14 @@ async function _getColumns(): Promise<ResolvedColumn[]> {
     list.push(post)
   }
 
-  const resolved: ResolvedColumn[] = []
+  const resolved: ResolvedCollection[] = []
   for (const [slug, entry] of entryBySlug.entries()) {
     const posts = postsBySlug.get(slug)
     if (!posts || posts.length === 0) {
       continue
     }
 
-    posts.sort((a, b) => compareColumnPosts(a, b, entry.data.sort))
+    posts.sort((a, b) => compareCollectionPosts(a, b, entry.data.sort))
 
     let totalMinutes = 0
     let latestMs = -Infinity
@@ -140,19 +140,19 @@ async function _getColumns(): Promise<ResolvedColumn[]> {
   })
 }
 
-export const getColumns = memoize(_getColumns)
+export const getCollections = memoize(_getCollections)
 
-export async function getColumnBySlug(slug: string): Promise<ResolvedColumn | undefined> {
-  const columns = await getColumns()
-  return columns.find(col => col.slug === slug)
+export async function getCollectionBySlug(slug: string): Promise<ResolvedCollection | undefined> {
+  const collections = await getCollections()
+  return collections.find(col => col.slug === slug)
 }
 
-async function _getPostColumnMap(): Promise<Map<string, PostColumnContext[]>> {
-  const columns = await getColumns()
-  const map = new Map<string, PostColumnContext[]>()
+async function _getPostCollectionMap(): Promise<Map<string, PostCollectionContext[]>> {
+  const collections = await getCollections()
+  const map = new Map<string, PostCollectionContext[]>()
 
-  for (const column of columns) {
-    column.posts.forEach((post, index) => {
+  for (const collection of collections) {
+    collection.posts.forEach((post, index) => {
       const key = post.id.toLowerCase()
       let contexts = map.get(key)
       if (!contexts) {
@@ -160,10 +160,10 @@ async function _getPostColumnMap(): Promise<Map<string, PostColumnContext[]>> {
         map.set(key, contexts)
       }
       contexts.push({
-        column,
+        collection,
         index,
-        prev: index > 0 ? column.posts[index - 1] : null,
-        next: index < column.posts.length - 1 ? column.posts[index + 1] : null,
+        prev: index > 0 ? collection.posts[index - 1] : null,
+        next: index < collection.posts.length - 1 ? collection.posts[index + 1] : null,
       })
     })
   }
@@ -171,14 +171,14 @@ async function _getPostColumnMap(): Promise<Map<string, PostColumnContext[]>> {
   return map
 }
 
-const getPostColumnMap = memoize(_getPostColumnMap)
+const getPostCollectionMap = memoize(_getPostCollectionMap)
 
-export async function getPostColumnContexts(postId: string): Promise<PostColumnContext[]> {
-  const map = await getPostColumnMap()
+export async function getPostCollectionContexts(postId: string): Promise<PostCollectionContext[]> {
+  const map = await getPostCollectionMap()
   return map.get(postId.toLowerCase()) ?? []
 }
 
 export function formatChapterNumber(post: Post, index: number, startFromZero: boolean): string {
-  const num = post.data.columnOrder ?? (startFromZero ? index : index + 1)
+  const num = post.data.collectionOrder ?? (startFromZero ? index : index + 1)
   return String(num).padStart(2, '0')
 }

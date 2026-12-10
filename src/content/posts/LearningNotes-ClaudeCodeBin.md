@@ -3,8 +3,8 @@ title: 【学习笔记】Claude Code 插件系统（十）：Bin 详解
 published: 2026-06-04
 description: 讲解插件 bin 目录的 PATH 注入机制、脚本要求、常见设计模式及与 Skill 配合的方式。
 tags: [学习笔记, Claude Code]
-column: claude-code-plugin-system
-columnOrder: 10
+collection: claude-code-plugin-system
+collectionOrder: 10
 ---
 
 > 学习笔记系列 · 第十篇

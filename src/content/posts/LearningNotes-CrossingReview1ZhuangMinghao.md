@@ -4,8 +4,8 @@ published: 2026-11-18
 description: 《十字路口》2026 年终 AI 复盘系列第一期整理：嘉宾庄明浩（《屠龙之术》主播）按时间线分享 10 个 Aha Moments——OpenClaw 刷屏后留下了什么、Seedance 2.0 与字节全家桶式的 RSI 循环、Sora 2 关闭与边缘战场机会、Anthropic 的 When AI builds itself 带来的毛骨悚然、老牌硬件厂商重回聚光灯、Codex 并入 ChatGPT、Qwen 小模型把奇观周期压到九个月、App Store 收入首次下降、模型斩杀线、Opus 5.5 与奇观时代，彩蛋是从《赵云与阿斗》到公路播客——AI 天天造奇观，人越来越想要一点粗糙。
 tags: [学习笔记, AI前沿]
 abbrlink: crossing-2026-review-1-zhuang-minghao
-column: crossing-2026-review
-columnOrder: 1
+collection: crossing-2026-review
+collectionOrder: 1
 ---
 
 这是[《十字路口 Crossing》2026 年终 AI 复盘系列](/posts/crossing-2026-review-series/)的第一期——**《AI 带给我的 10 个 Aha Moments｜庄明浩：RSI 来了、AI 的奇观与粗糙、巨头夹缝中的创业机会》**（全长 53 分钟，[小宇宙链接](https://www.xiaoyuzhoufm.com/episode/6ae6e230c96c8942ec156ed6)）。素材是节目音频的全文机器转录，口语和专有名词按公开信息做了校正。

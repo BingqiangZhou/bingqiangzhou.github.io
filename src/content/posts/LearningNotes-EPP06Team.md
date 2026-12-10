@@ -3,8 +3,8 @@ title: "【学习笔记】有效的个人生产力 EPP（6）：提高团队的�
 published: 2026-12-06
 description: "EPP 第六讲拆解：如何把个人目标接上组织目标，学习型环境的三个自由，自主工作团队的组建与边界，员工培养中「能力还是意愿」的诊断，高效流程四步法，会议成本计算，以及正向期望与庆祝的作用。"
 tags: [学习笔记]
-column: effective-personal-productivity
-columnOrder: 6
+collection: effective-personal-productivity
+collectionOrder: 6
 ---
 
 > **本系列**：《有效的个人生产力（EPP）》六讲课程笔记（共 7 篇）

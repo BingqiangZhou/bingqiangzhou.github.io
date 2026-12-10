@@ -4,8 +4,8 @@ published: 2026-07-01
 description: '《Agentic Design Patterns》读书笔记系列第二篇，第 4–7 章，即 Andrew Ng 经典的四大智能体模式：Reflection（生成者与评审者分离的反思循环）、Tool Use（六步调用循环，工具即委派）、Planning（动态重规划，解法已知就别用）、Multi-Agent（六种通信模型与协作拓扑）。篇末附 Ng 的成熟度排序：前两者生产可靠，后两者强大但难预测。'
 tags: [学习笔记]
 abbrlink: agentic-reasoning-patterns
-column: agentic-design-patterns
-columnOrder: 2
+collection: agentic-design-patterns
+collectionOrder: 2
 ---
 
 > 整理日期：2026-07-01

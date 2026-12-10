@@ -5,8 +5,8 @@ description: 影视飓风剪辑课第一单元笔记。第1课初试成片全流
 tags: [学习笔记]
 abbrlink: jianying-course-notes-2-basic-workflow
 toc: true
-column: jianying-course
-columnOrder: 2
+collection: jianying-course
+collectionOrder: 2
 ---
 
 > 📌 **内容来源**：本文为影视飓风「剪辑全能必修课」系列笔记第二篇。课程由 Tim 讲授，原文稿与思维导图整理自课程资源。以下为我对课程内容的归纳与要点提炼，非逐字转录。

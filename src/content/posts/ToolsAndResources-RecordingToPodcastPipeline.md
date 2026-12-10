@@ -4,8 +4,8 @@ published: 2026-06-20
 description: 把一段录音同时变成一篇公众号文章和一期喜马拉雅播客，我做了一条流水线。它前后大改过三次，而三次改动的方向始终是同一个词：做减法。角色从 8 个砍到 4 个，平台从 4 个砍到 2 个，删掉看似核心的中间层，把不可控的 AI 步骤换成确定性算法——只为一个目标：够简单、够确定，才敢放手让它自己跑。
 tags: [实践记录, 工具分享]
 abbrlink: recording-to-podcast-pipeline-behind-scenes
-column: ai-content-pipeline
-columnOrder: 1
+collection: ai-content-pipeline
+collectionOrder: 1
 ---
 
 上一篇聊的是视频生成那条线，这篇换个方向，说说音频——我是怎么把一段录音，同时变成一篇公众号文章和一期喜马拉雅播客的。

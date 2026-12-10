@@ -4,7 +4,7 @@ published: 2026-09-10
 description: 2026 年 9 月 9 日苹果 “Surprise and Shine” 发布会全记录——新 CEO John Ternus 首秀，iPhone 18 Pro（A20 Pro、2nm、可变光圈相机）、AirPods 5、Apple Watch S12 与 Ultra 4，以及压轴登场的苹果首款折叠屏 iPhone Duo。基于官方视频完整英文字幕（10,718 词）整理。
 tags: [学习笔记, Apple]
 toc: true
-column: video-notes
+collection: video-notes
 ---
 
 > 2026 年 9 月 9 日上午 10 点（太平洋时间），苹果在 Apple Park 举办了名为 **“Surprise and Shine”** 的秋季发布会，全片约 1 小时 20 分钟。这是 John Ternus 以 CEO 身份主持的第一场发布会——Tim Cook 已于 9 月 1 日正式转任执行董事长，开场短片结尾那句“That's your guy”就是交棒时刻。本篇基于官方 YouTube 视频的完整英文字幕（10,718 词）逐段整理，关键数字均与 MacRumors 的事件复盘交叉核对过；Siri 与系统侧的背景可以对照早前的[《WWDC 2026 总览：一文看懂 WWDC26》](/posts/learningnotes-wwdc26overview/)。

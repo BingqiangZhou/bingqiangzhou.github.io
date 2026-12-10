@@ -4,8 +4,8 @@ published: 2026-06-12
 description: WWDC26 所有视频讲座的统一总结——涵盖 Keynote(#101)、Platforms State of the Union(#102)及 100+ 场技术会话，按 13 大主题分类，附全部会话编号速查表；不含 Group Lab 互动环节。
 tags: [学习笔记, Apple, WWDC]
 toc: true
-column: wwdc-2026
-columnOrder: 3
+collection: wwdc-2026
+collectionOrder: 3
 ---
 
 > 想快速了解 WWDC26 全貌与导航，见[《WWDC 2026 总览》导读](/posts/learningnotes-wwdc26overview/)。本篇是 WWDC26 **所有视频讲座**（Keynote、Platforms State of the Union、100+ 技术会话、Dub Dub Daily）的统一总结，按主题分类。**不含 Group Lab**——全部 19 场 Group Lab（小组讨论属实时互动环节）已独立整理在《WWDC 2026 全部 19 场 Group Lab 要点合集》一篇中。Apple 官方对单场技术讲座并不按"第几天"打标签，讲座是大会级目录、全周持续上线，因此本篇不再按天组织，而是汇总成一份完整的技术参考。

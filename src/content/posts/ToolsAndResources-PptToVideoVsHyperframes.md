@@ -4,8 +4,8 @@ published: 2026-09-04
 description: '实测「先做 PPT 再转视频」在本机的可行路线：PowerPoint 原生导出因无 Office 不可用，WPS COM 自动化被验证为死路——CreateVideo 静默空操作、视频格式枚举被降级存 pptx。可行主路是渲染拼片静态管线（转页图加 ffmpeg 逐页对时，全自动但零动效）与 HyperFrames 混合管线（全动效但双层维护）；另附保留动效的三条正路、竖版画幅实测与首个 11 页 deck 交付战报，以及动效追记：63 处 timing XML 注入通过校验，但 WPS 放映引擎不执行自动序列动画。'
 tags: [实践记录]
 abbrlink: ppt-to-video-vs-hyperframes
-column: ai-content-pipeline
-columnOrder: 5
+collection: ai-content-pipeline
+collectionOrder: 5
 ---
 
 分析日期：2026-09-03。上承同日报告[《Anthropic 官方 PPTX 技能调研报告》](/posts/anthropic-pptx-skill-survey/)。本机环境与 WPS COM 行为均为当日实测；hyperframes 引用本机插件缓存 0.8.6 的 SKILL.md 原文。

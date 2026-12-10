@@ -5,7 +5,7 @@ description: 2026 年 11 月 12 日百度世界大会上，李彦宏发表主题
 tags: [学习笔记, AI前沿]
 toc: true
 abbrlink: robin-li-intelligent-organization
-column: video-notes
+collection: video-notes
 ---
 
 > 「AI 不止是一场技术革命，它更是一场组织革命，而这个趋势是不可阻挡的。」

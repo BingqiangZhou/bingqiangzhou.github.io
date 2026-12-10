@@ -5,7 +5,7 @@ description: 2026 年 10 月，油管博主邵艾伦（Alan Shao）与波场 TRO
 tags: [学习笔记, AI前沿]
 toc: true
 abbrlink: justin-sun-ai-era-interview
-column: video-notes
+collection: video-notes
 ---
 
 2026 年 10 月上旬，YouTube 英语教学博主**邵艾伦（Alan Shao，「薄肌理论」创始人）**与波场 TRON 创始人**孙宇晨**的一档长对谈《[对话孙宇晨：年轻人如何抓住 AI 时代的机会？](https://www.youtube.com/watch?v=0Z-vhBvBmUY)》上线，全片 **4 小时 22 分钟**。B 站[预告片](https://www.bilibili.com/video/BV176pp69Eom)上线几天播放已破 10 万，热度相当可观。

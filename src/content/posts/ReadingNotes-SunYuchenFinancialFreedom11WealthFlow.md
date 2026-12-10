@@ -3,8 +3,8 @@ title: "【读书笔记】孙宇晨·财务自由革命之路（11）：财富�
 published: 2026-08-08
 description: 拆解第 132-143 集：财富流向规则制定领域、非线性指数增长、弯道超车，以及孙宇晨如何从"财富规律"自然过渡到为自家波场 TRON 招聘布道。
 tags: [读书笔记, 财商]
-column: sun-yuchen-financial-freedom
-columnOrder: 11
+collection: sun-yuchen-financial-freedom
+collectionOrder: 11
 ---
 
 > **本系列**：《孙宇晨：财务自由革命之路》156 集音频节目读书笔记（共 13 篇）

@@ -4,8 +4,8 @@ published: 2026-09-29
 description: 'AIHOT 深度拆解系列第一篇（总览）：基于完整源码克隆逐文件精读，还原这个开源「自己找热点、自己写日报」站点的三进程架构与六步流水线，核对双盲双评评分提示词、分级门槛与事件聚簇热度算法，拆解五个付费接口的计费契约与「付费必有回执、预算熔断」的可靠性工程，以及 MCP、llms.txt 等对 Agent 的一等公民支持；本篇是全系列六篇的地图，各子系统细节在后续各篇展开。'
 tags: [学习笔记, 工具分享, AI前沿]
 abbrlink: aihot-framework-deep-dive
-column: aihot-deep-dive
-columnOrder: 1
+collection: aihot-deep-dive
+collectionOrder: 1
 ---
 
 > 整理日期：2026-09-29

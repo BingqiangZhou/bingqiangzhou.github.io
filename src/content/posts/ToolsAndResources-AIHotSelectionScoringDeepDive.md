@@ -4,8 +4,8 @@ published: 2026-09-29
 description: 'AIHOT 系列第三篇，专拆这套「把编辑部品味工程化」的精选评分体系：提示词版本号等于相关文件内容哈希，改一个措辞就是新版本，任何结果都能追溯到产生它的那版提示词；9.8KB 评分提示词坚持评事件不评稿件，输入故意盲掉信源分级与门槛，让模型既不能靠名气加分也不能朝门槛凑分，按七类内容乘五轴权重合成 0-100；执行层同一标准独立打分两次、之和过线才入选，写作层配九条反幻觉军规，校准层用金样本与门槛扫描把品味变成可回归的评测。'
 tags: [学习笔记, 工具分享, AI前沿]
 abbrlink: aihot-selection-scoring-deep-dive
-column: aihot-deep-dive
-columnOrder: 3
+collection: aihot-deep-dive
+collectionOrder: 3
 ---
 
 > 整理日期：2026-09-29

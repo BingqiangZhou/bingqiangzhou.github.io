@@ -5,7 +5,7 @@ description: 王煜全 2026 年 12 月 5 日在常州做了四小时年度演讲
 tags: [学习笔记, AI前沿]
 toc: true
 abbrlink: qianshao-2026-human-3
-column: video-notes
+collection: video-notes
 ---
 
 > 「当使用 Agent 成为我思考一件事时自然会经历的步骤，它就进入了我的认知过程。借用生物学中『内共生』的说法，我把这种融合称为『认知内共生』。这也是我所理解的人类 3.0。」

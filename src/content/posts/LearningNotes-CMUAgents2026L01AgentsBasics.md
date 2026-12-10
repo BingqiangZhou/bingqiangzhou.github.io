@@ -11,8 +11,8 @@ tags: [学习笔记, Agent]
 abbrlink: cmu-agents-2026-01
 
 toc: true
-column: cmu-agents-2026
-columnOrder: 1
+collection: cmu-agents-2026
+collectionOrder: 1
 ---
 
 > **本系列**：《CMU 11-768 AI Agents（2026 秋）》14 讲课程笔记（共 15 篇）

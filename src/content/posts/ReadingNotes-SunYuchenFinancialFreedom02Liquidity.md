@@ -3,8 +3,8 @@ title: "【读书笔记】孙宇晨·财务自由革命之路（2）：穷人思
 published: 2026-08-08
 description: 拆解第 22-38 集：从应试教育里的"单变量穷人思维"，到布雷顿森林体系崩塌、全球流动性过剩与"扩大可控负债"的激进财务策略。
 tags: [读书笔记, 财商]
-column: sun-yuchen-financial-freedom
-columnOrder: 2
+collection: sun-yuchen-financial-freedom
+collectionOrder: 2
 ---
 
 > **本系列**：《孙宇晨：财务自由革命之路》156 集音频节目读书笔记（共 13 篇）

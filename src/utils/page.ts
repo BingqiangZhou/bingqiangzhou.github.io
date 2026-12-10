@@ -42,16 +42,16 @@ export function isSearchPage(path: string) {
   return matchPageType(path, 'search')
 }
 
-export function isColumnPage(path: string) {
-  return matchPageType(path, 'columns')
+export function isCollectionPage(path: string) {
+  return matchPageType(path, 'collections')
 }
 
-export function isColumnDetailPage(path: string) {
+export function isCollectionDetailPage(path: string) {
   const pathWithoutBase = base && path.startsWith(base)
     ? path.slice(base.length)
     : path
   const normalizedPath = pathWithoutBase.replace(/^\/|\/$/g, '')
-  return normalizedPath.startsWith('columns/') && normalizedPath.length > 'columns/'.length
+  return normalizedPath.startsWith('collections/') && normalizedPath.length > 'collections/'.length
 }
 
 // Prefix a site-root path (e.g. '/rss.xml') with the configured base
@@ -67,7 +67,7 @@ export function getPageInfo(path: string) {
     isTag: isTagPage(path),
     isAbout: isAboutPage(path),
     isSearch: isSearchPage(path),
-    isColumn: isColumnPage(path),
-    isColumnDetail: isColumnDetailPage(path),
+    isCollection: isCollectionPage(path),
+    isCollectionDetail: isCollectionDetailPage(path),
   }
 }

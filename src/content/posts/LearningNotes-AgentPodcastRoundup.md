@@ -4,7 +4,7 @@ published: 2026-11-03
 description: '整理三期 Agent 主题播客的核心观点：橘子讲「互联网已死，Agent 永生」——人类 DAU 已饱和而 Agent 增量无限、五分钟文本粘贴胜过三天 GUI 精装、DAU 是负债的 Token 经济学；余一示范像董事长一样管理 100 个 Agent——异步文档沟通、决策分级与「你的 AI 跟别人的 AI 差别就是你」；硬地骇客 EP127 从 Skills 实战讲到「不写提示词写 loops」的工作流，末尾附 Agent 时代行动清单。'
 tags: [学习笔记, Agent, Claude Code]
 abbrlink: agent-podcast-roundup
-column: podcast-notes
+collection: podcast-notes
 ---
 
 这篇笔记整理自三期「Agent 时代怎么干活、怎么管 AI、往哪押注」主题的播客，素材是三份节目全文转录（Faster Whisper 机器转录，存同音字误差，人名与个别数字以原音频为准）：

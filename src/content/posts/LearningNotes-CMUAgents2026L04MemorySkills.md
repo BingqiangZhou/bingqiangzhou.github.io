@@ -5,8 +5,8 @@ description: CMU 11-768 第四讲完整笔记：Agent 三种更新方式（上�
 tags: [学习笔记, Agent]
 abbrlink: cmu-agents-2026-04
 toc: true
-column: cmu-agents-2026
-columnOrder: 4
+collection: cmu-agents-2026
+collectionOrder: 4
 ---
 
 > **本系列**：《CMU 11-768 AI Agents（2026 秋）》14 讲课程笔记（共 15 篇）

@@ -6,16 +6,16 @@ export type Post = CollectionEntry<'posts'> & {
   }
 }
 
-export type ColumnStatus = 'ongoing' | 'completed'
+export type CollectionStatus = 'ongoing' | 'completed'
 
-export type ColumnEntry = CollectionEntry<'columns'>
+export type BlogCollectionEntry = CollectionEntry<'collections'>
 
-export interface ResolvedColumn {
-  entry: ColumnEntry
+export interface ResolvedCollection {
+  entry: BlogCollectionEntry
   slug: string
   title: string
   description: string
-  status: ColumnStatus
+  status: CollectionStatus
   sort: 'asc' | 'desc'
   numbered: boolean
   startFromZero: boolean
@@ -26,8 +26,8 @@ export interface ResolvedColumn {
   earliestDate: Date
 }
 
-export interface PostColumnContext {
-  column: ResolvedColumn
+export interface PostCollectionContext {
+  collection: ResolvedCollection
   index: number
   prev: Post | null
   next: Post | null

@@ -1,11 +1,11 @@
 ---
-import type { PostColumnContext } from '@/types'
+import type { PostCollectionContext } from '@/types'
 import { ui } from '@/ui'
-import { formatChapterNumber } from '@/utils/columns'
+import { formatChapterNumber } from '@/utils/collections'
 import { withBase } from '@/utils/page'
 
 interface Props {
-  contexts: PostColumnContext[]
+  contexts: PostCollectionContext[]
   variant: 'banner' | 'footer'
 }
 
@@ -17,18 +17,18 @@ const { contexts, variant } = Astro.props
     class="no-heti mb-7 space-y-2"
     data-pagefind-ignore
   >
-    {contexts.map(({ column, index }) => (
+    {contexts.map(({ collection, index }) => (
       <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 border-l-2 border-secondary/30 pl-3 text-3.5 c-secondary/75">
-        <span class="c-secondary/55">{ui.columns}</span>
+        <span class="c-secondary/55">{ui.collections}</span>
         <span class="c-secondary/35">·</span>
         <a
-          href={withBase(`/columns/${column.slug}/`)}
+          href={withBase(`/collections/${collection.slug}/`)}
           class="c-primary font-medium transition-colors hover:(underline underline-offset-3)"
         >
-          {column.title}
+          {collection.title}
         </a>
         <span class="c-secondary/55 font-time">
-          （第 {index + 1} / {column.posts.length} 篇）
+          （第 {index + 1} / {collection.posts.length} 篇）
         </span>
       </div>
     ))}
@@ -37,39 +37,39 @@ const { contexts, variant } = Astro.props
 
 {variant === 'footer' && contexts.length > 0 && (
   <aside
-    aria-label="专栏导航"
+    aria-label="合集导航"
     class="no-heti mt-12 space-y-5"
     data-pagefind-ignore
   >
-    {contexts.map(({ column, index, prev, next }) => {
+    {contexts.map(({ collection, index, prev, next }) => {
       const prevSlug = prev ? (prev.data.abbrlink || prev.id) : ''
       const nextSlug = next ? (next.data.abbrlink || next.id) : ''
 
       return (
         <section class="border border-secondary/15 rounded bg-secondary/3 p-4.5 lg:p-5.5">
-          {/* Column Header */}
+          {/* Collection Header */}
           <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
             <a
-              href={withBase(`/columns/${column.slug}/`)}
+              href={withBase(`/collections/${collection.slug}/`)}
               class="text-4 c-primary font-medium transition-colors cjk:tracking-wide hover:(underline underline-offset-4)"
             >
-              {ui.columns} · {column.title}
+              {ui.collections} · {collection.title}
             </a>
             <span class="text-3.25 c-secondary/60 font-time">
-              第 {index + 1} / {column.posts.length} 篇
+              第 {index + 1} / {collection.posts.length} 篇
             </span>
           </div>
 
           {/* Collapsible Full Chapter List */}
           <details class="mt-3">
             <summary class="cursor-pointer select-none text-3.5 c-secondary/70 transition-colors hover:c-primary">
-              {ui.columnCatalog}
+              {ui.collectionCatalog}
             </summary>
             <ol class="mt-3 max-h-68 overflow-y-auto border-t border-secondary/10 pt-2.5 text-3.5 space-y-1.5">
-              {column.posts.map((chapter, chapterIdx) => {
+              {collection.posts.map((chapter, chapterIdx) => {
                 const chapterSlug = chapter.data.abbrlink || chapter.id
-                const chapterLabel = column.numbered
-                  ? formatChapterNumber(chapter, chapterIdx, column.startFromZero)
+                const chapterLabel = collection.numbered
+                  ? formatChapterNumber(chapter, chapterIdx, collection.startFromZero)
                   : chapter.data.published.toISOString().split('T')[0]
                 const isCurrent = chapterIdx === index
 
@@ -78,7 +78,7 @@ const { contexts, variant } = Astro.props
                     <span
                       class:list={[
                         'shrink-0 text-3 c-secondary/45 font-time',
-                        column.numbered ? 'w-5.5' : 'w-21',
+                        collection.numbered ? 'w-5.5' : 'w-21',
                       ]}
                     >
                       {chapterLabel}
@@ -107,7 +107,7 @@ const { contexts, variant } = Astro.props
           {/* Prev / Next Navigation */}
           {(prev || next) && (
             <nav
-              aria-label={`${column.title} 上下篇导航`}
+              aria-label={`${collection.title} 上下篇导航`}
               class="grid grid-cols-1 mt-4 gap-3 border-t border-secondary/10 pt-4 sm:grid-cols-2"
             >
               <div>
@@ -116,7 +116,7 @@ const { contexts, variant } = Astro.props
                     href={withBase(`/posts/${prevSlug}/`)}
                     class="group block text-left"
                   >
-                    <span class="block text-3 c-secondary/55 font-time">← {ui.columnPrev}</span>
+                    <span class="block text-3 c-secondary/55 font-time">← {ui.collectionPrev}</span>
                     <span class="mt-0.5 block text-3.5 c-secondary/85 transition-colors group-hover:c-primary">
                       {prev.data.title}
                     </span>
@@ -129,7 +129,7 @@ const { contexts, variant } = Astro.props
                     href={withBase(`/posts/${nextSlug}/`)}
                     class="group block sm:text-right"
                   >
-                    <span class="block text-3 c-secondary/55 font-time">{ui.columnNext} →</span>
+                    <span class="block text-3 c-secondary/55 font-time">{ui.collectionNext} →</span>
                     <span class="mt-0.5 block text-3.5 c-secondary/85 transition-colors group-hover:c-primary">
                       {next.data.title}
                     </span>

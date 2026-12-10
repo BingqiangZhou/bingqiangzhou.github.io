@@ -4,8 +4,8 @@ published: 2026-06-20
 description: 一段播客精彩片段从链接到能发的短视频，要走下载、转文字、挑片段、重写、合成语音、配字幕、渲染成视频。其中「把内容渲染成视频」这一步，我换了五种技术方案——Python 文本卡片、Remotion、Manim、HTML slides、Hyperframes，每种都有过不去的坎。本文逐环节记录这条流水线的工具更替史，以及最后对着几百播放量发呆后的反思。
 tags: [实践记录, 工具分享]
 abbrlink: podcast-video-pipeline-behind-scenes
-column: ai-content-pipeline
-columnOrder: 2
+collection: ai-content-pipeline
+collectionOrder: 2
 ---
 
 我经常在抖音刷到一种内容：把某个播客里最精彩的一段话剪出来，配上画面和字幕，做成几十秒的短视频，看完特别上头。

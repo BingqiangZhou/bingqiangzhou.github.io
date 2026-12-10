@@ -4,8 +4,8 @@ published: 2026-11-18
 description: 《十字路口》2026 年终 AI 复盘系列第二期整理：嘉宾谷雨（NeoCognition 联合创始人）分享 10 个 Aha Moments——RSI 反而是新实验室的机会（Recursive 与 Mirendil 的发布改变了认知）、Computer Use 到泛化临界点与 ApprenticeBench、Scaling Law 永远值得相信、公开说 Memory Notes 不行结果被打脸、学术会议体系坍塌、十年后教授与夜店男模谁地位高、创业别急着造灭火器先卖砖头、教授和 PhD 创业成了随大流的事、在 B 站把 AI 僵尸片当电影看、Personal Agent 真的有用。
 tags: [学习笔记, AI前沿, Agent]
 abbrlink: crossing-2026-review-2-gu-yu
-column: crossing-2026-review
-columnOrder: 2
+collection: crossing-2026-review
+collectionOrder: 2
 ---
 
 [上一篇](/posts/crossing-2026-review-1-zhuang-minghao/)整理了《十字路口》年终复盘第一期庄明浩的 10 个 Aha Moments，这一篇是同系列第二期——**《RSI 可能是 NeoLab 的机会、PA 真的有用、创业要造灭火器还是砖头？｜对话谷雨》**（全长 41 分钟，[小宇宙链接](https://www.xiaoyuzhoufm.com/episode/6af00645b4a4e20202f67440)，[系列导读](/posts/crossing-2026-review-series/)）。素材同样是节目音频的全文机器转录，专有名词按公开信息与官方文字稿做了校正。

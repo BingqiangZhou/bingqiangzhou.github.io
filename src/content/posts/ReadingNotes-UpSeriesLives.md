@@ -4,7 +4,7 @@ published: 2026-11-02
 description: '整理纪录片《人生七年》（Up 系列，1964–2026）14 位主人公从 7 岁到 70 岁的完整一生：阶层预测了轨迹却预测不了幸福，7 岁的性格贯穿一生但性格不等于命运，婚姻与被爱才是晚年幸福的变量；覆盖 2026 年 9 月收官的 70 Up 终章。全部事实经逐人独立核查，存疑处已标注。'
 tags: [读书笔记]
 abbrlink: up-series-lives
-column: video-notes
+collection: video-notes
 ---
 
 这是纪录片《人生七年》（The Up Series）的一篇全人物整理：14 位主人公，从 1964 年的《Seven Up!》到 2026 年 9 月收官的《70 Up: The Final Chapter》，每人从 7 岁到 70 岁的一生。文章最后回答一个问题——这 14 段人生，到底说明了什么。

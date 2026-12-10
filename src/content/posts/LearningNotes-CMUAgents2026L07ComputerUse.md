@@ -5,8 +5,8 @@ description: CMU 11-768 第七讲完整笔记：CUA 的 observe-reason-act 循�
 tags: [学习笔记, Agent]
 abbrlink: cmu-agents-2026-07
 toc: true
-column: cmu-agents-2026
-columnOrder: 7
+collection: cmu-agents-2026
+collectionOrder: 7
 ---
 
 > **本系列**：《CMU 11-768 AI Agents（2026 秋）》14 讲课程笔记（共 15 篇）

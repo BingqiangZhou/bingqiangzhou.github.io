@@ -1,29 +1,29 @@
 ---
-import type { ResolvedColumn } from '@/types'
+import type { ResolvedCollection } from '@/types'
 import { render } from 'astro:content'
 import GoBackIcon from '@/assets/icons/go-back.svg'
 import PostDate from '@/components/PostDate.astro'
 import Layout from '@/layouts/Layout.astro'
 import { ui } from '@/ui'
-import { formatChapterNumber, getColumns } from '@/utils/columns'
+import { formatChapterNumber, getCollections } from '@/utils/collections'
 import { getPostDescription } from '@/utils/description'
 import { withBase } from '@/utils/page'
 
 export async function getStaticPaths() {
-  const columns = await getColumns()
-  return columns.map(column => ({
-    params: { slug: column.slug },
-    props: { column },
+  const collections = await getCollections()
+  return collections.map(collection => ({
+    params: { slug: collection.slug },
+    props: { collection },
   }))
 }
 
 interface Props {
-  column: ResolvedColumn
+  collection: ResolvedCollection
 }
 
-const { column } = Astro.props
-const hasBody = Boolean(column.entry.body?.trim())
-const { Content } = hasBody ? await render(column.entry) : { Content: null }
+const { collection } = Astro.props
+const hasBody = Boolean(collection.entry.body?.trim())
+const { Content } = hasBody ? await render(collection.entry) : { Content: null }
 
 function formatIsoDate(date: Date) {
   return date.toISOString().split('T')[0]
@@ -31,13 +31,13 @@ function formatIsoDate(date: Date) {
 ---
 
 <Layout
-  postTitle={column.title}
-  postDescription={column.description}
+  postTitle={collection.title}
+  postDescription={collection.description}
 >
-  <!-- Back to Columns -->
+  <!-- Back to Collections -->
   <div class="mb-5">
     <a
-      href={withBase('/columns/')}
+      href={withBase('/collections/')}
       class="group inline-flex items-center gap-1.5 text-3.5 c-secondary/60 transition-colors ease-out hover:c-primary active:scale-95!"
     >
       <GoBackIcon
@@ -45,42 +45,42 @@ function formatIsoDate(date: Date) {
         class="aspect-square w-3.5 transition-transform ease-out group-hover:-translate-x-0.5"
         fill="currentColor"
       />
-      <span>{ui.columnBack}</span>
+      <span>{ui.collectionBack}</span>
     </a>
   </div>
 
   <!-- Decorative Line -->
   <div class="uno-decorative-line" />
 
-  <!-- Column Header -->
+  <!-- Collection Header -->
   <header class="mb-9 lg:mb-11">
     <h1 class="mb-3 text-7 c-primary font-bold leading-1.35em lg:text-8 cjk:tracking-wide">
-      {column.title}
+      {collection.title}
     </h1>
 
     <div class="mb-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-3.5 c-secondary/70 font-time">
       <span
         class:list={[
           'inline-block rounded-full px-2 py-0.25 text-2.75 leading-tight',
-          column.status === 'ongoing'
+          collection.status === 'ongoing'
             ? 'border border-secondary/35 c-primary'
             : 'border border-secondary/20 c-secondary/80',
         ]}
       >
-        {column.status === 'ongoing' ? ui.columnOngoing : ui.columnCompleted}
+        {collection.status === 'ongoing' ? ui.collectionOngoing : ui.collectionCompleted}
       </span>
       <span class="c-secondary/40">·</span>
-      <span>共 {column.posts.length} 篇</span>
+      <span>共 {collection.posts.length} 篇</span>
       <span class="c-secondary/40">·</span>
-      <span>共 {column.totalMinutes} min</span>
+      <span>共 {collection.totalMinutes} min</span>
       <span class="c-secondary/40">·</span>
-      <time datetime={formatIsoDate(column.latestDate)}>
-        更新于 {formatIsoDate(column.latestDate)}
+      <time datetime={formatIsoDate(collection.latestDate)}>
+        更新于 {formatIsoDate(collection.latestDate)}
       </time>
     </div>
 
     <div class="heti c-secondary/80">
-      {Content ? <Content /> : <p>{column.description}</p>}
+      {Content ? <Content /> : <p>{collection.description}</p>}
     </div>
   </header>
 
@@ -89,10 +89,10 @@ function formatIsoDate(date: Date) {
 
   <!-- Ordered Chapters -->
   <ol>
-    {column.posts.map((post, index) => {
+    {collection.posts.map((post, index) => {
       const slug = post.data.abbrlink || post.id
-      const chapterNo = column.numbered
-        ? formatChapterNumber(post, index, column.startFromZero)
+      const chapterNo = collection.numbered
+        ? formatChapterNumber(post, index, collection.startFromZero)
         : ''
 
       return (
@@ -101,10 +101,10 @@ function formatIsoDate(date: Date) {
           data-slug={slug}
           class:list={[
             'mb-6 lg:mb-8.5',
-            column.numbered ? 'flex items-baseline gap-3.5 lg:gap-4.5' : '',
+            collection.numbered ? 'flex items-baseline gap-3.5 lg:gap-4.5' : '',
           ]}
         >
-          {column.numbered && (
+          {collection.numbered && (
             <span class="w-6 shrink-0 select-none text-3.5 c-secondary/45 font-time lg:(w-7 text-4)">
               {chapterNo}
             </span>

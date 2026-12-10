@@ -4,8 +4,8 @@ published: 2026-08-25
 description: 'HyperFrames「30 天」系列第六篇，全内容深读官方 Prompt Guide：冷/热两种提示词形态与 BRIEF.md 意图契约、七层课程阶梯，重点全文收录 Level 3 运动八规则——每个运动都在陈述、镜头是演员、错峰的偏移比机制、过冲只作用于变换等逐条 A/B 对照，再加附录反例：冷 seek 可见性、seek 顺序安全、位级确定性与 SVG draw-on 陷阱。读完本篇无需再翻官方文档。'
 tags: [学习笔记]
 abbrlink: hyperframes-thirty-days-prompt-guide
-column: hyperframes
-columnOrder: 10
+collection: hyperframes
+collectionOrder: 10
 ---
 
 > **系列导航**：[（一）总览](/posts/hyperframes-thirty-days-notes/) → [（二）Start and create](/posts/hyperframes-thirty-days-phase-1/) → [（三）Direct and refine](/posts/hyperframes-thirty-days-phase-2/) → [（四）Extend and ship](/posts/hyperframes-thirty-days-phase-3/) → [（五）创作路径](/posts/hyperframes-thirty-days-creation-paths/) → **（六）Prompt Guide 深读（本篇）** → [（七）Catalog](/posts/hyperframes-thirty-days-catalog/)

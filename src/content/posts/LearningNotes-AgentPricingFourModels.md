@@ -4,7 +4,7 @@ published: 2026-10-25
 description: '整理自红杉资本 Training Data 对 Manny Medina（Outreach 创始人、现 AI 计费平台 Paid 创始人）的访谈：Agent 产品用不好按席位与按 token 的老定价，他给出按工作量、按工作流、按结果、按智能体四档模式构成的「定价成熟度曲线」；跑得顺的公司都在走刺猬策略、用窄场景取代 BPO；最锋利的洞察是把收费从工具预算挪进人头预算——2 万美元的 AI SDR 对标 9 万美元的人类 SDR。成本端判断与主流相反：token 单价不会降、利润是个黑箱。文末附我的四点分析。'
 tags: [学习笔记, AI前沿, Agent]
 abbrlink: agent-pricing-four-models
-column: podcast-notes
+collection: podcast-notes
 ---
 
 这是一篇访谈整理加我的分析。原文是 Founder Park 公众号 2025-05-12 发布的编译稿《Agent 产品如何定价？一文说清 AI 产品的四种付费模式》，内容来自红杉资本 Training Data 播客栏目对 Manny Medina 的访谈。这位受访者的履历值得先交代一句：他是销售自动化公司 Outreach（估值 44 亿美元）的创始人，卸任 CEO 搬到伦敦之后，新办的公司 Paid 专门给 AI 公司做账单、定价和利润管理——也就是说，他每天的工作就是围观几十上百家 Agent 公司怎么收钱、怎么赔钱。
