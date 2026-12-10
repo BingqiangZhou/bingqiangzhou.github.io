@@ -11,7 +11,7 @@
 
 /* Customized Post Title */
 .heti .post-title {
-  --at-apply: 'mb-2 mt-0 text-8.5 font-bold lg:text-9';
+  --at-apply: 'mb-2 mt-0 text-6 font-bold sm:text-7 lg:text-7.5';
 }
 
 /* Headings */
@@ -19,16 +19,16 @@
   --at-apply: 'mb-4 mt-1.5em scroll-mt-20 font-semibold';
 }
 .heti :where(h1) {
-  --at-apply: 'text-7 c-primary';
+  --at-apply: 'text-5.5 c-primary sm:text-7';
 }
 .heti :where(h2) {
-  --at-apply: 'text-6 c-primary';
+  --at-apply: 'text-5 c-primary sm:text-6';
 }
 .heti :where(h3) {
-  --at-apply: 'text-5';
+  --at-apply: 'text-4.5 sm:text-5';
 }
 .heti :where(h4) {
-  --at-apply: 'text-4.5';
+  --at-apply: 'text-4.25 sm:text-4.5';
 }
 .heti :where(h5) {
   --at-apply: 'text-4';
