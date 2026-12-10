@@ -56,7 +56,9 @@ export function isCollectionDetailPage(path: string) {
 
 // Prefix a site-root path (e.g. '/rss.xml') with the configured base
 export function withBase(path: string): string {
-  return base ? `${base}${path}` : path
+  return base
+    ? `${base}${path}`
+    : path
 }
 
 // Returns page context with page types

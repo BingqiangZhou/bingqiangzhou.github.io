@@ -5,16 +5,22 @@ function serializeLabel(children) {
   if (!children?.length)
     return ''
   const text = children
-    .map(child => (child.type === 'text' ? child.value : serializeLabel(child.children)))
+    .map(child => (child.type === 'text'
+      ? child.value
+      : serializeLabel(child.children)))
     .join('')
   return `[${text}]`
 }
 
 function serializeAttrs(attributes) {
   const pairs = Object.entries(attributes || {}).map(([key, value]) =>
-    value == null ? key : `${key}="${value}"`,
+    value == null
+      ? key
+      : `${key}="${value}"`,
   )
-  return pairs.length ? `{${pairs.join(' ')}}` : ''
+  return pairs.length
+    ? `{${pairs.join(' ')}}`
+    : ''
 }
 
 // remark-directive parses any prose `:name` followed by whitespace (e.g. the

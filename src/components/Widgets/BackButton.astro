@@ -11,7 +11,9 @@ const { slug = '' } = Astro.props
 
 <a
   id="back-button"
-  href={slug ? withBase(`/#post-${slug}`) : withBase('/')}
+  href={slug
+? withBase(`/#post-${slug}`)
+: withBase('/')}
   class="group flex items-center gap-1.5 text-3.5 c-secondary/60 transition-colors ease-out hover:c-primary active:scale-95!"
   aria-label="Go back"
 >
@@ -42,7 +44,9 @@ document.addEventListener('click', (event) => {
     return
   }
 
-  const target = event.target instanceof Element ? event.target.closest('#back-button') : null
+  const target = event.target instanceof Element
+    ? event.target.closest('#back-button')
+    : null
   if (!target) {
     return
   }

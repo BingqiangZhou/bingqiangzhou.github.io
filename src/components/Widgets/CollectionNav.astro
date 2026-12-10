@@ -42,8 +42,12 @@ const { contexts, variant } = Astro.props
     data-pagefind-ignore
   >
     {contexts.map(({ collection, index, prev, next }) => {
-      const prevSlug = prev ? (prev.data.abbrlink || prev.id) : ''
-      const nextSlug = next ? (next.data.abbrlink || next.id) : ''
+      const prevSlug = prev
+? (prev.data.abbrlink || prev.id)
+: ''
+      const nextSlug = next
+? (next.data.abbrlink || next.id)
+: ''
 
       return (
         <section class="border border-secondary/15 rounded bg-secondary/3 p-4.5 lg:p-5.5">

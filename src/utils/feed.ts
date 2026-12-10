@@ -77,7 +77,9 @@ async function _generateFeed() {
     // publishDate -> Atom:<published>, RSS:<pubDate>
     const publishDate = new Date(post.data.published)
     // updateDate -> Atom:<updated>, RSS has no update tag
-    const updateDate = post.data.updated ? new Date(post.data.updated) : publishDate
+    const updateDate = post.data.updated
+      ? new Date(post.data.updated)
+      : publishDate
 
     feed.addItem({
       title: post.data.title,
@@ -85,10 +87,12 @@ async function _generateFeed() {
       link,
       description: getPostDescription(post, 'feed'),
       content: postContent,
-      author: [{
-        name: author,
-        link: siteURL,
-      }],
+      author: [
+        {
+          name: author,
+          link: siteURL,
+        },
+      ],
       published: publishDate,
       date: updateDate,
     })

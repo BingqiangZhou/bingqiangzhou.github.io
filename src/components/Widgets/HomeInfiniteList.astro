@@ -12,7 +12,9 @@ let restoreOnNextInit = false
 let homeBase = ''
 
 function isHome(url: URL | string) {
-  const path = (typeof url === 'string' ? url : url.pathname).replace(/\/$/, '')
+  const path = (typeof url === 'string'
+    ? url
+    : url.pathname).replace(/\/$/, '')
   return path === homeBase
 }
 
@@ -161,7 +163,9 @@ async function initHomeFeed() {
     restoreOnNextInit = false
     try {
       const saved = JSON.parse(sessionStorage.getItem(STATE_KEY) ?? 'null') as { loaded: number, y: number } | null
-      const target = saved ? Math.min(saved.loaded, totalPages) : 0
+      const target = saved
+        ? Math.min(saved.loaded, totalPages)
+        : 0
       if (target > 0) {
         const chunks = await Promise.all(
           Array.from({ length: target }, (_, i) => fetchChunk(feedBase, i + 1)),

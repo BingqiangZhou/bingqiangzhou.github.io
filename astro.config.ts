@@ -60,11 +60,17 @@ export default defineConfig({
       rehypePlugins: [
         rehypeKatex,
         rehypeKatexCjkWarning,
-        [rehypeMermaid, { strategy: 'pre-mermaid' }],
+        [
+          rehypeMermaid,
+          { strategy: 'pre-mermaid' },
+        ],
         rehypeSlug,
         rehypeHeadingAnchor,
         rehypeImageProcessor,
-        [rehypeExternalLinks, { site }],
+        [
+          rehypeExternalLinks,
+          { site },
+        ],
         rehypeCodeCopyButton,
       ],
     }),

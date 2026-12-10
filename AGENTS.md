@@ -7,7 +7,7 @@ project-specific facts future Claude Code agents would otherwise miss.
 
 Personal blog (Chinese-only content, single-language `zh-CN` site) built on **Astro 7** using a
 customized fork of the **astro-theme-retypeset** theme. Static site deployed to GitHub Pages.
-Package manager is **pnpm v10.33.0**; CI uses Node 22. Path alias `@/*` → `src/*`.
+Package manager is **pnpm v10.33.0**; CI uses Node LTS (`lts/*`). Path alias `@/*` → `src/*`.
 
 Upgraded to Astro 7 (2026-08-25). Migration notes: markdown plugins go through
 `processor: unified({...})` from `@astrojs/markdown-remark` (the legacy

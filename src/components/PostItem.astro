@@ -28,7 +28,10 @@ const slug = post.data.abbrlink || post.id
   ]}
 >
   {/* post title */}
-  <h3 class:list={['inline transition-colors', isHome ? 'c-primary' : 'hover:c-primary']}>
+  <h3 class:list={[
+'inline transition-colors',
+isHome ? 'c-primary' : 'hover:c-primary',
+]}>
     <a
       class:list={[
         'cjk:tracking-wide',

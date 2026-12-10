@@ -19,7 +19,9 @@ async function setupMermaidEmbeds() {
     const { default: mermaid } = await import('mermaid')
     mermaid.initialize({
       startOnLoad: false,
-      theme: document.documentElement.classList.contains('dark') ? 'dark' : 'default',
+      theme: document.documentElement.classList.contains('dark')
+        ? 'dark'
+        : 'default',
     })
     mermaid.run()
   }

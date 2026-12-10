@@ -13,7 +13,12 @@ const socialLinks = links.map(({ name, url }) => {
   if (/^[\w.-]+@[\w.-]+\.[a-z]{2,}$/i.test(url)) {
     return { name, href: `mailto:${url}` }
   }
-  return { name, href: url, target: '_blank', rel: 'noopener noreferrer' }
+  return {
+name,
+href: url,
+target: '_blank',
+rel: 'noopener noreferrer',
+}
 })
 ---
 

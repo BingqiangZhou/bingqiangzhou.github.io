@@ -21,13 +21,17 @@ const { verification = {}, twitterID = '' } = themeConfig.seo ?? {}
 const { google = '', bing = '', yandex = '', baidu = '' } = verification
 
 // Site Metadata
-const metaTheme = defaultMode === 'dark' ? darkMode : lightMode
+const metaTheme = defaultMode === 'dark'
+? darkMode
+: lightMode
 const siteTitle = title
 const siteSubtitle = subtitle
 const siteDescription = description
 
 // Page Metadata
-const pageTitle = postTitle ? `${postTitle} | ${siteTitle}` : `${siteTitle} - ${siteSubtitle}`
+const pageTitle = postTitle
+? `${postTitle} | ${siteTitle}`
+: `${siteTitle} - ${siteSubtitle}`
 const pageDescription = postDescription || siteDescription
 // OGP requires og:image to be an absolute URL — social crawlers do not resolve relative paths
 const pageImage = postSlug

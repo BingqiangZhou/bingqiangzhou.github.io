@@ -162,8 +162,12 @@ async function _getPostCollectionMap(): Promise<Map<string, PostCollectionContex
       contexts.push({
         collection,
         index,
-        prev: index > 0 ? collection.posts[index - 1] : null,
-        next: index < collection.posts.length - 1 ? collection.posts[index + 1] : null,
+        prev: index > 0
+          ? collection.posts[index - 1]
+          : null,
+        next: index < collection.posts.length - 1
+          ? collection.posts[index + 1]
+          : null,
       })
     })
   }
@@ -179,6 +183,8 @@ export async function getPostCollectionContexts(postId: string): Promise<PostCol
 }
 
 export function formatChapterNumber(post: Post, index: number, startFromZero: boolean): string {
-  const num = post.data.collectionOrder ?? (startFromZero ? index : index + 1)
+  const num = post.data.collectionOrder ?? (startFromZero
+    ? index
+    : index + 1)
   return String(num).padStart(2, '0')
 }

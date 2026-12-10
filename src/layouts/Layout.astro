@@ -27,7 +27,9 @@ interface Props {
 
 const { postTitle, postDescription, postSlug, hasMath = false } = Astro.props
 const { isPost: isDetailPage } = getPageInfo(Astro.url.pathname)
-const fontStyle = themeConfig.global.fontStyle === 'serif' ? 'font-serif' : 'font-sans'
+const fontStyle = themeConfig.global.fontStyle === 'serif'
+? 'font-serif'
+: 'font-sans'
 ---
 
 <html

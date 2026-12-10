@@ -68,12 +68,16 @@ function update() {
   const visible = y > SHOW_AFTER
   button.classList.toggle('opacity-0', !visible)
   button.classList.toggle('pointer-events-none', !visible)
-  button.tabIndex = visible ? 0 : -1
+  button.tabIndex = visible
+    ? 0
+    : -1
 
   const progress = document.getElementById('back-to-top-progress')
   if (progress) {
     const max = document.documentElement.scrollHeight - window.innerHeight
-    const ratio = max > 0 ? Math.min(Math.max(y / max, 0), 1) : 0
+    const ratio = max > 0
+      ? Math.min(Math.max(y / max, 0), 1)
+      : 0
     progress.setAttribute('stroke-dashoffset', String(CIRCUMFERENCE * (1 - ratio)))
   }
 }
@@ -90,7 +94,10 @@ document.addEventListener('click', (e) => {
     return
   }
   const reduce = document.documentElement.classList.contains('reduce-motion')
-  window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' })
+  window.scrollTo({
+    top: 0,
+    behavior: reduce ? 'auto' : 'smooth',
+  })
 })
 
 window.addEventListener('scroll', requestUpdate, { passive: true })

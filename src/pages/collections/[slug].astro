@@ -70,7 +70,9 @@ function formatIsoDate(date: Date) {
             : 'border border-secondary/20 c-secondary/80',
         ]}
       >
-        {collection.status === 'ongoing' ? ui.collectionOngoing : ui.collectionCompleted}
+        {collection.status === 'ongoing'
+? ui.collectionOngoing
+: ui.collectionCompleted}
       </span>
       <span class="c-secondary/40">·</span>
       <span>共 {collection.posts.length} 篇</span>
@@ -83,7 +85,9 @@ function formatIsoDate(date: Date) {
     </div>
 
     <div class="heti c-secondary/80">
-      {Content ? <Content /> : <p>{collection.description}</p>}
+      {Content
+? <Content />
+: <p>{collection.description}</p>}
     </div>
   </header>
 

@@ -73,7 +73,9 @@ const collectionContexts = await getPostCollectionContexts(post.id)
       id="post-date"
       class:list={[
         'block c-primary font-time',
-        collectionContexts.length > 0 ? 'mb-4' : 'mb-10',
+        collectionContexts.length > 0
+? 'mb-4'
+: 'mb-10',
       ]}
       transition:name={`time-${slug}`}
       data-disable-theme-toggle-transition

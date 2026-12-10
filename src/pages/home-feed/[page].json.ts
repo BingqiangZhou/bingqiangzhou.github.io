@@ -9,7 +9,9 @@ export async function getStaticPaths() {
 
   for (let i = 0; i < rest.length; i += HOME_CHUNK) {
     pages.push({
-      params: { page: String(i / HOME_CHUNK + 1) },
+      params: {
+        page: String(i / HOME_CHUNK + 1),
+      },
       props: {
         items: rest.slice(i, i + HOME_CHUNK).map(post => ({
           slug: post.data.abbrlink || post.id,
