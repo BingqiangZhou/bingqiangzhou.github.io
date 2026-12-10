@@ -3,6 +3,7 @@ import { Feed } from 'feed'
 import MarkdownIt from 'markdown-it'
 import sanitizeHtml from 'sanitize-html'
 import { base, themeConfig } from '@/config'
+import { memoize } from '@/utils/cache'
 import { getPostDescription } from '@/utils/description'
 
 const markdownParser = new MarkdownIt()
@@ -14,7 +15,7 @@ const { title, description, url, author } = themeConfig.site
  *
  * @returns A Feed instance ready for RSS or Atom output
  */
-export async function generateFeed() {
+async function _generateFeed() {
   const siteURL = `${url}${base}/`
 
   // Create Feed instance
@@ -95,6 +96,8 @@ export async function generateFeed() {
 
   return feed
 }
+
+export const generateFeed = memoize(_generateFeed)
 
 // >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 // Generate RSS 2.0 format feed

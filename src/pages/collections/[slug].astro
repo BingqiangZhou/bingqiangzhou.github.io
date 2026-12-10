@@ -23,7 +23,9 @@ interface Props {
 
 const { collection } = Astro.props
 const hasBody = Boolean(collection.entry.body?.trim())
-const { Content } = hasBody ? await render(collection.entry) : { Content: null }
+const { Content, remarkPluginFrontmatter } = hasBody
+  ? await render(collection.entry)
+  : { Content: null, remarkPluginFrontmatter: undefined }
 
 function formatIsoDate(date: Date) {
   return date.toISOString().split('T')[0]
@@ -33,6 +35,7 @@ function formatIsoDate(date: Date) {
 <Layout
   postTitle={collection.title}
   postDescription={collection.description}
+  hasMath={Boolean(remarkPluginFrontmatter?.hasMath)}
 >
   <!-- Back to Collections -->
   <div class="mb-5">

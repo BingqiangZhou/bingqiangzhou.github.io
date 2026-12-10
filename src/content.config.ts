@@ -4,7 +4,7 @@ import { defineCollection } from 'astro:content'
 import { themeConfig } from '@/config'
 
 const posts = defineCollection({
-  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/posts' }),
+  loader: glob({ pattern: '**/*.md', base: './src/content/posts' }),
   schema: z.object({
     // required
     title: z.string(),
@@ -30,7 +30,7 @@ const posts = defineCollection({
 })
 
 const collectionEntries = defineCollection({
-  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/collections' }),
+  loader: glob({ pattern: '**/*.md', base: './src/content/collections' }),
   schema: z.object({
     title: z.string().min(1),
     description: z.string().min(1).max(300),
@@ -43,7 +43,7 @@ const collectionEntries = defineCollection({
 })
 
 const about = defineCollection({
-  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/about' }),
+  loader: glob({ pattern: '**/*.md', base: './src/content/about' }),
   schema: z.object({}),
 })
 

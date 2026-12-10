@@ -208,15 +208,21 @@ function processImage(img: HTMLElement, lqipMap: LqipMap): boolean {
 async function applyLqipToHtml(lqipMap: LqipMap): Promise<number> {
   const htmlFiles = await glob('**/*.html', { cwd: distDir })
   let totalApplied = 0
+  const concurrencyLimit = 24
 
-  for (const htmlFile of htmlFiles) {
+  const processHtmlFile = async (htmlFile: string) => {
     try {
       const filePath = `${distDir}/${htmlFile}`
-      const root = parse(await fs.readFile(filePath, 'utf-8'))
+      const html = await fs.readFile(filePath, 'utf-8')
+      if (!html.includes('<img')) {
+        return
+      }
+
+      const root = parse(html)
       const images = root.querySelectorAll('img')
 
       if (images.length === 0) {
-        continue
+        return
       }
 
       let hasChanges = false
@@ -234,8 +240,12 @@ async function applyLqipToHtml(lqipMap: LqipMap): Promise<number> {
     }
     catch (error) {
       console.warn(`⚠️ Failed to process ${htmlFile}:`, error)
-      continue
     }
+  }
+
+  for (let i = 0; i < htmlFiles.length; i += concurrencyLimit) {
+    const batch = htmlFiles.slice(i, i + concurrencyLimit)
+    await Promise.all(batch.map(processHtmlFile))
   }
 
   return totalApplied

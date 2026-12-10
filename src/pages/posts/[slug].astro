@@ -45,6 +45,7 @@ const collectionContexts = await getPostCollectionContexts(post.id)
   postTitle={post.data.title}
   postDescription={description}
   postSlug={post.id}
+  hasMath={Boolean(remarkPluginFrontmatter.hasMath)}
 >
   <article
     class="heti"

@@ -10,8 +10,8 @@ import { themeConfig } from '../src/config'
 
 // Process file path
 const rawPath = process.argv[2] ?? 'new-post'
-const baseName = basename(rawPath).replace(/\.(md|mdx)$/, '')
-const targetFile = ['.md', '.mdx'].includes(extname(rawPath))
+const baseName = basename(rawPath).replace(/\.md$/, '')
+const targetFile = extname(rawPath) === '.md'
   ? rawPath
   : `${rawPath}.md`
 const fullPath = join('src/content/posts', targetFile)

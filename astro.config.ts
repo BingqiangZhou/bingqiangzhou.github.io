@@ -1,6 +1,5 @@
 import process from 'node:process'
 import { unified } from '@astrojs/markdown-remark'
-import mdx from '@astrojs/mdx'
 import sitemap from '@astrojs/sitemap'
 import pagefind from 'astro-pagefind'
 import { defineConfig } from 'astro/config'
@@ -46,7 +45,6 @@ export default defineConfig({
     UnoCSS({
       injectReset: true,
     }),
-    mdx(),
     sitemap(),
     pagefind(),
   ],
@@ -96,7 +94,7 @@ export default defineConfig({
       },
     ],
     build: {
-      chunkSizeWarningLimit: 600,
+      chunkSizeWarningLimit: 700,
     },
   },
   devToolbar: {

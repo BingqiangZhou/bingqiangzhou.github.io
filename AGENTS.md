@@ -53,7 +53,7 @@ The flag leaves `pnpm-lock.yaml` clean (registry deps store only integrity hashe
 
 ### Key integrations
 
-UnoCSS (Wind3 preset, dark/light theming via oklch), MDX, Pagefind (search), astro-og-canvas,
+UnoCSS (Wind3 preset, dark/light theming via oklch), Pagefind (search), astro-og-canvas,
 Sitemap.
 
 ### Markdown pipeline
@@ -100,7 +100,7 @@ re-introduce locale plumbing.
 
 ### Post files
 
-Posts live in `src/content/posts/` as `.md` / `.mdx`. Schema is defined in `src/content.config.ts`.
+Posts live in `src/content/posts/` as `.md` files. Schema is defined in `src/content.config.ts`.
 
 - **Filename**: `CategoryPrefix-TopicPascalCase.md` — ASCII only, no spaces or CJK. Category
   prefixes: `LearningNotes-`, `ToolsAndResources-`, `ReadingNotes-`, `DailySummary-`,

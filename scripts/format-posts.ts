@@ -90,7 +90,7 @@ function formatBody(body: string, filePath: string): string {
 // Get all Markdown files to process
 async function getMarkdownFiles(): Promise<string[]> {
   console.log('🔍 Scanning Markdown files...')
-  const files = await fg(['src/content/**/*.{md,mdx}'])
+  const files = await fg(['src/content/**/*.md'])
   console.log(`📦 Found ${files.length} Markdown files`)
   return files
 }

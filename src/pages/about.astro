@@ -5,10 +5,12 @@ import Layout from '@/layouts/Layout.astro'
 // Get the single about page entry
 const allAboutEntries = await getCollection('about')
 const aboutEntry = allAboutEntries[0]
-const { Content } = aboutEntry ? await render(aboutEntry) : { Content: null }
+const { Content, remarkPluginFrontmatter } = aboutEntry
+  ? await render(aboutEntry)
+  : { Content: null, remarkPluginFrontmatter: undefined }
 ---
 
-<Layout>
+<Layout hasMath={Boolean(remarkPluginFrontmatter?.hasMath)}>
   <!-- Decorative Line -->
   <div class="uno-decorative-line" />
   <!-- About Page Content -->

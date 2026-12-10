@@ -20,9 +20,17 @@ function nodeText(node) {
 
 export function rehypeKatexCjkWarning() {
   return (tree, file) => {
+    let hasMath = false
+
     visit(tree, 'element', (node) => {
+      const classes = node.properties?.className
+      if (Array.isArray(classes) && (classes.includes('katex') || classes.includes('katex-error'))) {
+        hasMath = true
+      }
+
       if (node.tagName !== 'annotation' || node.properties?.encoding !== 'application/x-tex')
         return
+      hasMath = true
       const tex = nodeText(node)
       // CJK inside \text{...}-like groups is intentional; anything else is suspect.
       const outsideTextLike = tex.replace(TEXT_LIKE, '')
@@ -33,5 +41,11 @@ export function rehypeKatexCjkWarning() {
         )
       }
     })
+
+    if (hasMath) {
+      file.data.astro ??= {}
+      file.data.astro.frontmatter ??= {}
+      file.data.astro.frontmatter.hasMath = true
+    }
   }
 }

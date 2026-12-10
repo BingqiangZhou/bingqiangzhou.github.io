@@ -7,15 +7,16 @@ interface Props {
   postTitle?: string
   postDescription?: string
   postSlug?: string
+  hasMath?: boolean
 }
 
 // Props
-const { postTitle, postDescription, postSlug } = Astro.props
+const { postTitle, postDescription, postSlug, hasMath = false } = Astro.props
 
 // Site Configuration
 const { title, subtitle, description, author, favicon } = themeConfig.site
 const { mode: defaultMode, light: { background: lightMode }, dark: { background: darkMode } } = themeConfig.color
-const { katex: katexEnabled, reduceMotion } = themeConfig.global
+const { fontStyle, katex: katexEnabled, reduceMotion } = themeConfig.global
 const { verification = {}, twitterID = '' } = themeConfig.seo ?? {}
 const { google = '', bing = '', yandex = '', baidu = '' } = verification
 
@@ -52,11 +53,10 @@ const is404 = Astro.url.pathname.startsWith('/404')
 
 <!-- Preload -->
 <link rel="preload" href={`${base}/fonts/EarlySummer-VF-Split/EarlySummer-VF-Subset.woff2`} as="font" type="font/woff2" crossorigin />
-<link rel="preload" href={`${base}/fonts/Snell-Black-SF.woff2`} as="font" type="font/woff2" crossorigin />
 <link rel="preload" href={`${base}/fonts/Snell-Bold-SF.woff2`} as="font" type="font/woff2" crossorigin />
-<link rel="preload" href={`${base}/fonts/STIX-VF.woff2`} as="font" type="font/woff2" crossorigin />
+{fontStyle === 'serif' && <link rel="preload" href={`${base}/fonts/STIX-VF.woff2`} as="font" type="font/woff2" crossorigin />}
 <link rel="preload" href={`${base}/fonts/STIX-Italic-VF.woff2`} as="font" type="font/woff2" crossorigin />
-{katexEnabled && <link rel="stylesheet" href={katexCSS} media="print" onload={`this.media='all'`} />}
+{katexEnabled && hasMath && <link rel="stylesheet" href={katexCSS} />}
 
 <!-- Site Links -->
 {!is404 && <link rel="canonical" href={Astro.url} />}
