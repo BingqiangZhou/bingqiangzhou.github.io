@@ -22,3 +22,37 @@ const { slug = '' } = Astro.props
   />
   <span>返回首页</span>
 </a>
+
+<script>
+const BACK_PATH_KEY = 'home-back-path'
+
+// When the reader arrived directly from the home page, traverse back so the
+// home page restores its exact scroll position and loaded infinite-scroll chunks
+// instead of pushing a fresh /#post-<slug> anchor jump.
+// Capture phase runs before Astro ClientRouter's bubble-phase click handler.
+document.addEventListener('click', (event) => {
+  if (
+    event.defaultPrevented
+    || event.metaKey
+    || event.ctrlKey
+    || event.shiftKey
+    || event.altKey
+    || event.button !== 0
+  ) {
+    return
+  }
+
+  const target = event.target instanceof Element ? event.target.closest('#back-button') : null
+  if (!target) {
+    return
+  }
+
+  try {
+    if (window.history.length > 1 && sessionStorage.getItem(BACK_PATH_KEY) === location.pathname) {
+      event.preventDefault()
+      window.history.back()
+    }
+  }
+  catch {}
+}, true)
+</script>

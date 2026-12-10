@@ -4,6 +4,7 @@ import type { HomeFeedItem } from '@/utils/home-feed'
 // Infinite scroll for the home list. Rows are built client-side from
 // /home-feed/N.json; markup mirrors src/components/PostItem.astro.
 const STATE_KEY = 'home-feed-state'
+const BACK_PATH_KEY = 'home-back-path'
 
 let observer: IntersectionObserver | null = null
 let loadedPages = 0
@@ -19,7 +20,7 @@ function buildItem(item: HomeFeedItem, base: string): HTMLLIElement {
   const li = document.createElement('li')
   li.id = `post-${item.slug}`
   li.dataset.slug = item.slug
-  li.className = 'mb-5.5 lg:mb-10'
+  li.className = 'mb-5.5 scroll-mt-20 lg:mb-10'
 
   const h3 = document.createElement('h3')
   h3.className = 'inline transition-colors c-primary'
@@ -74,6 +75,26 @@ async function fetchChunk(feedBase: string, page: number): Promise<HomeFeedItem[
     throw new Error(String(response.status))
   }
   return await response.json() as HomeFeedItem[]
+}
+
+function centerPostHash(): boolean {
+  if (!location.hash.startsWith('#post-')) {
+    return false
+  }
+  let id: string
+  try {
+    id = decodeURIComponent(location.hash.slice(1))
+  }
+  catch {
+    return false
+  }
+  const target = document.getElementById(id)
+  if (!target) {
+    return false
+  }
+  target.scrollIntoView({ block: 'center', behavior: 'instant' })
+  history.replaceState(history.state, '', location.pathname + location.search)
+  return true
 }
 
 async function initHomeFeed() {
@@ -160,6 +181,19 @@ async function initHomeFeed() {
     catch {}
   }
 
+  // Direct/fallback #post-<slug> jump: center the row (loading chunks if needed) and strip the hash
+  if (location.hash.startsWith('#post-') && !centerPostHash()) {
+    while (loadedPages < totalPages) {
+      const ok = await loadNext()
+      if (!ok || !feed.isConnected) {
+        break
+      }
+      if (centerPostHash()) {
+        break
+      }
+    }
+  }
+
   if (loadedPages >= totalPages) {
     return
   }
@@ -179,23 +213,46 @@ async function initHomeFeed() {
 }
 
 document.addEventListener('astro:before-preparation', (event) => {
-  // Leaving home: remember how far the reader got
+  // Leaving home: remember how far the reader got and mark direct-from-home return path
   if (isHome(event.from)) {
     try {
       sessionStorage.setItem(STATE_KEY, JSON.stringify({ loaded: loadedPages, y: window.scrollY }))
+      if (event.navigationType === 'push') {
+        sessionStorage.setItem(BACK_PATH_KEY, event.to.pathname)
+      }
+    }
+    catch {}
+  }
+  else if (event.navigationType === 'push') {
+    // Pushing to the same URL from a non-home page invalidates the direct-from-home marker
+    try {
+      if (sessionStorage.getItem(BACK_PATH_KEY) === event.to.pathname) {
+        sessionStorage.removeItem(BACK_PATH_KEY)
+      }
     }
     catch {}
   }
   // Back/forward into home: restore on next init; fresh visits start clean
   restoreOnNextInit = event.navigationType === 'traverse' && isHome(event.to)
   if (!restoreOnNextInit && isHome(event.to)) {
-    sessionStorage.removeItem(STATE_KEY)
+    try {
+      sessionStorage.removeItem(STATE_KEY)
+      sessionStorage.removeItem(BACK_PATH_KEY)
+    }
+    catch {}
   }
 })
 
 document.addEventListener('astro:before-swap', () => {
   observer?.disconnect()
   observer = null
+})
+
+// Center SSR #post-<slug> targets before the View Transition captures the new-page snapshot
+document.addEventListener('astro:after-swap', () => {
+  if (document.getElementById('home-feed')) {
+    centerPostHash()
+  }
 })
 
 document.addEventListener('astro:page-load', initHomeFeed)
