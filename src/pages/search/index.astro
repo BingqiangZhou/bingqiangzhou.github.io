@@ -51,18 +51,18 @@ const allTags = await getAllTags()
     <ul id="search-results" class="mt-4" />
     {/* Auto-load Sentinel */}
     <div id="search-sentinel" class="h-1" aria-hidden="true" />
-    {/* Result item template, cloned by the script below */}
+    {/* Result item template, cloned by the script below; meta row mirrors src/components/PostMeta.astro */}
     <template id="search-result-template">
       <li class="mb-7">
-        <h3 class="leading-snug transition-colors hover:c-primary cjk:tracking-wide">
-          <a data-result-link />
+        <h3 class="leading-snug cjk:tracking-wide">
+          <a class="transition-colors hover:c-primary" data-result-link />
         </h3>
-        <div class="mt-1.25 flex flex-wrap items-center text-3.25 c-secondary/55 leading-snug italic" data-result-meta>
+        <div class="mt-1.25 flex flex-wrap items-center text-3.25 c-secondary/70 leading-snug" data-result-meta>
           <span class="hidden items-center gap-1.5 tracking-wide" data-result-category-wrap>
             <span class="h-1.25 w-1.25 shrink-0 rounded-full bg-current" aria-hidden="true" />
             <span data-result-category />
           </span>
-          <span class="mx-2 hidden select-none c-secondary/30" aria-hidden="true" data-result-sep>/</span>
+          <span class="mx-2 hidden select-none opacity-50" aria-hidden="true" data-result-sep>/</span>
           <div class="font-time" data-result-date />
         </div>
         <div class="mt-1.25 text-3.5 c-secondary/80" data-result-excerpt />

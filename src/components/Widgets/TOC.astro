@@ -100,15 +100,6 @@ const filteredHeadings = headings.filter(heading => heading.depth >= 2 && headin
     <div class="hidden pb-1 pt-3.5 2xl:block">
       <BackToTopButton />
     </div>
-    <style is:inline>
-      @media (min-width: 1536px) {
-        #toc-links-list a:target-current {
-          --un-text-opacity: var(--un-preset-theme-colors-primary--alpha, 1);
-          color: oklch(var(--un-preset-theme-colors-primary) / var(--un-text-opacity));
-          font-weight: 500;
-        }
-      }
-    </style>
   </div>
 )}
 

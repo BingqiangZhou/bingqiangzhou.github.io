@@ -23,6 +23,7 @@ interface Props {
   postDescription?: string
   postSlug?: string
   hasMath?: boolean
+  hasToc?: boolean
   published?: Date
   updated?: Date
   tags?: string[]
@@ -33,6 +34,7 @@ const {
   postDescription,
   postSlug,
   hasMath = false,
+  hasToc = false,
   published,
   updated,
   tags,
@@ -50,7 +52,7 @@ const fontStyle = themeConfig.global.fontStyle === 'serif'
     isDetailPage ? 'scroll-smooth' : '',
   ]}
 >
-  <Head {postTitle} {postDescription} {postSlug} {hasMath} {published} {updated} {tags} />
+  <Head {postTitle} {postDescription} {postSlug} {hasMath} {hasToc} {published} {updated} {tags} />
   <body>
     <div
       class="mx-auto max-w-205.848 min-h-vh w-full px-[min(7.25vw,3.731rem)] py-10 min-h-dvh lg:(my-20 ml-[max(20rem,calc(50vw-24rem))] mr-[2rem] max-w-[min(calc(75vw-16rem),50rem)] min-h-full p-0)"

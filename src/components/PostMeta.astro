@@ -9,17 +9,18 @@ interface Props {
   class?: string
 }
 
+// Client-side search results in src/pages/search/index.astro mirror this markup — keep both in sync.
 const { primaryTag, date, updatedDate, minutes, class: className } = Astro.props
 ---
 
-<div class:list={['mt-1.25 flex flex-wrap items-center text-3.25 c-secondary/55 italic leading-snug', className]}>
+<div class:list={['mt-1.25 flex flex-wrap items-center text-3.25 c-secondary/70 leading-snug', className]}>
   {primaryTag && (
     <>
       <span class="inline-flex items-center gap-1.5 tracking-wide">
         <span class="h-1.25 w-1.25 shrink-0 rounded-full bg-current" aria-hidden="true" />
         <span>{primaryTag}</span>
       </span>
-      <span class="mx-2 select-none c-secondary/30" aria-hidden="true">/</span>
+      <span class="mx-2 select-none opacity-50" aria-hidden="true">/</span>
     </>
   )}
   <div class="font-time" data-vt="time">

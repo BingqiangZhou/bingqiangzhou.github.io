@@ -74,11 +74,11 @@ function formatIsoDate(date: Date) {
 ? ui.collectionOngoing
 : ui.collectionCompleted}
       </span>
-      <span class="c-secondary/40">·</span>
+      <span class="select-none opacity-60" aria-hidden="true">·</span>
       <span>共 {collection.posts.length} 篇</span>
-      <span class="c-secondary/40">·</span>
-      <span>共 {collection.totalMinutes} min</span>
-      <span class="c-secondary/40">·</span>
+      <span class="select-none opacity-60" aria-hidden="true">·</span>
+      <span>共 {collection.totalMinutes} 分钟</span>
+      <span class="select-none opacity-60" aria-hidden="true">·</span>
       <time datetime={formatIsoDate(collection.latestDate)}>
         更新于 {formatIsoDate(collection.latestDate)}
       </time>
@@ -118,7 +118,7 @@ function formatIsoDate(date: Date) {
             </span>
           )}
           <div class="min-w-0 flex-1">
-            <h2 class="c-primary leading-snug transition-colors lg:(text-4.25 font-medium) cjk:tracking-wide">
+            <h2 class="c-primary leading-snug lg:(text-4.25 font-medium) cjk:tracking-wide">
               <a
                 class="transition-colors hover:c-primary/75"
                 href={withBase(`/posts/${slug}/`)}

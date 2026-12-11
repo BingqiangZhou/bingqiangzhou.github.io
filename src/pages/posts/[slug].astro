@@ -47,6 +47,7 @@ const collectionContexts = await getPostCollectionContexts(post.id)
   postDescription={description}
   postSlug={post.id}
   hasMath={Boolean(remarkPluginFrontmatter.hasMath)}
+  hasToc={hasToc}
   published={post.data.published}
   updated={post.data.updated}
   tags={post.data.tags}

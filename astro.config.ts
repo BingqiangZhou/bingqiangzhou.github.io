@@ -150,9 +150,29 @@ export default defineConfig({
           return css
         },
       },
+      {
+        name: 'check-chunk-size',
+        apply: 'build',
+        generateBundle(_options, bundle) {
+          if (this.environment.config.consumer !== 'client') {
+            return
+          }
+          const limitKb = 700
+          for (const [fileName, output] of Object.entries(bundle)) {
+            if (output.type !== 'chunk' || /(?:^|\/)elk-[^/]+\.js$/.test(fileName)) {
+              continue
+            }
+            const sizeKb = output.code.length / 1000
+            if (sizeKb > limitKb) {
+              this.warn(`Chunk "${fileName}" is ${sizeKb.toFixed(1)} kB (> ${limitKb} kB)`)
+            }
+          }
+        },
+      },
     ],
     build: {
-      // Mermaid's lazy-loaded ELK layout chunk is ~1.47 MB and only fetched on demand
+      // Mermaid's lazy-loaded ELK layout chunk (~1.50 MB) is excluded above;
+      // check-chunk-size enforces the 700 kB budget on all other client chunks
       chunkSizeWarningLimit: 1600,
     },
   },

@@ -29,10 +29,10 @@ function formatIsoDate(date: Date) {
     {collections.map(collection => (
       <li class="mb-7.5 lg:mb-10">
         <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-          <h2 class="inline c-primary transition-colors">
+          <h2 class="inline c-primary leading-snug lg:(text-4.5 font-medium) cjk:tracking-wide">
             <a
               href={withBase(`/collections/${collection.slug}/`)}
-              class="lg:(text-4.5 font-medium) cjk:tracking-wide hover:(underline underline-offset-4)"
+              class="transition-colors hover:c-primary/75"
             >
               {collection.title}
             </a>
@@ -44,25 +44,25 @@ function formatIsoDate(date: Date) {
           )}
         </div>
 
-        <div class="py-0.8 text-3.5 c-secondary/80 font-time">
+        <div class="mt-1.25 text-3.25 c-secondary/70 leading-snug font-time">
           <span>共 {collection.posts.length} 篇</span>
-          <span class="mx-1.5 c-secondary/40">·</span>
-          <span>{collection.totalMinutes} min</span>
-          <span class="mx-1.5 c-secondary/40">·</span>
+          <span class="mx-1.5 select-none opacity-60" aria-hidden="true">·</span>
+          <span>{collection.totalMinutes} 分钟</span>
+          <span class="mx-1.5 select-none opacity-60" aria-hidden="true">·</span>
           <time datetime={formatIsoDate(collection.latestDate)}>
             更新于 {formatIsoDate(collection.latestDate)}
           </time>
           {collection.status === 'completed' && (
             <>
-              <span class="mx-1.5 c-secondary/40">·</span>
+              <span class="mx-1.5 select-none opacity-60" aria-hidden="true">·</span>
               <span>{ui.collectionCompleted}</span>
             </>
           )}
         </div>
 
-        <div class="heti mt-1.5 c-secondary/60 lg:mt-2.25">
-          <p>{collection.description}</p>
-        </div>
+        <p class="mt-1.5 text-pretty text-3.75 c-secondary/80 leading-relaxed lg:mt-1 cjk:tracking-wide">
+          {collection.description}
+        </p>
       </li>
     ))}
   </ul>

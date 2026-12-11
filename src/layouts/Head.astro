@@ -9,6 +9,7 @@ interface Props {
   postDescription?: string
   postSlug?: string
   hasMath?: boolean
+  hasToc?: boolean
   published?: Date
   updated?: Date
   tags?: string[]
@@ -20,6 +21,7 @@ const {
   postDescription,
   postSlug,
   hasMath = false,
+  hasToc = false,
   published,
   updated,
   tags = [],
@@ -124,6 +126,7 @@ keywords: tags.join(', '),
 <link rel="preload" href={`${base}/fonts/EarlySummer-VF-Split/EarlySummer-VF-Subset.woff2`} as="font" type="font/woff2" crossorigin />
 {fontStyle === 'serif' && <link rel="preload" href={`${base}/fonts/STIX-VF.woff2`} as="font" type="font/woff2" crossorigin />}
 {katexEnabled && hasMath && <link rel="stylesheet" href={katexCSS} />}
+{hasToc && <style is:inline>@media (min-width:1536px){#toc-links-list a:target-current{color:oklch(var(--un-preset-theme-colors-primary) / var(--un-preset-theme-colors-primary--alpha,1));font-weight:500}}</style>}
 
 <!-- Site Links -->
 {!is404 && <link rel="canonical" href={Astro.url} />}

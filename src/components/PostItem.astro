@@ -32,28 +32,28 @@ const primaryTag = post.data.tags?.[0]
   {/* post title */}
   <h3
     class:list={[
-      'leading-snug transition-colors cjk:tracking-wide',
-      isHome ? 'c-primary lg:(text-4.5 font-medium)' : 'hover:c-primary',
+      'leading-snug cjk:tracking-wide',
+      isHome ? 'c-primary lg:(text-4.5 font-medium)' : '',
     ]}
   >
     <a
       class:list={[
         'transition-colors',
-        isHome ? 'hover:c-primary/75' : '',
+        isHome ? 'hover:c-primary/75' : 'hover:c-primary',
       ]}
       href={withBase(`/posts/${slug}/`)}
       data-vt="title"
     >
       {post.data.title}
+      {/* pinned icon */}
+      {pinned && (
+        <PinIcon
+          aria-hidden="true"
+          class="ml-0.25em inline-block aspect-square w-0.98em translate-y--0.1em lg:(w-1.05em translate-y--0.15em)"
+          fill="currentColor"
+        />
+      )}
     </a>
-    {/* pinned icon */}
-    {pinned && (
-      <PinIcon
-        aria-hidden="true"
-        class="ml-0.25em inline-block aspect-square w-0.98em translate-y--0.1em lg:(w-1.05em translate-y--0.15em)"
-        fill="currentColor"
-      />
-    )}
   </h3>
 
   {/* meta row: primary tag + date & reading time */}

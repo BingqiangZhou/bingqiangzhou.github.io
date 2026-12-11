@@ -118,7 +118,7 @@ pre.mermaid svg {
   --at-apply: 'mb-2.5 mt-1 list-none pl-0 2xl:(mb-1 space-y-1) space-y-1.1';
   scroll-target-group: auto;
 }
-/* :target-current lives in TOC.astro <style is:inline> so LightningCSS doesn't warn on the new pseudo-class */
+/* :target-current lives in Head.astro <style is:inline> so LightningCSS doesn't warn on the new pseudo-class */
 #toc-links-list a.is-active {
     --at-apply: '2xl:(c-primary font-medium)';
 }
