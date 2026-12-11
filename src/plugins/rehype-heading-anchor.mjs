@@ -20,7 +20,7 @@ export function rehypeHeadingAnchor() {
             // Raw heading text — the HTML serializer escapes attribute values,
             // pre-escaping entities here would double them (&quot; in the DOM)
             ariaLabel: headingText
-              ? `Link to ${headingText}`
+              ? `定位到 ${headingText}`
               : undefined,
           },
           children: [

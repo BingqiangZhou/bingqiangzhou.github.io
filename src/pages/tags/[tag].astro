@@ -21,7 +21,10 @@ const posts = await getPostsByTag(tag)
 const allTags = await getAllTags()
 ---
 
-<Layout>
+<Layout
+  postTitle={`标签：${tag}`}
+  postDescription={`包含「${tag}」标签的全部文章（共 ${posts.length} 篇）`}
+>
   <!-- Decorative Line -->
   <div class="uno-decorative-line" />
   <!-- Tag List -->

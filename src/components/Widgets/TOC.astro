@@ -58,7 +58,7 @@ const filteredHeadings = headings.filter(heading => heading.depth >= 2 && headin
     <div id="toc-accordion-wrapper">
       <nav
         id="toc-accordion-content"
-        aria-label="Table of Contents"
+        aria-label="文章目录"
       >
         {/* TOC List */}
         <ul id="toc-links-list">
@@ -108,8 +108,18 @@ const is2xl = window.matchMedia('(min-width: 1536px)')
 
 let ticking = false
 let lastLink: Element | null = null
+let fallbackObserver: IntersectionObserver | null = null
 
-// Find and scroll to the active link
+function scrollActiveIntoView(activeLink: Element | null) {
+  if (activeLink && activeLink !== lastLink) {
+    if (is2xl.matches) {
+      activeLink.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+    }
+    lastLink = activeLink
+  }
+}
+
+// Native CSS :target-current path (Chromium 140+)
 function scrollToActiveLink() {
   const tocList = document.getElementById('toc-links-list')
   if (!tocList) {
@@ -117,12 +127,7 @@ function scrollToActiveLink() {
     return
   }
 
-  const activeLink = tocList.querySelector('a:target-current')
-  if (activeLink && activeLink !== lastLink) {
-    activeLink.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
-    lastLink = activeLink
-  }
-
+  scrollActiveIntoView(tocList.querySelector('a:target-current'))
   ticking = false
 }
 
@@ -134,23 +139,92 @@ function handleScroll() {
   }
 }
 
-// Initialize scroll listener
-function setupAutoScroll() {
-  ticking = false
-  lastLink = null
+// Fallback active-heading tracking for browsers without :target-current (Safari / Firefox)
+function setupFallbackHighlight(tocList: HTMLElement) {
+  const links = Array.from(tocList.querySelectorAll<HTMLAnchorElement>('a[href^="#"]'))
+  const linkById = new Map<string, HTMLAnchorElement>()
+  const targets: HTMLElement[] = []
 
-  const tocList = document.getElementById('toc-links-list')
-  if (!tocList || !CSS.supports('selector(:target-current)')) {
+  for (const link of links) {
+    const id = decodeURIComponent(link.getAttribute('href')!.slice(1))
+    const heading = document.getElementById(id)
+    if (heading) {
+      linkById.set(id, link)
+      targets.push(heading)
+    }
+  }
+  if (targets.length === 0) {
     return
   }
 
-  document.addEventListener('scroll', handleScroll, { passive: true })
+  const visibleIds = new Set<string>()
+  const setActive = (id: string) => {
+    const next = linkById.get(id) ?? null
+    if (!next || next === lastLink) {
+      return
+    }
+    lastLink?.classList.remove('is-active')
+    next.classList.add('is-active')
+    scrollActiveIntoView(next)
+  }
+
+  fallbackObserver = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) {
+        visibleIds.add(entry.target.id)
+      }
+      else {
+        visibleIds.delete(entry.target.id)
+      }
+    }
+
+    // Highlight the topmost visible heading, or fall back to the last heading scrolled past
+    const topmostVisible = targets.find(el => visibleIds.has(el.id))
+    if (topmostVisible) {
+      setActive(topmostVisible.id)
+      return
+    }
+    let lastPassed: HTMLElement | null = null
+    for (const el of targets) {
+      if (el.getBoundingClientRect().top <= 120) {
+        lastPassed = el
+      }
+      else {
+        break
+      }
+    }
+    if (lastPassed) {
+      setActive(lastPassed.id)
+    }
+  }, { rootMargin: '-80px 0px -65% 0px', threshold: 0 })
+
+  targets.forEach(el => fallbackObserver?.observe(el))
 }
 
 // Cleanup listener and reset state
 function cleanupAutoScroll() {
   document.removeEventListener('scroll', handleScroll)
+  fallbackObserver?.disconnect()
+  fallbackObserver = null
   lastLink = null
+  ticking = false
+}
+
+// Initialize TOC tracking
+function setupAutoScroll() {
+  cleanupAutoScroll()
+
+  const tocList = document.getElementById('toc-links-list')
+  if (!tocList) {
+    return
+  }
+
+  if (CSS.supports('selector(:target-current)')) {
+    document.addEventListener('scroll', handleScroll, { passive: true })
+  }
+  else if ('IntersectionObserver' in window) {
+    setupFallbackHighlight(tocList)
+  }
 }
 
 document.addEventListener('astro:page-load', setupAutoScroll)

@@ -86,6 +86,7 @@
 }
 .heti pre code {
   --at-apply: 'border-none bg-transparent p-0';
+  counter-reset: line;
 }
 html.dark .heti pre span {
   --at-apply: 'text-[var(--shiki-dark)]!';
@@ -103,7 +104,6 @@ html.dark .heti pre span {
 /* Inline Code */
 .heti :where(code) {
   --at-apply: 'uno-round-border bg-secondary/5 px-0.4em py-0.15em text-0.85em tracking-normal cjk:break-all';
-  counter-reset: line;
 }
 .heti code span.line {
   --at-apply: 'relative pl-8';

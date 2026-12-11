@@ -87,9 +87,6 @@ importers:
       '@unocss/eslint-plugin':
         specifier: 66.14.0
         version: 66.14.0(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3)
-      '@unocss/preset-attributify':
-        specifier: 66.14.0
-        version: 66.14.0
       '@unocss/reset':
         specifier: 66.14.0
         version: 66.14.0

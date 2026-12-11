@@ -120,6 +120,13 @@ description: "将外部 Markdown 笔记文件添加到当前 Astro 博客仓库�
 
 - 如果正文中包含手动目录（`## 目录` 及其下方的链接列表），将其**注释掉**（用 `<!-- -->` 包裹），因为博客主题会自动生成目录，手动目录是冗余的。同时检查目录前后是否紧邻 `---` 分隔线，如果有，将分隔线一并纳入注释范围，避免在正文中残留多余的水平分割线。
 
+### 图片与动图格式检查
+
+- 所有文章配图与动图统一存放在 `public/assets/images/<YYYY>/<YYYYMMDD>/`，并在提交前全部转为**无损 WebP**：
+  - **静态图**（PNG/JPG 等）：在仓库根目录用已安装的 `sharp` 执行 `webp({ lossless: true, effort: 6 })` 转换（若原图本身为有损 JPG/JPEG 且转无损 WebP 后体积反增，可保留原图避免膨胀）。
+  - **动图**（GIF）：用 `ffmpeg -y -i input.gif -c:v libwebp_anim -lossless 1 -compression_level 6 -q:v 100 -loop 0 -an output.webp` 转为无损动态 WebP，并删除原 `.gif`。
+  - 同步将正文中的图片/动图引用路径更新为 `.webp`。
+
 ## 注意事项
 
 - 标签必须从已有列表中选取，不要随意创造新标签。如果觉得需要新标签，先询问用户

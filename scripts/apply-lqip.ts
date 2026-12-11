@@ -50,6 +50,16 @@ function packColor10Bit(r: number, g: number, b: number): number {
 async function generateLqipValue(imagePath: string): Promise<string | null> {
   try {
     const instance = sharp(imagePath)
+    const meta = await instance.metadata()
+    // Skip images with actual transparency so the permanent LQIP gradient
+    // background does not show through behind loaded diagrams or logos
+    if (meta.hasAlpha) {
+      const stats = await instance.stats()
+      const alphaChannel = stats.channels[3]
+      if (alphaChannel && alphaChannel.min < 250) {
+        return null
+      }
+    }
 
     // Resize to 3x3 to get key colors (Top-Left, Center, Bottom-Right)
     const buffer = await instance

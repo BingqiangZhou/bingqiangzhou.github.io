@@ -18,13 +18,6 @@ class SoundEffectManager {
   private audioBuffers: AudioBuffer[] = []
   private initPromise: Promise<void> | null = null
 
-  // Preload click sound variants during browser idle time
-  constructor() {
-    if (!isMobileDevice() && 'requestIdleCallback' in window) {
-      requestIdleCallback(() => this.initialize())
-    }
-  }
-
   private async fetchAndCacheSound(index: number): Promise<void> {
     if (!this.audioContext) {
       throw new Error('Audio context not initialized')
@@ -34,6 +27,18 @@ class SoundEffectManager {
     const arrayBuffer = await response.arrayBuffer()
     const audioBuffer = await this.audioContext.decodeAudioData(arrayBuffer)
     this.audioBuffers.push(audioBuffer)
+  }
+
+  public async warmup(): Promise<void> {
+    if (isMobileDevice()) {
+      return
+    }
+    try {
+      await this.initialize()
+    }
+    catch {
+      // Ignore preload errors; playClick will retry on demand
+    }
   }
 
   private async initialize(): Promise<void> {
@@ -88,5 +93,19 @@ function handleGlobalClick(event: MouseEvent) {
   soundManager.playClick()
 }
 
+// Warm up audio buffers only when the user actually interacts with the toggle button
+function bindWarmup() {
+  const button = document.querySelector(CLICK_SELECTOR)
+  if (!button) {
+    return
+  }
+  const trigger = () => {
+    void soundManager.warmup()
+  }
+  button.addEventListener('pointerenter', trigger, { once: true })
+  button.addEventListener('focusin', trigger, { once: true })
+}
+
 document.addEventListener('click', handleGlobalClick)
+document.addEventListener('astro:page-load', bindWarmup)
 </script>

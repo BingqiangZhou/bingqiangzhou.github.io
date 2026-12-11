@@ -23,9 +23,20 @@ interface Props {
   postDescription?: string
   postSlug?: string
   hasMath?: boolean
+  published?: Date
+  updated?: Date
+  tags?: string[]
 }
 
-const { postTitle, postDescription, postSlug, hasMath = false } = Astro.props
+const {
+  postTitle,
+  postDescription,
+  postSlug,
+  hasMath = false,
+  published,
+  updated,
+  tags,
+} = Astro.props
 const { isPost: isDetailPage } = getPageInfo(Astro.url.pathname)
 const fontStyle = themeConfig.global.fontStyle === 'serif'
 ? 'font-serif'
@@ -39,12 +50,10 @@ const fontStyle = themeConfig.global.fontStyle === 'serif'
     isDetailPage ? 'scroll-smooth' : '',
   ]}
 >
-  <Head {postTitle} {postDescription} {postSlug} {hasMath} />
+  <Head {postTitle} {postDescription} {postSlug} {hasMath} {published} {updated} {tags} />
   <body>
     <div
-      class="mx-auto max-w-205.848 min-h-vh w-full min-h-dvh"
-      p="x-[min(7.25vw,3.731rem)] y-10"
-      lg="ml-[max(20rem,calc(50vw-24rem))] mr-[2rem] my-20 max-w-[min(calc(75vw-16rem),50rem)] min-h-full p-0"
+      class="mx-auto max-w-205.848 min-h-vh w-full px-[min(7.25vw,3.731rem)] py-10 min-h-dvh lg:(my-20 ml-[max(20rem,calc(50vw-24rem))] mr-[2rem] max-w-[min(calc(75vw-16rem),50rem)] min-h-full p-0)"
     >
       <Header />
       <Navbar />

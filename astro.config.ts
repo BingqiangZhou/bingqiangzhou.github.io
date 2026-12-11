@@ -18,6 +18,7 @@ import { rehypeKatexCjkWarning } from './src/plugins/rehype-katex-cjk-warning.mj
 import { remarkContainerDirectives } from './src/plugins/remark-container-directives.mjs'
 import { remarkReadingTime } from './src/plugins/remark-reading-time.mjs'
 import { remarkTextDirectives } from './src/plugins/remark-text-directives.mjs'
+import { ui } from './src/ui'
 
 const { url: site } = themeConfig.site
 
@@ -92,13 +93,59 @@ export default defineConfig({
   vite: {
     plugins: [
       {
-        name: 'prefix-font-urls-with-base',
+        name: 'optimize-font-css',
         transform(code, id) {
           if (!id.split('?')[0].endsWith('src/styles/font.css')) {
             return null
           }
 
-          return code.replace(/url\(\s*(['"]?)\/fonts\//g, `url($1${base}/fonts/`)
+          let css = code.replace(/url\(\s*(['"]?)\/fonts\//g, `url($1${base}/fonts/`)
+
+          // In sans mode, EarlySummer is only used for header title + navbar UI labels.
+          // Prune EarlySummer split @font-face rules that aren't needed as fallback for
+          // characters missing from EarlySummer-Subset (keeps template users working even
+          // after changing site.title without re-subsetting).
+          if (themeConfig.global.fontStyle !== 'serif') {
+            const parseRanges = (rangeStr: string): [number, number][] =>
+              rangeStr.split(',').map((part) => {
+                const [start, end] = part.trim().replace(/^U\+/i, '').split('-')
+                const a = Number.parseInt(start, 16)
+                const b = end
+                  ? Number.parseInt(end, 16)
+                  : a
+                return [a, b]
+              })
+
+            const subsetMatch = css.match(/@font-face\s*\{[^}]*font-family:\s*"EarlySummer-Subset"[^}]*unicode-range:\s*(\S[^;]*);[^}]*\}/)
+            const subsetRanges = subsetMatch
+              ? parseRanges(subsetMatch[1])
+              : []
+            const inRanges = (cp: number, ranges: [number, number][]) =>
+              ranges.some(([a, b]) => cp >= a && cp <= b)
+
+            const uiText = `${themeConfig.site.title}${ui.posts}${ui.collections}${ui.search}${ui.about}`
+            const uncoveredCodePoints = [
+              ...new Set(uiText),
+            ]
+              .map(ch => ch.codePointAt(0)!)
+              .filter(cp => cp > 0x7F && !inRanges(cp, subsetRanges))
+
+            css = css.replace(/@font-face\s*\{[^}]*font-family:\s*"EarlySummer"[^}]*\}\r?\n?/g, (block) => {
+              if (uncoveredCodePoints.length === 0) {
+                return ''
+              }
+              const rangeMatch = block.match(/unicode-range:\s*([^;]+)/)
+              if (!rangeMatch) {
+                return ''
+              }
+              const blockRanges = parseRanges(rangeMatch[1])
+              return uncoveredCodePoints.some(cp => inRanges(cp, blockRanges))
+                ? block
+                : ''
+            })
+          }
+
+          return css
         },
       },
     ],

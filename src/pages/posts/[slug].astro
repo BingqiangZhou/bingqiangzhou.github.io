@@ -46,6 +46,9 @@ const collectionContexts = await getPostCollectionContexts(post.id)
   postDescription={description}
   postSlug={post.id}
   hasMath={Boolean(remarkPluginFrontmatter.hasMath)}
+  published={post.data.published}
+  updated={post.data.updated}
+  tags={post.data.tags}
 >
   <article
     class="heti"
@@ -96,8 +99,6 @@ const collectionContexts = await getPostCollectionContexts(post.id)
     <!-- Content -->
     <div id="post-content">
       <Content />
-      <!-- Copyright -->
-      <div id="post-copyright" />
       <!-- Collection Navigation -->
       {collectionContexts.length > 0 && <CollectionNav contexts={collectionContexts} variant="footer" />}
       <!-- Tag List -->

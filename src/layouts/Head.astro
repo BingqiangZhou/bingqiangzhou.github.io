@@ -2,16 +2,28 @@
 import { ClientRouter } from 'astro:transitions'
 import katexCSS from 'katex/dist/katex.min.css?url'
 import { base, themeConfig } from '@/config'
+import { isHomePage } from '@/utils/page'
 
 interface Props {
   postTitle?: string
   postDescription?: string
   postSlug?: string
   hasMath?: boolean
+  published?: Date
+  updated?: Date
+  tags?: string[]
 }
 
 // Props
-const { postTitle, postDescription, postSlug, hasMath = false } = Astro.props
+const {
+  postTitle,
+  postDescription,
+  postSlug,
+  hasMath = false,
+  published,
+  updated,
+  tags = [],
+} = Astro.props
 
 // Site Configuration
 const { title, subtitle, description, author, favicon } = themeConfig.site
@@ -40,6 +52,53 @@ const pageImage = postSlug
 
 // The 404 page is served for every unknown URL — it must not declare itself canonical
 const is404 = Astro.url.pathname.startsWith('/404')
+const isHome = isHomePage(Astro.url.pathname)
+
+// Structured data (JSON-LD) for posts and home page
+const jsonLd = postSlug && published
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'BlogPosting',
+      'headline': postTitle ?? siteTitle,
+      'description': pageDescription,
+      'image': pageImage.href,
+      'datePublished': published.toISOString(),
+      'dateModified': (updated ?? published).toISOString(),
+      'inLanguage': 'zh-CN',
+      'author': {
+        '@type': 'Person',
+        'name': author,
+        'url': new URL(`${base}/`, Astro.url.origin).href,
+      },
+      'mainEntityOfPage': {
+        '@type': 'WebPage',
+        '@id': Astro.url.href,
+      },
+      ...(tags.length > 0
+? {
+keywords: tags.join(', '),
+}
+: {}),
+    }
+  : isHome
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'WebSite',
+        'name': siteTitle,
+        'description': siteDescription,
+        'url': new URL(`${base}/`, Astro.url.origin).href,
+        'inLanguage': 'zh-CN',
+        'author': {
+          '@type': 'Person',
+          'name': author,
+        },
+        'potentialAction': {
+          '@type': 'SearchAction',
+          'target': `${new URL(`${base}/search/`, Astro.url.origin).href}?q={search_term_string}`,
+          'query-input': 'required name=search_term_string',
+        },
+      }
+    : null
 ---
 
 <head>
@@ -47,13 +106,19 @@ const is404 = Astro.url.pathname.startsWith('/404')
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 {favicon.toLowerCase().endsWith('.svg') && <link rel="icon" type="image/svg+xml" href={`${base}${favicon}`} />}
-{favicon.toLowerCase().endsWith('.png') && <link rel="icon" type="image/png" href={`${base}${favicon}`} />}
+{favicon.toLowerCase().endsWith('.png') && (
+  <>
+    <link rel="icon" type="image/png" href={`${base}${favicon}`} />
+    <link rel="apple-touch-icon" href={`${base}${favicon}`} />
+  </>
+)}
 {favicon.toLowerCase().endsWith('.ico') && <link rel="icon" type="image/x-icon" href={`${base}${favicon}`} />}
 <title>{pageTitle}</title>
 <meta name="description" content={pageDescription} />
 <meta name="author" content={author} />
 <meta name="generator" content={Astro.generator} />
 <meta name="theme-color" content={metaTheme} />
+{is404 && <meta name="robots" content="noindex" />}
 
 <!-- Preload -->
 <link rel="preload" href={`${base}/fonts/EarlySummer-VF-Split/EarlySummer-VF-Subset.woff2`} as="font" type="font/woff2" crossorigin />
@@ -70,12 +135,19 @@ const is404 = Astro.url.pathname.startsWith('/404')
 
 <!-- Open Graph -->
 <meta property="og:type" content={postSlug ? 'article' : 'website'} />
+<meta property="og:site_name" content={siteTitle} />
+<meta property="og:locale" content="zh_CN" />
 {!is404 && <meta property="og:url" content={Astro.url} />}
 <meta property="og:title" content={pageTitle} />
 <meta property="og:description" content={pageDescription} />
 <meta property="og:image" content={pageImage} />
+{postSlug && published && <meta property="article:published_time" content={published.toISOString()} />}
+{postSlug && (updated || published) && <meta property="article:modified_time" content={(updated ?? published)!.toISOString()} />}
+{postSlug && <meta property="article:author" content={author} />}
+{postSlug && tags.map(tag => <meta property="article:tag" content={tag} />)}
 <meta name="twitter:card" content="summary_large_image" />
 {twitterID && <meta name="twitter:site" content={twitterID} />}
+{jsonLd && <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
 
 <!-- Site Verification -->
 {google && <meta name="google-site-verification" content={google} />}

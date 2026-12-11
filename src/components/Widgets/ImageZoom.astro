@@ -2,6 +2,7 @@
 let overlay: HTMLDivElement | null = null
 let zoomedImg: HTMLImageElement | null = null
 let originalImg: HTMLImageElement | null = null
+let closeTimer: number | null = null
 
 // Setup overlay element
 function setupOverlay() {
@@ -9,14 +10,20 @@ function setupOverlay() {
   overlay.className = 'zoom-overlay'
   overlay.setAttribute('role', 'dialog')
   overlay.setAttribute('aria-modal', 'true')
-  overlay.setAttribute('aria-label', 'Image Viewer')
+  overlay.setAttribute('aria-label', '图片查看器')
   overlay.setAttribute('tabindex', '-1')
 
   document.body.appendChild(overlay)
 }
 
-// Clean up zoom state
+// Clean up zoom state on page swap
 function cleanupZoom() {
+  if (closeTimer !== null) {
+    clearTimeout(closeTimer)
+    closeTimer = null
+  }
+  zoomedImg?.remove()
+  document.body.style.overflow = ''
   overlay = null
   zoomedImg = null
   originalImg = null
@@ -38,6 +45,8 @@ function zoomIn(img: HTMLImageElement) {
   zoomedImg.className = 'zoom-img'
   zoomedImg.removeAttribute('id')
   zoomedImg.removeAttribute('loading')
+  // Strip inline style (e.g. --lqip) so placeholder gradients never bleed behind the zoomed view
+  zoomedImg.removeAttribute('style')
 
   zoomedImg.style.top = `${rect.top}px`
   zoomedImg.style.left = `${rect.left}px`
@@ -80,19 +89,26 @@ function zoomOut() {
     return
   }
 
+  const closingImg = zoomedImg
+  const reduceMotion = document.documentElement.classList.contains('reduce-motion')
+
   // Start closing animation
-  zoomedImg.style.transform = ''
+  closingImg.style.transform = ''
   overlay.style.opacity = '0'
   document.body.style.overflow = ''
 
-  // Define cleanup logic
+  // Define idempotent cleanup logic
   const cleanup = () => {
-    if (!zoomedImg) {
+    if (closeTimer !== null) {
+      clearTimeout(closeTimer)
+      closeTimer = null
+    }
+    if (zoomedImg !== closingImg) {
       return
     }
 
     // Remove zoomed image
-    zoomedImg?.remove()
+    closingImg.remove()
     zoomedImg = null
 
     // Hide overlay
@@ -105,8 +121,14 @@ function zoomOut() {
     originalImg = null
   }
 
-  // Listen for transition end to cleanup
-  zoomedImg.addEventListener('transitionend', cleanup, { once: true })
+  if (reduceMotion) {
+    cleanup()
+    return
+  }
+
+  // Fallback timer guarantees cleanup even if transitionend doesn't fire (e.g. zero scale delta)
+  closingImg.addEventListener('transitionend', cleanup, { once: true })
+  closeTimer = window.setTimeout(cleanup, 350)
 }
 
 // Handle click events
@@ -136,8 +158,16 @@ function handleClick(event: MouseEvent) {
   zoomIn(target)
 }
 
+function handleKeydown(event: KeyboardEvent) {
+  if (event.key === 'Escape' && zoomedImg) {
+    event.preventDefault()
+    zoomOut()
+  }
+}
+
 document.addEventListener('astro:page-load', setupOverlay)
 document.addEventListener('astro:before-swap', cleanupZoom)
 document.addEventListener('click', handleClick)
+document.addEventListener('keydown', handleKeydown)
 window.addEventListener('resize', zoomOut)
 </script>

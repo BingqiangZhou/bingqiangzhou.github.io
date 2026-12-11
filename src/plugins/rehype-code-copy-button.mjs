@@ -70,7 +70,7 @@ export function rehypeCodeCopyButton() {
             properties: {
               'className': ['code-copy-button'],
               'type': 'button',
-              'aria-label': 'Copy code',
+              'aria-label': '复制代码',
             },
             children: [copyIcon, checkIcon],
           },

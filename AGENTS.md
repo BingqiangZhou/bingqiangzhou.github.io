@@ -119,10 +119,11 @@ Posts live in `src/content/posts/` as `.md` files. Schema is defined in `src/con
 - **Body**: No H1 (`# title`) in the body — frontmatter `title` renders as the page `<h1>`. Start
   the body directly with text, blockquotes, or H2+.
 - **URL**: post URLs use `abbrlink` if set, otherwise the file's `id` (filename without extension).
-- **Images**: `public/assets/images/<year>/<yearmonthday>/`, **WebP format (quality ~80)** —
-  content images are WebP-only since 2026-08-25 (178 legacy PNGs >500KB bulk-converted, 213MB
-  saved). Convert new screenshots/photos to WebP before committing (sharp is installed). PNG only
-  where tooling demands it (`public/icons/favicon.png`, `og-logo.png` for astro-og-canvas).
+- **Images & Animations**: `public/assets/images/<year>/<yearmonthday>/`, **lossless WebP format** —
+  convert all new static images and animated GIFs to **lossless WebP** before committing:
+  - Static images (PNG/JPG/etc.): `sharp(file).rotate().webp({ lossless: true, effort: 6 })` (sharp is installed; if an already-lossy JPG/JPEG grows larger under lossless WebP, keep the original to avoid bloat).
+  - Animated GIFs: `ffmpeg -y -i input.gif -c:v libwebp_anim -lossless 1 -compression_level 6 -q:v 100 -loop 0 -an output.webp` (preserves all frames with zero pixel loss).
+  - PNG only where tooling demands it (`public/icons/favicon.png`, `og-logo.png`, `og-default.png`).
 
 ## Repo workflows — use the skills
 

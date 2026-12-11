@@ -51,34 +51,40 @@ const { hasToc = false } = Astro.props
 </button>
 
 <script>
-// Handlers are bound once on document / window, so they survive ClientRouter page swaps
+// Click handler is delegated once on document; scroll/resize listeners only stay
+// active on pages that render #back-to-top-float.
 const SHOW_AFTER = 400
 const CIRCUMFERENCE = 2 * Math.PI * 16.5
 
 let ticking = false
+let buttonEl: HTMLButtonElement | null = null
+let progressEl: SVGCircleElement | null = null
+let maxScroll = 0
+let resizeObserver: ResizeObserver | null = null
+
+function updateMetrics() {
+  maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 0)
+}
 
 function update() {
   ticking = false
-  const button = document.getElementById('back-to-top-float')
-  if (!button) {
+  if (!buttonEl) {
     return
   }
 
   const y = window.scrollY
   const visible = y > SHOW_AFTER
-  button.classList.toggle('opacity-0', !visible)
-  button.classList.toggle('pointer-events-none', !visible)
-  button.tabIndex = visible
+  buttonEl.classList.toggle('opacity-0', !visible)
+  buttonEl.classList.toggle('pointer-events-none', !visible)
+  buttonEl.tabIndex = visible
     ? 0
     : -1
 
-  const progress = document.getElementById('back-to-top-progress')
-  if (progress) {
-    const max = document.documentElement.scrollHeight - window.innerHeight
-    const ratio = max > 0
-      ? Math.min(Math.max(y / max, 0), 1)
+  if (progressEl) {
+    const ratio = maxScroll > 0
+      ? Math.min(Math.max(y / maxScroll, 0), 1)
       : 0
-    progress.setAttribute('stroke-dashoffset', String(CIRCUMFERENCE * (1 - ratio)))
+    progressEl.setAttribute('stroke-dashoffset', String(CIRCUMFERENCE * (1 - ratio)))
   }
 }
 
@@ -86,6 +92,42 @@ function requestUpdate() {
   if (!ticking) {
     ticking = true
     window.requestAnimationFrame(update)
+  }
+}
+
+function handleResize() {
+  updateMetrics()
+  requestUpdate()
+}
+
+function cleanupBackToTop() {
+  window.removeEventListener('scroll', requestUpdate)
+  window.removeEventListener('resize', handleResize)
+  resizeObserver?.disconnect()
+  resizeObserver = null
+  buttonEl = null
+  progressEl = null
+  ticking = false
+}
+
+function setupBackToTop() {
+  cleanupBackToTop()
+
+  const button = document.getElementById('back-to-top-float') as HTMLButtonElement | null
+  if (!button) {
+    return
+  }
+
+  buttonEl = button
+  progressEl = document.getElementById('back-to-top-progress') as SVGCircleElement | null
+  updateMetrics()
+  update()
+
+  window.addEventListener('scroll', requestUpdate, { passive: true })
+  window.addEventListener('resize', handleResize, { passive: true })
+  if ('ResizeObserver' in window) {
+    resizeObserver = new ResizeObserver(handleResize)
+    resizeObserver.observe(document.documentElement)
   }
 }
 
@@ -100,7 +142,6 @@ document.addEventListener('click', (e) => {
   })
 })
 
-window.addEventListener('scroll', requestUpdate, { passive: true })
-window.addEventListener('resize', requestUpdate, { passive: true })
-document.addEventListener('astro:page-load', update)
+document.addEventListener('astro:page-load', setupBackToTop)
+document.addEventListener('astro:before-swap', cleanupBackToTop)
 </script>

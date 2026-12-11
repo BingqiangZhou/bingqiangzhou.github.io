@@ -1,9 +1,13 @@
 html {
   --at-apply: 'bg-background c-secondary antialiased';
+  color-scheme: light;
   scrollbar-width: thin;
   scrollbar-color: oklch(var(--un-preset-theme-colors-secondary) / 0.25) transparent;
   scrollbar-gutter: stable;
   text-autospace: normal;
+}
+html.dark {
+  color-scheme: dark;
 }
 
 /* Fix Flash Issue On iOS */
@@ -67,8 +71,15 @@ h4:hover .heading-anchor-link svg:hover {
   --at-apply: 'border-secondary/15 bg-background c-secondary/80 op-0 hover:(border-primary/15 c-primary/80)';
   transition: opacity 0.15s ease-out, background-color 0.15s ease-out;
 }
-.code-block-wrapper:hover .code-copy-button {
+.code-block-wrapper:hover .code-copy-button,
+.code-copy-button:focus-visible,
+.code-copy-button.copied {
   --at-apply: 'op-100';
+}
+@media (hover: none) {
+  .code-copy-button {
+    --at-apply: 'op-75';
+  }
 }
 .icon-copy,
 .icon-check {
@@ -88,4 +99,32 @@ html.dark .code-copy-button.copied {
 }
 .code-copy-button.copied .icon-check {
   --at-apply: 'op-100';
+}
+
+/* Print Styles >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> */
+@media print {
+  header,
+  nav,
+  footer,
+  #toc-container,
+  #theme-toggle-button,
+  #back-to-top-float,
+  .code-copy-button,
+  .heading-anchor-link {
+    display: none !important;
+  }
+  body > div {
+    margin: 0 !important;
+    padding: 0 !important;
+    max-width: none !important;
+  }
+  #post-content > * {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
+  pre {
+    white-space: pre-wrap !important;
+    word-break: break-word !important;
+  }
 }

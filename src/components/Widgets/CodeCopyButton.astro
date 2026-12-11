@@ -27,6 +27,7 @@ async function handleCodeCopyClick(e: MouseEvent) {
 
   // Add copied state
   button.classList.add('copied')
+  button.setAttribute('aria-label', '已复制')
 
   // Clear existing timeout to prevent state flickering
   const existingTimeout = timeoutMap.get(button)
@@ -37,6 +38,7 @@ async function handleCodeCopyClick(e: MouseEvent) {
   // Reset state after 1.5s
   const timeoutId = window.setTimeout(() => {
     button.classList.remove('copied')
+    button.setAttribute('aria-label', '复制代码')
     timeoutMap.delete(button)
   }, 1500)
 

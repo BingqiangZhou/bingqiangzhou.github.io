@@ -8,7 +8,10 @@ import { getAllTags } from '@/utils/content'
 const allTags = await getAllTags()
 ---
 
-<Layout>
+<Layout
+  postTitle={ui.search}
+  postDescription="按关键词或标签检索站内文章"
+>
   <!-- Decorative Line -->
   <div class="uno-decorative-line" />
   <!-- Search Section -->
@@ -31,6 +34,7 @@ const allTags = await getAllTags()
         id="search-input"
         type="search"
         placeholder={ui.searchPlaceholder}
+        aria-label={ui.searchPlaceholder}
         autocomplete="off"
         autocapitalize="off"
         enterkeyhint="search"
@@ -111,7 +115,10 @@ function loadPagefind() {
         }
         return pagefind
       })
-      .catch(() => null)
+      .catch(() => {
+        pagefindPromise = null
+        return null
+      })
   }
   return pagefindPromise
 }

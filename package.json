@@ -44,7 +44,6 @@
     "@types/sanitize-html": "^2.16.2",
     "@unocss/astro": "66.14.0",
     "@unocss/eslint-plugin": "66.14.0",
-    "@unocss/preset-attributify": "66.14.0",
     "@unocss/reset": "66.14.0",
     "astro-eslint-parser": "^3.2.0",
     "autocorrect-node": "^2.14.0",

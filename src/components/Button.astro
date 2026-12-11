@@ -17,10 +17,11 @@ const {
   <!-- Theme Toggle -->
   <button
     id="theme-toggle-button"
+    type="button"
     class="aspect-square w-4 c-secondary active:scale-90 hover:c-primary"
     data-light-mode={lightMode}
     data-dark-mode={darkMode}
-    aria-label="Switch light/dark theme"
+    aria-label="切换浅色/深色主题"
   >
     <ThemeToggleIcon
       aria-hidden="true"
@@ -32,7 +33,7 @@ const {
 <!-- Theme Toggle Script >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> -->
 <script>
 // Apply theme changes
-function applyTheme(isDark: boolean) {
+function applyTheme(isDark: boolean, persist = true) {
   document.documentElement.classList.toggle('dark', isDark)
 
   // Update meta theme-color tag
@@ -45,14 +46,16 @@ function applyTheme(isDark: boolean) {
     metaThemeColor.setAttribute('content', isDark ? darkMode : lightMode)
   }
 
-  localStorage.setItem('theme', isDark ? 'dark' : 'light')
+  if (persist) {
+    localStorage.setItem('theme', isDark ? 'dark' : 'light')
+  }
   document.dispatchEvent(new Event('theme-changed'))
 }
 
 // Toggle theme mode
 function toggleTheme() {
   const isDark = !document.documentElement.classList.contains('dark')
-  applyTheme(isDark)
+  applyTheme(isDark, true)
 }
 
 // Handle theme toggle click events
@@ -78,17 +81,21 @@ function handleThemeToggle(e: MouseEvent) {
   // Use View Transitions API for theme toggle
   const transition = document.startViewTransition(toggleTheme)
 
-  // Remove temporary markers after view transition
-  transition.finished.then(() => {
-    document.documentElement.style.removeProperty('view-transition-name')
-    document.documentElement.removeAttribute('data-theme-changing')
-  })
+  // Remove temporary markers even if the transition is interrupted/aborted
+  transition.finished
+    .catch(() => {})
+    .finally(() => {
+      document.documentElement.style.removeProperty('view-transition-name')
+      document.documentElement.removeAttribute('data-theme-changing')
+    })
 }
 
-// Listen to system theme changes in real time
+// Follow system theme changes only when the user has not pinned a manual preference
 function handleSystemChange(event: MediaQueryListEvent) {
-  const isDark = event.matches
-  applyTheme(isDark)
+  if (localStorage.getItem('theme')) {
+    return
+  }
+  applyTheme(event.matches, false)
 }
 
 document.addEventListener('click', handleThemeToggle)

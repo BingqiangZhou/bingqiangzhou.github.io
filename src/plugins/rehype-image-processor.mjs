@@ -136,9 +136,10 @@ function getLocalImageSize(src, base) {
 
 /**
  * Add `width`/`height` (prevents layout shift and lets the LQIP placeholder
- * render before the image loads), `decoding="async"`, and `loading="lazy"` to
- * every post image (both Markdown nodes and inline raw HTML `<img>` blocks)
- * except the first image in document order, which may be the LCP element.
+ * render before the image loads), `decoding="async"`, `loading="lazy"` (for
+ * images after the first), `fetchpriority="high"` (for the first image, which
+ * may be the LCP element), and `preload="none"` on `<video>`/`<audio>` tags
+ * that don't specify a preload policy.
  */
 async function applyImageAttributes(tree, base) {
   const tasks = []
@@ -150,7 +151,10 @@ async function applyImageAttributes(tree, base) {
       tasks.push(async () => {
         const props = node.properties
         props.decoding ??= 'async'
-        if (idx > 0) {
+        if (idx === 0) {
+          props.fetchPriority ??= 'high'
+        }
+        else {
           props.loading ??= 'lazy'
         }
         if (props.width === undefined && props.height === undefined) {
@@ -162,36 +166,54 @@ async function applyImageAttributes(tree, base) {
         }
       })
     }
-    else if (node.type === 'raw' && typeof node.value === 'string' && /<img\b/i.test(node.value)) {
-      const tags = [
-        ...node.value.matchAll(/<img\b[^>]*>/gi),
-      ]
-      const startIndex = imageIndex
-      imageIndex += tags.length
-      tasks.push(async () => {
-        const replacements = await Promise.all(tags.map(async ([tag], offset) => {
-          const extras = []
-          if (!/\sdecoding\s*=/i.test(tag)) {
-            extras.push('decoding="async"')
-          }
-          if (startIndex + offset > 0 && !/\sloading\s*=/i.test(tag)) {
-            extras.push('loading="lazy"')
-          }
-          const src = tag.match(/\ssrc\s*=\s*["']([^"']+)["']/i)?.[1]
-          if (src && !/\s(?:width|height)\s*=/i.test(tag)) {
-            const size = await getLocalImageSize(src, base)
-            if (size) {
-              extras.push(`width="${size.width}" height="${size.height}"`)
-            }
-          }
-          return extras.length > 0
-            ? tag.replace(/^<img\b/i, `<img ${extras.join(' ')}`)
-            : tag
-        }))
+    else if (node.type === 'element' && (node.tagName === 'video' || node.tagName === 'audio')) {
+      node.properties ??= {}
+      node.properties.preload ??= 'none'
+    }
+    else if (node.type === 'raw' && typeof node.value === 'string') {
+      if (/<(?:video|audio)\b/i.test(node.value)) {
+        node.value = node.value.replace(/<(video|audio)\b[^>]*>/gi, tag =>
+          /\spreload\s*=/i.test(tag)
+            ? tag
+            : tag.replace(/^<(video|audio)\b/i, '<$1 preload="none"'))
+      }
 
-        let index = 0
-        node.value = node.value.replace(/<img\b[^>]*>/gi, () => replacements[index++])
-      })
+      if (/<img\b/i.test(node.value)) {
+        const tags = [
+          ...node.value.matchAll(/<img\b[^>]*>/gi),
+        ]
+        const startIndex = imageIndex
+        imageIndex += tags.length
+        tasks.push(async () => {
+          const replacements = await Promise.all(tags.map(async ([tag], offset) => {
+            const extras = []
+            if (!/\sdecoding\s*=/i.test(tag)) {
+              extras.push('decoding="async"')
+            }
+            if (startIndex + offset === 0) {
+              if (!/\sfetchpriority\s*=/i.test(tag)) {
+                extras.push('fetchpriority="high"')
+              }
+            }
+            else if (!/\sloading\s*=/i.test(tag)) {
+              extras.push('loading="lazy"')
+            }
+            const src = tag.match(/\ssrc\s*=\s*["']([^"']+)["']/i)?.[1]
+            if (src && !/\s(?:width|height)\s*=/i.test(tag)) {
+              const size = await getLocalImageSize(src, base)
+              if (size) {
+                extras.push(`width="${size.width}" height="${size.height}"`)
+              }
+            }
+            return extras.length > 0
+              ? tag.replace(/^<img\b/i, `<img ${extras.join(' ')}`)
+              : tag
+          }))
+
+          let index = 0
+          node.value = node.value.replace(/<img\b[^>]*>/gi, () => replacements[index++])
+        })
+      }
     }
   })
 

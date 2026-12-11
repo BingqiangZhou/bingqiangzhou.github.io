@@ -1,7 +1,6 @@
 import type { Preset } from 'unocss'
 import {
   defineConfig,
-  presetAttributify,
   presetWind3,
   transformerDirectives,
   transformerVariantGroup,
@@ -14,7 +13,6 @@ const { light, dark } = themeConfig.color
 export default defineConfig({
   presets: [
     presetWind3(),
-    presetAttributify(),
     presetTheme({
       theme: {
         dark: {
