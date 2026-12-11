@@ -8,6 +8,7 @@ import { ui } from '@/ui'
 import { formatChapterNumber, getCollections } from '@/utils/collections'
 import { getPostDescription } from '@/utils/description'
 import { withBase } from '@/utils/page'
+import { splitPostTitle } from '@/utils/title'
 
 export async function getStaticPaths() {
   const collections = await getCollections()
@@ -61,7 +62,7 @@ function formatIsoDate(date: Date) {
       {collection.title}
     </h1>
 
-    <div class="mb-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-3.5 c-secondary/70 font-time">
+    <div class="mb-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-3.5 c-secondary/80 font-time">
       <span
         class:list={[
           'inline-block rounded-full px-2 py-0.25 text-2.75 leading-tight',
@@ -101,6 +102,7 @@ function formatIsoDate(date: Date) {
       const chapterNo = collection.numbered
         ? formatChapterNumber(post, index, collection.startFromZero)
         : ''
+      const { prefix, text: titleText } = splitPostTitle(post.data.title)
 
       return (
         <li
@@ -117,21 +119,31 @@ function formatIsoDate(date: Date) {
             </span>
           )}
           <div class="min-w-0 flex-1">
-            <h2 class="inline c-primary transition-colors">
+            <h2 class="c-primary transition-colors">
               <a
-                class="lg:(text-4.25 font-medium) cjk:tracking-wide"
+                class="leading-snug lg:(text-4.25 font-medium) cjk:tracking-wide"
                 href={withBase(`/posts/${slug}/`)}
                 data-vt="title"
               >
-                {post.data.title}
+                {titleText}
               </a>
             </h2>
 
-            <div class="py-0.8 text-3.5 font-time" data-vt="time">
-              <PostDate
-                date={post.data.published}
-                minutes={post.remarkPluginFrontmatter.minutes}
-              />
+            <div class="mt-1.25 flex flex-wrap items-baseline text-3.25 c-secondary/80 leading-snug">
+              {prefix && (
+                <>
+                  <span class="font-medium tracking-wide">
+                    {prefix}
+                  </span>
+                  <span class="mx-1.5 c-secondary/40" aria-hidden="true">·</span>
+                </>
+              )}
+              <div class="font-time" data-vt="time">
+                <PostDate
+                  date={post.data.published}
+                  minutes={post.remarkPluginFrontmatter.minutes}
+                />
+              </div>
             </div>
 
             <div

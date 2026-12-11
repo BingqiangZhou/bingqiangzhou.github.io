@@ -46,18 +46,22 @@ const allTags = await getAllTags()
       <TagList tags={allTags} filterable />
     </div>
     {/* Search Status */}
-    <div id="search-status" class="hidden text-3.5 c-secondary/60 font-time" />
+    <div id="search-status" class="hidden text-3.5 c-secondary/80 font-time" />
     {/* Search Results */}
     <ul id="search-results" class="mt-4" />
     {/* Auto-load Sentinel */}
     <div id="search-sentinel" class="h-1" aria-hidden="true" />
     {/* Result item template, cloned by the script below */}
     <template id="search-result-template">
-      <li class="mb-5.5">
-        <h3 class="inline transition-colors hover:c-primary">
-          <a class="cjk:tracking-wide" />
+      <li class="mb-6">
+        <h3 class="transition-colors hover:c-primary">
+          <a class="leading-snug cjk:tracking-wide" />
         </h3>
-        <div class="py-0.8 text-3.5 c-secondary/60 font-time" data-result-date />
+        <div class="mt-1.25 flex flex-wrap items-baseline text-3.25 c-secondary/80 leading-snug" data-result-meta>
+          <span class="hidden font-medium tracking-wide" data-result-prefix />
+          <span class="mx-1.5 hidden c-secondary/40" aria-hidden="true" data-result-sep>·</span>
+          <div class="font-time" data-result-date />
+        </div>
         <div class="mt-1.5 text-3.5 c-secondary/60" data-result-excerpt />
       </li>
     </template>
@@ -66,11 +70,12 @@ const allTags = await getAllTags()
 
 <script>
 import { withBase } from '@/utils/page'
+import { splitPostTitle } from '@/utils/title'
 
 interface PagefindSearchData {
   url: string
   excerpt: string
-  meta: { title?: string, date?: string }
+  meta: { title?: string, date?: string, prefix?: string }
 }
 
 interface PagefindSearchResult {
@@ -192,10 +197,21 @@ function initSearch() {
 
   const renderResult = (data: PagefindSearchData) => {
     const item = template.content.firstElementChild?.cloneNode(true) as HTMLLIElement
+    const parsedTitle = splitPostTitle(data.meta.title || data.url)
+    const prefix = data.meta.prefix || parsedTitle.prefix
     const link = item.querySelector('a')
     if (link) {
       link.href = data.url
-      link.textContent = data.meta.title || data.url
+      link.textContent = data.meta.prefix
+        ? (data.meta.title || data.url)
+        : parsedTitle.text
+    }
+    const metaEl = item.querySelector<HTMLElement>('[data-result-meta]')
+    const prefixEl = item.querySelector<HTMLElement>('[data-result-prefix]')
+    const sepEl = item.querySelector<HTMLElement>('[data-result-sep]')
+    if (prefixEl && prefix) {
+      prefixEl.textContent = prefix
+      prefixEl.classList.remove('hidden')
     }
     const dateEl = item.querySelector<HTMLElement>('[data-result-date]')
     if (dateEl) {
@@ -205,6 +221,12 @@ function initSearch() {
       else {
         dateEl.classList.add('hidden')
       }
+    }
+    if (sepEl && prefix && data.meta.date) {
+      sepEl.classList.remove('hidden')
+    }
+    if (metaEl && !prefix && !data.meta.date) {
+      metaEl.classList.add('hidden')
     }
     const excerptEl = item.querySelector<HTMLElement>('[data-result-excerpt]')
     if (excerptEl) {

@@ -10,6 +10,7 @@ import Layout from '@/layouts/Layout.astro'
 import { getPostCollectionContexts } from '@/utils/collections'
 import { checkPostSlugDuplication } from '@/utils/content'
 import { getPostDescription } from '@/utils/description'
+import { splitPostTitle } from '@/utils/title'
 
 export async function getStaticPaths() {
   const posts: CollectionEntry<'posts'>[] = await getCollection('posts')
@@ -35,6 +36,7 @@ interface Props {
 
 const { post } = Astro.props
 const slug = post.data.abbrlink || post.id
+const { prefix: titlePrefix, text: titleText } = splitPostTitle(post.data.title)
 const description = getPostDescription(post, 'meta')
 const { Content, headings, remarkPluginFrontmatter } = await render(post)
 const hasToc = Boolean(post.data.toc) && headings.some(h => h.depth >= 2 && h.depth <= 4)
@@ -59,14 +61,19 @@ const collectionContexts = await getPostCollectionContexts(post.id)
     {post.data.tags?.map(tag => (
       <meta data-pagefind-filter="tag[content]" content={tag} />
     ))}
-    <div class="relative">
+    <div
+      class="relative"
+      data-pagefind-meta={titlePrefix
+? `prefix:${titlePrefix}`
+: undefined}
+    >
       <!-- Title -->
       <h1 id="post-title-top" class="post-title" data-pagefind-meta="title">
         <span
           transition:name={`post-${slug}`}
           data-disable-theme-toggle-transition
         >
-          {post.data.title}
+          {titleText}
         </span>
       </h1>
     </div>
@@ -85,7 +92,7 @@ const collectionContexts = await getPostCollectionContexts(post.id)
       data-pagefind-sort={`date:${post.data.published.toISOString().split('T')[0]}`}
     >
       <div
-        class="max-w-full shrink-0 c-primary font-time"
+        class="max-w-full shrink-0 text-3.5 c-secondary/80 font-time"
         transition:name={`time-${slug}`}
         data-disable-theme-toggle-transition
       >
@@ -102,7 +109,7 @@ const collectionContexts = await getPostCollectionContexts(post.id)
     <!-- Collection Banner -->
     {collectionContexts.length > 0 && <CollectionNav contexts={collectionContexts} variant="banner" />}
     <!-- TOC -->
-    {post.data.toc && <TOC headings={headings} postTitle={post.data.title} slug={slug} />}
+    {post.data.toc && <TOC headings={headings} postTitle={titleText} slug={slug} />}
     <!-- Content -->
     <div id="post-content">
       <Content />

@@ -101,11 +101,13 @@ export default defineConfig({
 
           let css = code.replace(/url\(\s*(['"]?)\/fonts\//g, `url($1${base}/fonts/`)
 
-          // In sans mode, EarlySummer is only used for header title + navbar UI labels.
-          // Prune EarlySummer split @font-face rules that aren't needed as fallback for
-          // characters missing from EarlySummer-Subset (keeps template users working even
-          // after changing site.title without re-subsetting).
+          // In sans mode, keep only EarlySummer-Subset (+ any uncovered UI title/navbar
+          // split chunks); prune STIX roman (otherwise triggered by <hr> and footnote
+          // backrefs) and unused EarlySummer splits while keeping serif mode and
+          // template title customization working out of the box.
           if (themeConfig.global.fontStyle !== 'serif') {
+            css = css.replace(/@font-face\s*\{[^}]*font-family:\s*"STIX";[^}]*\}\r?\n?/g, '')
+
             const parseRanges = (rangeStr: string): [number, number][] =>
               rangeStr.split(',').map((part) => {
                 const [start, end] = part.trim().replace(/^U\+/i, '').split('-')

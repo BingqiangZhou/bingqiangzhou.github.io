@@ -39,7 +39,6 @@ export default defineConfig({
     },
     fontFamily: {
       title: [
-        'Snell-Black',
         'EarlySummer-Subset',
         'EarlySummer',
         'ui-serif',
@@ -50,18 +49,8 @@ export default defineConfig({
         'serif',
       ],
       navbar: [
-        'STIX-Italic',
         'EarlySummer-Subset',
         'EarlySummer',
-        'ui-serif',
-        'Georgia',
-        'Cambria',
-        'Times New Roman',
-        'Times',
-        'serif',
-      ],
-      time: [
-        'Snell-Bold',
         'ui-serif',
         'Georgia',
         'Cambria',
@@ -91,6 +80,7 @@ export default defineConfig({
     ],
   ],
   shortcuts: {
+    'font-time': 'font-sans tabular-nums',
     'uno-desktop-column': 'fixed left-[2rem] w-14rem',
     'uno-decorative-line': 'mb-4.5 h-0.25 w-10 bg-secondary/25 lg:(mb-6 w-11)',
     'uno-round-border': 'border border-secondary/5 rounded border-solid',
