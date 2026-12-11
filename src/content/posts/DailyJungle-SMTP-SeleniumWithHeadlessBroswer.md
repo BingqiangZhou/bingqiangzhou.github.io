@@ -393,39 +393,39 @@ Selenium 处理的过程：设置无头加载，加载驱动，加载网页，�
 
 - 1、打开控制面板选择打开或关闭`windows features`，按照提示在 features 中找到`SMTP`，选择安装；在`Windows Server`中也可以在服务器管理`Server Manage`中的`Manage`中添加。
 
-    ![添加 SMTP](/assets/images/2020/20200622/smtp-setting-1.png)
+    ![添加 SMTP](/assets/images/2020/20200622/smtp-setting-1.webp)
 
 - 2、打开 IIS6.0，这里需要注意的是 IIS6.0，点击 windows 窗口图标，在 search 中输入“iis”，选择打开 iis 6.0 Manager；在`Windows Server`中也可以在服务器管理`Server Manage`中`Tools`中打开。
 
-    ![打开 IIS 6](/assets/images/2020/20200622/smtp-setting-2.png)
+    ![打开 IIS 6](/assets/images/2020/20200622/smtp-setting-2.webp)
     
 - 3、在打开窗口，`SMTP Vritual Server`右键选择`domain`，并新建一个新的`domain`，按照提示输入名称和类型即可。
 
-    ![创建 doamin](/assets/images/2020/20200622/smtp-setting-3.png)
+    ![创建 doamin](/assets/images/2020/20200622/smtp-setting-3.webp)
 
-    ![选择 domain 类型](/assets/images/2020/20200622/smtp-setting-4.png)
+    ![选择 domain 类型](/assets/images/2020/20200622/smtp-setting-4.webp)
 
-    ![输入 domain 名称](/assets/images/2020/20200622/smtp-setting-5.png)
+    ![输入 domain 名称](/assets/images/2020/20200622/smtp-setting-5.webp)
 
 - 4、设置 ip（可以不改默认的`All Unassgined`）以及端口（也可以不改默认的`25`）。
 
-    ![打开属性](/assets/images/2020/20200622/smtp-setting-6.png)
+    ![打开属性](/assets/images/2020/20200622/smtp-setting-6.webp)
 
-    ![设置 ip](/assets/images/2020/20200622/smtp-setting-7.png)
+    ![设置 ip](/assets/images/2020/20200622/smtp-setting-7.webp)
 
-    ![修改端口](/assets/images/2020/20200622/smtp-setting-8.png)
+    ![修改端口](/assets/images/2020/20200622/smtp-setting-8.webp)
 
 - 5、访问控制，选择基本的明文验证。
 
-    ![设置 ip](/assets/images/2020/20200622/smtp-setting-9.png)
+    ![设置 ip](/assets/images/2020/20200622/smtp-setting-9.webp)
 
-    ![修改端口](/assets/images/2020/20200622/smtp-setting-10.png)
+    ![修改端口](/assets/images/2020/20200622/smtp-setting-10.webp)
 
 - 6、在 windows 中添加一个用户，用来做明文认证，从“Security”的配置中，将用户分配给 SMTP。
 
     创建用户过程：在【控制面板`Contorl Panel`】中选择【用户账号`User Accounts`】，接着再次选择【用户账号`User Accounts`】，选择【管理另一个账号`Manage another account`】，选择添加一个【添加一个用户账号`add a user account`】，输入账户名密码创建用户。
 
-    ![添加用户权限](/assets/images/2020/20200622/smtp-setting-11.png)
+    ![添加用户权限](/assets/images/2020/20200622/smtp-setting-11.webp)
 
 ### 2、发送邮件
 

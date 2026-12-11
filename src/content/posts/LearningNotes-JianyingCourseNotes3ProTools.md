@@ -50,7 +50,7 @@ collectionOrder: 3
 
 > 关键帧技术具有长期价值——即便未来 AI 生成内容时代，关键帧仍是重要工具。掌握它需大量日常练习。
 
-![第 6 课思维导图：关键帧与曲线运动](/assets/images/2026/20260619/jianying-06-keyframe-mindmap.jpg)
+![第 6 课思维导图：关键帧与曲线运动](/assets/images/2026/20260619/jianying-06-keyframe-mindmap.webp)
 
 ## 第 7 课：动态节奏——曲线变速与素材帧率
 
@@ -88,7 +88,7 @@ collectionOrder: 3
 
 > 变速常用且出效果，但过度使用会审美疲劳。核心原则：在满足故事性前提下合理运用，**让速度服务于内容**。
 
-![第 7 课思维导图：曲线变速与素材帧率](/assets/images/2026/20260619/jianying-07-speed-mindmap.jpg)
+![第 7 课思维导图：曲线变速与素材帧率](/assets/images/2026/20260619/jianying-07-speed-mindmap.webp)
 
 ## 第 8 课：空间重组——全能抠像
 
@@ -128,7 +128,7 @@ collectionOrder: 3
 
 > 抠像是一套完整工具体系的协作：不同素材用不同工具、不同效果用不同组合，长期练习才能熟练。
 
-![第 8 课思维导图：全能抠像](/assets/images/2026/20260619/jianying-08-keying-mindmap.jpg)
+![第 8 课思维导图：全能抠像](/assets/images/2026/20260619/jianying-08-keying-mindmap.webp)
 
 ## 第 9 课：色彩科学——掌握一级调色工具
 
@@ -164,7 +164,7 @@ collectionOrder: 3
 
 > 学习建议：导入喜欢的电影或竞品画面作参考，模仿其影调、色彩氛围、质感，训练观察力与审美。调色需大量实践，这节课只是起步。
 
-![第 9 课思维导图：一级调色工具](/assets/images/2026/20260619/jianying-09-color-mindmap.jpg)
+![第 9 课思维导图：一级调色工具](/assets/images/2026/20260619/jianying-09-color-mindmap.webp)
 
 ---
 

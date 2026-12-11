@@ -82,7 +82,7 @@ collectionOrder: 1
 2. 电脑上右键草稿 →「上传至云空间」
 3. 移动端进入云空间，找到并下载对应草稿，即可同步状态继续剪辑
 
-![导学课思维导图：如何更好地学习这门课](/assets/images/2026/20260619/jianying-00-prep-mindmap.jpg)
+![导学课思维导图：如何更好地学习这门课](/assets/images/2026/20260619/jianying-00-prep-mindmap.webp)
 
 ---
 

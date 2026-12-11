@@ -25,10 +25,10 @@ tags: ["学习笔记"]
 深拷贝与浅拷贝的区别在于对复合对象（对象中包含着对象）处理的不同：
 
 浅拷贝，新建一个复合对象，把原来复合对象中的**对象**直接插入进来。浅拷贝后的复合对象，改变复合对象中的对象时，会改变之前的这个对象，如下图。
-![浅拷贝](/assets/images/2020/20200704/shallow-copy.png)
+![浅拷贝](/assets/images/2020/20200704/shallow-copy.webp)
 
 深拷贝，新建一个复合对象，把原来复合对象中的**对象的副本**插入进来。深拷贝后的复合对象，改变复合对象中的对象时，不会改变之前的这个对象，如下图。
-![深拷贝](/assets/images/2020/20200704/deep-copy.png)
+![深拷贝](/assets/images/2020/20200704/deep-copy.webp)
 
 [参考：copy — Shallow and deep copy operations](https://docs.python.org/3/library/copy.html)
 

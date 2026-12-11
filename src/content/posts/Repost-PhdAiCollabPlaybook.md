@@ -116,7 +116,7 @@ toc: true
 
 最近我主要是拿他们当咨询类的推送助手，以及提醒我吃饭、睡觉、写日记之类的 chatbot。我会给它我的日记访问权限，让它每天去读我近期的日记，以及往年当天的日记，用来督促我继续写日记。和我一起聊我的零散碎碎念，帮我整理我的知识 wiki…
 
-![IM 远程调用 Agent / chatbot 提醒](/assets/images/2026/20260426/aicollab-04-im-chatbot.png)
+![IM 远程调用 Agent / chatbot 提醒](/assets/images/2026/20260426/aicollab-04-im-chatbot.webp)
 
 ### 谈谈最近的 GPT-Image-2
 

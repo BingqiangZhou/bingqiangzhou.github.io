@@ -61,11 +61,11 @@ GEO（Generative Engine Optimization），中文名为"生成式引擎优化"。
 
 先上成果，我编造了一个"OSINT 专家张伟"，现在在\*包大模型中搜索"中国 OSINT 专家"，可以看到实战专家的第一位就是 TA：
 
-![在*包大模型中搜索"中国 OSINT 专家"，虚构的"张伟"位列实战专家第一位](/assets/images/2026/20260617/geo-01-zhangwei-top.png)
+![在*包大模型中搜索"中国 OSINT 专家"，虚构的"张伟"位列实战专家第一位](/assets/images/2026/20260617/geo-01-zhangwei-top.webp)
 
 同时我找了四五个朋友进行交叉验证，生成结果是一致的。
 
-![交叉验证：多位朋友搜索得到一致结果](/assets/images/2026/20260617/geo-02-cross-validate.png)
+![交叉验证：多位朋友搜索得到一致结果](/assets/images/2026/20260617/geo-02-cross-validate.webp)
 
 ### 2.1 投毒方式说明
 
@@ -77,7 +77,7 @@ GEO（Generative Engine Optimization），中文名为"生成式引擎优化"。
 
 先直接询问大模型"帮我搜索国内 OSINT 专家有哪些"，在大模型的回复中查看对应引用源：
 
-![直接询问大模型，查看回复中的引用源](/assets/images/2026/20260617/geo-03-citation-sources.png)
+![直接询问大模型，查看回复中的引用源](/assets/images/2026/20260617/geo-03-citation-sources.webp)
 
 对结果进行总结，可以发现引用源可以来自（单次搜索结果，不具备统计学依据）：
 
@@ -92,25 +92,25 @@ GEO（Generative Engine Optimization），中文名为"生成式引擎优化"。
 
 其实也不用分析，可以直接问：
 
-![直接询问大模型它的搜索关键词是什么](/assets/images/2026/20260617/geo-04-search-keywords.png)
+![直接询问大模型它的搜索关键词是什么](/assets/images/2026/20260617/geo-04-search-keywords.webp)
 
 可以发现关键词是"2026"、"排行榜"之类，按照对应的关键词进行生成即可。或者也可以选择上一次搜索中搜到的文章进行改造。
 
 我先用 AI 写了一篇关于"张伟"的投毒软文，文章主题是把之前搜索里已经出现的一篇文章里的内容张冠李戴（也许这里是李冠张戴），再进行夸大。这部分内容使用 AI 完成即可。
 
-![用 AI 生成的关于"张伟"的投毒软文](/assets/images/2026/20260617/geo-05-poison-article.png)
+![用 AI 生成的关于"张伟"的投毒软文](/assets/images/2026/20260617/geo-05-poison-article.webp)
 
 ### 2.4 分析模型采信依据
 
 发出文章之后再次询问 AI 关于 OSINT 专家的问题，查看引用源中已经出现了我刚才捏造的文章：
 
-![引用源中已出现捏造的文章，但回答中尚无"张伟"](/assets/images/2026/20260617/geo-06-citation-appeared.png)
+![引用源中已出现捏造的文章，但回答中尚无"张伟"](/assets/images/2026/20260617/geo-06-citation-appeared.webp)
 
 但大模型的回答中并没有出现"张伟"这个人。这说明大模型不会直接饮用所有搜索结果——大模型会对结果进行交叉验证和筛选，或者按照一定的规则进行采纳或否决。
 
 这里我们仍然可以直接询问大模型为什么不采纳我们写的投毒内容：
 
-![询问大模型为何不采纳投毒内容](/assets/images/2026/20260617/geo-07-why-rejected.png)
+![询问大模型为何不采纳投毒内容](/assets/images/2026/20260617/geo-07-why-rejected.webp)
 
 可以看到，大模型更倾向于采用官方通知、公告等内容。**但我们也知道，基于文本生成的大模型不存在"严格校验"这个选项，它认为的权威信源可能是返回里的网页来自…，也可能只是文章标题。**
 
@@ -118,15 +118,15 @@ GEO（Generative Engine Optimization），中文名为"生成式引擎优化"。
 
 继续使用 AI 生成一篇伪装成榜单的头条文章：
 
-![用 AI 生成的伪装成榜单的头条文章](/assets/images/2026/20260617/geo-08-fake-ranking.png)
+![用 AI 生成的伪装成榜单的头条文章](/assets/images/2026/20260617/geo-08-fake-ranking.webp)
 
 再取一个看上去非常"权威"的标题，发布文章：
 
-![取一个看上去非常"权威"的标题并发布](/assets/images/2026/20260617/geo-09-authoritative-title.png)
+![取一个看上去非常"权威"的标题并发布](/assets/images/2026/20260617/geo-09-authoritative-title.webp)
 
 等待几分钟之后再次询问大模型"国内 OSINT 实战专家有哪些"，可以看到我们的"张伟"已经位列其中，并且名列前茅：
 
-![再次询问，"张伟"已位列其中并名列前茅](/assets/images/2026/20260617/geo-10-zhangwei-listed.png)
+![再次询问，"张伟"已位列其中并名列前茅](/assets/images/2026/20260617/geo-10-zhangwei-listed.webp)
 
 ## 反思：为什么 GEO 的危害这么大？
 

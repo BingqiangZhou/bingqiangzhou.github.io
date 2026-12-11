@@ -9,7 +9,7 @@ abbrlink: de-ai-flavor-top10-skills
 
 > 📌 **内容来源**：本文榜单整理自 LINUX DO 讨论帖《去 AI 味十大 skill》（2026-06-20），各 Skill 的实现细节与来源来自对应 GitHub 仓库；非逐字转载，含个人分析、横向对比与方法论提炼。
 
-![去 AI 味十大 Skill 榜](/assets/images/2026/20260621/de-ai-flavor-top10.png)
+![去 AI 味十大 Skill 榜](/assets/images/2026/20260621/de-ai-flavor-top10.webp)
 
 最近在 LINUX DO 上刷到一张「去 AI 味十大 Skill 榜」，把当下围绕 Claude Code / Codex / Hermes Agent 生态里、专门用来「让 AI 写的稿不再一眼假」的十个 Skill 拉了个榜单。我挨个扒了一遍它们的 GitHub 仓库，发现这十个东西虽然名字五花八门，背后其实是同一套方法论。
 

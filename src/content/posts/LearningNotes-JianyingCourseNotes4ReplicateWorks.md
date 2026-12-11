@@ -65,7 +65,7 @@ collectionOrder: 4
 
 > 教的是思路而非预设：价格展示、数据变化、倒计时都能用这套思路做。最后加上圆角矩形贴纸（矩形蒙版拉圆角）和跟随文字变化的音效即可。
 
-![第 10 课思维导图：综艺包装与文本跟踪](/assets/images/2026/20260619/jianying-10-texttracking-mindmap.jpg)
+![第 10 课思维导图：综艺包装与文本跟踪](/assets/images/2026/20260619/jianying-10-texttracking-mindmap.webp)
 
 ## 第 11 课：影视飓风运镜实操——进阶平面跟踪
 
@@ -92,7 +92,7 @@ collectionOrder: 4
 
 **创意扩展**：依赖复合片段独立编辑特性，可为每段追踪素材**单独添加特效**（如搜「故障」科技感特效覆盖在文本轨道上）。
 
-![第 11 课思维导图：进阶平面跟踪](/assets/images/2026/20260619/jianying-11-planartrack-mindmap.jpg)
+![第 11 课思维导图：进阶平面跟踪](/assets/images/2026/20260619/jianying-11-planartrack-mindmap.webp)
 
 ## 第 12 课：采访实操——快速上手多机位剪辑
 
@@ -126,7 +126,7 @@ collectionOrder: 4
 
 > 多机位核心三步：**合板对齐（保证时间线统一）→ 多机位切换（像导播丰富画面）→ 包装调色（锦上添花）**。掌握后采访、综艺、多机位活动视频都能从容应对。
 
-![第 12 课思维导图：多机位剪辑](/assets/images/2026/20260619/jianying-12-multicam-mindmap.jpg)
+![第 12 课思维导图：多机位剪辑](/assets/images/2026/20260619/jianying-12-multicam-mindmap.webp)
 
 ## 第 13 课：亿点点不一样实操——剪辑思维与时钟理论
 
@@ -163,7 +163,7 @@ collectionOrder: 4
 
 > 剪辑的核心是从"操作工具"转向"构思结构"——不需要每一秒都用最复杂的特效，但时钟的每个关键节点一定要有支撑观众看下去的理由。这是从剪辑爱好者迈向专业后期最难也最关键的一步。
 
-![第 13 课思维导图：时钟理论应用](/assets/images/2026/20260619/jianying-13-clocktheory-mindmap.jpg)
+![第 13 课思维导图：时钟理论应用](/assets/images/2026/20260619/jianying-13-clocktheory-mindmap.webp)
 
 ## 第 14 课：样片日记实操——Vlog 的剪辑结构与色彩
 
@@ -213,7 +213,7 @@ collectionOrder: 4
 
 > Vlog 剪辑核心三要素：**理清素材、搭建结构、调好画面**。剩下的就是多练，慢慢找到属于自己的节奏与风格。
 
-![第 14 课思维导图：Vlog 样片日记](/assets/images/2026/20260619/jianying-14-vlog-mindmap.jpg)
+![第 14 课思维导图：Vlog 样片日记](/assets/images/2026/20260619/jianying-14-vlog-mindmap.webp)
 
 ---
 

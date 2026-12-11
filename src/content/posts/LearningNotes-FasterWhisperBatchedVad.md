@@ -15,9 +15,9 @@ tags: [实践记录]
 
 以下是视频转录后多处漏句的截图：
 
-![视频中部分内容有音频但无字幕 - 漏句实例 1](/assets/images/2026/20260517/vad-missing-subtitles.png)
+![视频中部分内容有音频但无字幕 - 漏句实例 1](/assets/images/2026/20260517/vad-missing-subtitles.webp)
 
-![VAD 漏句实例 2](/assets/images/2026/20260517/vad-missing-subtitles-2.png)
+![VAD 漏句实例 2](/assets/images/2026/20260517/vad-missing-subtitles-2.webp)
 
 多段有声音的片段被跳过，生成的字幕不完整。对于字幕生成这种对准确性要求高的场景，漏句是不可接受的。
 
@@ -42,7 +42,7 @@ segments, info = pipeline.transcribe(
 
 当 `vad_filter=False`，且音频长度超过 `chunk_length`，又没有提供 `clip_timestamps` 时，程序会直接报错，提示需要开启 VAD 或提供 `clip_timestamps`：
 
-![BatchedInferencePipeline 关闭 VAD 后长音频报错](/assets/images/2026/20260517/vad-filter-false-error.png)
+![BatchedInferencePipeline 关闭 VAD 后长音频报错](/assets/images/2026/20260517/vad-filter-false-error.webp)
 
 也就是说，`BatchedInferencePipeline` 可以关闭 VAD（短音频没问题），但长音频关闭 VAD 后必须手动提供切段时间，很不方便。
 
@@ -63,9 +63,9 @@ segments, info = model.transcribe(
 
 改用后之前漏句的位置确实都恢复了：
 
-![改用 model.transcribe 后字幕恢复正常 - 之前漏句片段 1](/assets/images/2026/20260517/vad-missing-subtitles-3.png)
+![改用 model.transcribe 后字幕恢复正常 - 之前漏句片段 1](/assets/images/2026/20260517/vad-missing-subtitles-3.webp)
 
-![改用 model.transcribe 后字幕恢复正常 - 之前漏句片段 2](/assets/images/2026/20260517/vad-missing-subtitles-4.png)
+![改用 model.transcribe 后字幕恢复正常 - 之前漏句片段 2](/assets/images/2026/20260517/vad-missing-subtitles-4.webp)
 
 但这也意味着放弃了 `BatchedInferencePipeline` 的批量推理速度优势。为了确认 VAD 漏句与 batch size 的关系，测试了同一段视频在不同配置下的转录结果：
 
@@ -117,9 +117,9 @@ segments, info = pipeline.transcribe(
 
 本以为修好参数就万事大吉了，但在处理另一个视频时，`BatchedInferencePipeline` 又出现了丢段：
 
-![修复 VAD 参数后 BatchedInferencePipeline 依然丢段 - 实例 1](/assets/images/2026/20260517/batched-still-missing-1.png)
+![修复 VAD 参数后 BatchedInferencePipeline 依然丢段 - 实例 1](/assets/images/2026/20260517/batched-still-missing-1.webp)
 
-![修复 VAD 参数后 BatchedInferencePipeline 依然丢段 - 实例 2](/assets/images/2026/20260517/batched-still-missing-2.png)
+![修复 VAD 参数后 BatchedInferencePipeline 依然丢段 - 实例 2](/assets/images/2026/20260517/batched-still-missing-2.webp)
 
 说明 `min_silence_duration_ms` 参数配置不当确实加剧了丢段问题，但即使修好了参数，`BatchedInferencePipeline` + VAD 的组合在某些音频上仍然不可靠。VAD 作为切段机制，本质上就是通过"检测静音 → 切分 → 批量推理"来工作的，这个流程本身就有丢失语音片段的风险，无法通过调参彻底消除。
 
@@ -131,9 +131,9 @@ segments, info = pipeline.transcribe(
 
 进一步检查 VAD 输出的分段信息后发现，有些被 VAD 判定为"有声"的片段确实被保留了，但转录结果中却没有对应文本——也就是说问题可能不只是 VAD 误判静音，还可能涉及分段边界处的截断：
 
-![进一步探索：VAD 分段边界截断导致丢段](/assets/images/2026/20260517/batched-still-missing-3.png)
+![进一步探索：VAD 分段边界截断导致丢段](/assets/images/2026/20260517/batched-still-missing-3.webp)
 
-![进一步探索：丢段位置的详细分析](/assets/images/2026/20260517/batched-still-missing-4.png)
+![进一步探索：丢段位置的详细分析](/assets/images/2026/20260517/batched-still-missing-4.webp)
 
 这说明 `BatchedInferencePipeline` 的丢段是多层因素叠加的结果：VAD 参数配置、分段边界处理、批量推理中的片段遗漏等。要彻底解决，需要深入到 faster-whisper 内部的分段逻辑，成本远高于直接使用 `model.transcribe`。
 

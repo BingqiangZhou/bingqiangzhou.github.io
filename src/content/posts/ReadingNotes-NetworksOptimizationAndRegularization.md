@@ -23,7 +23,7 @@ tags: ["读书笔记"]
 
 在高维空间中，非凸优化的难点并不在于如何逃离局部最优点，而是如何逃离鞍点（鞍点示意图如下），鞍点的梯度是 0，但是在一些维度上是最高点，在另一些维度上是最低点。相比鞍点，局部最小值要求在每一维度上都是最低点。
 
-![鞍点](/assets/images/2020/20200720/saddle-point.png)
+![鞍点](/assets/images/2020/20200720/saddle-point.webp)
 
 *局部最小解的等价性*
 
@@ -101,7 +101,7 @@ $\theta_t = \theta_{t-1} + \Delta \theta_t$。在标准的小批量梯度下降�
   4. 自然指数衰减（Natural Exponential Decay）
   5. 余弦衰减（Cosine Decay）
 
-![学习率衰减](/assets/images/2020/20200720/learning-rate-decay.png)
+![学习率衰减](/assets/images/2020/20200720/learning-rate-decay.webp)
 
 - 学习率预热
     在小批量梯度下降法中，当批量大小的设置比较大时，通常需要比较大的学习率．但在刚开始训练时，由于参数是随机初始化的，梯度往往也比较大，再加上比较大的初始学习率，会使得训练不稳定。为了提高训练稳定性，我们可以在最初几轮迭代时，采用比较小的学习率，等梯度下降到一定程度后再恢复到初始的学习率，这种方法称为学习率预热（Learning Rate Warmup）。
@@ -116,7 +116,7 @@ $\theta_t = \theta_{t-1} + \Delta \theta_t$。在标准的小批量梯度下降�
 
     *带热重启的随机梯度下降*，学习率每间隔一定周期后重新初始化为某个预先设定值，然后逐渐衰减．每次重启后模型参数不是从头开始优化，而是从重启前的参数基础上继续优化。
 
-![周期性学习率调整](/assets/images/2020/20200720/periodic-learning-rate-adjustment.png)
+![周期性学习率调整](/assets/images/2020/20200720/periodic-learning-rate-adjustment.webp)
 
 - AdaGrad 算法
   
@@ -150,7 +150,7 @@ $\theta_t = \theta_{t-1} + \Delta \theta_t$。在标准的小批量梯度下降�
 
   Nesterov 加速梯度与动量法 思想是类似的，但是认为使用前一次迭代参数的梯度作为加速度是不太合理的，应该使用动量（惯性）移动到了的地方的加速度（偏导）来计算下一次迭代的参数（速度）。
 
-![动量法和 Nesterov 加速梯度的比较](/assets/images/2020/20200720/momentum-and-nesterov.png)
+![动量法和 Nesterov 加速梯度的比较](/assets/images/2020/20200720/momentum-and-nesterov.webp)
 
 - Adam 算法和 Nadam 算法
 
@@ -172,11 +172,11 @@ $\theta_t = \theta_{t-1} + \Delta \theta_t$。在标准的小批量梯度下降�
 
 #### 1.1.4、神经网络常用优化方法的汇总
 
-![神经网络常用优化方法的汇总](/assets/images/2020/20200720/networks-optimization-methods.png)
+![神经网络常用优化方法的汇总](/assets/images/2020/20200720/networks-optimization-methods.webp)
 
 不同优化方法的比较
 
-![不同优化方法的比较](/assets/images/2020/20200720/networks-optimization-methods-compare.png)
+![不同优化方法的比较](/assets/images/2020/20200720/networks-optimization-methods-compare.webp)
 
 ### 1.2、参数初始化
 
@@ -206,7 +206,7 @@ $\theta_t = \theta_{t-1} + \Delta \theta_t$。在标准的小批量梯度下降�
 
 Xavier 初始化和 He 初始化的具体设置情况，$M_{l-1}$和$M_l$分别为输入输出的神经元个数。
 
-![Xavier 初始化和 He 初始化的具体设置情况](/assets/images/2020/20200720/Xavier-and-He.png)
+![Xavier 初始化和 He 初始化的具体设置情况](/assets/images/2020/20200720/Xavier-and-He.webp)
 
 *正交初始化*
 
@@ -233,7 +233,7 @@ Xavier 初始化和 He 初始化的具体设置情况，$M_{l-1}$和$M_l$分别�
 
 标准归一化和 PCA 白化的比较
 
-![标准归一化和 PCA 白化的比较](/assets/images/2020/20200720/standardization-and-whitening.png)
+![标准归一化和 PCA 白化的比较](/assets/images/2020/20200720/standardization-and-whitening.webp)
 
 ### 1.4、逐层归一化
 

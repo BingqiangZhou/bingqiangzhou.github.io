@@ -375,7 +375,7 @@ def get_object_masks(coco_object, target):
 
 COCO 数据集中有对象有重叠，下面的方法有去掉重叠像素（后面的对象像素点位置在赋值的时候，如果已经有对象赋值了则不再赋值，如下图第三张），去掉重叠对象（后面的对象如果与已有对象有重叠则跳过，如下图第五张），以上方法是不够好的，可能应该直接不使用数字标号的 mask（这种 mask 主要为 softmax 服务），而使用二值 mask 做二分类。（如下图所示，第一张图为原图，第二站图为有标注遮罩的图，第三张图为没有去重叠的图，第四张图为去掉重叠元素的像素点的图，下面的第一段代码，第五张图为去掉重叠元素的像素点的图，下面的第二段代码）
 
-![coco](/assets/images/2020/20200701/coco-dataset-nums-mask.png)
+![coco](/assets/images/2020/20200701/coco-dataset-nums-mask.webp)
 
 ```python
 def get_object_nums_mask_remove_overlap_pixel(coco_object, target):
@@ -506,11 +506,11 @@ def get_target_ids(target):
 提取对象的 mask 方式与[VOC2012 的方式](#14提取对象的标记)基本一样（代码如上），只是获取 ids 的方式不同。VOC2012 的实例分割标注，没有带有类别信息，只是按第一个、第二个、到第 n 个对象的顺序标号（从零开始）来标记的（如下图一），而 Cityscapes 的实例分割包括了分类标签信息（如下图三，来自[labels.py](https://github.com/mcordts/cityscapesScripts/blob/master/cityscapesscripts/helpers/labels.py)），它是通过对象 id*1000+ 第几个对象的顺序标号来标记的（如下图二）。
 
 VOC2012 中，0 表示背景，255 表示对象轮廓
-![voc-targe](/assets/images/2020/20200701/voc-target.png)
+![voc-targe](/assets/images/2020/20200701/voc-target.webp)
 
 Cityscapes 中，小于 1000 的数字是语义分割的标号，而大于 1000 的是对应对象的实例分割标注（对象 id*1000+ 第几个对象的顺序标号）。如 26003 是对象`car`的第四个对象（下标从零开始）。
 
-![cityscapes-target](/assets/images/2020/20200701/cityscapes-target.png)
+![cityscapes-target](/assets/images/2020/20200701/cityscapes-target.webp)
 
 ![cityscapes labels](/assets/images/2020/20200701/cityscape-labels.webp)
 
@@ -572,7 +572,7 @@ def color_map_rgb(N):
 
 再来个大点的数 66，66 的二进制 b1000010，逆序 0100001，第一捆 010，第二捆 000，第三捆 100，分别对应，(0*128, 1*128, 0*128)，(0*64, 0*64, 0*64)，(32*1, 0, 0)，对应相加得到 (32, 128, 0)，验证结果正确（如下图所示）。
 
-![验证计算结果](/assets/images/2020/20200701/cal-color-map-value-val.png)
+![验证计算结果](/assets/images/2020/20200701/cal-color-map-value-val.webp)
 
 ## 总结
 

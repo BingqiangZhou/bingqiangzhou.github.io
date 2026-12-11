@@ -13,7 +13,7 @@ tags: ["实践记录"]
 
 服务器不知道是咋滴啦，frp 客户端掉了，natapp 客户端也掉了。
 
-![客服端掉了](/assets/images/2020/20200620/server-close.png)
+![客服端掉了](/assets/images/2020/20200620/server-close.webp)
 
 开启了了解这个 natapp 之路。
 
@@ -60,7 +60,7 @@ nohup ./natapp -config=config.ini -log=stdout -loglevel=INFO  >log.out 2>&1  &
 ### 5、测试SSH 连接
 
 由于免费的没有固定的域名和端口，它会在启动的时候给定，我们可以在 log.out 中找到对于的 url，这里的图，我是用的 web 隧道的，因为我们使用了付费的 SSH 通道，又固定的域名与端口。
-![免费的 url](/assets/images/2020/20200620/url.png)
+![免费的 url](/assets/images/2020/20200620/url.webp)
 
 使用对应的的域名与端口，执行 ssh 命令，测试是否可以连接。
 
@@ -68,7 +68,7 @@ nohup ./natapp -config=config.ini -log=stdout -loglevel=INFO  >log.out 2>&1  &
 
 对于每个一个注册用户，natapp 提供两个免费的不同协议的隧道，下面创建免费的 web 通道。
 
-![natapp 免费 web 通道](/assets/images/2020/20200620/tunnel.png)
+![natapp 免费 web 通道](/assets/images/2020/20200620/tunnel.webp)
 
 ### 1、创建 Web 隧道
 

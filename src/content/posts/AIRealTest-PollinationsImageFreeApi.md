@@ -139,13 +139,13 @@ https://gen.pollinations.ai/image/a%20cat%20on%20the%20moon?model=flux&width=102
 <tr>
 <td><img src="/assets/images/2026/20260627/pollinations-image/images/mindmap__flux.webp" width="100%" alt="导图-flux"/></td>
 <td><img src="/assets/images/2026/20260627/pollinations-image/images/mindmap__zimage.webp" width="100%" alt="导图-zimage"/></td>
-<td><img src="/assets/images/2026/20260627/pollinations-image/images/mindmap__gptimage.png" width="100%" alt="导图-gptimage"/></td>
+<td><img src="/assets/images/2026/20260627/pollinations-image/images/mindmap__gptimage.webp" width="100%" alt="导图-gptimage"/></td>
 </tr>
 <tr><th>klein ❌</th><th>nova-canvas ❌</th><th>gptimage-large ❌</th></tr>
 <tr>
-<td><img src="/assets/images/2026/20260627/pollinations-image/images/mindmap__klein.png" width="100%" alt="导图-klein"/></td>
+<td><img src="/assets/images/2026/20260627/pollinations-image/images/mindmap__klein.webp" width="100%" alt="导图-klein"/></td>
 <td><img src="/assets/images/2026/20260627/pollinations-image/images/mindmap__nova-canvas.webp" width="100%" alt="导图-nova-canvas"/></td>
-<td><img src="/assets/images/2026/20260627/pollinations-image/images/mindmap__gptimage-large.png" width="100%" alt="导图-gptimage-large"/></td>
+<td><img src="/assets/images/2026/20260627/pollinations-image/images/mindmap__gptimage-large.webp" width="100%" alt="导图-gptimage-large"/></td>
 </tr>
 </table>
 

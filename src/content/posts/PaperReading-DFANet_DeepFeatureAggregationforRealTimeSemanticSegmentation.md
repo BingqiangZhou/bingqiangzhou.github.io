@@ -39,7 +39,7 @@ tags: ["论文阅读笔记"]
 
 ## DFANet 与其他语义分割模型比较
 论文中方法 DFANet（Deep Feature Aggregation Network）与其他语义分割模型性能与计算量比较，如下图。
-![与其他模型比较](/assets/images/2020/20200605/result-compare.png)
+![与其他模型比较](/assets/images/2020/20200605/result-compare.webp)
 
 横坐标单位为 GFLOPs（Giga FLoating-point Operations），十亿浮点运算次数，衡量模型的复杂度（计算量），这个概念需要和全大写的 FLOPS（floating point operations per second），意指每秒浮点运算次数，是一个衡量硬件性能的指标（每秒的计算速度）。
 纵坐标是准确率（交叠率，mIoU），可以看出效果在性能与计算量是比较均衡的。
@@ -69,7 +69,7 @@ path）来减少计算量。
 
 模型图中，“C”表示串联到一起（concatenation），“xN”代表上采样 N 倍。“+”表示对应元素相加，‘x’表示对应元素相乘，fc attention 模块是 Xception 中的全连接层，加上一个 1x1 卷积[^1x1_conv]在于之前的特征逐元素相乘（[B, 1000, 1, 1] 通过 1x1 卷积得到[B, 192, 1, 1]），其他各个模块的细节如下图，
 ，conv1 是普通的卷积操作，enc2、enc3、enc4 中的卷积都是深度分离卷积操作，Xception A 与 Xception B 是两种不同的 Bakcbone。[^Xception]
-![模块细节](/assets/images/2020/20200605/module-details.png)
+![模块细节](/assets/images/2020/20200605/module-details.webp)
 
 在模型图中 decoder 那部分紫色的 conv 都没有体现卷积的通道，我看了代码它是输出 64 个通道的 1x1 卷积，所以输出大小维持原大小。在解码阶段的卷积只是做了减少通道数量的操作。
 
@@ -89,7 +89,7 @@ DFANet: Deep Feature Aggregation for Real-Time Semantic Segmentation 这篇论�
 
 [^1x1_conv]: 这里论文中说是 1x1 卷积，实现的时候是使用的全连接，仔细一想，对于维度为（b，1000，1，1）的向量的全链接与 1x1 的卷积是一样的。
 
-[^Xception]: 看代码，我才发现 enc2、enc3、enc4 中的卷积输出的通道数都是最后一层是前面的两倍，而且 Xception 中的 enc2、enc3、enc4 的实现是，第一个深度分离卷积有 stride=2，第二、三层没有，最后又一个对输入过一次 1x1 卷积，stride=2，再于第三层的结构对于元素相加。结构可以类似于下图。![Xception](/assets/images/2020/20200605/xception.png)
+[^Xception]: 看代码，我才发现 enc2、enc3、enc4 中的卷积输出的通道数都是最后一层是前面的两倍，而且 Xception 中的 enc2、enc3、enc4 的实现是，第一个深度分离卷积有 stride=2，第二、三层没有，最后又一个对输入过一次 1x1 卷积，stride=2，再于第三层的结构对于元素相加。结构可以类似于下图。![Xception](/assets/images/2020/20200605/xception.webp)
 
 [^ImageNet_1k]: ImageNet 数据集有 14M（1400 多万）张图片，有 22k 种类别，而 ImageNet—1k 数据集是只有 1k 种类别，对应图片一百多万张。
 

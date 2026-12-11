@@ -25,7 +25,7 @@ tags: ["实践记录"]
 
 ### frp 内网穿透过程
 
-![架构图](/assets/images/2020/20200618/architecture.png)
+![架构图](/assets/images/2020/20200618/architecture.webp)
 
 看上面的架构图，大概是在外网环境下运行 frp 服务端，而在内网环境下运行 frp 客户端，服务端与客服端形成通道，可以进行连接，外网下用户访问服务端，服务端在与客服端通信得到请求访问的结果，总结为一个词就是反向代理。
 
@@ -175,7 +175,7 @@ tags: ["实践记录"]
     
     访问`http://x.x.x.x:7500`。
 
-    ![仪表盘](/assets/images/2020/20200618/dashboard.png)
+    ![仪表盘](/assets/images/2020/20200618/dashboard.webp)
 
 
 #### 5、其他内容

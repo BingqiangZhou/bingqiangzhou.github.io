@@ -14,7 +14,7 @@ tags: ["学习笔记"]
 
 argparse 模块与 logging 一样都是 python 自带的模块，这个模块让命令行解析 (如下图) 变得简单，也可以说是很简单的将程序构建成为一个命令行工具。
 
-![命令行工具](/assets/images/2020/20200616/command-line.png)
+![命令行工具](/assets/images/2020/20200616/command-line.webp)
 
 ### 创建解析器
 

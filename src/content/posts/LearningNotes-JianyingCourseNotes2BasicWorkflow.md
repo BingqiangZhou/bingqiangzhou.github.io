@@ -46,7 +46,7 @@ collectionOrder: 2
 
 **导出设置**：右上角「导出」→ 设标题、保存位置、分辨率、帧率、编码格式、码率。这些参数共同决定成片画质、文件大小与兼容性。
 
-![第 1 课思维导图：初试成片全流程](/assets/images/2026/20260619/jianying-01-fullflow-mindmap.jpg)
+![第 1 课思维导图：初试成片全流程](/assets/images/2026/20260619/jianying-01-fullflow-mindmap.webp)
 
 ## 第 2 课：高效起步——口播精剪与 A/B-roll 协同
 
@@ -96,7 +96,7 @@ collectionOrder: 2
 
 **BGM 添加与导出**：从 BGM 文件夹挑曲子拖入音频轨道 → 在视频结束处分割删除多余 → 拖音频末尾白色圆点向左做**淡出**效果 → 右上角导出。
 
-![第 2 课思维导图：口播精剪与 A/B-roll 协同](/assets/images/2026/20260619/jianying-02-talkinghead-mindmap.jpg)
+![第 2 课思维导图：口播精剪与 A/B-roll 协同](/assets/images/2026/20260619/jianying-02-talkinghead-mindmap.webp)
 
 ## 第 3 课：节奏学控——混剪视频与蒙太奇逻辑
 
@@ -128,7 +128,7 @@ collectionOrder: 2
 - 特效 = 预设好的动态滤镜，分画面特效/人物特效（如「光晕效果」制造胶片漏光感），可搜索、可收藏多端同步
 - **特效是调味料而非主菜**，仅在强调情绪/增强氛围的关键点点缀，避免过度堆砌
 
-![第 3 课思维导图：混剪视频与蒙太奇逻辑](/assets/images/2026/20260619/jianying-03-montage-mindmap.jpg)
+![第 3 课思维导图：混剪视频与蒙太奇逻辑](/assets/images/2026/20260619/jianying-03-montage-mindmap.webp)
 
 ## 第 4 课：听觉塑造——音乐处理与音效设计思维
 
@@ -161,7 +161,7 @@ collectionOrder: 2
 - **AI 音效**：选中视频段落 →「AI 音效」自动识别画面生成匹配音效（限免）
 - **实地录音 + 后期变形**：用手机麦/录音笔采集环境音或物品敲击声（金属杯、钥匙），导入剪映调变速与音调——降低音调、放慢速度，清脆撞击声变沉闷机械重击；复制一层叠加回音/混响，生成独一无二的定制化音效
 
-![第 4 课思维导图：音乐处理与音效设计思维](/assets/images/2026/20260619/jianying-04-sounddesign-mindmap.jpg)
+![第 4 课思维导图：音乐处理与音效设计思维](/assets/images/2026/20260619/jianying-04-sounddesign-mindmap.webp)
 
 ## 第 5 课：最终交付——导出管理
 
@@ -194,7 +194,7 @@ collectionOrder: 2
 
 > 导出前注意：若使用了剪映 VIP 素材/功能，未开通会员可能无法导出含 VIP 内容的画面。
 
-![第 5 课思维导图：导出管理](/assets/images/2026/20260619/jianying-05-export-mindmap.jpg)
+![第 5 课思维导图：导出管理](/assets/images/2026/20260619/jianying-05-export-mindmap.webp)
 
 ---
 
