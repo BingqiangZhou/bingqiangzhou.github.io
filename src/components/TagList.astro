@@ -6,16 +6,24 @@ interface Props {
   currentTag?: string
   /** Tag the chips as client-side filters (search page); hrefs stay as no-JS fallback */
   filterable?: boolean
+  /** Visual density: 'default' for tag/search pages, 'compact' for post header meta row */
+  variant?: 'default' | 'compact'
 }
 
-const { tags, currentTag = '', filterable = false } = Astro.props
+const { tags, currentTag = '', filterable = false, variant = 'default' } = Astro.props
+const isCompact = variant === 'compact'
 
 const activeClass = 'border-secondary/80 c-primary font-medium ring-0.2'
 const inactiveClass = 'ring-0'
 ---
 
 <div
-  class="no-heti mb-10.5 flex flex-wrap gap-x-3 gap-y-3.2"
+  class:list={[
+    'no-heti flex flex-wrap',
+    isCompact
+      ? 'max-w-full items-center gap-x-2 gap-y-1.5'
+      : 'mb-10.5 gap-x-3 gap-y-3.2',
+  ]}
   data-active-class={filterable ? activeClass : undefined}
   data-inactive-class={filterable ? inactiveClass : undefined}
 >
@@ -24,8 +32,10 @@ const inactiveClass = 'ring-0'
       href={withBase(`/tags/${encodeURIComponent(tag)}/`)}
       data-tag={filterable ? tag : undefined}
       class:list={[
-        'relative inline-block border border-secondary/25 rounded-full px-3.2 py-0.7 ring-secondary/80',
-        'transition-[colors,box-shadow] ease-out hover:(border-secondary/80 c-primary font-medium ring-0.2)',
+        'relative inline-block border rounded-full transition-[colors,box-shadow] ease-out',
+        isCompact
+          ? 'border-secondary/20 px-2.5 py-0.5 text-3.25 leading-snug c-secondary/80 ring-secondary/70 hover:(border-secondary/70 c-primary font-medium ring-0.2)'
+          : 'border-secondary/25 px-3.2 py-0.7 ring-secondary/80 hover:(border-secondary/80 c-primary font-medium ring-0.2)',
         currentTag === tag
 ? activeClass
 : inactiveClass,
