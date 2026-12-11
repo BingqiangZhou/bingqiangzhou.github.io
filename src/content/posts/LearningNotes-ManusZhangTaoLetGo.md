@@ -5,6 +5,8 @@ description: '在极客公园创新大会 2027 上，Manus 联合创始人张涛
 tags: [学习笔记, AI前沿, Agent]
 toc: true
 abbrlink: manus-zhangtao-let-go
+collection: if-2027
+collectionOrder: 7
 ---
 
 > 「我们这家公司，基本上每三个月就要『完蛋』一次。」
@@ -15,7 +17,7 @@ abbrlink: manus-zhangtao-let-go
 
 这场对话的主线不是「怎么让 AI 更聪明」，而是「怎么学会放手」。张涛把这句话说得很直接：**做 AI 产品要学会放手，放手越多，智能越强。** 下面按产品、组织、团队、方法四个层面，把这场对话里最值得记的部分整理出来。
 
-> 本文根据 Founder Park 2026 年 12 月 7 日的对话[《对话 Manus 张涛：做 AI 产品要学会放手，放手越多，智能越强》](https://mp.weixin.qq.com/s/1WzEJWSvMaXp2W2GSBLekQ)整理。引号内为对话原话的摘录，其余为整理与转述；文末「个人观察」是我的内容。浏览器、Less Structure 等与北大演讲重叠的部分，本文只保留这次对话新增的细节，完整版见[上一篇整理](/posts/manus-zhangtao-pku-talk/)。
+> 本文根据 Founder Park 2026 年 12 月 7 日的对话[《对话 Manus 张涛：做 AI 产品要学会放手，放手越多，智能越强》](https://mp.weixin.qq.com/s/1WzEJWSvMaXp2W2GSBLekQ)整理。引号内为对话原话的摘录，其余为整理与转述；文末「个人观察」是我的内容。浏览器、Less Structure 等与北大演讲重叠的部分，本文只保留这次对话新增的细节，完整版见[北大演讲的整理](/posts/manus-zhangtao-pku-talk/)。
 
 ## 一、先看结论：这场对话的「放手」有五个层次
 
@@ -363,7 +365,7 @@ Manus 发布时的传播，常被归因于「营销」。张涛给了一个更�
 | 发布 showcase | 42 个；系统内没有一个 workflow |
 | 模型切换 | 2025 年 2 月 Sonnet 3.7，Harness 一行代码未改 |
 | 营销归因 | 70% 品类开创者 + 30% 创始人自拍的发布视频 |
+| 系列上一篇 | [对话即梦 AI：500 天后，视频能像文字一样被编辑吗？](/posts/if2027-jimeng-ai/) |
+| 系列下一篇 | [Today AI 齐俊元：大厂都在做的 Personal AI](/posts/today-qi-junyuan-personal-ai/) |
 
 原文：[对话 Manus 张涛：做 AI 产品要学会放手，放手越多，智能越强](https://mp.weixin.qq.com/s/1WzEJWSvMaXp2W2GSBLekQ)
-
-**续篇**：[Today AI 齐俊元：大厂都在做的 Personal AI，创业公司还有「两线生机」](/posts/today-qi-junyuan-personal-ai/)
