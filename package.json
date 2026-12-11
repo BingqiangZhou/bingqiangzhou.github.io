@@ -24,7 +24,6 @@
     "canvaskit-wasm": "0.42.0",
     "feed": "^6.0.0",
     "katex": "^0.16.47",
-    "markdown-it": "^15.0.3",
     "mdast-util-to-string": "^4.0.0",
     "mermaid": "^12.4.1",
     "node-html-parser": "^9.0.17",

@@ -68,21 +68,13 @@ html[data-theme-changing] [data-disable-theme-toggle-transition] {
 #post-content > *:nth-child(6) { animation-delay: 0.4s; }
 #post-content > *:nth-child(7) { animation-delay: 0.45s; }
 #post-content > *:nth-child(8) { animation-delay: 0.5s; }
-#post-content > *:nth-child(9) { animation-delay: 0.55s; }
-#post-content > *:nth-child(10) { animation-delay: 0.6s; }
-#post-content > *:nth-child(11) { animation-delay: 0.65s; }
-#post-content > *:nth-child(12) { animation-delay: 0.7s; }
-#post-content > *:nth-child(13) { animation-delay: 0.75s; }
-#post-content > *:nth-child(14) { animation-delay: 0.8s; }
-#post-content > *:nth-child(15) { animation-delay: 0.85s; }
-#post-content > *:nth-child(n+16) { animation-delay: 0.9s; }
 
-@media (max-width: 767px) {
-  #post-content > *:nth-child(n+8) {
-    opacity: 1;
-    transform: translateY(0);
-    animation: none;
-  }
+/* Only the first screen's worth of blocks is animated. Later blocks are visible
+   immediately, so #anchor jumps and long posts never land on invisible content. */
+#post-content > *:nth-child(n+9) {
+  opacity: 1;
+  transform: translateY(0);
+  animation: none;
 }
 
 /* TOC Progressive Animation >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> */

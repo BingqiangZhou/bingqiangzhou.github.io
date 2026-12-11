@@ -1,13 +1,90 @@
-import { getCollection } from 'astro:content'
+import type { CollectionEntry } from 'astro:content'
+import { experimental_AstroContainer as AstroContainer } from 'astro/container'
+import { getCollection, render } from 'astro:content'
 import { Feed } from 'feed'
-import MarkdownIt from 'markdown-it'
+import { parse } from 'node-html-parser'
 import sanitizeHtml from 'sanitize-html'
 import { base, themeConfig } from '@/config'
 import { memoize } from '@/utils/cache'
 import { getPostDescription } from '@/utils/description'
 
-const markdownParser = new MarkdownIt()
 const { title, description, url, author } = themeConfig.site
+
+/**
+ * Render a post through the real site pipeline (KaTeX, containers, Shiki, ...)
+ * and reduce the result to feed-reader-friendly HTML.
+ */
+async function renderPostContent(container: AstroContainer, post: CollectionEntry<'posts'>): Promise<string> {
+  const { Content } = await render(post)
+  const html = await container.renderToString(Content)
+  const root = parse(html, {
+    // Allow traversing inside <pre> so we can strip Shiki's syntax <span> wrappers
+    blockTextElements: {
+      script: true,
+      noscript: true,
+      style: true,
+    },
+  })
+
+  // Site chrome that is meaningless (or broken) outside the page
+  root.querySelectorAll('.heading-anchor-link, .code-copy-button, svg').forEach(el => el.remove())
+
+  // Strip Shiki's per-token <span> wrappers inside code blocks (inline styles are
+  // removed by sanitize-html anyway, leaving dozens of empty <span> tags per line)
+  root.querySelectorAll('pre code').forEach((code) => {
+    const escaped = code.textContent
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+    code.replaceWith(`<code>${escaped}</code>`)
+  })
+
+  // KaTeX markup needs the site's stylesheet; fall back to the TeX source
+  root.querySelectorAll('.katex-display').forEach((el) => {
+    const tex = el.querySelector('annotation[encoding="application/x-tex"]')?.innerHTML
+    if (tex) {
+      el.replaceWith(`<pre><code>${tex}</code></pre>`)
+    }
+  })
+  root.querySelectorAll('.katex').forEach((el) => {
+    const tex = el.querySelector('annotation[encoding="application/x-tex"]')?.innerHTML
+    if (tex) {
+      el.replaceWith(`<code>${tex}</code>`)
+    }
+  })
+
+  // Absolutize site-root-relative URLs (src/href/poster="/…") on real elements
+  // (never inside code-block text) — feed readers resolve relative URLs against
+  // their own domain, which breaks inline images and internal links.
+  root.querySelectorAll('[src], [href], [poster]').forEach((el) => {
+    for (const attr of ['src', 'href', 'poster'] as const) {
+      const value = el.getAttribute(attr)
+      if (value && value.startsWith('/') && !value.startsWith('//')) {
+        el.setAttribute(attr, `${url}${value}`)
+      }
+    }
+  })
+
+  return sanitizeHtml(root.toString(), {
+    allowedTags: sanitizeHtml.defaults.allowedTags.concat([
+      'img',
+      'figure',
+      'figcaption',
+      'details',
+      'summary',
+      'mark',
+      'del',
+      'video',
+      'audio',
+    ]),
+    allowedAttributes: {
+      ...sanitizeHtml.defaults.allowedAttributes,
+      video: ['src', 'controls', 'poster'],
+      audio: ['src', 'controls'],
+      img: ['src', 'alt', 'width', 'height'],
+    },
+  })
+}
 
 /**
  * >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
@@ -40,6 +117,8 @@ async function _generateFeed() {
     },
   })
 
+  const container = await AstroContainer.create()
+
   // Exclude drafts
   const posts = await getCollection('posts', ({ data }) => !data.draft)
 
@@ -53,27 +132,7 @@ async function _generateFeed() {
     const slug = post.data.abbrlink || post.id
     const link = new URL(`posts/${slug}/`, siteURL).toString()
 
-    // Optimize content processing
-    // 1) Drop HTML comments and custom container directive markers (:::note[标题] /
-    //    closing :::) — markdown-it knows nothing about them and would leak the
-    //    markers into feed content as literal text.
-    // 2) Absolutize site-root-relative URLs (src/href="/…") against the site
-    //    origin — feed readers resolve relative URLs against their own domain,
-    //    which breaks inline images and internal links.
-    const postContent = post.body
-      ? sanitizeHtml(
-          markdownParser.render(
-            post.body
-              .replace(/<!--[\s\S]*?-->/g, '')
-              .replace(/^ {0,3}:{3,}(?:note|tip|important|warning|caution|fold|gallery)?(\[[^\]]*\])?\s*$/gm, ''),
-          ).replace(/(src|href)="(\/[^/"][^"]*)"/g, `$1="${url}$2"`),
-          {
-            // Allow <img> tags in feed content
-            allowedTags: sanitizeHtml.defaults.allowedTags.concat(['img']),
-          },
-        )
-      : ''
-
+    const postContent = await renderPostContent(container, post)
     // publishDate -> Atom:<published>, RSS:<pubDate>
     const publishDate = new Date(post.data.published)
     // updateDate -> Atom:<updated>, RSS has no update tag

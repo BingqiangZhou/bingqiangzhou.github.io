@@ -1,8 +1,8 @@
 <script>
 import type { HomeFeedItem } from '@/utils/home-feed'
 
-// Infinite scroll for the home list. Rows are built client-side from
-// /home-feed/N.json; markup mirrors src/components/PostItem.astro.
+// Infinite scroll for the home list. Rows come pre-rendered (PostItem.astro)
+// from /home-feed/N.json and are inserted as-is.
 const STATE_KEY = 'home-feed-state'
 const BACK_PATH_KEY = 'home-back-path'
 
@@ -18,45 +18,9 @@ function isHome(url: URL | string) {
   return path === homeBase
 }
 
-function buildItem(item: HomeFeedItem, base: string): HTMLLIElement {
-  const li = document.createElement('li')
-  li.id = `post-${item.slug}`
-  li.dataset.slug = item.slug
-  li.className = 'mb-5.5 scroll-mt-20 lg:mb-10'
-
-  const h3 = document.createElement('h3')
-  h3.className = 'inline transition-colors c-primary'
-  const a = document.createElement('a')
-  a.className = 'cjk:tracking-wide lg:font-medium lg:text-4.5'
-  a.href = `${base}/posts/${item.slug}/`
-  a.dataset.vt = 'title'
-  a.textContent = item.title
-  h3.append(a)
-
-  const time = document.createElement('div')
-  time.className = 'py-0.8 text-3.5 font-time'
-  time.dataset.vt = 'time'
-  const t = document.createElement('time')
-  t.dateTime = item.date
-  t.textContent = `${item.date} `
-  const span = document.createElement('span')
-  span.className = 'ml-1.5'
-  span.textContent = `${item.minutes} min`
-  time.append(t, span)
-
-  const desc = document.createElement('div')
-  desc.className = 'heti hidden c-secondary/60 lg:mt-2.25 lg:block'
-  const p = document.createElement('p')
-  p.textContent = item.description
-  desc.append(p)
-
-  li.append(h3, time, desc)
-  return li
-}
-
-function appendItems(feed: HTMLElement, items: HomeFeedItem[], base: string) {
+function appendItems(feed: HTMLElement, items: HomeFeedItem[]) {
   for (const item of items) {
-    const year = item.date.slice(0, 4)
+    const year = String(item.year)
     let section = feed.lastElementChild as HTMLElement | null
     if (!section || section.dataset.year !== year) {
       section = document.createElement('section')
@@ -67,7 +31,8 @@ function appendItems(feed: HTMLElement, items: HomeFeedItem[], base: string) {
       section.append(line, document.createElement('ul'))
       feed.append(section)
     }
-    section.querySelector('ul')!.append(buildItem(item, base))
+    // Row markup is rendered at build time by PostItem.astro
+    section.querySelector('ul')!.insertAdjacentHTML('beforeend', item.html)
   }
 }
 
@@ -128,7 +93,7 @@ async function initHomeFeed() {
       if (!feed!.isConnected) {
         return false
       }
-      appendItems(feed!, items, base)
+      appendItems(feed!, items)
       loadedPages++
       if (loadedPages >= totalPages) {
         observer?.disconnect()
@@ -174,7 +139,7 @@ async function initHomeFeed() {
           return
         }
         for (const items of chunks) {
-          appendItems(feed, items, base)
+          appendItems(feed, items)
         }
         loadedPages = target
       }

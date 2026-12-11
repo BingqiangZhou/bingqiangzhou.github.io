@@ -4,9 +4,7 @@ export const HOME_INITIAL = 30
 export const HOME_CHUNK = 30
 
 export interface HomeFeedItem {
-  slug: string
-  title: string
-  date: string // YYYY-MM-DD
-  minutes: number
-  description: string
+  year: number
+  // Row markup rendered at build time by PostItem.astro
+  html: string
 }

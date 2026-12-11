@@ -66,7 +66,10 @@ export default defineConfig({
         ],
         rehypeSlug,
         rehypeHeadingAnchor,
-        rehypeImageProcessor,
+        [
+          rehypeImageProcessor,
+          { base },
+        ],
         [
           rehypeExternalLinks,
           { site },

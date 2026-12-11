@@ -7,8 +7,9 @@ import { withBase } from '@/utils/page'
 
 // NOTE: no `transition:name` here. Astro inlines one <style> block (~2KB) per
 // named element, which bloated list pages by >1MB. ListTransition.astro tags
-// the clicked row at runtime instead. The markup is mirrored in
-// HomeInfiniteList.astro (client-side rendering) — keep both in sync.
+// the clicked row at runtime instead. The infinite-scroll chunks on the home
+// page (src/pages/home-feed/[page].json.ts) render this same component, so
+// there is no second copy of the markup to keep in sync.
 export interface Props {
   post: Post
   isHome: boolean
