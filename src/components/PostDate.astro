@@ -68,13 +68,13 @@ function formatDate(date: Date, format: DateFormat) {
 <!-- updated date -->
 {updatedDate && (
   <>
-    <span class="mx-1.5 c-secondary/40" aria-hidden="true">·</span>
+    <span class="mx-1.5 select-none opacity-60" aria-hidden="true">·</span>
     <time datetime={updatedDate.toISOString().split('T')[0]}>
-      updated {formatDate(updatedDate, format)}
+      更新于 {formatDate(updatedDate, format)}
     </time>
   </>
 )}
 
 <!-- reading time -->
-<span class="mx-1.5 c-secondary/40" aria-hidden="true">·</span>
-<span>{minutes} min</span>
+<span class="mx-1.5 select-none opacity-60" aria-hidden="true">·</span>
+<span>{minutes} 分钟</span>

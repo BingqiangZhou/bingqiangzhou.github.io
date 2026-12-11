@@ -53,16 +53,19 @@ const allTags = await getAllTags()
     <div id="search-sentinel" class="h-1" aria-hidden="true" />
     {/* Result item template, cloned by the script below */}
     <template id="search-result-template">
-      <li class="mb-6">
-        <h3 class="transition-colors hover:c-primary">
-          <a class="leading-snug cjk:tracking-wide" />
+      <li class="mb-7">
+        <h3 class="leading-snug transition-colors hover:c-primary cjk:tracking-wide">
+          <a data-result-link />
         </h3>
-        <div class="mt-1.25 flex flex-wrap items-baseline text-3.25 c-secondary/80 leading-snug" data-result-meta>
-          <span class="hidden font-medium tracking-wide" data-result-category />
-          <span class="mx-1.5 hidden c-secondary/40" aria-hidden="true" data-result-sep>·</span>
+        <div class="mt-1.25 flex flex-wrap items-center text-3.25 c-secondary/55 leading-snug italic" data-result-meta>
+          <span class="hidden items-center gap-1.5 tracking-wide" data-result-category-wrap>
+            <span class="h-1.25 w-1.25 shrink-0 rounded-full bg-current" aria-hidden="true" />
+            <span data-result-category />
+          </span>
+          <span class="mx-2 hidden select-none c-secondary/30" aria-hidden="true" data-result-sep>/</span>
           <div class="font-time" data-result-date />
         </div>
-        <div class="mt-1.5 text-3.5 c-secondary/60" data-result-excerpt />
+        <div class="mt-1.25 text-3.5 c-secondary/80" data-result-excerpt />
       </li>
     </template>
   </div>
@@ -197,17 +200,19 @@ function initSearch() {
   const renderResult = (data: PagefindSearchData) => {
     const item = template.content.firstElementChild?.cloneNode(true) as HTMLLIElement
     const category = data.meta.category
-    const link = item.querySelector('a')
+    const link = item.querySelector<HTMLAnchorElement>('[data-result-link]')
     if (link) {
       link.href = data.url
       link.textContent = data.meta.title || data.url
     }
     const metaEl = item.querySelector<HTMLElement>('[data-result-meta]')
+    const categoryWrapEl = item.querySelector<HTMLElement>('[data-result-category-wrap]')
     const categoryEl = item.querySelector<HTMLElement>('[data-result-category]')
     const sepEl = item.querySelector<HTMLElement>('[data-result-sep]')
-    if (categoryEl && category) {
+    if (categoryWrapEl && categoryEl && category) {
       categoryEl.textContent = category
-      categoryEl.classList.remove('hidden')
+      categoryWrapEl.classList.remove('hidden')
+      categoryWrapEl.classList.add('inline-flex')
     }
     const dateEl = item.querySelector<HTMLElement>('[data-result-date]')
     if (dateEl) {

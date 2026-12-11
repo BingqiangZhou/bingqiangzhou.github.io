@@ -1,7 +1,7 @@
 ---
 import type { Post } from '@/types'
 import PinIcon from '@/assets/icons/pin-icon.svg'
-import PostDate from '@/components/PostDate.astro'
+import PostMeta from '@/components/PostMeta.astro'
 import { getPostDescription } from '@/utils/description'
 import { withBase } from '@/utils/page'
 
@@ -32,14 +32,14 @@ const primaryTag = post.data.tags?.[0]
   {/* post title */}
   <h3
     class:list={[
-      'transition-colors',
-      isHome ? 'c-primary' : 'hover:c-primary',
+      'leading-snug transition-colors cjk:tracking-wide',
+      isHome ? 'c-primary lg:(text-4.5 font-medium)' : 'hover:c-primary',
     ]}
   >
     <a
       class:list={[
-        'leading-snug cjk:tracking-wide',
-        isHome ? 'lg:text-4.5 lg:font-medium' : '',
+        'transition-colors',
+        isHome ? 'hover:c-primary/75' : '',
       ]}
       href={withBase(`/posts/${slug}/`)}
       data-vt="title"
@@ -56,30 +56,17 @@ const primaryTag = post.data.tags?.[0]
     )}
   </h3>
 
-  {/* meta row: primary tag + date & reading time (left-aligned below title) */}
-  <div class="mt-1.25 flex flex-wrap items-baseline text-3.25 c-secondary/80 leading-snug">
-    {primaryTag && (
-      <>
-        <span class="font-medium tracking-wide">
-          {primaryTag}
-        </span>
-        <span class="mx-1.5 c-secondary/40" aria-hidden="true">·</span>
-      </>
-    )}
-    <div class="font-time" data-vt="time">
-      <PostDate
-        date={post.data.published}
-        minutes={post.remarkPluginFrontmatter.minutes}
-      />
-    </div>
-  </div>
+  {/* meta row: primary tag + date & reading time */}
+  <PostMeta
+    primaryTag={primaryTag}
+    date={post.data.published}
+    minutes={post.remarkPluginFrontmatter.minutes}
+  />
 
   {/* desktop post description */}
   {isHome && (
-    <div
-      class="heti hidden c-secondary/60 lg:(mt-2 block)"
-    >
-      <p>{getPostDescription(post, 'list')}</p>
-    </div>
+    <p class="hidden text-pretty text-3.75 c-secondary/80 leading-relaxed lg:(mt-1 block) cjk:tracking-wide">
+      {getPostDescription(post, 'list')}
+    </p>
   )}
 </li>

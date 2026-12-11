@@ -2,7 +2,7 @@
 import type { ResolvedCollection } from '@/types'
 import { render } from 'astro:content'
 import GoBackIcon from '@/assets/icons/go-back.svg'
-import PostDate from '@/components/PostDate.astro'
+import PostMeta from '@/components/PostMeta.astro'
 import Layout from '@/layouts/Layout.astro'
 import { ui } from '@/ui'
 import { formatChapterNumber, getCollections } from '@/utils/collections'
@@ -108,7 +108,7 @@ function formatIsoDate(date: Date) {
           id={`post-${slug}`}
           data-slug={slug}
           class:list={[
-            'mb-6 scroll-mt-20 lg:mb-8.5',
+            'mb-6 scroll-mt-20 lg:mb-9.5',
             collection.numbered ? 'flex items-baseline gap-3.5 lg:gap-4.5' : '',
           ]}
         >
@@ -118,9 +118,9 @@ function formatIsoDate(date: Date) {
             </span>
           )}
           <div class="min-w-0 flex-1">
-            <h2 class="c-primary transition-colors">
+            <h2 class="c-primary leading-snug transition-colors lg:(text-4.25 font-medium) cjk:tracking-wide">
               <a
-                class="leading-snug lg:(text-4.25 font-medium) cjk:tracking-wide"
+                class="transition-colors hover:c-primary/75"
                 href={withBase(`/posts/${slug}/`)}
                 data-vt="title"
               >
@@ -128,28 +128,15 @@ function formatIsoDate(date: Date) {
               </a>
             </h2>
 
-            <div class="mt-1.25 flex flex-wrap items-baseline text-3.25 c-secondary/80 leading-snug">
-              {primaryTag && (
-                <>
-                  <span class="font-medium tracking-wide">
-                    {primaryTag}
-                  </span>
-                  <span class="mx-1.5 c-secondary/40" aria-hidden="true">·</span>
-                </>
-              )}
-              <div class="font-time" data-vt="time">
-                <PostDate
-                  date={post.data.published}
-                  minutes={post.remarkPluginFrontmatter.minutes}
-                />
-              </div>
-            </div>
+            <PostMeta
+              primaryTag={primaryTag}
+              date={post.data.published}
+              minutes={post.remarkPluginFrontmatter.minutes}
+            />
 
-            <div
-              class="heti hidden c-secondary/60 lg:(mt-1.75 block)"
-            >
-              <p>{getPostDescription(post, 'list')}</p>
-            </div>
+            <p class="hidden text-pretty text-3.75 c-secondary/80 leading-relaxed lg:(mt-1 block) cjk:tracking-wide">
+              {getPostDescription(post, 'list')}
+            </p>
           </div>
         </li>
       )
