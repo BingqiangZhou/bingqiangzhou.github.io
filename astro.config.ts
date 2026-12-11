@@ -152,7 +152,8 @@ export default defineConfig({
       },
     ],
     build: {
-      chunkSizeWarningLimit: 700,
+      // Mermaid's lazy-loaded ELK layout chunk is ~1.47 MB and only fetched on demand
+      chunkSizeWarningLimit: 1600,
     },
   },
   devToolbar: {

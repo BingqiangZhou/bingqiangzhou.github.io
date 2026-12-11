@@ -118,10 +118,7 @@ pre.mermaid svg {
   --at-apply: 'mb-2.5 mt-1 list-none pl-0 2xl:(mb-1 space-y-1) space-y-1.1';
   scroll-target-group: auto;
 }
-a:target-current {
-    --at-apply: '2xl:(c-primary font-medium)';
-}
-/* Separate rule so browsers without :target-current (Safari/Firefox) don't invalidate the selector list */
+/* :target-current lives in TOC.astro <style is:inline> so LightningCSS doesn't warn on the new pseudo-class */
 #toc-links-list a.is-active {
     --at-apply: '2xl:(c-primary font-medium)';
 }
