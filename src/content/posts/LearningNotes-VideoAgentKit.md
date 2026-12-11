@@ -1,5 +1,5 @@
 ---
-title: 【学习笔记】ZCode 官方 video-agent-kit 插件全拆解：视频剪辑 Agent 的功能地图与实现细节
+title: ZCode 官方 video-agent-kit 插件全拆解：视频剪辑 Agent 的功能地图与实现细节
 published: 2026-09-14
 description: 'ZCode 官方出品的视频剪辑工具包 video-agent-kit 全拆解：约 2.8 万行 Python，5 个 skill 编排流程、37 个 MCP 工具做确定性媒体操作、3 个 hooks 门禁的三层结构，对视频剪辑 Agent 的几道难题各给明确答案——模型看不了视频就抽帧拼带时间戳的 contact sheet 让主 Agent 读图，剪辑决策不可审计就用文件契约加 SHA-256 追溯链并由 Stop hook 拦截未闭环收工，旁白 TTS 不忠实就逐句合成加 ASR 回听验证。工具层不调用任何大模型，智能全部留给主 Agent。'
 tags: [学习笔记, Agent]

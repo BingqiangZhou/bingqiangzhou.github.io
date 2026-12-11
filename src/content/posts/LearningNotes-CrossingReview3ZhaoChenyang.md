@@ -1,5 +1,5 @@
 ---
-title: 【学习笔记】用 Kimi 加速 Kimi：一个 AI Infra 人的 RSI、评估与权责对等——赵晨阳的 10 个 Aha Moments
+title: 用 Kimi 加速 Kimi：一个 AI Infra 人的 RSI、评估与权责对等——赵晨阳的 10 个 Aha Moments
 published: 2026-11-18
 description: 《十字路口》2026 年终 AI 复盘系列第三期整理：嘉宾赵晨阳（SGLang 核心贡献者、RadixArk 创始成员）分享 10 个 Aha Moments——RSI 的定义与用 Kimi K3.1 加速 Kimi K3.1、评估是 RSI 的核心（一个周末把 80M TTS 模型性能提升 1700%）、好的评估要自动化且低成本、做 BDFL 仁慈的独裁者治理开源代码库、Computer Use 与无障碍功能的天才结合、交互式 AI 的三种流派、每天输出四万字的语音输入法 Voxt，以及用《大明王朝 1566》《万历十五年》《挣扎的帝国》串起的腐败自顶向下、权责对等与以制度治国。
 tags: [学习笔记, AI前沿, Agent]

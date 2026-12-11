@@ -1,5 +1,5 @@
 ---
-title: 【学习笔记】用代码生成视频与炫酷 HTML 的 Agent Skills 全景调研
+title: 用代码生成视频与炫酷 HTML 的 Agent Skills 全景调研
 published: 2026-09-19
 description: '调研「用代码生成视频或炫酷 HTML」的 Agent Skill 生态，覆盖 Remotion、manim、HyperFrames、blender-mcp、Slidev 等十余个集合，每条按实现方式与能做出的效果双维度记录，并给出按效果倒推的选型地图。核心发现：这一族 skill 共享同一条底层公式——时序写成代码、确定性逐帧渲染、FFmpeg 合成，差别只在画布。'
 tags: [学习笔记, Agent Skill, Claude Code, Agent]

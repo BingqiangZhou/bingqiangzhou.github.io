@@ -1,5 +1,5 @@
 ---
-title: 【学习笔记】Agentic 设计模式（四）：异常恢复 / 人在回路 / RAG 生产可靠性三件套
+title: Agentic 设计模式（四）：异常恢复 / 人在回路 / RAG 生产可靠性三件套
 published: 2026-07-01
 description: 'Agentic Design Patterns 读书笔记系列第四篇，覆盖原书第 12–14 章的生产可靠性三件套：Exception Handling 讲错误检测、处理、恢复三阶段，与 Reflection 组合成「失败即反思重试」；Human-in-the-Loop 讲人工监督、干预、反馈等六个方面，首要短板是可扩展性；RAG 讲检索接地管线及 GraphRAG、Agentic RAG 两个进阶变体。这一层专治「demo 能跑、上生产就崩」，让 Agent 做得稳、安全、有据。'
 tags: [学习笔记]

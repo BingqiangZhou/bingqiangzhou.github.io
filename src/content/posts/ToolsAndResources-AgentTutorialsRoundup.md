@@ -1,5 +1,5 @@
 ---
-title: 【工具分享】Agent 教程资源整理：方法论、系统课程、框架实战与生态学习地图
+title: Agent 教程资源整理：方法论、系统课程、框架实战与生态学习地图
 published: 2026-10-14
 updated: 2026-10-25
 description: 把网上散落的 Agent 教程系统整理成一张学习地图：Anthropic 与 OpenAI 的官方方法论长文、HuggingFace 与 DeepLearning.AI 的免费认证课程、Datawhale hello-agents 等中文开源系统教程、框架上手与 2026 选型对比、Claude Code 与 Agent Skills、MCP 专题、B 站视频，共 40 余个资源，按七类组织并附一条从概念到落地的学习路径。2026-10-25 增补：据王吉伟频道万字盘点整理的 20 个 Agentic AI 框架速览表与场景选型速查。所有链接于 2026-10-14 检索验证。

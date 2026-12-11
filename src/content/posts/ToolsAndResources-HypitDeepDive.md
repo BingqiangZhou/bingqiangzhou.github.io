@@ -1,5 +1,5 @@
 ---
-title: 【学习笔记】Hypit 深度拆解：让 Claude Code 克隆爆款视频的 SVML 编译器——渲染内核、许可证暗坑与真实成本
+title: Hypit 深度拆解：让 Claude Code 克隆爆款视频的 SVML 编译器——渲染内核、许可证暗坑与真实成本
 published: 2026-09-27
 description: '源码级拆解两个月拿下 16.5k star 的 Hypit：给 Claude Code、Codex 用的视频创作发行版，核心是自创的 SVML 视频标记语言加编译器，把参考视频拆成以词为锚的可编辑工程，一条命令出 100 个变体。要点有四：渲染层并非自研，锁定 HeyGen 开源的 HyperFrames 引擎加 Chrome 无头截帧，README 的 64 进程是营销话术；许可证为改装版 Apache-2.0，多租户托管与转售须书面授权；真实成本大头在 coding agent 而非模型；「整合剪映」经全仓代码搜索证实是讹传。'
 tags: [学习笔记, 工具分享, Claude Code]

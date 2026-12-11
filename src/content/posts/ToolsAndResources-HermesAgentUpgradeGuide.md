@@ -1,5 +1,5 @@
 ---
-title: 【实践记录】让 Hermes Agent 自己升级自己
+title: 让 Hermes Agent 自己升级自己
 published: 2026-11-29
 description: 把这篇文章的链接发给 Hermes，它就能把自己升级好：自己查版本、用 systemd-run 在独立单元里发起升级、结束回合等在途回合收尾、重启网关并核对版本。服务器上部署的 Hermes 不用 SSH、不用手动敲命令，v0.23.2 → v0.23.5 实操记录。
 tags: [实践记录, 工具分享, Agent]

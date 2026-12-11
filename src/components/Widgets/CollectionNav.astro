@@ -3,7 +3,6 @@ import type { PostCollectionContext } from '@/types'
 import { ui } from '@/ui'
 import { formatChapterNumber } from '@/utils/collections'
 import { withBase } from '@/utils/page'
-import { splitPostTitle } from '@/utils/title'
 
 interface Props {
   contexts: PostCollectionContext[]
@@ -73,7 +72,7 @@ const { contexts, variant } = Astro.props
             <ol class="mt-3 max-h-68 overflow-y-auto border-t border-secondary/10 pt-2.5 text-3.5 space-y-1.5">
               {collection.posts.map((chapter, chapterIdx) => {
                 const chapterSlug = chapter.data.abbrlink || chapter.id
-                const chapterTitle = splitPostTitle(chapter.data.title).text
+                const chapterTitle = chapter.data.title
                 const chapterLabel = collection.numbered
                   ? formatChapterNumber(chapter, chapterIdx, collection.startFromZero)
                   : chapter.data.published.toISOString().split('T')[0]
@@ -124,7 +123,7 @@ const { contexts, variant } = Astro.props
                   >
                     <span class="block text-3 c-secondary/55 font-time">← {ui.collectionPrev}</span>
                     <span class="mt-0.5 block text-3.5 c-secondary/85 transition-colors group-hover:c-primary">
-                      {splitPostTitle(prev.data.title).text}
+                      {prev.data.title}
                     </span>
                   </a>
                 )}
@@ -137,7 +136,7 @@ const { contexts, variant } = Astro.props
                   >
                     <span class="block text-3 c-secondary/55 font-time">{ui.collectionNext} →</span>
                     <span class="mt-0.5 block text-3.5 c-secondary/85 transition-colors group-hover:c-primary">
-                      {splitPostTitle(next.data.title).text}
+                      {next.data.title}
                     </span>
                   </a>
                 )}

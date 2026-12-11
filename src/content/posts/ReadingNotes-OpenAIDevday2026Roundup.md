@@ -1,5 +1,5 @@
 ---
-title: 【AI前沿】OpenAI DevDay 2026 发布汇总：Dots 常驻智能体、GPT-6.1 Sol 与 Codex 的「28 天连更」
+title: OpenAI DevDay 2026 发布汇总：Dots 常驻智能体、GPT-6.1 Sol 与 Codex 的「28 天连更」
 published: 2026-10-08
 updated: 2026-11-02
 description: 'OpenAI DevDay 2026 发布汇总与后续追踪：当天 20 余项更新，最重磅的是 GPT-6 Astra 驱动的常驻智能体 Dots、价格仅五分之一的 GPT-6.1 Sol、300 token/s 的 Ultrafast 与 Codex 全家桶；一周后 Codex 负责人 Tibo 立下 28 天连更军令状。11 月更新补完全程，重头戏有上下文扩容与 Decisions API GA，但约四成天数以发放免费 reset 收场。'

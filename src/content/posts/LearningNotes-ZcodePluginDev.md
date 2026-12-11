@@ -1,5 +1,5 @@
 ---
-title: 【学习笔记】ZCode 插件开发调研与实战：与 Claude Code 插件的对比，以及一个实时 Token 速度计
+title: ZCode 插件开发调研与实战：与 Claude Code 插件的对比，以及一个实时 Token 速度计
 published: 2026-09-11
 description: 'ZCode（Z.ai 的智能体开发环境）插件开发调研加实战：插件本质是带清单的文件夹，可捆绑技能、命令、子代理、钩子与 MCP 五类组件；与 Claude Code 插件单向高度兼容——官方市场 294 个插件可直接装，但 hook 事件集与管理方式不同，附双栖写法。实战部分利用 rollout 落盘的 model-io 记录给 ZCode 外挂实时 Token 速度计，50 行脚本实测可用，Stop hook 端到端每轮真实触发。'
 tags: [学习笔记, 实践记录, Claude Code]

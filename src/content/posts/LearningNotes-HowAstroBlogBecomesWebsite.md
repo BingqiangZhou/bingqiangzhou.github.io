@@ -1,5 +1,5 @@
 ---
-title: 【学习笔记】博客是怎么变成网站的：从 Markdown 到浏览器渲染的完整链路
+title: 博客是怎么变成网站的：从 Markdown 到浏览器渲染的完整链路
 published: 2026-10-12
 description: 以我这个 Astro + GitHub Pages 博客为例，把「写下一篇 Markdown」到「读者在浏览器里看到页面」之间发生的一切拆开讲清楚：内容层的 Zod 校验、remark/rehype 渲染管线、静态路由的生成规则、构建期顺带产出的搜索索引与 OG 图、GitHub Actions 部署到 Pages 的原子替换、CDN 的 URL 查找与缓存策略，以及浏览器端那一点让静态页面「活」起来的脚本。核心结论：博客从来没有一台在线运行的服务器，它只是一棵被全球 CDN 托管的文件树。
 tags: [学习笔记]

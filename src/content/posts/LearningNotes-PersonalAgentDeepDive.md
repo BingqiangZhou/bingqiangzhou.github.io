@@ -1,5 +1,5 @@
 ---
-title: 【学习笔记】Personal Agent 深度调研：当 AI 分到一台云电脑，信任才是稀缺品
+title: Personal Agent 深度调研：当 AI 分到一台云电脑，信任才是稀缺品
 published: 2026-12-02
 description: '2026 下半年个人智能体集中爆发：Muse、Dots、Duet、Spark、Cue、灵光 2.0 把“云电脑 + 长期记忆 + 审批 + 连接器”打包成产品。本文从定义、架构、真实能力、成本账本与安全事件五个侧面拆解 Personal Agent，并回答它究竟是下一代入口，还是被高估的演示。'
 tags: [学习笔记, AI前沿, Agent]

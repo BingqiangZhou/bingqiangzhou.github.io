@@ -1,5 +1,5 @@
 ---
-title: 【学习笔记】拆解 huashu-art-motion：把"审美"做成门禁的动画 skill 体系
+title: 拆解 huashu-art-motion：把"审美"做成门禁的动画 skill 体系
 published: 2026-10-13
 description: '通读花叔开源动画 skill huashu-art-motion 全部源码，拆解其三层架构：SKILL.md 按模型能力分档路由、参数化到 hex 色值的知识库、确定性 Canvas 渲染管线。最独特的是质量工程——规则沿「文字、lint、引擎默认值、交付门禁」阶梯不断硬化，反 PPT 门禁阈值用作者真实评判过的 13/88 支片子标定，交付说明带 sha256 指纹防篡改。动画只是题材，质量治理才是资产。'
 tags: [学习笔记, Agent Skill]

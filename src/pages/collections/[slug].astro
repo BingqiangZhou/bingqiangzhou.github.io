@@ -8,7 +8,6 @@ import { ui } from '@/ui'
 import { formatChapterNumber, getCollections } from '@/utils/collections'
 import { getPostDescription } from '@/utils/description'
 import { withBase } from '@/utils/page'
-import { splitPostTitle } from '@/utils/title'
 
 export async function getStaticPaths() {
   const collections = await getCollections()
@@ -102,7 +101,7 @@ function formatIsoDate(date: Date) {
       const chapterNo = collection.numbered
         ? formatChapterNumber(post, index, collection.startFromZero)
         : ''
-      const { prefix, text: titleText } = splitPostTitle(post.data.title)
+      const primaryTag = post.data.tags?.[0]
 
       return (
         <li
@@ -125,15 +124,15 @@ function formatIsoDate(date: Date) {
                 href={withBase(`/posts/${slug}/`)}
                 data-vt="title"
               >
-                {titleText}
+                {post.data.title}
               </a>
             </h2>
 
             <div class="mt-1.25 flex flex-wrap items-baseline text-3.25 c-secondary/80 leading-snug">
-              {prefix && (
+              {primaryTag && (
                 <>
                   <span class="font-medium tracking-wide">
-                    {prefix}
+                    {primaryTag}
                   </span>
                   <span class="mx-1.5 c-secondary/40" aria-hidden="true">·</span>
                 </>

@@ -1,5 +1,5 @@
 ---
-title: 【学习笔记】HyperFrames 30 天拆解（四）Extend and ship：模板、目录与云渲染的交付工程
+title: HyperFrames 30 天拆解（四）Extend and ship：模板、目录与云渲染的交付工程
 published: 2026-08-25
 description: 'HyperFrames 30 天拆解系列第四篇，覆盖 Days 20-30 的交付与复用：云渲染从鉴权、画质档位到 asset_id 复用上传与 webhook 回调的完整工程细节；组件目录双层结构与按意图检索的接线方式；七种类型的变量系统支撑模板化批量出片；先校正后风格化的调色流程与媒体特效；外加三官方模板、贡献目录全流程与 Prompt Guide 地图，读完无需再翻官方文档。'
 tags: [学习笔记]

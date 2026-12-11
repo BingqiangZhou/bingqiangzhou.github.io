@@ -1,5 +1,5 @@
 ---
-title: 【学习笔记】Skip：一份 Swift 代码产出双平台原生应用——skip.dev 深度调研与同类框架横评
+title: Skip：一份 Swift 代码产出双平台原生应用——skip.dev 深度调研与同类框架横评
 published: 2026-09-12
 description: '对 Skip（skip.dev）的深度调研：一份 Swift 代码产出双平台原生应用——iOS 侧是真 SwiftUI、可做到零 Skip 痕迹，Android 侧 Lite 转译出可读 Kotlin，或借 Swift 6.3 官方 SDK 原生编译。结论：它站上 Swift 官方支持 Android 的东风，是跨平台方案里最「原生」的一个；但两人团队、稀缺的生产案例与生态规模，仍是它与 Flutter、RN、KMP 的真实距离。'
 tags: [学习笔记, 工具分享, Apple]

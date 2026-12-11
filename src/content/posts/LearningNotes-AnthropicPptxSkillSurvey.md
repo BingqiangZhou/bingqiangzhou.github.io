@@ -1,5 +1,5 @@
 ---
-title: 【学习笔记】拆解 Anthropic 官方 PPTX skill：三路由指令集、强制三段 QA 与 Z.AI 改编版对照
+title: 拆解 Anthropic 官方 PPTX skill：三路由指令集、强制三段 QA 与 Z.AI 改编版对照
 published: 2026-09-04
 description: '拆解 Anthropic 官方 PPTX skill（四个文档技能之一）：核心是单文件 SKILL.md 三路由指令集——pptxgenjs 创建、OOXML 编辑、markitdown 读取，加约 20 条坑清单与强制三段 QA。梳理时间线与禁再分发的许可边界，并与 Z.AI 改编版逐项对照：后者零脚本、QA 降为推荐、新增 CJK 字体章节；末尾附七条对自家 skill 工程的启示。'
 tags: [学习笔记, Agent Skill]

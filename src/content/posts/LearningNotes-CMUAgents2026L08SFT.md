@@ -1,5 +1,5 @@
 ---
-title: 【学习笔记】CMU 11-768 AI Agents（八）：SFT——把轨迹变成权重
+title: CMU 11-768 AI Agents（八）：SFT——把轨迹变成权重
 published: 2026-12-08
 description: CMU 11-768 第八讲完整笔记：SFT 在预训练/中训练/RL 之间的位置与 cold start 作用，chat template 与只对 assistant token 计损失的 mask 工程，end-of-turn 与 reasoning block 的屏蔽取舍，SWE-Gym/OpenThoughts-Agent 的轨迹筛选与教师选择，Agent Data Protocol 统一异构数据，packing、MoE 路由、template drift 等训练细节，以及如何判断 SFT 真的有效并交接给 RL。
 tags: [学习笔记, Agent]

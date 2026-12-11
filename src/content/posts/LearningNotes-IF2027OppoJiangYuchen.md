@@ -1,5 +1,5 @@
 ---
-title: 【学习笔记】OPPO 姜昱辰：上下文不是壁垒，持续变好才是
+title: OPPO 姜昱辰：上下文不是壁垒，持续变好才是
 published: 2026-12-10
 description: 'OPPO AI 新硬件实验室负责人姜昱辰在 IF 2027 的演讲整理：Personal Agent 是一个过去未被满足的市场、通用与垂直 PA 的长期分工、上下文本身不构成壁垒，以及 9.8 克的「心力球」如何从记录走向成长。'
 tags: [学习笔记, AI前沿, Agent]

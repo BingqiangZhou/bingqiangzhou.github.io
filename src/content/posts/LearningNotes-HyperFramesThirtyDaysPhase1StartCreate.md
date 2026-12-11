@@ -1,5 +1,5 @@
 ---
-title: 【学习笔记】HyperFrames 30 天拆解（二）Start and create：九种输入路径跑通成片
+title: HyperFrames 30 天拆解（二）Start and create：九种输入路径跑通成片
 published: 2026-08-25
 description: 'HyperFrames「30 天」系列第二篇，全内容拆解 Days 1-9「Start and create」阶段：九种输入路径对号入座九条工作流（一段话全自动安装、PR、音乐、文章、口播、Figma 设计稿各有成片路径），FRAME.md 设计系统「品牌只对色与字体是真理」等七条原则，Days 3-7 五条工作流的请求模板与评审清单，以及 TTS 引擎顺序、BGM 响度目标、Figma「图片留图片、会动的重建为 HTML」等媒体与设计工具细则。目标是读完本篇无需再翻官方文档。'
 tags: [学习笔记]

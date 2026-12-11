@@ -1,5 +1,5 @@
 ---
-title: 【工具分享】Supabase 深度调研：AI 时代的默认后端，和必须先知道的几个坑
+title: Supabase 深度调研：AI 时代的默认后端，和必须先知道的几个坑
 published: 2026-11-01
 description: '对 Supabase 的七侧面深度调研（36 条关键事实逐条核实）：以 PostgreSQL 为核心的开源后端全家桶，8 个月估值涨到 105 亿美元，70% 的新数据库由 AI 工具创建。梳理产品成熟度、RLS 安全模型与 16,326 个公开可读库的教训、定价悬崖与竞品选型，并实操 MCP 让 Claude Code 对话式开发后端、让用户在 ChatGPT 里操作应用数据的应用级 MCP。'
 tags: [工具分享, AI前沿, Claude Code, Agent]

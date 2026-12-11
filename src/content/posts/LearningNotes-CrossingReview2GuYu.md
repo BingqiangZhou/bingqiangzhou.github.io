@@ -1,5 +1,5 @@
 ---
-title: 【学习笔记】RSI 是 NeoLab 的机会、教授与夜店男模、灭火器还是砖头：谷雨的 10 个 AI Aha Moments
+title: RSI 是 NeoLab 的机会、教授与夜店男模、灭火器还是砖头：谷雨的 10 个 AI Aha Moments
 published: 2026-11-18
 description: 《十字路口》2026 年终 AI 复盘系列第二期整理：嘉宾谷雨（NeoCognition 联合创始人）分享 10 个 Aha Moments——RSI 反而是新实验室的机会（Recursive 与 Mirendil 的发布改变了认知）、Computer Use 到泛化临界点与 ApprenticeBench、Scaling Law 永远值得相信、公开说 Memory Notes 不行结果被打脸、学术会议体系坍塌、十年后教授与夜店男模谁地位高、创业别急着造灭火器先卖砖头、教授和 PhD 创业成了随大流的事、在 B 站把 AI 僵尸片当电影看、Personal Agent 真的有用。
 tags: [学习笔记, AI前沿, Agent]

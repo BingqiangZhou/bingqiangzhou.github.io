@@ -1,5 +1,5 @@
 ---
-title: 【学习笔记】拆解 frontend-slides：让编码代理直接生成可放映的零依赖 HTML 幻灯片
+title: 拆解 frontend-slides：让编码代理直接生成可放映的零依赖 HTML 幻灯片
 published: 2026-09-05
 description: '拆解 28.7k star 的 frontend-slides skill：面向编码代理、从零或从 PPTX 生成零依赖单文件 HTML 演示文稿，核心理念是「做给你看」——不问用户要什么审美，直接生成三个风格预览成品让用户挑。最值得学的是强硬工程决策：不可协商的固定 1920×1080 舞台模型（禁 display:none 等 LLM 生成 CSS 的高频坑）、12 安全预设加 34 bold 模板的三层渐进披露、反 AI 味成文纪律与 CJK 字体配对清单。'
 tags: [学习笔记, Agent Skill]

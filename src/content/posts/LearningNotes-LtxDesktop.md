@@ -1,5 +1,5 @@
 ---
-title: 【学习笔记】Lightricks LTX-Desktop 全拆解：把 22B 视频模型装进桌面的功能地图与实现细节
+title: Lightricks LTX-Desktop 全拆解：把 22B 视频模型装进桌面的功能地图与实现细节
 published: 2026-09-14
 description: '源码级拆解 Lightricks 开源的本地 AI 视频生成桌面应用 LTX-Desktop：把 22B 参数的 LTX-2 蒸馏模型塞进消费级显卡——CUDA 用 fp8 量化把常驻显存压到约 23GB、15GB 显存即可走权重流式，苹果统一内存则用 mmap；25GB 的文本编码器还可整个外包给官方免费云端 API。本文逐功能拆实现：三档硬件决策、文图音生视频与音频注入、Retake 时间掩码、LoRA 生态、自研 NLE 编辑器，以及 12 个写着退场条件的上游补丁，每个都是实打实踩出来的显存坑。'
 tags: [学习笔记, AI前沿]

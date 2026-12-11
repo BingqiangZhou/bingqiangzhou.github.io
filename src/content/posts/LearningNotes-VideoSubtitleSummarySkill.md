@@ -1,5 +1,5 @@
 ---
-title: 【学习笔记】video-to-subtitle-summary-skill 全拆解：短视频转字幕与 AI 总结的 Agent Skill 实现细节
+title: video-to-subtitle-summary-skill 全拆解：短视频转字幕与 AI 总结的 Agent Skill 实现细节
 published: 2026-09-14
 description: '拆解开源 Agent Skill 项目 video-to-subtitle-summary-skill：输入抖音、小红书、B 站、YouTube 链接或本地文件，输出 SRT 字幕与 AI 总结。分工原则值得抄作业——模糊的路由与回退判断写进 SKILL.md 交给 Agent，确定性的下载、转写、安装沉到五个纯标准库脚本。逐个功能拆实现：候选直链试错的下载器、手写 VTT 解析器、火山引擎轮询转写，还在 docs/plans 的开发计划里发现商业闭环——默认解析代理正是作者自家的积分制收费服务。'
 tags: [学习笔记, Claude Code, Agent Skill, Agent]

@@ -4,7 +4,6 @@ import PinIcon from '@/assets/icons/pin-icon.svg'
 import PostDate from '@/components/PostDate.astro'
 import { getPostDescription } from '@/utils/description'
 import { withBase } from '@/utils/page'
-import { splitPostTitle } from '@/utils/title'
 
 // NOTE: no `transition:name` here. Astro inlines one <style> block (~2KB) per
 // named element, which bloated list pages by >1MB. ListTransition.astro tags
@@ -19,7 +18,7 @@ export interface Props {
 
 const { post, isHome, pinned = false } = Astro.props
 const slug = post.data.abbrlink || post.id
-const { prefix, text: titleText } = splitPostTitle(post.data.title)
+const primaryTag = post.data.tags?.[0]
 ---
 
 <li
@@ -45,7 +44,7 @@ const { prefix, text: titleText } = splitPostTitle(post.data.title)
       href={withBase(`/posts/${slug}/`)}
       data-vt="title"
     >
-      {titleText}
+      {post.data.title}
     </a>
     {/* pinned icon */}
     {pinned && (
@@ -57,12 +56,12 @@ const { prefix, text: titleText } = splitPostTitle(post.data.title)
     )}
   </h3>
 
-  {/* meta row: category prefix + date & reading time (left-aligned below title) */}
+  {/* meta row: primary tag + date & reading time (left-aligned below title) */}
   <div class="mt-1.25 flex flex-wrap items-baseline text-3.25 c-secondary/80 leading-snug">
-    {prefix && (
+    {primaryTag && (
       <>
         <span class="font-medium tracking-wide">
-          {prefix}
+          {primaryTag}
         </span>
         <span class="mx-1.5 c-secondary/40" aria-hidden="true">·</span>
       </>

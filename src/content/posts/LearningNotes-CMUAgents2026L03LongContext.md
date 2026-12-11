@@ -1,5 +1,5 @@
 ---
-title: 【学习笔记】CMU 11-768 AI Agents（三）：长上下文——Agent 的「工作台」怎么管
+title: CMU 11-768 AI Agents（三）：长上下文——Agent 的「工作台」怎么管
 published: 2026-12-08
 description: CMU 11-768 第三讲完整笔记：一次 coding session 平均 7.8 万 token 的构成、prefill/decode 与 TTFT/TPOT、从滑动窗口到 Gated DeltaNet 与 KDA 的线性注意力演进、稀疏注意力与 MLA、长上下文训练的三段课程与位置编码扩展、KV 缓存与 PagedAttention/RadixAttention，以及把压缩当作状态估计的工程方法。
 tags: [学习笔记, Agent]

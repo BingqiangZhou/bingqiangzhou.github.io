@@ -1,5 +1,5 @@
 ---
-title: 【工具分享】Proxifier 的作用、底层原理与开源替代方案
+title: Proxifier 的作用、底层原理与开源替代方案
 published: 2026-12-09
 updated: 2026-12-09
 description: Proxifier 不提供代理节点，而是把不支持代理的软件强制送进本地 SOCKS/HTTP 代理。本文梳理它的作用、Windows（LSP/WFP）与 macOS（Network Extension）底层原理，并整理 ProxyBridge、sing-box/Clash TUN、proxychains-ng 等开源替代。注：Antigravity 2.39.0 起已原生遵循系统代理，文中相应场景不再需要 Proxifier。

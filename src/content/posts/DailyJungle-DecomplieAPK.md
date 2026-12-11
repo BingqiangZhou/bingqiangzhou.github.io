@@ -1,5 +1,5 @@
 ---
-title: "【实践记录】反编译APK"
+title: "反编译APK"
 published: 2019-09-16
 description: "简单记录一次突发奇想的实践经历，以及反编译APK的步骤。"
 tags: ["实践记录"]

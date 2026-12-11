@@ -58,7 +58,7 @@ const allTags = await getAllTags()
           <a class="leading-snug cjk:tracking-wide" />
         </h3>
         <div class="mt-1.25 flex flex-wrap items-baseline text-3.25 c-secondary/80 leading-snug" data-result-meta>
-          <span class="hidden font-medium tracking-wide" data-result-prefix />
+          <span class="hidden font-medium tracking-wide" data-result-category />
           <span class="mx-1.5 hidden c-secondary/40" aria-hidden="true" data-result-sep>·</span>
           <div class="font-time" data-result-date />
         </div>
@@ -70,12 +70,11 @@ const allTags = await getAllTags()
 
 <script>
 import { withBase } from '@/utils/page'
-import { splitPostTitle } from '@/utils/title'
 
 interface PagefindSearchData {
   url: string
   excerpt: string
-  meta: { title?: string, date?: string, prefix?: string }
+  meta: { title?: string, date?: string, category?: string }
 }
 
 interface PagefindSearchResult {
@@ -197,21 +196,18 @@ function initSearch() {
 
   const renderResult = (data: PagefindSearchData) => {
     const item = template.content.firstElementChild?.cloneNode(true) as HTMLLIElement
-    const parsedTitle = splitPostTitle(data.meta.title || data.url)
-    const prefix = data.meta.prefix || parsedTitle.prefix
+    const category = data.meta.category
     const link = item.querySelector('a')
     if (link) {
       link.href = data.url
-      link.textContent = data.meta.prefix
-        ? (data.meta.title || data.url)
-        : parsedTitle.text
+      link.textContent = data.meta.title || data.url
     }
     const metaEl = item.querySelector<HTMLElement>('[data-result-meta]')
-    const prefixEl = item.querySelector<HTMLElement>('[data-result-prefix]')
+    const categoryEl = item.querySelector<HTMLElement>('[data-result-category]')
     const sepEl = item.querySelector<HTMLElement>('[data-result-sep]')
-    if (prefixEl && prefix) {
-      prefixEl.textContent = prefix
-      prefixEl.classList.remove('hidden')
+    if (categoryEl && category) {
+      categoryEl.textContent = category
+      categoryEl.classList.remove('hidden')
     }
     const dateEl = item.querySelector<HTMLElement>('[data-result-date]')
     if (dateEl) {
@@ -222,10 +218,10 @@ function initSearch() {
         dateEl.classList.add('hidden')
       }
     }
-    if (sepEl && prefix && data.meta.date) {
+    if (sepEl && category && data.meta.date) {
       sepEl.classList.remove('hidden')
     }
-    if (metaEl && !prefix && !data.meta.date) {
+    if (metaEl && !category && !data.meta.date) {
       metaEl.classList.add('hidden')
     }
     const excerptEl = item.querySelector<HTMLElement>('[data-result-excerpt]')

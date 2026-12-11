@@ -1,5 +1,5 @@
 ---
-title: 【工具分享】ClipForge——开源 AI 带货短视频工具学习与资源梳理
+title: ClipForge——开源 AI 带货短视频工具学习与资源梳理
 published: 2026-08-05
 description: '开源 AI 带货短视频工具 ClipForge 研读笔记：上传一张商品图，几十秒产出可直发抖音、小红书、TikTok Shop 的竖屏成片。沿「一张图到一条成片」做源码级拆解：脚本 Prompt 装配与黄金 3 秒钩子、19 款运镜预设、FFmpeg 合成管线、AIGC 合规门禁；并专章拆解「完全不配 API Key」的出片闭环——Ollama 本地模型、免费素材加自研 Edge TTS 客户端。'
 tags: ["工具分享", "学习笔记"]

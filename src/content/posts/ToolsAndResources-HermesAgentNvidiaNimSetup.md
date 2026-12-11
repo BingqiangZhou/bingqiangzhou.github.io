@@ -1,5 +1,5 @@
 ---
-title: 【工具分享】Hermes Agent 接入 NVIDIA NIM 做 Fallback：GLM 5.3 Flash、1M 上下文与免费试用
+title: Hermes Agent 接入 NVIDIA NIM 做 Fallback：GLM 5.3 Flash、1M 上下文与免费试用
 published: 2026-11-29
 description: 定时早报又撞上 Agnes 的 429 限流，引入 NVIDIA NIM（GLM 5.3 Flash）做 Hermes Agent 的 fallback 兜底：原生内置 nvidia provider 极简接入、对比 Agnes 的区别、1M 上下文校准，以及为什么它并发更宽却因首 token 极慢只适合当 fallback。
 tags: [工具分享, Agent, AI实测]

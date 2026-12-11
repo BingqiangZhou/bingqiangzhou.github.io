@@ -1,5 +1,5 @@
 ---
-title: 【学习笔记】CMU 11-768 AI Agents（十二）：RL 系统——把训练循环跑起来
+title: CMU 11-768 AI Agents（十二）：RL 系统——把训练循环跑起来
 published: 2026-12-08
 description: CMU 11-768 第十二讲完整笔记：训练引擎与推理引擎为何必须拆开，KV cache 的 128KB/token 与 256GB 账、prefix caching、continuous batching、speculative decoding 的 RL 陷阱，activation checkpointing 与 ZoRRo/AReaL-DTA 的前缀共享，weight sync 与 MoE 路由重放，sequence extension、chat template 与 TITO 三个尖点，SPMD/微服务架构与多租户 LoRA，以及一组能提前发现训练崩掉的指标。
 tags: [学习笔记, Agent]

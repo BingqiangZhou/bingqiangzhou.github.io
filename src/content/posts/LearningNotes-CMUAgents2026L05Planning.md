@@ -1,5 +1,5 @@
 ---
-title: 【学习笔记】CMU 11-768 AI Agents（五）：规划、任务分解与多智能体协作
+title: CMU 11-768 AI Agents（五）：规划、任务分解与多智能体协作
 published: 2026-12-08
 description: CMU 11-768 第五讲完整笔记：用一次真实的 GPU 采购说明 ReAct 在长任务上会怎么坏，拆解计划的定义与四种价值（模块化、反馈、长程、控制），从 CoT、Least-to-Most 到 STRIPS、代码计划与 Plan Mode，讨论 planner/executor 分离、SayCan 的可供性、过度思考、Vending-Bench 的长程失败、RAO 的递归分解，以及 MACU 的 DAG 多智能体与重规划实验。
 tags: [学习笔记, Agent]

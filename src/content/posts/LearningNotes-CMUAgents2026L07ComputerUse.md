@@ -1,5 +1,5 @@
 ---
-title: 【学习笔记】CMU 11-768 AI Agents（七）：Computer Use——Agent 直接操作图形界面
+title: CMU 11-768 AI Agents（七）：Computer Use——Agent 直接操作图形界面
 published: 2026-12-08
 description: CMU 11-768 第七讲完整笔记：CUA 的 observe-reason-act 循环，从 World of Bits、WebShop、WebArena、OSWorld 到 Odysseys 与 OSWorld 2.0 的评测演进，静态/端到端/长时程三类指标，VLM 策略与动作空间差异，grounding 预训练、人类与合成轨迹 SFT、可重置模拟环境里的 RL，以及速度、个性化、基础设施与多智能体的开放问题。
 tags: [学习笔记, Agent]

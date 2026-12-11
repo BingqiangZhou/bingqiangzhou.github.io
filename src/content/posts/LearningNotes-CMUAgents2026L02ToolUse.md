@@ -1,5 +1,5 @@
 ---
-title: 【学习笔记】CMU 11-768 AI Agents（二）：工具调用——模型如何把 token 预测变成行动
+title: CMU 11-768 AI Agents（二）：工具调用——模型如何把 token 预测变成行动
 published: 2026-12-08
 description: CMU 11-768 第二讲完整笔记：工具为什么是 Agent 与语言模型的分界线，extend 与 facilitate 两类收益、代码作为元工具的 CodeAct 路线、各家模型迥异的 tool call 协议、OpenHands 的调度链路、JSON Schema 与 XGrammar 约束解码、REST/OpenAPI/MCP 三种接口与凭证经纪，以及并行调用和工具评估的工程细节。
 tags: [学习笔记, Agent]

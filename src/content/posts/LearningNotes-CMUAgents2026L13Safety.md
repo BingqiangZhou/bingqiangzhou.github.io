@@ -1,5 +1,5 @@
 ---
-title: 【学习笔记】CMU 11-768 AI Agents（十三）：Agent 安全——限制它能访问什么、能做什么
+title: CMU 11-768 AI Agents（十三）：Agent 安全——限制它能访问什么、能做什么
 published: 2026-12-08
 description: CMU 11-768 第十三讲完整笔记：从邮件误删、生产库连备份被删、Copilot 数据外泄、Cline 缓存投毒到支付卡盗窃，拆解恶意用户、prompt injection、agent error、improper means 四类威胁；红队与安全训练的分工；沙箱的三条边界、agent 在内还是工具在内、共享状态与 freeze/reload；细粒度凭据与 brokering；运行中监控、CoT 证据与执行前拦截；以及 AgentHarm/AgentDojo/ToolEmu 的指标与告警精确率算术。
 tags: [学习笔记, Agent]

@@ -1,5 +1,5 @@
 ---
-title: 【工具分享】拆解 video-to-subtitle-summary-skill：一份 583 行的 SKILL.md 如何指挥 Agent 完成视频转写与总结
+title: 拆解 video-to-subtitle-summary-skill：一份 583 行的 SKILL.md 如何指挥 Agent 完成视频转写与总结
 published: 2026-09-26
 description: '拆解开源 Agent Skill 项目 video-to-subtitle-summary-skill：把短视频链接或本地音视频变成「字幕 + AI 总结」，靠一份 583 行的 SKILL.md 指挥 Agent——用自然语言实现输入分型、条件跳转、环境预检与降级链的状态机，复杂逻辑下沉到五个纯标准库脚本，两层靠固定产物契约咬合。逐段解析提示词工程并给出 21 条学习清单，也如实记录反面教材——输出规格重复、临时文件并发冲突，以及一次 Windows 实测翻车。与拆解 VideoTranscriptAPI 一文为姊妹篇。'
 tags: [工具分享, Agent Skill, Agent]

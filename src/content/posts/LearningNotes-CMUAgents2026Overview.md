@@ -1,6 +1,6 @@
 ---
 
-title: 【学习笔记】CMU 11-768 AI Agents（2026 秋）课程总览：14 讲地图
+title: CMU 11-768 AI Agents（2026 秋）课程总览：14 讲地图
 
 published: 2026-12-08
 

@@ -1,5 +1,5 @@
 ---
-title: 【学习笔记】CMU 11-768 AI Agents（十）：Deep Research——任务、基准与方法
+title: CMU 11-768 AI Agents（十）：Deep Research——任务、基准与方法
 published: 2026-12-08
 description: CMU 11-768 第十讲完整笔记：从单次检索 QA 到多步深度研究的四个评测维度，BrowseComp/BrowseComp-Plus、FinSearchComp、MedBrowseComp、ScholarQABench、ResearchQA、DeepResearch Bench 的构造与数字，知识图谱合成任务与 mid-training/SFT/RLVR 配方，DR Tulu 的 evolving rubrics 如何让奖励随策略共同进化，以及 AgentIR 把当前推理注入检索器后带来的准确率提升。
 tags: [学习笔记, Agent]

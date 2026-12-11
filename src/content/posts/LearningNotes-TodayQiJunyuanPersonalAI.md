@@ -1,5 +1,5 @@
 ---
-title: 【学习笔记】Today AI 齐俊元：大厂都在做的 Personal AI，创业公司还有「两线生机」
+title: Today AI 齐俊元：大厂都在做的 Personal AI，创业公司还有「两线生机」
 published: 2026-12-09
 description: '在极客公园创新大会 2027 上，Today AI 创始人齐俊元与张鹏对谈：为什么在巨头共识里做 Personal AI、创业公司的两线生机、Interaction/Execution/Memory 三层 Harness、不够 Agent-friendly 环境里的三层解法，以及广告、计算、服务三种商业模式与 2027 年要验证的三件事。'
 tags: [学习笔记, AI前沿, Agent]

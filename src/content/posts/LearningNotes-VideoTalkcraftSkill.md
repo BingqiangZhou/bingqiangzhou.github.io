@@ -1,5 +1,5 @@
 ---
-title: 【学习笔记】七层拆解 video-talkcraft：把每个动效都钉在人声字级时间戳上的口播视频 skill
+title: 七层拆解 video-talkcraft：把每个动效都钉在人声字级时间戳上的口播视频 skill
 published: 2026-09-01
 description: '按七层框架重拆开源口播视频 skill video-talkcraft：输入口播稿与成品配音，本机 CPU 对齐字级时间戳，再用 Remotion 把动态字卡、证据截图、运镜、字幕、音效全部钉在人声时间轴上渲出成片。拆解覆盖字级对齐的四配置横评、SHOTBOOK 分镜与排版预算、78 张动效配方卡、五条机器验收闸，以及 TTS 与数字人写死在外的边界；最有启发的一招是把「看起来对了」的判断题全部变成可测量的机器规则。'
 tags: [学习笔记, Agent Skill]

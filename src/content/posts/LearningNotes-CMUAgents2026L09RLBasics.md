@@ -1,5 +1,5 @@
 ---
-title: 【学习笔记】CMU 11-768 AI Agents（九）：RL 基础——从 SFT 到策略梯度
+title: CMU 11-768 AI Agents（九）：RL 基础——从 SFT 到策略梯度
 published: 2026-12-08
 description: CMU 11-768 第九讲完整笔记：用 Number Search 串起 SFT 的任务错配、数据错配与曝光偏差，REINFORCE 的推导与「带 mask 的 SFT × 奖励」实现，baseline 为什么不引入偏差又能在两臂老虎机上把梯度方差从 0.325 降到 0.108，GRPO 的组内均值基线、DrGRPO 去掉标准差与长度归一化的两个修正，以及全失败/全成功组的退化问题。
 tags: [学习笔记, Agent]

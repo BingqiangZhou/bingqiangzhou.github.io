@@ -1,5 +1,5 @@
 ---
-title: 【学习笔记】CMU 11-768 AI Agents（六）：编码 Agent——从补全到软件工程
+title: CMU 11-768 AI Agents（六）：编码 Agent——从补全到软件工程
 published: 2026-12-08
 description: CMU 11-768 第六讲完整笔记：代码模型的预训练、中训练与执行奖励 RL，InCoder 的 infilling 与右上下文价值，HumanEval/pass@k 与 NoFunEval，localize-edit-verify 循环与 Agentless，bash/整文件/search-replace/diff 四种工具形态，SWE-bench/SWE-Gym/SWE-smith 的训练数据工程，多 harness 训练，以及前端、库实现、CI 修复等更广的软件任务。
 tags: [学习笔记, Agent]

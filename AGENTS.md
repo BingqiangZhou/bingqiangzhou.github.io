@@ -105,7 +105,9 @@ Posts live in `src/content/posts/` as `.md` files. Schema is defined in `src/con
 - **Filename**: `CategoryPrefix-TopicPascalCase.md` — ASCII only, no spaces or CJK. Category
   prefixes: `LearningNotes-`, `ToolsAndResources-`, `ReadingNotes-`, `DailySummary-`,
   `DailyJungle-`, `PaperReading-`, `AIRealTest-`, `DailyLog-`, `Repost-`, `Narration-`.
-- **`title`**: `【标签】中文描述` (e.g., `【学习笔记】搭建github.io博客的总结（一）`).
+- **`title`**: plain article title without any `【...】` category prefix (e.g.,
+  `搭建github.io博客的总结（一）`). The first entry in `tags` serves as the primary category
+  rendered in list/collection/search metadata.
 - **Required frontmatter**: `title`, `published` (YYYY-MM-DD), `description`, `tags`. `description`
   is a one-line summary — target under 200 chars, schema-enforced hard cap 300 (chars, CJK or
   ASCII each count 1); plain text only, no Markdown links, no full chapter/episode listings.
@@ -134,7 +136,7 @@ improvising:
   frontmatter schema, naming, title format, tag taxonomy, and body rules. Trigger phrases include
   "加入博客", "发布文章", "add post".
 - **`repost-article`** — faithfully repost an external web article verbatim with attribution,
-  downloading images locally into `public/assets/images/`. Produces a `【优质转载】` post. Use this
+  downloading images locally into `public/assets/images/`. Produces a post tagged `优质转载`. Use this
   only for verbatim reposts, not for writing your own notes about a source.
 - **`sync-theme-release`** — sync pure theme updates from `main` to the standalone template repo
   `BingqiangZhou/astro-retypeset-blog` via auto-managed gitignored cache `.cache/astro-retypeset-blog/`

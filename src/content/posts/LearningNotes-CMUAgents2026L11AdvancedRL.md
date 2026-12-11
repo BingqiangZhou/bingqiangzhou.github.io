@@ -1,5 +1,5 @@
 ---
-title: 【学习笔记】CMU 11-768 AI Agents（十一）：进阶 RL——信用分配、异步与稳定更新
+title: CMU 11-768 AI Agents（十一）：进阶 RL——信用分配、异步与稳定更新
 published: 2026-12-08
 description: CMU 11-768 第十一讲完整笔记：用 bug 修复任务串起组基线、reward-to-go、critic、TD 误差与 GAE，异步 rollout 的等待与陈旧策略问题，importance sampling 的 1.05^100≈132 爆炸与 CTPO/GSPO 的取舍，PPO/CISPO 的裁剪、KL 锚点与熵奖励，退化组诊断、verifier 假阴假阳与 reward hacking，DAPO 动态采样、部分奖励的风险，以及 on-policy distillation 与自蒸馏。
 tags: [学习笔记, Agent]

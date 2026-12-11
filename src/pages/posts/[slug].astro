@@ -10,7 +10,6 @@ import Layout from '@/layouts/Layout.astro'
 import { getPostCollectionContexts } from '@/utils/collections'
 import { checkPostSlugDuplication } from '@/utils/content'
 import { getPostDescription } from '@/utils/description'
-import { splitPostTitle } from '@/utils/title'
 
 export async function getStaticPaths() {
   const posts: CollectionEntry<'posts'>[] = await getCollection('posts')
@@ -36,7 +35,7 @@ interface Props {
 
 const { post } = Astro.props
 const slug = post.data.abbrlink || post.id
-const { prefix: titlePrefix, text: titleText } = splitPostTitle(post.data.title)
+const primaryTag = post.data.tags?.[0]
 const description = getPostDescription(post, 'meta')
 const { Content, headings, remarkPluginFrontmatter } = await render(post)
 const hasToc = Boolean(post.data.toc) && headings.some(h => h.depth >= 2 && h.depth <= 4)
@@ -63,8 +62,8 @@ const collectionContexts = await getPostCollectionContexts(post.id)
     ))}
     <div
       class="relative"
-      data-pagefind-meta={titlePrefix
-? `prefix:${titlePrefix}`
+      data-pagefind-meta={primaryTag
+? `category:${primaryTag}`
 : undefined}
     >
       <!-- Title -->
@@ -73,7 +72,7 @@ const collectionContexts = await getPostCollectionContexts(post.id)
           transition:name={`post-${slug}`}
           data-disable-theme-toggle-transition
         >
-          {titleText}
+          {post.data.title}
         </span>
       </h1>
     </div>
@@ -109,7 +108,7 @@ const collectionContexts = await getPostCollectionContexts(post.id)
     <!-- Collection Banner -->
     {collectionContexts.length > 0 && <CollectionNav contexts={collectionContexts} variant="banner" />}
     <!-- TOC -->
-    {post.data.toc && <TOC headings={headings} postTitle={titleText} slug={slug} />}
+    {post.data.toc && <TOC headings={headings} postTitle={post.data.title} slug={slug} />}
     <!-- Content -->
     <div id="post-content">
       <Content />

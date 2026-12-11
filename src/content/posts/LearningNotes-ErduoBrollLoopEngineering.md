@@ -1,5 +1,5 @@
 ---
-title: 【学习笔记】拆解 erduo-broll-loop-engineering：SRT 驱动、剧组制多 agent 的 B-roll 精工产线
+title: 拆解 erduo-broll-loop-engineering：SRT 驱动、剧组制多 agent 的 B-roll 精工产线
 published: 2026-09-05
 description: '拆解开源 skill erduo-broll-loop-engineering（前电影导演出品）：SRT 驱动、剧组制多 agent 的 B-roll 精工产线，核心是金丝雀先行镜、章节返修、预览审批的多层创作循环，失败只回责任环节定点返修。最值得学的是工程纪律：truth 与 creativeProposal 两层契约切开事实稳定与创作自由，用户未选前禁止跑全片的 canary 硬门，152 张镜头卡的零查询渐进披露，父级 prompt 载入量减 95.89% 的上下文预算工程，以及连未达标项都公开的诚实证据文化。'
 tags: [学习笔记, Agent Skill]

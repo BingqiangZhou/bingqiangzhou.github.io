@@ -1,5 +1,5 @@
 ---
-title: 【学习笔记】HyperFrames 30 天拆解（五）Choose a creation workflow：按手头素材选工作流，附四种创作场所
+title: HyperFrames 30 天拆解（五）Choose a creation workflow：按手头素材选工作流，附四种创作场所
 published: 2026-08-25
 description: 'HyperFrames 30 天系列第五篇（创作路径专题）：官方把「做什么视频」与「在哪做视频」拆成两页——工作流页按手头素材对号入座，九条工作流覆盖产品网站、想法讲解、既有素材、音乐、演示文稿到 Remotion 移植；创作场所页给四个入口：本地代理加 CLI、AI 聊天、设计工具、HeyGen Video Agent，判据是「都能给你一条视频，区别是你最后留下什么」。本文逐页核对原文，理清两页分工与 Studio 的关系，给出先选工作流、再选场所的完整决策链。'
 tags: [学习笔记]

@@ -1,6 +1,6 @@
 ---
 
-title: 【学习笔记】CMU 11-768 AI Agents（一）：什么是 Agent，它们如何工作
+title: CMU 11-768 AI Agents（一）：什么是 Agent，它们如何工作
 
 published: 2026-12-08
 

@@ -1,5 +1,5 @@
 ---
-title: 【学习笔记】GPT-6 Astra 时代的 Skills 与提示词重写指南：OpenAI 官方最佳实践全文解读
+title: GPT-6 Astra 时代的 Skills 与提示词重写指南：OpenAI 官方最佳实践全文解读
 published: 2026-09-13
 description: '解读 OpenAI 博客《Rethinking skills and prompts for GPT-6 Astra》：官方建议做减法——skill 描述要短、根文档只做路由器、别写行程单配方；AGENTS.md 改按需索引、预授权跑测试；为旧模型写的边界语言会压制新模型，开工前要定义「完成」。核心判断：模型越强，指令边际收益越低，提示词正从「教模型做事」转向「告诉模型什么被允许、在哪停」。'
 tags: [学习笔记, Agent Skill, AI前沿]
