@@ -6,7 +6,7 @@ tags: [学习笔记, AI前沿]
 toc: true
 abbrlink: if2027-jimeng-ai
 collection: if-2027
-collectionOrder: 6
+collectionOrder: 11
 ---
 
 > 「AI 视频的下一轮机会，可能不在短剧和广告里。」
@@ -260,8 +260,8 @@ collectionOrder: 6
 
 | 项目 | 信息 |
 | --- | --- |
-| 系列上一篇 | [Vivix 刘宇：今天的视频模型，还在给上一个时代做工具](/posts/if2027-vivix-liu-yu/) |
-| 系列下一篇 | [Manus 张涛：做 AI 产品要学会放手](/posts/manus-zhangtao-let-go/) |
+| 系列上一篇 | [Adyen 朱德松：用量不等于收入，最后收进来的才是价值](/posts/if2027-zhu-desong/) |
+| 系列下一篇 | [王云鹤：Token 越便宜，判断力越值钱](/posts/if2027-jiyuan-wang-yunhe/) |
 | 原文 | [对话即梦 AI：500 天后，视频能像文字一样被编辑吗？](https://www.geekpark.net/news/375098) |
 | 时间 | 2026 年 12 月 5 日，IF 2027 第一天下午「跑赢时代」半场 |
 | 对谈 | 潘乱（主持，乱翻书主理人）× 梁凇瑀（即梦 AI Web 产品负责人）× 陈欣然（即梦 AI 运营和市场负责人） |

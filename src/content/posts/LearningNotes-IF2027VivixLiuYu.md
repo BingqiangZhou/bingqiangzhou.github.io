@@ -6,7 +6,7 @@ tags: [学习笔记, AI前沿]
 toc: true
 abbrlink: if2027-vivix-liu-yu
 collection: if-2027
-collectionOrder: 5
+collectionOrder: 6
 ---
 
 > 「每一代技术革命，都会有新的内容格式。」
@@ -289,7 +289,7 @@ W2 预计春节前后发布。关于期待，他没讲技术，只给了一个�
 | 项目 | 信息 |
 | --- | --- |
 | 系列上一篇 | [OPPO 姜昱辰：上下文不是壁垒，持续变好才是](/posts/if2027-oppo-jiang-yuchen/) |
-| 系列下一篇 | [对话即梦 AI：500 天后，视频能像文字一样被编辑吗？](/posts/if2027-jimeng-ai/) |
+| 系列下一篇 | [易宛尧：组织效率比个人效率难十倍](/posts/if2027-yi-wanyao/) |
 | 原文 | [对话 Vivix 刘宇：今天的视频模型，还在给上一个时代做工具](https://finance.sina.com.cn/hy/hyjz/2026-12-06/doc-inkchkht3452523.shtml) |
 | 时间 | 2026 年 12 月 5 日，IF 2027 第一天上午「非共识」半场 |
 | 对谈 | 张鹏（主持）× 刘宇（Vivix 灵动时刻创始人 & CEO） |

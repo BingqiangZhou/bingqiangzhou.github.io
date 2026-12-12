@@ -6,7 +6,7 @@ tags: [学习笔记, AI前沿, Agent]
 toc: true
 abbrlink: if2027-oppo-jiang-yuchen
 collection: if-2027
-collectionOrder: 4
+collectionOrder: 5
 ---
 
 > 「上下文本身不构成壁垒。真正构成壁垒的是让双方持续变好。」

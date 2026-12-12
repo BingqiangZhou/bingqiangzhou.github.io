@@ -6,7 +6,7 @@ tags: [学习笔记, AI前沿, Agent]
 toc: true
 abbrlink: today-qi-junyuan-personal-ai
 collection: if-2027
-collectionOrder: 8
+collectionOrder: 18
 ---
 
 > 「我们总觉得这一切一定会发生，实际上要有人很认真地去做，才会发生。」
@@ -406,5 +406,5 @@ Today 投入了非常多的计算，消耗了非常多的 Token。像 Personal A
 | 2027 目标 | 多模态交互、跨月跨年长程执行、与硬件连接上下文 |
 | 商业模式 | 广告（供需最优匹配）、计算变现、服务价值涌现 |
 | 原文 | [对话齐俊元：大厂都在做的 Personal AI，创业公司还有「两线生机」](https://finance.sina.com.cn/wm/2026-12-08/doc-inkckxvu2923258.shtml)（极客公园，2026-12-08） |
-| 系列上一篇 | [Manus 张涛：做 AI 产品要学会放手](/posts/manus-zhangtao-let-go/) |
-| 系列下一篇 | —（系列终篇，本篇之后回到[第 0 篇·总览](/posts/if2027-overview/)） |
+| 系列上一篇 | [数耀量生杨慧：AI 的下一次提速，可能来自量子计算](/posts/if2027-yang-hui/) |
+| 系列下一篇 | [王淮 × 李翔：把理性交给 AI，把感性留给自己](/posts/if2027-wang-huai-li-xiang/) |

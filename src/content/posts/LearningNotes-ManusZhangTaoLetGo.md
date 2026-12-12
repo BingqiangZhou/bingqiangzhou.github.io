@@ -6,7 +6,7 @@ tags: [学习笔记, AI前沿, Agent]
 toc: true
 abbrlink: manus-zhangtao-let-go
 collection: if-2027
-collectionOrder: 7
+collectionOrder: 16
 ---
 
 > 「我们这家公司，基本上每三个月就要『完蛋』一次。」
@@ -365,7 +365,7 @@ Manus 发布时的传播，常被归因于「营销」。张涛给了一个更�
 | 发布 showcase | 42 个；系统内没有一个 workflow |
 | 模型切换 | 2025 年 2 月 Sonnet 3.7，Harness 一行代码未改 |
 | 营销归因 | 70% 品类开创者 + 30% 创始人自拍的发布视频 |
-| 系列上一篇 | [对话即梦 AI：500 天后，视频能像文字一样被编辑吗？](/posts/if2027-jimeng-ai/) |
-| 系列下一篇 | [Today AI 齐俊元：大厂都在做的 Personal AI](/posts/today-qi-junyuan-personal-ai/) |
+| 系列上一篇 | [闲人一坤：人人手里一把加特林，护城河在右上角](/posts/if2027-xianren-yikun/) |
+| 系列下一篇 | [数耀量生杨慧：AI 的下一次提速，可能来自量子计算](/posts/if2027-yang-hui/) |
 
 原文：[对话 Manus 张涛：做 AI 产品要学会放手，放手越多，智能越强](https://mp.weixin.qq.com/s/1WzEJWSvMaXp2W2GSBLekQ)
