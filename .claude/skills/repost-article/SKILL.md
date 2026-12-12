@@ -102,13 +102,14 @@ title: <原标题或精简版原标题>
 published: <今天 YYYY-MM-DD>
 description: 转载自 <来源>：<一句话概括原文主旨>
 tags: [优质转载]
+collection: reposts
 abbrlink: <kebab-case-slug>      # 必须唯一，先 grep 确认未被占用
 toc: true
 ---
 ```
 
 - `title` 不加 `【...】` 前缀，直接使用原标题（过长可精简，但别改义）。
-- `tags` 首位固定写 `优质转载`（列表/搜索页会自动将其展示为分类标识）。
+- `tags` 首位固定写 `优质转载`（列表/搜索页会自动将其展示为分类标识），`collection` 固定写 `reposts`（自动归入「优质转载」合集）。
 - `abbrlink` 只能小写字母/数字/连字符；创建前 `grep -rl "<slug>" src/content/posts/` 确认没冲突。
 - `description`：`转载自 <来源>：` 前缀加一句话概括，合计建议 ≤200 字，**硬上限 300 字**（按字符数计，汉字/字母/数字均算 1 个）；纯文本，不放 Markdown 链接或任何 Markdown 语法。
 
