@@ -50,6 +50,13 @@ h4:hover .heading-anchor-link svg {
 .heading-anchor-link svg {
   --at-apply: 'ml-0.4em aspect-square w-0.9em op-0 transition-opacity ease-out active:scale-90';
 }
+.heading-anchor-link:focus-visible svg,
+.heading-anchor-link.copied svg {
+  --at-apply: 'op-100';
+}
+.heading-anchor-link.copied {
+  --at-apply: 'c-emerald-600 dark:c-emerald-400';
+}
 h1:hover .heading-anchor-link svg:hover,
 h2:hover .heading-anchor-link svg:hover,
 h3:hover .heading-anchor-link svg:hover,
@@ -64,8 +71,26 @@ h4:hover .heading-anchor-link svg:hover {
 .zoom-img {
   --at-apply: 'fixed z-1000 cursor-zoom-out transition-transform duration-300';
 }
+.zoom-svg-container {
+  --at-apply: 'fixed inset-0 z-1000 flex cursor-zoom-out items-center justify-center p-6 sm:p-10';
+}
+.zoom-svg-container svg {
+  --at-apply: 'max-h-[88vh] max-w-[92vw] rounded bg-background p-4 shadow-lg';
+}
 
 /* Code Copy Button >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> */
+.code-lang {
+  --at-apply: 'pointer-events-none absolute right-2.8 top-2.5 z-10 select-none text-2.75 c-secondary/45 font-mono uppercase tracking-wider transition-opacity duration-150';
+}
+.code-block-wrapper:hover .code-lang,
+.code-block-wrapper:focus-within .code-lang {
+  --at-apply: 'op-0';
+}
+@media (hover: none) {
+  .code-lang {
+    --at-apply: 'right-12';
+  }
+}
 .code-copy-button {
   --at-apply: 'absolute right-2.2 top-2.2 z-99 grid aspect-square w-8 cursor-pointer place-items-center uno-round-border';
   --at-apply: 'border-secondary/15 bg-background c-secondary/80 op-0 hover:(border-primary/15 c-primary/80)';
@@ -107,6 +132,10 @@ html.dark .code-copy-button.copied {
   nav,
   footer,
   #toc-container,
+  #toc-float-trigger,
+  #toc-drawer,
+  #toc-drawer-backdrop,
+  .back-button,
   #theme-toggle-button,
   #back-to-top-float,
   .code-copy-button,

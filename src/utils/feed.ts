@@ -27,7 +27,7 @@ async function renderPostContent(container: AstroContainer, post: CollectionEntr
   })
 
   // Site chrome that is meaningless (or broken) outside the page
-  root.querySelectorAll('.heading-anchor-link, .code-copy-button, svg').forEach(el => el.remove())
+  root.querySelectorAll('.heading-anchor-link, .code-copy-button, .code-lang, svg').forEach(el => el.remove())
 
   // Strip Shiki's per-token <span> wrappers inside code blocks (inline styles are
   // removed by sanitize-html anyway, leaving dozens of empty <span> tags per line)
@@ -154,6 +154,7 @@ async function _generateFeed() {
       ],
       published: publishDate,
       date: updateDate,
+      category: (post.data.tags ?? []).map(name => ({ name })),
     })
   }
 

@@ -102,6 +102,10 @@ export const themeConfig: ThemeConfig = {
         name: 'Email',
         url: 'bingqiangzhou@qq.com',
       },
+      {
+        name: 'RSS',
+        url: '/rss.xml',
+      },
     ],
     // year of website start
     startYear: 2019,

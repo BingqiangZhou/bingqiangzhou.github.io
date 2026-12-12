@@ -16,4 +16,7 @@ export const ui = {
   collectionPrev: '上一篇',
   collectionNext: '下一篇',
   collectionCatalog: '展开合集目录',
+  relatedPosts: '相关文章',
+  searchSortRelevance: '按相关性',
+  searchSortDate: '按最新',
 } as const

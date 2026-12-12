@@ -3,12 +3,13 @@ import type { CollectionEntry } from 'astro:content'
 import { getCollection, render } from 'astro:content'
 import PostDate from '@/components/PostDate.astro'
 import TagList from '@/components/TagList.astro'
-import BackToTopFloat from '@/components/Widgets/BackToTopFloat.astro'
+import BackButton from '@/components/Widgets/BackButton.astro'
 import CollectionNav from '@/components/Widgets/CollectionNav.astro'
+import RelatedPosts from '@/components/Widgets/RelatedPosts.astro'
 import TOC from '@/components/Widgets/TOC.astro'
 import Layout from '@/layouts/Layout.astro'
 import { getPostCollectionContexts } from '@/utils/collections'
-import { checkPostSlugDuplication } from '@/utils/content'
+import { checkPostSlugDuplication, getRelatedPosts } from '@/utils/content'
 import { getPostDescription } from '@/utils/description'
 
 export async function getStaticPaths() {
@@ -40,6 +41,9 @@ const description = getPostDescription(post, 'meta')
 const { Content, headings, remarkPluginFrontmatter } = await render(post)
 const hasToc = Boolean(post.data.toc) && headings.some(h => h.depth >= 2 && h.depth <= 4)
 const collectionContexts = await getPostCollectionContexts(post.id)
+const relatedPosts = collectionContexts.length === 0
+  ? await getRelatedPosts(post, 4)
+  : []
 ---
 
 <Layout
@@ -52,6 +56,18 @@ const collectionContexts = await getPostCollectionContexts(post.id)
   updated={post.data.updated}
   tags={post.data.tags}
 >
+  <!-- Back Button (< 2xl inline above post; 2xl without TOC uses fixed right rail) -->
+  <div class="mb-4 2xl:hidden" data-pagefind-ignore>
+    <BackButton slug={slug} />
+  </div>
+  {!hasToc && (
+    <div
+      class="hidden 2xl:(fixed right-[2rem] top-44.5 block w-[min(calc(50vw-33rem),23rem)])"
+      data-pagefind-ignore
+    >
+      <BackButton slug={slug} />
+    </div>
+  )}
   <article
     class="heti"
     data-pagefind-body
@@ -113,9 +129,10 @@ const collectionContexts = await getPostCollectionContexts(post.id)
     <!-- Content -->
     <div id="post-content">
       <Content />
-      <!-- Collection Navigation -->
-      {collectionContexts.length > 0 && <CollectionNav contexts={collectionContexts} variant="footer" />}
+      <!-- Collection Navigation or Related Posts -->
+      {collectionContexts.length > 0
+        ? <CollectionNav contexts={collectionContexts} variant="footer" />
+        : <RelatedPosts posts={relatedPosts} />}
     </div>
   </article>
-  <BackToTopFloat hasToc={hasToc} />
 </Layout>

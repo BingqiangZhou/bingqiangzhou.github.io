@@ -1,5 +1,6 @@
 ---
 import { themeConfig } from '@/config'
+import { withBase } from '@/utils/page'
 
 const { author } = themeConfig.site
 const { links, startYear } = themeConfig.footer
@@ -13,12 +14,15 @@ const socialLinks = links.map(({ name, url }) => {
   if (/^[\w.-]+@[\w.-]+\.[a-z]{2,}$/i.test(url)) {
     return { name, href: `mailto:${url}` }
   }
+  const href = url.startsWith('/') && !url.startsWith('//')
+    ? withBase(url)
+    : url
   return {
-name,
-href: url,
-target: '_blank',
-rel: 'noopener noreferrer',
-}
+    name,
+    href,
+    target: '_blank',
+    rel: 'noopener noreferrer',
+  }
 })
 ---
 

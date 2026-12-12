@@ -99,7 +99,7 @@ details[open] summary::before {
 
 /* Mermaid */
 pre.mermaid svg {
-  --at-apply: 'mx-auto';
+  --at-apply: 'mx-auto cursor-zoom-in';
 }
 
 /* KaTeX Overflow Fix */

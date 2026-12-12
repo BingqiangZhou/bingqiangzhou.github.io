@@ -106,10 +106,10 @@ html.dark .heti pre span {
   --at-apply: 'uno-round-border bg-secondary/5 px-0.4em py-0.15em text-0.85em tracking-normal cjk:break-all';
 }
 .heti code span.line {
-  --at-apply: 'relative pl-8';
+  --at-apply: 'relative pl-9';
 }
 .heti code span.line::before {
-  --at-apply: 'absolute left-0 w-4 c-secondary/40 leading-1.9em';
+  --at-apply: 'absolute left-0 w-6 select-none c-secondary/40 leading-1.9em';
   content: counter(line);
   counter-increment: line;
   direction: rtl;
@@ -139,34 +139,36 @@ html.dark .heti pre span {
 }
 
 /* Tables */
-.heti :where(table) {
-  --at-apply: 'my-6 box-border block max-w-full table-fixed overflow-x-auto';
+.heti .table-wrapper {
+  --at-apply: 'my-6 max-w-full overflow-x-auto';
   scrollbar-width: thin;
-  scrollbar-color: oklch(var(--un-preset-theme-colors-secondary) / 0) transparent;
-  transition: scrollbar-color 0.3s ease-out;
-}
-.heti :where(table):hover {
   scrollbar-color: oklch(var(--un-preset-theme-colors-secondary) / 0.15) transparent;
 }
+.heti :where(table) {
+  --at-apply: 'w-full border-collapse text-3.5 leading-relaxed';
+}
+.heti :where(table:not(.table-wrapper table)) {
+  --at-apply: 'my-6 block max-w-full overflow-x-auto';
+}
 .heti :where(th, td) {
-  --at-apply: 'border-b border-b-secondary/25 px-3 pb-1.5';
+  --at-apply: 'border-b border-b-secondary/20 px-3 py-2 text-left align-top';
+}
+.heti :where(th) {
+  --at-apply: 'border-b-secondary/35 bg-secondary/4 c-primary font-semibold whitespace-nowrap';
 }
 .heti tr :where(td:first-child, th:first-child) {
-  --at-apply: 'pl-0';
+  --at-apply: 'pl-2';
 }
 .heti tr :where(td:last-child, th:last-child) {
-  --at-apply: 'pr-0';
+  --at-apply: 'pr-2';
 }
-.heti :where(td) {
-  --at-apply: 'pt-1.5';
-}
-.heti tr:last-child :where(td) {
+.heti tbody tr:last-child :where(td) {
   --at-apply: 'border-b-0';
 }
-.heti :is(h1, h2, h3, h4, h5, h6, table) + table {
+.heti :is(h1, h2, h3, h4, h5, h6, .table-wrapper) + .table-wrapper {
   --at-apply: 'mt-4';
 }
-.heti table:has(+ table) {
+.heti .table-wrapper:has(+ .table-wrapper) {
   --at-apply: 'mb-4';
 }
 

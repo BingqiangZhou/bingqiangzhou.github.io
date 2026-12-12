@@ -10,11 +10,11 @@ const { slug = '' } = Astro.props
 ---
 
 <a
-  id="back-button"
   href={slug
-? withBase(`/#post-${slug}`)
-: withBase('/')}
-  class="group flex items-center gap-1.5 text-3.5 c-secondary/60 transition-colors ease-out hover:c-primary active:scale-95!"
+    ? withBase(`/#post-${slug}`)
+    : withBase('/')}
+  data-back-button
+  class="back-button group inline-flex items-center gap-1.5 text-3.5 c-secondary/60 transition-colors ease-out hover:c-primary active:scale-95!"
   aria-label="返回首页"
 >
   <GoBackIcon
@@ -22,14 +22,93 @@ const { slug = '' } = Astro.props
     class="aspect-square w-3.5 transition-transform ease-out group-hover:-translate-x-0.5"
     fill="currentColor"
   />
-  <span>返回首页</span>
+  <span data-back-label>返回首页</span>
 </a>
 
 <script>
 const BACK_PATH_KEY = 'home-back-path'
+const LIST_BACK_KEY = 'list-back-state'
 
-// When the reader arrived directly from the home page, traverse back so the
-// home page restores its exact scroll position and loaded infinite-scroll chunks
+interface ListBackState {
+  to: string
+  label: string
+}
+
+function getListBackLabel(pathname: string): string | null {
+  const normalized = pathname.replace(/\/+$/, '') || '/'
+  if (normalized === '/') {
+    return '返回首页'
+  }
+  if (/\/collections(?:\/|$)/.test(normalized)) {
+    return '返回合集'
+  }
+  if (/\/tags(?:\/|$)/.test(normalized)) {
+    return '返回标签'
+  }
+  if (/\/search(?:\/|$)/.test(normalized)) {
+    return '返回搜索'
+  }
+  return null
+}
+
+function readListBackState(): ListBackState | null {
+  try {
+    const raw = sessionStorage.getItem(LIST_BACK_KEY)
+    if (!raw) {
+      return null
+    }
+    return JSON.parse(raw) as ListBackState
+  }
+  catch {
+    return null
+  }
+}
+
+function syncBackButtonLabels() {
+  const buttons = document.querySelectorAll<HTMLAnchorElement>('[data-back-button]')
+  if (buttons.length === 0) {
+    return
+  }
+
+  const state = readListBackState()
+  const label = state && state.to === location.pathname
+    ? state.label
+    : '返回首页'
+
+  buttons.forEach((button) => {
+    button.setAttribute('aria-label', label)
+    const labelEl = button.querySelector('[data-back-label]')
+    if (labelEl) {
+      labelEl.textContent = label
+    }
+  })
+}
+
+document.addEventListener('astro:before-preparation', (event) => {
+  if (event.navigationType !== 'push') {
+    return
+  }
+
+  try {
+    const label = getListBackLabel(event.from.pathname)
+    if (label && /\/posts\/[^/]+\/?$/.test(event.to.pathname)) {
+      sessionStorage.setItem(LIST_BACK_KEY, JSON.stringify({
+        to: event.to.pathname,
+        label,
+      }))
+    }
+    else {
+      const existing = readListBackState()
+      if (existing?.to === event.to.pathname) {
+        sessionStorage.removeItem(LIST_BACK_KEY)
+      }
+    }
+  }
+  catch {}
+})
+
+// When the reader arrived directly from a list page (home/collection/tag/search),
+// traverse back so the source page restores its exact scroll position and loaded state
 // instead of pushing a fresh /#post-<slug> anchor jump.
 // Capture phase runs before Astro ClientRouter's bubble-phase click handler.
 document.addEventListener('click', (event) => {
@@ -45,18 +124,23 @@ document.addEventListener('click', (event) => {
   }
 
   const target = event.target instanceof Element
-    ? event.target.closest('#back-button')
+    ? event.target.closest('[data-back-button]')
     : null
   if (!target) {
     return
   }
 
   try {
-    if (window.history.length > 1 && sessionStorage.getItem(BACK_PATH_KEY) === location.pathname) {
+    const state = readListBackState()
+    const matchesListBack = state?.to === location.pathname
+    const matchesHomeBack = sessionStorage.getItem(BACK_PATH_KEY) === location.pathname
+    if (window.history.length > 1 && (matchesListBack || matchesHomeBack)) {
       event.preventDefault()
       window.history.back()
     }
   }
   catch {}
 }, true)
+
+document.addEventListener('astro:page-load', syncBackButtonLabels)
 </script>

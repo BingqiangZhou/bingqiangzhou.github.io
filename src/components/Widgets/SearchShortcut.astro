@@ -1,0 +1,68 @@
+<script>
+import { navigate } from 'astro:transitions/client'
+import { withBase } from '@/utils/page'
+
+const FOCUS_FLAG_KEY = 'focus-search-input'
+
+function isEditableElement(target: EventTarget | null): boolean {
+  if (!(target instanceof Element)) {
+    return false
+  }
+  const tag = target.tagName
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
+    return true
+  }
+  return Boolean(target.closest('[contenteditable="true"]'))
+}
+
+function focusSearchInput() {
+  const input = document.getElementById('search-input') as HTMLInputElement | null
+  if (!input) {
+    return false
+  }
+  input.focus()
+  input.select()
+  return true
+}
+
+function handleGlobalSearchShortcut(event: KeyboardEvent) {
+  if (event.defaultPrevented || event.isComposing) {
+    return
+  }
+
+  const isCmdK = (event.metaKey || event.ctrlKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === 'k'
+  const isSlash = event.key === '/' && !event.metaKey && !event.ctrlKey && !event.altKey && !event.shiftKey && !isEditableElement(event.target)
+
+  if (!isCmdK && !isSlash) {
+    return
+  }
+
+  event.preventDefault()
+
+  if (focusSearchInput()) {
+    return
+  }
+
+  try {
+    sessionStorage.setItem(FOCUS_FLAG_KEY, '1')
+  }
+  catch {}
+
+  void navigate(withBase('/search/'))
+}
+
+function handlePageLoad() {
+  try {
+    if (sessionStorage.getItem(FOCUS_FLAG_KEY) !== '1') {
+      return
+    }
+    if (focusSearchInput()) {
+      sessionStorage.removeItem(FOCUS_FLAG_KEY)
+    }
+  }
+  catch {}
+}
+
+document.addEventListener('keydown', handleGlobalSearchShortcut)
+document.addEventListener('astro:page-load', handlePageLoad)
+</script>

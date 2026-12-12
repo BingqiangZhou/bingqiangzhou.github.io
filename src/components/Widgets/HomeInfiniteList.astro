@@ -26,9 +26,15 @@ function appendItems(feed: HTMLElement, items: HomeFeedItem[]) {
       section = document.createElement('section')
       section.className = 'mb-7.5'
       section.dataset.year = year
+      const heading = document.createElement('div')
+      heading.className = 'mb-4.5 flex items-center gap-3 lg:mb-6'
       const line = document.createElement('div')
-      line.className = 'uno-decorative-line'
-      section.append(line, document.createElement('ul'))
+      line.className = 'h-0.25 w-10 bg-secondary/25 lg:w-11'
+      const label = document.createElement('span')
+      label.className = 'select-none text-3.25 c-secondary/45 tracking-wider font-time'
+      label.textContent = year
+      heading.append(line, label)
+      section.append(heading, document.createElement('ul'))
       feed.append(section)
     }
     // Row markup is rendered at build time by PostItem.astro

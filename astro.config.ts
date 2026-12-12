@@ -15,6 +15,7 @@ import { rehypeExternalLinks } from './src/plugins/rehype-external-links.mjs'
 import { rehypeHeadingAnchor } from './src/plugins/rehype-heading-anchor.mjs'
 import { rehypeImageProcessor } from './src/plugins/rehype-image-processor.mjs'
 import { rehypeKatexCjkWarning } from './src/plugins/rehype-katex-cjk-warning.mjs'
+import { rehypeTableWrapper } from './src/plugins/rehype-table-wrapper.mjs'
 import { remarkContainerDirectives } from './src/plugins/remark-container-directives.mjs'
 import { remarkReadingTime } from './src/plugins/remark-reading-time.mjs'
 import { remarkTextDirectives } from './src/plugins/remark-text-directives.mjs'
@@ -75,6 +76,7 @@ export default defineConfig({
           rehypeExternalLinks,
           { site },
         ],
+        rehypeTableWrapper,
         rehypeCodeCopyButton,
       ],
     }),

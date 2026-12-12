@@ -3,10 +3,12 @@ import Button from '@/components/Button.astro'
 import Footer from '@/components/Footer.astro'
 import Header from '@/components/Header.astro'
 import Navbar from '@/components/Navbar.astro'
+import BackToTopFloat from '@/components/Widgets/BackToTopFloat.astro'
 import CodeCopyButton from '@/components/Widgets/CodeCopyButton.astro'
 import ImageZoom from '@/components/Widgets/ImageZoom.astro'
 import ListTransition from '@/components/Widgets/ListTransition.astro'
 import MediaEmbed from '@/components/Widgets/MediaEmbed.astro'
+import SearchShortcut from '@/components/Widgets/SearchShortcut.astro'
 import SoundEffect from '@/components/Widgets/SoundEffect.astro'
 import { themeConfig } from '@/config'
 import Head from '@/layouts/Head.astro'
@@ -65,10 +67,12 @@ const fontStyle = themeConfig.global.fontStyle === 'serif'
       <Footer />
     </div>
     <Button />
+    <BackToTopFloat hasToc={hasToc} />
     <SoundEffect />
     <CodeCopyButton />
     <MediaEmbed />
     <ImageZoom />
     <ListTransition />
+    <SearchShortcut />
   </body>
 </html>

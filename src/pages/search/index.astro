@@ -3,9 +3,12 @@ import SearchIcon from '@/assets/icons/search-icon.svg'
 import TagList from '@/components/TagList.astro'
 import Layout from '@/layouts/Layout.astro'
 import { ui } from '@/ui'
-import { getAllTags } from '@/utils/content'
+import { getAllTags, getTagCounts } from '@/utils/content'
 
-const allTags = await getAllTags()
+const [allTags, tagCounts] = await Promise.all([
+  getAllTags(),
+  getTagCounts(),
+])
 ---
 
 <Layout
@@ -38,15 +41,40 @@ const allTags = await getAllTags()
         autocomplete="off"
         autocapitalize="off"
         enterkeyhint="search"
-        class="w-full uno-round-border bg-secondary/5 py-2.5 pl-10 pr-4 text-4 outline-none transition-colors duration-300 ease-out focus:border-secondary/40 placeholder:c-secondary/50"
+        class="w-full uno-round-border bg-secondary/5 py-2.5 pl-10 pr-12 text-4 outline-none transition-colors duration-300 ease-out focus:border-secondary/40 placeholder:c-secondary/50"
       />
+      <kbd
+        aria-hidden="true"
+        class="pointer-events-none absolute right-3 top-1/2 hidden translate-y--50% border border-secondary/20 rounded px-1.5 py-0.5 text-2.75 c-secondary/50 leading-none font-mono sm:inline-block"
+      >
+        /
+      </kbd>
     </div>
     {/* Tag filter chips: plain links without JS, toggled as filters with JS */}
     <div id="search-tags">
-      <TagList tags={allTags} filterable />
+      <TagList tags={allTags} counts={tagCounts} filterable />
     </div>
-    {/* Search Status */}
-    <div id="search-status" class="hidden text-3.5 c-secondary/80 font-time" />
+    {/* Search Status & Sort Controls */}
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div id="search-status" class="hidden text-3.5 c-secondary/80 font-time" />
+      <div id="search-sort" class="hidden items-center gap-2 text-3.25 c-secondary/60" role="group" aria-label="排序方式">
+        <button
+          type="button"
+          data-sort="relevance"
+          class="cursor-pointer transition-colors hover:c-primary"
+        >
+          {ui.searchSortRelevance}
+        </button>
+        <span class="select-none opacity-40" aria-hidden="true">/</span>
+        <button
+          type="button"
+          data-sort="date"
+          class="cursor-pointer transition-colors hover:c-primary"
+        >
+          {ui.searchSortDate}
+        </button>
+      </div>
+    </div>
     {/* Search Results */}
     <ul id="search-results" class="mt-4" />
     {/* Auto-load Sentinel */}
@@ -144,11 +172,12 @@ function initSearch() {
   const root = document.getElementById('search-root')
   const input = document.getElementById('search-input') as HTMLInputElement | null
   const statusEl = document.getElementById('search-status')
+  const sortRoot = document.getElementById('search-sort')
   const listEl = document.getElementById('search-results')
   const template = document.getElementById('search-result-template') as HTMLTemplateElement | null
   const sentinel = document.getElementById('search-sentinel')
   const tagsRoot = document.getElementById('search-tags')
-  if (!root || !input || !statusEl || !listEl || !template || !sentinel || !tagsRoot) {
+  if (!root || !input || !statusEl || !sortRoot || !listEl || !template || !sentinel || !tagsRoot) {
     return
   }
 
@@ -157,8 +186,10 @@ function initSearch() {
   const activeClasses = (chipConfig?.dataset.activeClass ?? '').split(' ').filter(Boolean)
   const inactiveClasses = (chipConfig?.dataset.inactiveClass ?? '').split(' ').filter(Boolean)
   const chips = Array.from(tagsRoot.querySelectorAll<HTMLAnchorElement>('a[data-tag]'))
+  const sortButtons = Array.from(sortRoot.querySelectorAll<HTMLButtonElement>('button[data-sort]'))
 
   let activeTag = ''
+  let sortMode: 'relevance' | 'date' = 'relevance'
   let currentResults: PagefindSearchResult[] = []
   let currentBrowse = false
   let shownCount = 0
@@ -188,6 +219,17 @@ function initSearch() {
   const setStatus = (text: string) => {
     statusEl.textContent = text
     statusEl.classList.remove('hidden')
+  }
+
+  const renderSortControls = (visible: boolean) => {
+    sortRoot.classList.toggle('hidden', !visible)
+    sortRoot.classList.toggle('flex', visible)
+    for (const btn of sortButtons) {
+      const isActive = btn.dataset.sort === sortMode
+      btn.classList.toggle('c-primary', isActive)
+      btn.classList.toggle('font-medium', isActive)
+      btn.setAttribute('aria-pressed', String(isActive))
+    }
   }
 
   const resetOutput = () => {
@@ -257,7 +299,7 @@ function initSearch() {
     }
   }
 
-  // Keep ?q= & ?tag= in the address bar so a filtered view can be shared / reloaded
+  // Keep ?q=, ?tag=, and ?sort= in the address bar so a filtered view can be shared / reloaded
   const syncUrl = () => {
     const params = new URLSearchParams()
     const query = input.value.trim()
@@ -266,6 +308,9 @@ function initSearch() {
     }
     if (activeTag) {
       params.set('tag', activeTag)
+    }
+    if (query && sortMode === 'date') {
+      params.set('sort', 'date')
     }
     const qs = params.toString()
     history.replaceState(history.state, '', `${location.pathname}${qs
@@ -285,6 +330,7 @@ function initSearch() {
 
     if (!pagefind) {
       resetOutput()
+      renderSortControls(false)
       setStatus(msgIndexMissing ?? '')
       return
     }
@@ -301,13 +347,18 @@ function initSearch() {
     }
     const hasFilters = Object.keys(filters).length > 0
 
+    const searchOptions: PagefindSearchOptions = {}
+    if (hasFilters) {
+      searchOptions.filters = filters
+    }
+    if (browse || sortMode === 'date') {
+      searchOptions.sort = { date: 'desc' }
+    }
+
     const search = browse
-      ? await pagefind.search(null, {
-          filters,
-          sort: { date: 'desc' },
-        })
-      : await pagefind.search(query, hasFilters
-          ? { filters }
+      ? await pagefind.search(null, searchOptions)
+      : await pagefind.search(query, Object.keys(searchOptions).length > 0
+          ? searchOptions
           : undefined)
     if (token !== searchToken) {
       return
@@ -315,11 +366,13 @@ function initSearch() {
 
     if (search.results.length === 0) {
       resetOutput()
+      renderSortControls(false)
       setStatus(msgNoResults ?? '')
       return
     }
 
     setStatus((msgResultCount ?? '').replace('{n}', String(search.results.length)))
+    renderSortControls(!browse)
 
     currentResults = search.results
     currentBrowse = browse
@@ -361,6 +414,22 @@ function initSearch() {
     void runSearch()
   })
 
+  sortRoot.addEventListener('click', (event) => {
+    const btn = (event.target as Element).closest<HTMLButtonElement>('button[data-sort]')
+    if (!btn) {
+      return
+    }
+    const nextSort = btn.dataset.sort === 'date'
+      ? 'date'
+      : 'relevance'
+    if (nextSort === sortMode) {
+      return
+    }
+    sortMode = nextSort
+    syncUrl()
+    void runSearch()
+  })
+
   const loadMore = async () => {
     if (loadingMore || shownCount >= currentResults.length) {
       return
@@ -389,6 +458,9 @@ function initSearch() {
   activeTag = chips.some(chip => chip.dataset.tag === tagParam)
     ? tagParam
     : ''
+  sortMode = params.get('sort') === 'date'
+    ? 'date'
+    : 'relevance'
   renderChips()
   void runSearch()
 }

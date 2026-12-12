@@ -2,7 +2,7 @@
 import PostList from '@/components/PostList.astro'
 import TagList from '@/components/TagList.astro'
 import Layout from '@/layouts/Layout.astro'
-import { getAllTags, getPostsByTag } from '@/utils/content'
+import { getAllTags, getPostsByTag, getTagCounts } from '@/utils/content'
 
 export async function getStaticPaths() {
   const tags = await getAllTags()
@@ -17,8 +17,11 @@ interface Props {
 }
 
 const { tag } = Astro.props
-const posts = await getPostsByTag(tag)
-const allTags = await getAllTags()
+const [posts, allTags, tagCounts] = await Promise.all([
+  getPostsByTag(tag),
+  getAllTags(),
+  getTagCounts(),
+])
 ---
 
 <Layout
@@ -31,7 +34,13 @@ const allTags = await getAllTags()
   <TagList
     tags={allTags}
     currentTag={tag}
+    counts={tagCounts}
   />
+
+  <!-- Tag Summary -->
+  <p class="mb-6 text-3.5 c-secondary/80 font-time">
+    标签 · {tag} · 共 {posts.length} 篇
+  </p>
 
   <!-- Posts List -->
   <PostList posts={posts} />

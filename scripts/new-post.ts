@@ -1,6 +1,7 @@
 /**
- * Create a new post with frontmatter
- * Usage: pnpm new-post <title>
+ * Create a new post with frontmatter aligned to repo conventions.
+ * Usage:
+ *   pnpm new-post <CategoryPrefix-TopicPascalCase> [--collection <slug>] [--tag <tag>]
  */
 
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
@@ -8,8 +9,30 @@ import { basename, dirname, extname, join } from 'node:path'
 import process from 'node:process'
 import { themeConfig } from '../src/config'
 
+const PREFIX_DEFAULT_TAG: Record<string, string> = {
+  'LearningNotes-': '学习笔记',
+  'ToolsAndResources-': '工具分享',
+  'ReadingNotes-': '读书笔记',
+  'DailySummary-': '实践记录',
+  'DailyJungle-': '实践记录',
+  'PaperReading-': '论文阅读笔记',
+  'AIRealTest-': 'AI实测',
+  'DailyLog-': '每日记录',
+  'Repost-': '优质转载',
+  'Narration-': '碎碎念',
+}
+
+function getArgValue(flag: string): string {
+  const index = process.argv.indexOf(flag)
+  return index !== -1 && process.argv[index + 1]
+    ? process.argv[index + 1]
+    : ''
+}
+
 // Process file path
-const rawPath = process.argv[2] ?? 'new-post'
+const rawPath = process.argv[2] && !process.argv[2].startsWith('--')
+  ? process.argv[2]
+  : 'LearningNotes-NewPost'
 const baseName = basename(rawPath).replace(/\.md$/, '')
 const targetFile = extname(rawPath) === '.md'
   ? rawPath
@@ -22,28 +45,27 @@ if (existsSync(fullPath)) {
   process.exit(1)
 }
 
+// Infer default primary tag from filename prefix
+const matchedPrefix = Object.keys(PREFIX_DEFAULT_TAG).find(prefix => baseName.startsWith(prefix))
+const defaultTag = getArgValue('--tag') || (matchedPrefix ? PREFIX_DEFAULT_TAG[matchedPrefix] : '学习笔记')
+const collection = getArgValue('--collection')
+
 // Create directory structure
 mkdirSync(dirname(fullPath), { recursive: true })
 
 // Prepare file content
-// - title quoted: unquoted titles break YAML when they contain ': ', '#', '{', …
-// - published as local YYYY-MM-DD: display paths format via UTC ISO strings,
-//   so an ISO datetime scaffolded before 08:00 Beijing time would render as
-//   the previous day
-// - description empty on purpose: author fills a one-line summary,
-//   hard cap 300 chars per repo convention (see .claude/skills/add-blog-post)
 const now = new Date()
 const localDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+const collectionLines = collection
+  ? `collection: ${collection}\n`
+  : ''
+
 const content = `---
 title: ${JSON.stringify(baseName)}
 published: ${localDate}
 description: ''
-updated: ''
-tags:
-  - Tag
-draft: false
-pin: 0
-toc: ${themeConfig.global.toc}
+tags: [${defaultTag}]
+${collectionLines}toc: ${themeConfig.global.toc}
 abbrlink: ''
 ---
 `

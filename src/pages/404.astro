@@ -10,14 +10,15 @@ import { withBase } from '@/utils/page'
   <!-- Decorative Line -->
   <div class="uno-decorative-line" />
   <!-- Page Not Found -->
-  <h2 class="mt--1.3 flex flex-col text-8 c-primary font-bold leading-1.2em font-navbar italic lg:text-9">
-    <span>PAGE</span>
-    <span>NOT</span>
-    <span>FOUND</span>
+  <h2 class="mt--1 text-8 c-primary font-bold leading-1.2em font-navbar lg:text-9">
+    404 · 页面未找到
   </h2>
-  <p class="mt-3.6 flex flex-col text-3.6 leading-1.4em font-navbar italic lg:(mt-4 text-4)">
-    <span>It looks like the page you're looking for</span>
-    <span>does not exist or has been moved.</span>
+  <p class="mt-4 text-3.75 c-secondary/80 leading-relaxed lg:text-4 cjk:tracking-wide">
+    你访问的页面可能已移动、删除，或链接拼写有误。如果是从早年旧版 Jekyll 博客的日期链接（如 <code class="text-3.25 font-mono">/YYYY/MM/DD/...</code>）跳转而来，文章均已迁移至新版地址，可以通过站内搜索快速找到。
   </p>
-  <a href={withBase('/')} class="mt-3.6 inline-block text-3.6 font-navbar transition-colors lg:(mt-4 text-4) hover:c-primary">← 返回首页</a>
+  <div class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-3.75 font-navbar lg:text-4">
+    <a href={withBase('/')} class="transition-colors hover:c-primary">← 返回首页</a>
+    <a href={withBase('/search/')} class="transition-colors hover:c-primary">站内搜索 →</a>
+    <a href={withBase('/collections/')} class="transition-colors hover:c-primary">浏览合集 →</a>
+  </div>
 </Layout>

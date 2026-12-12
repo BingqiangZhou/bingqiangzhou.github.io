@@ -44,7 +44,10 @@ posts: [post],
   <div id="home-feed" data-pages={totalPages} data-base={withBase('/home-feed')}>
     {sections.map(({ year, posts }) => (
       <section class="mb-7.5" data-year={year}>
-        <div class="uno-decorative-line" />
+        <div class="mb-4.5 flex items-center gap-3 lg:mb-6">
+          <div class="h-0.25 w-10 bg-secondary/25 lg:w-11" />
+          <span class="select-none text-3.25 c-secondary/45 tracking-wider font-time">{year}</span>
+        </div>
         <PostList posts={posts} />
       </section>
     ))}

@@ -1,5 +1,7 @@
 import { SKIP, visit } from 'unist-util-visit'
 
+const HIDDEN_LANGS = new Set(['text', 'plaintext', 'txt', ''])
+
 const copyIcon = {
   type: 'element',
   tagName: 'svg',
@@ -57,25 +59,44 @@ export function rehypeCodeCopyButton() {
 
       node._hasCopyButton = true
 
+      const rawLang = String(node.properties?.dataLanguage ?? node.properties?.['data-language'] ?? '').trim().toLowerCase()
+      const children = []
+
+      if (!HIDDEN_LANGS.has(rawLang)) {
+        children.push({
+          type: 'element',
+          tagName: 'span',
+          properties: {
+            'className': ['code-lang'],
+            'aria-hidden': 'true',
+          },
+          children: [
+            { type: 'text', value: rawLang },
+          ],
+        })
+      }
+
+      children.push(
+        {
+          type: 'element',
+          tagName: 'button',
+          properties: {
+            'className': ['code-copy-button'],
+            'type': 'button',
+            'aria-label': '复制代码',
+          },
+          children: [copyIcon, checkIcon],
+        },
+        node,
+      )
+
       parent.children[index] = {
         type: 'element',
         tagName: 'div',
         properties: {
           className: ['code-block-wrapper'],
         },
-        children: [
-          {
-            type: 'element',
-            tagName: 'button',
-            properties: {
-              'className': ['code-copy-button'],
-              'type': 'button',
-              'aria-label': '复制代码',
-            },
-            children: [copyIcon, checkIcon],
-          },
-          node,
-        ],
+        children,
       }
 
       return SKIP

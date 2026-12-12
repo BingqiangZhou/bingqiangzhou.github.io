@@ -1,7 +1,8 @@
 <script>
 let overlay: HTMLDivElement | null = null
 let zoomedImg: HTMLImageElement | null = null
-let originalImg: HTMLImageElement | null = null
+let zoomedSvgWrap: HTMLDivElement | null = null
+let originalTarget: Element | null = null
 let closeTimer: number | null = null
 
 // Setup overlay element
@@ -10,7 +11,7 @@ function setupOverlay() {
   overlay.className = 'zoom-overlay'
   overlay.setAttribute('role', 'dialog')
   overlay.setAttribute('aria-modal', 'true')
-  overlay.setAttribute('aria-label', '图片查看器')
+  overlay.setAttribute('aria-label', '图片与图表查看器')
   overlay.setAttribute('tabindex', '-1')
 
   document.body.appendChild(overlay)
@@ -23,14 +24,16 @@ function cleanupZoom() {
     closeTimer = null
   }
   zoomedImg?.remove()
+  zoomedSvgWrap?.remove()
   document.body.style.overflow = ''
   overlay = null
   zoomedImg = null
-  originalImg = null
+  zoomedSvgWrap = null
+  originalTarget = null
 }
 
-// Zoom in the image
-function zoomIn(img: HTMLImageElement) {
+// Zoom in an image
+function zoomInImage(img: HTMLImageElement) {
   if (!overlay) {
     return
   }
@@ -38,7 +41,7 @@ function zoomIn(img: HTMLImageElement) {
   // Disable scrolling and get position
   document.body.style.overflow = 'hidden'
   const rect = img.getBoundingClientRect()
-  originalImg = img
+  originalTarget = img
 
   // Clone and setup image
   zoomedImg = img.cloneNode() as HTMLImageElement
@@ -83,9 +86,65 @@ function zoomIn(img: HTMLImageElement) {
   })
 }
 
-// Zoom out the image
+// Zoom in a rendered Mermaid SVG
+function zoomInSvg(svg: SVGSVGElement) {
+  if (!overlay) {
+    return
+  }
+
+  document.body.style.overflow = 'hidden'
+  originalTarget = svg
+
+  const wrap = document.createElement('div')
+  wrap.className = 'zoom-svg-container'
+
+  const clone = svg.cloneNode(true) as SVGSVGElement
+  clone.removeAttribute('id')
+  clone.style.maxWidth = '92vw'
+  clone.style.maxHeight = '88vh'
+
+  const rect = svg.getBoundingClientRect()
+  if (rect.width > 0 && rect.height > 0) {
+    const scale = Math.min((window.innerWidth * 0.9) / rect.width, (window.innerHeight * 0.84) / rect.height)
+    clone.style.width = `${Math.round(rect.width * scale)}px`
+    clone.style.height = `${Math.round(rect.height * scale)}px`
+  }
+
+  wrap.appendChild(clone)
+  zoomedSvgWrap = wrap
+
+  document.body.appendChild(wrap)
+  overlay.style.display = 'block'
+  overlay.focus()
+
+  requestAnimationFrame(() => {
+    if (overlay) {
+      overlay.style.opacity = '1'
+    }
+  })
+}
+
+// Zoom out the image or Mermaid diagram
 function zoomOut() {
-  if (!overlay || !zoomedImg || !originalImg) {
+  if (!overlay || (!zoomedImg && !zoomedSvgWrap)) {
+    return
+  }
+
+  if (zoomedSvgWrap) {
+    const closingWrap = zoomedSvgWrap
+    zoomedSvgWrap = null
+    closingWrap.remove()
+    overlay.style.opacity = '0'
+    overlay.style.display = 'none'
+    document.body.style.overflow = ''
+    if (originalTarget instanceof HTMLElement) {
+      originalTarget.focus()
+    }
+    originalTarget = null
+    return
+  }
+
+  if (!zoomedImg) {
     return
   }
 
@@ -117,8 +176,10 @@ function zoomOut() {
     }
 
     // Restore focus
-    originalImg?.focus()
-    originalImg = null
+    if (originalTarget instanceof HTMLElement) {
+      originalTarget.focus()
+    }
+    originalTarget = null
   }
 
   if (reduceMotion) {
@@ -133,12 +194,24 @@ function zoomOut() {
 
 // Handle click events
 function handleClick(event: MouseEvent) {
-  if (zoomedImg) {
+  if (zoomedImg || zoomedSvgWrap) {
     zoomOut()
     return
   }
 
   const target = event.target
+  if (!(target instanceof Element)) {
+    return
+  }
+
+  // Mermaid diagram zoom
+  const mermaidSvg = target.closest('pre.mermaid svg')
+  if (mermaidSvg instanceof SVGSVGElement && !mermaidSvg.closest('a')) {
+    event.preventDefault()
+    zoomInSvg(mermaidSvg)
+    return
+  }
+
   if (!(target instanceof HTMLImageElement)) {
     return
   }
@@ -155,11 +228,11 @@ function handleClick(event: MouseEvent) {
   }
 
   event.preventDefault()
-  zoomIn(target)
+  zoomInImage(target)
 }
 
 function handleKeydown(event: KeyboardEvent) {
-  if (event.key === 'Escape' && zoomedImg) {
+  if (event.key === 'Escape' && (zoomedImg || zoomedSvgWrap)) {
     event.preventDefault()
     zoomOut()
   }

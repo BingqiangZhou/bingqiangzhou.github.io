@@ -1,0 +1,47 @@
+---
+import type { Post } from '@/types'
+import PostMeta from '@/components/PostMeta.astro'
+import { ui } from '@/ui'
+import { withBase } from '@/utils/page'
+
+interface Props {
+  posts: Post[]
+}
+
+const { posts } = Astro.props
+---
+
+{posts.length > 0 && (
+  <aside
+    aria-label={ui.relatedPosts}
+    class="no-heti mt-12 border-t border-secondary/15 pt-7"
+    data-pagefind-ignore
+  >
+    <h2 class="mb-4 text-3.75 c-secondary/75 font-semibold tracking-wide">
+      {ui.relatedPosts}
+    </h2>
+    <ul class="space-y-4">
+      {posts.map((post) => {
+        const slug = post.data.abbrlink || post.id
+        const primaryTag = post.data.tags?.[0]
+
+        return (
+          <li>
+            <a
+              href={withBase(`/posts/${slug}/`)}
+              class="block text-4 c-primary/90 leading-snug transition-colors hover:c-primary cjk:tracking-wide"
+            >
+              {post.data.title}
+            </a>
+            <PostMeta
+              primaryTag={primaryTag}
+              date={post.data.published}
+              minutes={post.remarkPluginFrontmatter.minutes}
+              class="mt-1"
+            />
+          </li>
+        )
+      })}
+    </ul>
+  </aside>
+)}
