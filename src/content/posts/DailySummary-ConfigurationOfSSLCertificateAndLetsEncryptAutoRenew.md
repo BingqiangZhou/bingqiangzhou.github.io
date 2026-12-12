@@ -11,7 +11,7 @@ tags: ["学习笔记"]
 
 ## SSL 证书的配置
 这里不多说给出[腾讯云证书安装指引](https://cloud.tencent.com/document/product/400/35223)，对应有 Apache、Nginx、IIS、Tomcat 四种服务器的证书安装教程。
-**其中 IIS 服务器中的设置 URL 重写规则，可以直接用修改 web.config 的方式去代替。**添加**web.config**配置如下：
+**其中 IIS 服务器中的设置 URL 重写规则，可以直接用修改 web.config 的方式去代替**。添加 **web.config** 配置如下：
 
 ```xml
 <?xml version="1.0" encoding="utf-8"?>

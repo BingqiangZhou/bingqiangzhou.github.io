@@ -2,7 +2,7 @@
 title: 王淮 × 李翔：把理性交给 AI，把感性留给自己
 published: 2026-12-12
 description: '线性资本王淮与《详谈》作者李翔在 IF 2027 的对谈整理：AI 的技术主线是「三加 X」；模型进入加时赛，Agent 和机器人还在上半场；未来 6–12 个月，机会在 Token 消费、垂直模型、Local AI、AI 安全和机器人场景；而创业者真正不能交给 AI 的，是方向、人和钱，以及那些艰难、痛苦、没有标准答案的感性决策。'
-tags: [学习笔记, AI前沿, 投资]
+tags: [学习笔记, AI前沿]
 toc: true
 abbrlink: if2027-wang-huai-li-xiang
 collection: if-2027

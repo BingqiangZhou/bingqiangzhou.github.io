@@ -2,7 +2,7 @@
 title: 英矽智能 Alex：用 AI 破解生命密码，先把「衰老」当成一种病
 published: 2026-12-12
 description: '英矽智能创始人 Alex Zhavoronkov 在 IF 2027 的演讲整理：从 0 到临床前候选化合物 9 个月、AI 环节只要几天；rentosertib 让六只衰老时钟同时回拨 3–4 年；以及为什么「抗衰老」必须先用一个具体疾病活下来。'
-tags: [学习笔记, AI前沿, 生物科技]
+tags: [学习笔记, AI前沿]
 toc: true
 abbrlink: if2027-alex-zhavoronkov
 collection: if-2027

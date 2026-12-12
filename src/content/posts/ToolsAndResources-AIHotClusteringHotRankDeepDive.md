@@ -66,9 +66,9 @@ collectionOrder: 4
 
 ## 五、防错合并的两道闸
 
-**第一道：单对复核。**判定说 SAME_OCCURRENCE 但召回余弦 < `CONFIRM_BELOW_COSINE`（0.85）的候选，交 `groupReview` 能力的**另一家模型**重读这一对（`group-pair` 提示词，双向描述）。复核同意才写合并。模型注册表对这个能力的注释是「最好换一家模型」——用供应商差异对冲单模型的判定偏差。
+**第一道：单对复核**。判定说 SAME_OCCURRENCE 但召回余弦 < `CONFIRM_BELOW_COSINE`（0.85）的候选，交 `groupReview` 能力的**另一家模型**重读这一对（`group-pair` 提示词，双向描述）。复核同意才写合并。模型注册表对这个能力的注释是「最好换一家模型」——用供应商差异对冲单模型的判定偏差。
 
-**第二道：事件合并（consolidate）。**一篇报道若与多个事件的候选都「硬绑定」（SAME_OCCURRENCE 或 SAME_STORY 且置信度 ≥ `TIE_MIN_CONFIDENCE` 0.8），这些事件可能是「一个长出两个根的故事」。`consolidate()` 把各事件的**根事实**按时间排序，最老的做锚，其余逐个与锚比较：先判定模型读一遍，过了再让复核模型**反着读**（a→b 换成 b→a），两关都过且复核置信度 ≥ 0.75 才合并。0.75 这个数的注释是全仓库最好的「用数据定阈值」示范：
+**第二道：事件合并（consolidate）**。一篇报道若与多个事件的候选都「硬绑定」（SAME_OCCURRENCE 或 SAME_STORY 且置信度 ≥ `TIE_MIN_CONFIDENCE` 0.8），这些事件可能是「一个长出两个根的故事」。`consolidate()` 把各事件的**根事实**按时间排序，最老的做锚，其余逐个与锚比较：先判定模型读一遍，过了再让复核模型**反着读**（a→b 换成 b→a），两关都过且复核置信度 ≥ 0.75 才合并。0.75 这个数的注释是全仓库最好的「用数据定阈值」示范：
 
 > It reports 0.75 for most developments it agrees with: on the 370 reference pairs (2026-09-29) story-level precision is 0.944 and recall is 0.962 at 0.75, against 0.964 and 0.896 at 0.8, and on 170 real root pairs the extra merges read as right.
 

@@ -29,7 +29,7 @@ collectionOrder: 6
 ## 一、核心结论（太长不看）
 
 1. **附录是横向参考资料，不是新模式**：A 讲方法库（提示工程）、B/C/E/G 讲工具与图鉴（GUI/框架/CLI/Coding Agent）、D 讲无代码平台、F 讲推理内幕。读完能补齐「实战落地」所需的具体手段与选型。
-2. **附录 A 的要点是「提示即工程」**：覆盖零/少样本、结构化输出（JSON + Pydantic）、CoT/自洽/Step-back/ToT、ReAct、APE、persona 等全谱系。⚠️ 一个趋势信号——**「context engineering（上下文工程）」正在取代「prompt engineering」**成为新术语；结构化输出不是便利而是**组件/Agent 间可靠通信的必需**。
+2. **附录 A 的要点是「提示即工程」**：覆盖零/少样本、结构化输出（JSON + Pydantic）、CoT/自洽/Step-back/ToT、ReAct、APE、persona 等全谱系。⚠️ 一个趋势信号——**「context engineering（上下文工程）」正在取代「prompt engineering」** 成为新术语；结构化输出不是便利而是**组件/Agent 间可靠通信的必需**。
 3. **附录 B 把 Agent 环境分两类**：**Agent-Computer Interface / GUI 自动化**（Operator、Mariner、Computer Use、Browser Use）和**多模态/具身环境**（Astra、Gemini Live、GPT-4o、ChatGPT Agent）。还讲了 **vibe coding**（Karpathy 推广的高层目标驱动迭代式 AI 编程范式）。⚠️ GUI 自动化对 UI 变化脆（远不如稳定 API）。
 4. **附录 C 是一份框架选型表**：12 个框架的核心权衡是「细粒度图控制（LangGraph）vs 引导式平台简单（CrewAI/ADK）vs 数据中心（LlamaIndex）」。选型看你要简单序列、动态推理循环、还是托管专家团队。
 5. **附录 E 四大 CLI 各有所长**：Claude Code（架构级深度 + MCP 扩展）、Gemini CLI（开源 + 多模态 + 大上下文）、Aider（Git 中心、直接改文件自动提交）、Copilot CLI（GitHub 生态原生）。无单一最优。Terminal-Bench 是评测 CLI Agent 能力的基准。
@@ -163,7 +163,7 @@ AgentSpace 用 Gemini 对组织数字资产（文档、邮件、DB）做统一�
 本书向 **Gemini、ChatGPT、Grok、Kimi、Claude、DeepSeek** 提「逐步解释你怎么推理」并综合其（自述）答案。收敛的多阶段框架：① 解构 prompt（意图、约束）；② 靠**模式识别**（非数据库查询）做信息检索/综合；③ 选推理方法；④ 经 **CoT** 模拟思考；⑤ 构造响应（格式/语气/指令遵循）；⑥ 审查精修。Claude（宪法/分析式）和 DeepSeek（经 `<think>` token 显式暴露 CoT——可见推理轨迹）有额外细节。
 
 ### 关键洞见（本书结论）
-所有主流模型共享一个高度一致的、根植于 CoT 范式的多阶段推理框架。这种系统化处理正是让 LLM 适合当**自治 Agent 的中央「计算心智」（规划者/决策者）**的原因。提升这种**模拟**推理的可靠性是更强大、可信 Agent 的关键。
+所有主流模型共享一个高度一致的、根植于 CoT 范式的多阶段推理框架。这种系统化处理正是让 LLM 适合当**自治 Agent 的中央「计算心智」**（规划者/决策者）的原因。提升这种**模拟**推理的可靠性是更强大、可信 Agent 的关键。
 
 ### ⚠️ 关键警示
 这些是模型对自身推理的**自述**——是**行为模式示例，不是内部计算的真实描述**。LLM 推理是模拟/概率的，非符号逻辑；**貌似合理 ≠ 正确**。

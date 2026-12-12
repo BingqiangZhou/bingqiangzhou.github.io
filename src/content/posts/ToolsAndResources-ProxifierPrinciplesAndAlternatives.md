@@ -13,7 +13,7 @@ Antigravity 2.39.0（2026-12-08 发布）修复了「Windows 与 macOS 上的登
 
 > Fixed an issue where sign-in and backend requests on Windows and macOS ignored OS system proxy settings and timed out unless proxy environment variables were set.
 
-修复之后，代理客户端只要打开**系统代理（System Proxy）**就够了：Antigravity 会直接读系统代理设置来完成登录和模型请求，TUN 虚拟网卡和 Proxifier 按进程分流**都不再必要**。
+修复之后，代理客户端只要打开**系统代理（System Proxy）** 就够了：Antigravity 会直接读系统代理设置来完成登录和模型请求，TUN 虚拟网卡和 Proxifier 按进程分流**都不再必要**。
 
 本文的通用部分（Proxifier 的作用、底层原理、开源替代方案与选型表）依然成立，只有「专门给 Antigravity 配 Proxifier」这一个具体用例已经过时，相关段落可以当作历史背景看。
 :::
