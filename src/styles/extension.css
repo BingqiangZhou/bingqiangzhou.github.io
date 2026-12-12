@@ -122,7 +122,7 @@ pre.mermaid svg {
 #toc-links-list a.is-active {
     --at-apply: '2xl:(c-primary font-medium)';
 }
-.toc-links-h2, .toc-links-h3, .toc-links-h4 {
+.toc-links-h1, .toc-links-h2, .toc-links-h3, .toc-links-h4 {
   --at-apply: 'text-left text-sm font-normal no-underline after:bottom-0.15em 2xl:(text-3.2 c-secondary/80 hover:c-primary hover:font-medium)';
   transition: color 0.15s ease-out, font-weight 0.15s ease-out;
 }

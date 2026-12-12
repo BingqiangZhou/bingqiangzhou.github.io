@@ -13,6 +13,9 @@ interface Props {
 
 const { headings = [], postTitle = '', slug = '' } = Astro.props
 const filteredHeadings = headings.filter(heading => heading.depth >= 2 && heading.depth <= 4)
+const indentByDepth: Record<number, string> = postTitle
+  ? { 2: 'ml-4', 3: 'ml-8', 4: 'ml-12' }
+  : { 2: 'ml-0', 3: 'ml-4', 4: 'ml-8' }
 ---
 
 {filteredHeadings.length > 0 && (
@@ -66,20 +69,14 @@ const filteredHeadings = headings.filter(heading => heading.depth >= 2 && headin
             <li class="ml-0">
               <a
                 href="#post-title-top"
-                class="no-heti toc-links-h2"
+                class="no-heti toc-links-h1"
               >
                 {postTitle}
               </a>
             </li>
           )}
           {filteredHeadings.map(heading => (
-            <li
-              class:list={{
-                'ml-0': heading.depth === 2,
-                'ml-4': heading.depth === 3,
-                'ml-8': heading.depth === 4,
-              }}
-            >
+            <li class={indentByDepth[heading.depth]}>
               <a
                 href={`#${heading.slug}`}
                 class:list={[
