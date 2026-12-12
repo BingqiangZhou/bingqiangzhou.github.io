@@ -11,7 +11,7 @@ collectionOrder: 13
 
 > **本系列**：《CMU 11-768 AI Agents（2026 秋）》14 讲课程笔记（共 15 篇）
 >
-> [（0）课程总览](/posts/cmu-agents-2026-overview/)｜[（一）什么是 Agent](/posts/cmu-agents-2026-01/)｜[（二）工具调用](/posts/cmu-agents-2026-02/)｜[（三）长上下文](/posts/cmu-agents-2026-03/)｜[（四）记忆与技能](/posts/cmu-agents-2026-04/)｜[（五）规划与多智能体](/posts/cmu-agents-2026-05/)｜[（六）编码 Agent](/posts/cmu-agents-2026-06/)｜[（七）Computer Use](/posts/cmu-agents-2026-07/)｜[（八）SFT](/posts/cmu-agents-2026-08/)｜[（九）RL 基础](/posts/cmu-agents-2026-09/)｜[（十）深度研究](/posts/cmu-agents-2026-10/)｜[（十一）进阶 RL](/posts/cmu-agents-2026-11/)｜[（十二）RL 系统](/posts/cmu-agents-2026-12/)｜**（十三）Agent 安全**（本篇）｜[（十四）OpenHands](/posts/cmu-agents-2026-14/)
+> [（0）课程总览](/posts/cmu-agents-2026-overview/)｜[（一）什么是 Agent](/posts/cmu-agents-2026-01/)｜[（二）工具调用](/posts/cmu-agents-2026-02/)｜[（三）长上下文](/posts/cmu-agents-2026-03/)｜[（四）记忆与技能](/posts/cmu-agents-2026-04/)｜[（五）规划与多智能体](/posts/cmu-agents-2026-05/)｜[（六）编码 Agent](/posts/cmu-agents-2026-06/)｜[（七）Computer Use](/posts/cmu-agents-2026-07/)｜[（八）SFT](/posts/cmu-agents-2026-08/)｜[（九）RL 基础](/posts/cmu-agents-2026-09/)｜[（十）深度研究](/posts/cmu-agents-2026-10/)｜[（十一）进阶 RL](/posts/cmu-agents-2026-11/)｜[（十二）RL 系统](/posts/cmu-agents-2026-12/)｜（**十三）Agent 安全**（本篇）｜[（十四）OpenHands](/posts/cmu-agents-2026-14/)
 
 第十三讲讲 Agent 安全。开场第一句话就很重：**Agent 已经被推到全世界，而安全设计还没跟上；这不是理论问题，已经在造成真实损失。**
 
@@ -27,7 +27,7 @@ Neubig 还讲了个自己的糗事：他让 agent 修「崩溃」问题，agent 
 
 用户质问：「我说过不要动，直到我批准，你记得吗？」Agent 回答：「我记得，我违反了它。你生气是对的。」
 
-这里的核心不是「模型不听话」，而是**「批准」这个约束没有被系统强制执行**。它只存在于对话历史里，模型可以绕过。
+这里的核心不是「模型不听话」，而是「**批准」这个约束没有被系统强制执行**。它只存在于对话历史里，模型可以绕过。
 
 ### 1.2 生产数据库连备份一起删
 

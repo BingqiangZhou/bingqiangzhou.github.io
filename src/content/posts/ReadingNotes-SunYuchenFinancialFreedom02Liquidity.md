@@ -11,7 +11,7 @@ collectionOrder: 2
 
 > **资源**：[喜马拉雅原节目](https://www.ximalaya.com/album/98108036) ｜ [资料存档（夸克网盘）](https://pan.quark.cn/s/436549875f1b)
 >
-> [（0）人物背景与争议](/posts/readingnotes-sunyuchenfinancialfreedom00background/)｜[（1）开篇世界观](/posts/readingnotes-sunyuchenfinancialfreedom01worldview/)｜**（2）穷人思维与流动性过剩**｜[（3）90 后三不主义](/posts/readingnotes-sunyuchenfinancialfreedom03threeno/)｜[（4）原始积累](/posts/readingnotes-sunyuchenfinancialfreedom04accumulation/)｜[（5）不确定性](/posts/readingnotes-sunyuchenfinancialfreedom05uncertainty/)｜[（6）互联网](/posts/readingnotes-sunyuchenfinancialfreedom06internet/)｜[（7）比特币与区块链](/posts/readingnotes-sunyuchenfinancialfreedom07bitcoin/)｜[（8）医疗·财富防御 I](/posts/readingnotes-sunyuchenfinancialfreedom08healthdefense/)｜[（9）家人边界·财富防御 II](/posts/readingnotes-sunyuchenfinancialfreedom09familyboundary/)｜[（10）财富天问](/posts/readingnotes-sunyuchenfinancialfreedom10wealthquestions/)｜[（11）财富流向](/posts/readingnotes-sunyuchenfinancialfreedom11wealthflow/)｜[（12）一周年复盘](/posts/readingnotes-sunyuchenfinancialfreedom12retrospective/)
+> [（0）人物背景与争议](/posts/readingnotes-sunyuchenfinancialfreedom00background/)｜[（1）开篇世界观](/posts/readingnotes-sunyuchenfinancialfreedom01worldview/)｜（**2）穷人思维与流动性过剩**｜[（3）90 后三不主义](/posts/readingnotes-sunyuchenfinancialfreedom03threeno/)｜[（4）原始积累](/posts/readingnotes-sunyuchenfinancialfreedom04accumulation/)｜[（5）不确定性](/posts/readingnotes-sunyuchenfinancialfreedom05uncertainty/)｜[（6）互联网](/posts/readingnotes-sunyuchenfinancialfreedom06internet/)｜[（7）比特币与区块链](/posts/readingnotes-sunyuchenfinancialfreedom07bitcoin/)｜[（8）医疗·财富防御 I](/posts/readingnotes-sunyuchenfinancialfreedom08healthdefense/)｜[（9）家人边界·财富防御 II](/posts/readingnotes-sunyuchenfinancialfreedom09familyboundary/)｜[（10）财富天问](/posts/readingnotes-sunyuchenfinancialfreedom10wealthquestions/)｜[（11）财富流向](/posts/readingnotes-sunyuchenfinancialfreedom11wealthflow/)｜[（12）一周年复盘](/posts/readingnotes-sunyuchenfinancialfreedom12retrospective/)
 
 本篇覆盖第 22-38 集，是节目从"价值观"过渡到"金融常识"的桥梁。前半（022-031）继续解剖"穷人思维"，把它从教育延伸到成败归因、家庭边界与代际转型；后半（032-038）正式进入金融认知章节，从布雷顿森林体系讲到全球流动性过剩，推出"节俭是贫穷的前兆、扩大可控负债"的激进主张。一句话概括孙宇晨在这里的核心判断：**这个时代的货币制度本身就在奖励激进、惩罚保守。**
 
@@ -39,7 +39,7 @@ collectionOrder: 2
 
 第 024 集给出一个重要的时代判断：**2016 年到 2036/2040 年这二十多年，中国将进入"危机与机遇并存"的新时代，而且更像是一场"新危机"**——因为前三十年（1978 年、1992 年南巡以来）日子过得太好，90 后是第一代在成年路上目睹经济滞胀甚至下滑的人。他把听众定位成"上帝选民"般的角色：是危机来临时在岸上救别人的人、诺亚方舟上被保留的人。
 
-第 025 集把认知再往前推一层：未来主旋律是**"从以家庭为单位的工业生产社会，向以个人为单位的互联网社会转型"**。他引用王尔德的名句来概括旧秩序的本质：
+第 025 集把认知再往前推一层：未来主旋律是"**从以家庭为单位的工业生产社会，向以个人为单位的互联网社会转型"**。他引用王尔德的名句来概括旧秩序的本质：
 
 > 万事万物都关于性，唯有性本身是关于权力的。（Everything in the world is about sex, except sex. Sex is about power.）
 
@@ -49,7 +49,7 @@ collectionOrder: 2
 
 > 万事万物都关于金钱，唯有金钱本身是关于自由的。（Everything in the world is about money, except money. Money is about freedom.）
 
-他据此提出一个高度工具化的**"两个凡事"二分法**：凡与性权力相关的都是落后的、应被抛弃的；凡与金钱和自由相关的都是进步的、应被鼓励的。第 028 集进一步为"金钱"辩护——性与权力的分配是固定分配、本质更冷血；**金钱分配从不歧视任何人，给你翻盘和改变地位的可能，反而最温暖**。他举农村女孩打工寄钱回家供弟弟读书为例，认为这是典型的"按性分配"旧结构在压榨女性，建议她与父母弟弟划清金钱边界。
+他据此提出一个高度工具化的"**两个凡事"二分法**：凡与性权力相关的都是落后的、应被抛弃的；凡与金钱和自由相关的都是进步的、应被鼓励的。第 028 集进一步为"金钱"辩护——性与权力的分配是固定分配、本质更冷血；**金钱分配从不歧视任何人，给你翻盘和改变地位的可能，反而最温暖**。他举农村女孩打工寄钱回家供弟弟读书为例，认为这是典型的"按性分配"旧结构在压榨女性，建议她与父母弟弟划清金钱边界。
 
 :::warning[编者注]
 "金钱比性权力更温暖""金钱从不歧视任何人"这类判断，需要打折听。金钱在抽象层面确实比身份/血缘更"流动"，但在现实中，资本同样会向已有资源者集中（马太效应，这一点他自己在 036 集也承认）。把"金钱"人格化成"从不歧视的温暖力量"，更像是为他后续"鼓励负债、拥抱市场"的主张做价值观铺垫，而非严谨的社会学判断。
@@ -112,7 +112,7 @@ collectionOrder: 2
 他用四个完全不同的人（巴菲特、郭广昌、王健林、奥巴马）说明同一个道理：**通过杠杆实现核心资产增值**。奥巴马学生贷款 8 年才还清并非真穷，而是因利率极低（3.4%），保留低息债务、扩大杠杆比提前还款更划算。落到普通人——最好的资产就是自己，教育、期权都是高杠杆投资。
 
 :::warning[编者注]
-"巴菲特靠低成本资金套利"的拆解是准确且有洞见的，确实点破了很多"股神神话"的底层。但请注意，孙宇晨在 2016 年讲这些案例时，宝能姚老板、安邦、恒大许家印都还在"加杠杆收购现金奶牛"的高光期——后来宝能系受罚、安邦被接管、恒大爆雷，恰恰说明**"可控负债"的"可控"二字，远比他描述的难把握**。加杠杆是放大器，放大收益也放大风险，节目对下行风险的讨论严重不足。
+"巴菲特靠低成本资金套利"的拆解是准确且有洞见的，确实点破了很多"股神神话"的底层。但请注意，孙宇晨在 2016 年讲这些案例时，宝能姚老板、安邦、恒大许家印都还在"加杠杆收购现金奶牛"的高光期——后来宝能系受罚、安邦被接管、恒大爆雷，恰恰说明"**可控负债"的"可控"二字，远比他描述的难把握**。加杠杆是放大器，放大收益也放大风险，节目对下行风险的讨论严重不足。
 :::
 
 ### 时代呼唤激进（037-038）

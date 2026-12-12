@@ -95,7 +95,7 @@ Gemini Omni 是一个全新的原生多模态模型家族，首发成员为 Gemi
 
 ## 四、编程层：Antigravity 2.0
 
-Antigravity 2.0 是谷歌的全自动代码生成平台，由前 Codeium/Windsurf 创始人 Varun Mohan 主导。其定位是**"毫不掩饰地，Agent 优先"**。
+Antigravity 2.0 是谷歌的全自动代码生成平台，由前 Codeium/Windsurf 创始人 Varun Mohan 主导。其定位是"**毫不掩饰地，Agent 优先"**。
 
 ### 核心能力
 

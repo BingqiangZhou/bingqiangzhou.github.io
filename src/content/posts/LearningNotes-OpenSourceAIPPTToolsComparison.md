@@ -1799,14 +1799,14 @@ color = "white"
 | Anthropic PPTX | 免费 | $5-50/月* | 本地 | **$5-50/月** |
 | IBM PPTX Server | 免费 | 可选 | 本地/云 | **$0-20/月** |
 | powerpoint-mcp-ultimate | 免费 | 可选 | 本地/云 | **$0-20/月** |
-| odin-slides | 免费 | $10-100/月** | 本地 | **$10-100/月** |
+| odin-slides | 免费 | $10-100/月* | 本地 | **$10-100/月** |
 | EasyPPTX | 免费 | 无 | 本地 | **$0** |
 | Presenton | 免费 | **$0（自带模型）** | Docker 服务器 | **$0-10/月** |
 | frontend-slides | 免费 | $5-50/月* | 本地 | **$5-50/月** |
 | guizang-ppt-skill | 免费 | $5-50/月* | 本地 | **$5-50/月** |
 
 *\* 取决于 AI 模型使用量（Claude/GPT）*
-*\*\* 取决于 OpenAI API 使用量*
+*（双星号）取决于 OpenAI API 使用量*
 
 ### 17.3 商业支持选项
 

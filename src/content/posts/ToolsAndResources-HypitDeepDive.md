@@ -24,7 +24,7 @@ abbrlink: hypit-deep-dive
 
 ## 二、它是什么，以及怎么突然爆了
 
-作者在 Reddit 的原话交代了起源：*"This started with an editing problem. We were making content for AI companies, often taking an ad we liked and rebuilding it around a different product."*——给 AI 公司做投放内容时反复「拿一条喜欢的广告，换个产品重做一遍」，做着做着把这套流程做成了语言和编译器，命名 **SVML（Semantic Video Markup Language）**。作者原话："I called the language as SVML"，也就是说** SVML 是 Hypit 自创的 DSL，不存在独立的 SVML 标准组织**（svml.org 域名不存在）。
+作者在 Reddit 的原话交代了起源：*"This started with an editing problem. We were making content for AI companies, often taking an ad we liked and rebuilding it around a different product."*——给 AI 公司做投放内容时反复「拿一条喜欢的广告，换个产品重做一遍」，做着做着把这套流程做成了语言和编译器，命名 **SVML（Semantic Video Markup Language）**。作者原话："I called the language as SVML"，也就是说 **SVML 是 Hypit 自创的 DSL，不存在独立的 SVML 标准组织**（svml.org 域名不存在）。
 
 热度时间线（数字均为当日实测）：
 

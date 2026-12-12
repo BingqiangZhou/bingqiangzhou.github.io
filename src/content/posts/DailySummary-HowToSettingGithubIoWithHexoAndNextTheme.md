@@ -19,7 +19,7 @@ tags: ["学习笔记"]
 
 ----------
 
-**这里与平时开发到部署云的步骤十分相似。**搭建Hexo环境，就像我们平时搭建开发环境，当然这里也有个选择的过程，平时的开发我们可以选择Java，C#等等，这里也一样，我们可以选择jekyll来搭建，随后我们可以在这个基础上选择主题进行配置，也就像平时的选择框架让后进行开发，开发好后，我们就可以选择租赁云空间了，而这里只要创建github.io库即可，随后将写好的应用程序发布到云空间，对应的这里上传到github.io，最后，我们更新他，即更新配置还有博客，而平时的应用可能就是修补漏洞，添加新功能，更新配置等等，想想还是特别相似。
+**这里与平时开发到部署云的步骤十分相似**。搭建Hexo环境，就像我们平时搭建开发环境，当然这里也有个选择的过程，平时的开发我们可以选择Java，C#等等，这里也一样，我们可以选择jekyll来搭建，随后我们可以在这个基础上选择主题进行配置，也就像平时的选择框架让后进行开发，开发好后，我们就可以选择租赁云空间了，而这里只要创建github.io库即可，随后将写好的应用程序发布到云空间，对应的这里上传到github.io，最后，我们更新他，即更新配置还有博客，而平时的应用可能就是修补漏洞，添加新功能，更新配置等等，想想还是特别相似。
 
 **搭建开发环境→选择开发框架并开发→租赁云空间→发布部署到云空间→维护应用程序**
 
@@ -45,16 +45,16 @@ $ hexo server			#启动服务器，访问地址：http://localhost:4000
 
 ### 配置 Hexo ###
 #### Hexo 基础配置 ####
-[详细的官方文档配置部分**（注：右上角位置可以切换语言）**](https://hexo.io/docs/configuration)
+[详细的官方文档配置部分（**注：右上角位置可以切换语言）**](https://hexo.io/docs/configuration)
 这里主要会使用到的有**Site**（网站）、**Pagination**（分页）、**Extensions**（扩展）这三个部分，Site 部分包括网站的一些基本信息，包括标题、副标题、描述、语言等等，而 Pagination 部分用于设置首页每一页显示的文章数目，Extensions 部分的话包括设置主题，设置部署发布到 GitHub 等。
 #### Hexo 命令 ####
-[详细的官方文档配置部分**（注：右上角位置可以切换语言）**](https://hexo.io/docs/commands.html)
+[详细的官方文档配置部分（**注：右上角位置可以切换语言）**](https://hexo.io/docs/commands.html)
 最常用的命令有**new、generate、server、deploy、clean**。
-- `hexo new`（可简写为`hexo n`）用于新建文章 (`hexo n post md文件名`，在`source/_post/`文件夹中生成 md 文件)、新建页面（`hexo n page 文件名`，这里的文件名最后会生成一个文件夹里面有一个 index.md 文件）。[详细用法**（注：右上角位置可以切换语言）**](https://hexo.io/docs/writing)
-- `hexo generate`（可简写为`hexo g`）用于生成静态页面。 [详细用法**（注：右上角位置可以切换语言）**](https://hexo.io/docs/generating)
-- `hexo server`（可简写为`hexo s`）用于启动本地服务器，默认用`http://localhost:4000`访问。[高级用法**（注：右上角位置可以切换语言）**](https://hexo.io/docs/server)
+- `hexo new`（可简写为`hexo n`）用于新建文章 (`hexo n post md文件名`，在`source/_post/`文件夹中生成 md 文件)、新建页面（`hexo n page 文件名`，这里的文件名最后会生成一个文件夹里面有一个 index.md 文件）。[详细用法（**注：右上角位置可以切换语言）**](https://hexo.io/docs/writing)
+- `hexo generate`（可简写为`hexo g`）用于生成静态页面。 [详细用法（**注：右上角位置可以切换语言）**](https://hexo.io/docs/generating)
+- `hexo server`（可简写为`hexo s`）用于启动本地服务器，默认用`http://localhost:4000`访问。[高级用法（**注：右上角位置可以切换语言）**](https://hexo.io/docs/server)
 - `hexo clean`（可简写为`hexo cl`）用于清空`public`文件夹其中包括生成的静态页面等等文件，即清空`hexo generate`生成的文件。
-- `hexo deploy`（可简写为`hexo d`）用于将网页发布到服务器，包括 Git、Heroku、Netlify、Rsync、OpenShift、FTPSync、SFTP 等其他发布方法，这里直接将`public`文件夹发布到服务器即可。[详细用法**（注：右上角位置可以切换语言）**](https://hexo.io/docs/deployment)
+- `hexo deploy`（可简写为`hexo d`）用于将网页发布到服务器，包括 Git、Heroku、Netlify、Rsync、OpenShift、FTPSync、SFTP 等其他发布方法，这里直接将`public`文件夹发布到服务器即可。[详细用法（**注：右上角位置可以切换语言）**](https://hexo.io/docs/deployment)
 
 #### Hexo 安装主题 ####
 Hexo 默认主题为[landscape](https://github.com/hexojs/hexo-theme-landscape)，我们可以进入[Hexo 官方的主题集](https://hexo.io/themes/)去选择自己喜欢的主题，一般点击我们喜欢的主题会进入对应的 GitHub 仓库，在那里一般在 README 中会有详细的介绍包括如何下载，如何配置等等，这里我选择的是**NexT**主题，**下面来介绍 NexT 主题**。
@@ -864,7 +864,7 @@ calendar:
 
 #### [与存档页面干杯](https://theme-next.org/docs/theme-settings/custom-pages#Cheers-Archive-Page) ####
 这个标题有点怪怪的吧，一时不知道如何翻译这里，与存档页面干杯（**Cheers Archive Page**），暂且就这样说着吧，那么这个功能是做什么用的呢？
-就是在开启这个功能之后，会在归档页面，显示总共有多少篇文章，还会叫我们继续加油，嘿嘿！比如：**嗯..! 目前共计 5 篇日志。继续努力。**具体效果可以看 [这里](/archives/) ，**这项功能默认是开启的**。
+就是在开启这个功能之后，会在归档页面，显示总共有多少篇文章，还会叫我们继续加油，嘿嘿！比如：**嗯..! 目前共计 5 篇日志。继续努力**。具体效果可以看 [这里](/archives/) ，**这项功能默认是开启的**。
 
 ```yaml
 cheers: false

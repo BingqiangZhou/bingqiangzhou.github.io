@@ -13,9 +13,9 @@ tags: ["学习笔记"]
 
 首先说一下 GitHub 官方提供的 github.io 博客，可以**简单的理解为我们提供了一个空间，运行静态页面**，所以我们也可以自己写页面放上去，他会将 index.html、index.md 等作为首页，技术是用的 GitHub Pages。[GitHub Pages 官方地址](https://pages.github.com/)
 
-我最开始便是这种方式放了一年前做的几个网页放在上面完了一下，随后就去找了一下教程使用了一下 GitHub 官方推荐的**Jekyll 主题**，这个我也试着玩一下，应该说简单的玩了一下，我们只需要去修改**`_config.yml`**，修改对应图片文件，在**`_post`**文件夹中对**Markdown（`md`）文件**进行**CRUD 操作**就可以完成对博客文章的操作。
+我最开始便是这种方式放了一年前做的几个网页放在上面完了一下，随后就去找了一下教程使用了一下 GitHub 官方推荐的**Jekyll 主题**，这个我也试着玩一下，应该说简单的玩了一下，我们只需要去修改`_config.yml`，修改对应图片文件，在`_post`文件夹中对Markdown（`md`）文件进行**CRUD 操作**就可以完成对博客文章的操作。
 
-用**Jekyll 主题**完成 GitHub 个人博客的搭建是极好的，但是当我更换了一个**非 GitHub 官方推荐的 Jekyll 主题[Plainwhite](http://jekyllthemes.org/themes/PlainWhite-Jekyll/)**之后，官方却发来邮件说不支持，所以我放弃了这种方式，使用**Hexo**来开发静态网页再发布到 GitHub，可能如何搭建好**Ruby 环境**，再来处理配置 Jekyll，也许会行得通，但是 Ruby 我不太熟，而 Hexo 是使用**Node.js 环境**，我有了解一些，所以我选择了 **[Hexo](https://hexo.io/)** 来搭建。附上[Jekyll 官方主题链接](http://jekyllthemes.org/)
+用**Jekyll 主题**完成 GitHub 个人博客的搭建是极好的，但是当我更换了一个**非 GitHub 官方推荐的 Jekyll 主题[Plainwhite](http://jekyllthemes.org/themes/PlainWhite-Jekyll/)** 之后，官方却发来邮件说不支持，所以我放弃了这种方式，使用**Hexo**来开发静态网页再发布到 GitHub，可能如何搭建好**Ruby 环境**，再来处理配置 Jekyll，也许会行得通，但是 Ruby 我不太熟，而 Hexo 是使用**Node.js 环境**，我有了解一些，所以我选择了 **[Hexo](https://hexo.io/)** 来搭建。附上[Jekyll 官方主题链接](http://jekyllthemes.org/)
 
 ## 在这里在回顾一下，做了哪些事情，遇到了哪些问题吧。 ##
 

@@ -15,7 +15,7 @@ abbrlink: video-to-subtitle-summary-skill-deep-dive
 
 这是一个面向 **Codex / Claude Code** 两类 Agent 宿主的本地 Skill，解决一个具体痛点：**把短视频（抖音/小红书/B 站/YouTube）或本地音视频文件变成「字幕 + AI 总结」**，全程由 Agent 编排，不需要用户手动跑命令。
 
-它最有价值的不是某个单点技巧，而是**「指挥层文档 + 可测脚本层 + 统一产物契约」的三层咬合**：SKILL.md 用自然语言实现了一台状态机（输入分型、条件跳转、预检、降级链）指挥 Agent 干活；复杂到不适合内联进 Markdown 的逻辑全部下沉到 `scripts/` 的 5 个纯标准库 Python 脚本；两层靠 `/tmp/video_analysis/{VIDEO_ID}/` 下的 `subtitle.srt` + `text.txt` 两个固定产物衔接——不管上游是 YouTube 字幕还是本地 ASR，末尾的总结步骤只认这对契约。
+它最有价值的不是某个单点技巧，而是「**指挥层文档 + 可测脚本层 + 统一产物契约」的三层咬合**：SKILL.md 用自然语言实现了一台状态机（输入分型、条件跳转、预检、降级链）指挥 Agent 干活；复杂到不适合内联进 Markdown 的逻辑全部下沉到 `scripts/` 的 5 个纯标准库 Python 脚本；两层靠 `/tmp/video_analysis/{VIDEO_ID}/` 下的 `subtitle.srt` + `text.txt` 两个固定产物衔接——不管上游是 YouTube 字幕还是本地 ASR，末尾的总结步骤只认这对契约。
 
 整体流程一张图：
 

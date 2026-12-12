@@ -34,7 +34,7 @@ Jev 由前 OpenAI 研究员、TypeSafe 创始人 Diogo Almeida 于 2026-09-15 �
 
 ## 二、怎么训练、凭什么快：黑箱边界与结构红利
 
-**训练：已知的是定位，未知的是配方。**训练方法官方叫 RLCD（定位句见第一节），一句话说就是把奖励直接对准「校准的决策概率」，而不是 RLHF 那样优化人类对文本的偏好。CEO 在 Latent Space 播客给出方法论轮廓（第二档）：RLHF 优化人类偏好会毒化概率校准（谄媚、mode collapse、少数类被丢），RLCD 要把人移出回路（programs in the loop）；TypeSafe 是「a data lab, not a model lab」，只用精选合成数据训练；「最重要的部分根本不是 ML——任务与数据选择胜过算力」。未披露清单同样要列全：底层网络架构、参数规模、基座、RLCD 算法细节、奖励与数据构成——「close to the chest for now」，论文「talked about」未兑现（GitHub org 下的 vllm/LLaDA fork 只是仓库结构推断）。校准是否真需要 RLCD 也有对冲证据（教科书 temperature scaling 同样做出可用校准，见第五节）。
+**训练：已知的是定位，未知的是配方**。训练方法官方叫 RLCD（定位句见第一节），一句话说就是把奖励直接对准「校准的决策概率」，而不是 RLHF 那样优化人类对文本的偏好。CEO 在 Latent Space 播客给出方法论轮廓（第二档）：RLHF 优化人类偏好会毒化概率校准（谄媚、mode collapse、少数类被丢），RLCD 要把人移出回路（programs in the loop）；TypeSafe 是「a data lab, not a model lab」，只用精选合成数据训练；「最重要的部分根本不是 ML——任务与数据选择胜过算力」。未披露清单同样要列全：底层网络架构、参数规模、基座、RLCD 算法细节、奖励与数据构成——「close to the chest for now」，论文「talked about」未兑现（GitHub org 下的 vllm/LLaDA fork 只是仓库结构推断）。校准是否真需要 RLCD 也有对冲证据（教科书 temperature scaling 同样做出可用校准，见第五节）。
 
 **与 LLM 的范式差**——LLM 做分类是把判断塞进生成范式（生成一个标签字符串），Jev 把判断直接做成输出空间：
 
@@ -50,7 +50,7 @@ Jev 由前 OpenAI 研究员、TypeSafe 创始人 Diogo Almeida 于 2026-09-15 �
 
 边界仍是那句 CEO 自认：「Type safety is not factual correctness」——类型化保证接口形状、不保证判断正确；自家 evals 准确率全输最强基线（第三节）。
 
-**凭什么快：四条机制、一条归因边界。**① 砍掉自回归解码循环——LLM 延迟≈输出 token 数×每 token 一次前向，一次判定 LLM 常要生成几百 token，Jev 一次前向直接算出整个答案分布（api.md 示例 output_tokens 仅 20，见第四节），70ms-500ms vs 3-329 秒的量级差主要源于此；② 并行采样器（三件套之二）加问题级并行——一个请求 N 个问题并行、隔离评估，加问题几乎不增响应时间；③ 零思考成本——不做 chain-of-thought、不生成任何中间文本；④ 归因边界——快是「放弃生成」换来的结构红利，不是同类模型更快，也不能归因于「模型小」（参数未披露；开源复现用 0.4B-9B 模型同样做到毫秒 - 百毫秒级，说明该任务的输出空间天然不需要自回归那套），反例是高基数 Choice 偶发变慢（第四节 2-stage 句）。
+**凭什么快：四条机制、一条归因边界**。① 砍掉自回归解码循环——LLM 延迟≈输出 token 数×每 token 一次前向，一次判定 LLM 常要生成几百 token，Jev 一次前向直接算出整个答案分布（api.md 示例 output_tokens 仅 20，见第四节），70ms-500ms vs 3-329 秒的量级差主要源于此；② 并行采样器（三件套之二）加问题级并行——一个请求 N 个问题并行、隔离评估，加问题几乎不增响应时间；③ 零思考成本——不做 chain-of-thought、不生成任何中间文本；④ 归因边界——快是「放弃生成」换来的结构红利，不是同类模型更快，也不能归因于「模型小」（参数未披露；开源复现用 0.4B-9B 模型同样做到毫秒 - 百毫秒级，说明该任务的输出空间天然不需要自回归那套），反例是高基数 Choice 偶发变慢（第四节 2-stage 句）。
 
 ## 三、为什么值得关心：三本账，以及藏在每个 coding agent 里的分类器
 
@@ -131,9 +131,9 @@ confidence 语义（docs/confidence）：不是模型额外「说」的话，而
 
 ## 五、争议在哪：话术、旧账与口径
 
-**第一场：「不会幻觉」是不是话术。**官方牌面是结构性论证（类型错误「mathematically impossible」、数字「not empirical」）；HN 讨论帖 49767192（Algolia 核实，第二档）的反方指出：把幻觉定义为「生成超出预定类型的结果」是重新定义——高赞比喻「卖船的说不用换轮胎」；把 LLM 解码约束到同样三选项后「Both can be wrong, but neither can hallucinate」；布尔模式下模型被迫二选一、无法弃权，等于「forced to hallucinate」；选错类别照样错（billing 查询照样可能错转 dev 部门）。收束一句来自 CEO 本人在 HN 主帖的承认：「Type safety is not factual correctness」（that is likely true of all ML；第二档）；再加 zicode 的金句：类型化输出保证的是接口，不是真相。
+**第一场：「不会幻觉」是不是话术**。官方牌面是结构性论证（类型错误「mathematically impossible」、数字「not empirical」）；HN 讨论帖 49767192（Algolia 核实，第二档）的反方指出：把幻觉定义为「生成超出预定类型的结果」是重新定义——高赞比喻「卖船的说不用换轮胎」；把 LLM 解码约束到同样三选项后「Both can be wrong, but neither can hallucinate」；布尔模式下模型被迫二选一、无法弃权，等于「forced to hallucinate」；选错类别照样错（billing 查询照样可能错转 dev 部门）。收束一句来自 CEO 本人在 HN 主帖的承认：「Type safety is not factual correctness」（that is likely true of all ML；第二档）；再加 zicode 的金句：类型化输出保证的是接口，不是真相。
 
-**第二场：「不就是 BERT+ 决策头」vs「前沿智能」。**反方说 BERT 早能做到、用 logprob 解多项选择题是 2020 年 MMLU 的老技术；正方（HN theptip）：卖点是零样本的前沿通用性——「The promise of Jev is that it's FRONTIER INTELLIGENCE, not the intelligence of a pre-chatGPT era model」。开源复现构成双向证据，一周内成批出现（Latent Space AINews 数过「两天 6 个克隆」，第三档），按做法分三条路线：
+**第二场：「不就是 BERT+ 决策头」vs「前沿智能**」。反方说 BERT 早能做到、用 logprob 解多项选择题是 2020 年 MMLU 的老技术；正方（HN theptip）：卖点是零样本的前沿通用性——「The promise of Jev is that it's FRONTIER INTELLIGENCE, not the intelligence of a pre-chatGPT era model」。开源复现构成双向证据，一周内成批出现（Latent Space AINews 数过「两天 6 个克隆」，第三档），按做法分三条路线：
 
 | 路线 | 项目 | 怎么做 | 自报口径 |
 | --- | --- | --- | --- |
@@ -143,11 +143,11 @@ confidence 语义（docs/confidence）：不是模型额外「说」的话，而
 
 另有讽刺项目 Jev-Leftpad（用 Choice 决定 left-pad 空格数，「Does it need a model call? No.」）。三条路线的共性：复刻的都是「typed questions→概率分布」这层接口与输出空间，差异在基座（生成式 LLM vs 判别式编码器）与校准手段（RLCD 黑箱 vs temperature scaling 白箱）。最有意思的对照是 Kev 对 Von：LLM＋LoRA 路线（0.822）明显比纯编码器路线（0.720）更接近 Jev，但无一在自报基准上追平——与「a data lab」的说法互证，护城河更可能在任务与数据构造、不在接口形状。Kev README 还测了个彩蛋：「不可知」题上置信度≥0.9 时的答错率 Kev-9B 为 0%、Jev 为 9%——托管版也会在无解处硬给高置信，呼应上文「forced to hallucinate」的批评。新复现可追 Hugging Face 的 Jev Reproductions Tracker（第三档）。表中 Kev 一行为更新时 README 一手核对（并入第二档），Von/Laya/Leftpad 亦第二档自报，均非受控对比。
 
-**第三场：营销数字与口径。**HN 提交标题一小时内从「40-400x cheaper and 20-200x faster」被指误导后修改（Algolia/原始 HTML 核实，第二档）；193.6x/444.6x 的精确换算口径官方未公开——按 evals 原始数据推算「恰好对应拿最慢/最贵基线当分母」，此为推算非官方口径；首页头条旁小字数字（\$0.000081/0.114s vs \$0.01388/8.566s）经首页原始 HTML 核对确实存在，自行相除得约 75x 快（8.566÷0.114）、171x 便宜（0.01388÷0.000081）——同为推算，与头条数字对不上，三套口径的换算关系官方未给。HN 用户 bigglebear 称其「最误导的营销」（第二档）与官方自认「higher end of real world gains」并存——两头都引，读者自己称重。
+**第三场：营销数字与口径**。HN 提交标题一小时内从「40-400x cheaper and 20-200x faster」被指误导后修改（Algolia/原始 HTML 核实，第二档）；193.6x/444.6x 的精确换算口径官方未公开——按 evals 原始数据推算「恰好对应拿最慢/最贵基线当分母」，此为推算非官方口径；首页头条旁小字数字（\$0.000081/0.114s vs \$0.01388/8.566s）经首页原始 HTML 核对确实存在，自行相除得约 75x 快（8.566÷0.114）、171x 便宜（0.01388÷0.000081）——同为推算，与头条数字对不上，三套口径的换算关系官方未给。HN 用户 bigglebear 称其「最误导的营销」（第二档）与官方自认「higher end of real world gains」并存——两头都引，读者自己称重。
 
-**架构与资历的不透明。**TechCrunch 称 Almeida 对架构「tight-lipped」、外界怀疑基于开源权重 LLM（closed MoE 之类说法均为猜测）；资历口径冲突——TechCrunch 称其为 RLHF/InstructGPT 研究的共同作者，HN 有评论直称「RLHF one is a pure lie」，两者均未经独立核实，只引博客自述并标注冲突：博客写「At OpenAI, I helped build the methods…ended up as the research behind ChatGPT」。
+**架构与资历的不透明**。TechCrunch 称 Almeida 对架构「tight-lipped」、外界怀疑基于开源权重 LLM（closed MoE 之类说法均为猜测）；资历口径冲突——TechCrunch 称其为 RLHF/InstructGPT 研究的共同作者，HN 有评论直称「RLHF one is a pure lie」，两者均未经独立核实，只引博客自述并标注冲突：博客写「At OpenAI, I helped build the methods…ended up as the research behind ChatGPT」。
 
-**RLCD 的学术新颖性与责任转嫁。**方法论轮廓见第二节；新颖性争议的对冲面：RLCD 细节只有一句话定位、无技术展开，Von 用教科书级 temperature scaling 就做出可用校准——校准本身是成熟技术；另 RLCD 缩写在 TypeSafe 之前已有不同展开的学术使用（Von README 引 arXiv:2503.23303，二手·第三档）。责任转嫁收束本节，Armin Ronacher（TechCrunch 引）：「At the end of the day, it delegates the hallucination problem a little bit to the user」——置信度处置的责任转嫁给调用方，zicode 也警告概率输出不可直连不可逆执行接口。竞品必然出现：Ronacher「expects that competitors will spring up now that its utility is apparent」；Latent Space 提到约 50 个 Jev 克隆（播客转述、二手）；LiteLLM 已把 JEV 接入 Auto Router；arcturus-labs《OpenAI is well positioned to fast-follow Jev》获 HN 266 分/196 评论（第二档）——这场争论很快会有市场答案。
+**RLCD 的学术新颖性与责任转嫁**。方法论轮廓见第二节；新颖性争议的对冲面：RLCD 细节只有一句话定位、无技术展开，Von 用教科书级 temperature scaling 就做出可用校准——校准本身是成熟技术；另 RLCD 缩写在 TypeSafe 之前已有不同展开的学术使用（Von README 引 arXiv:2503.23303，二手·第三档）。责任转嫁收束本节，Armin Ronacher（TechCrunch 引）：「At the end of the day, it delegates the hallucination problem a little bit to the user」——置信度处置的责任转嫁给调用方，zicode 也警告概率输出不可直连不可逆执行接口。竞品必然出现：Ronacher「expects that competitors will spring up now that its utility is apparent」；Latent Space 提到约 50 个 Jev 克隆（播客转述、二手）；LiteLLM 已把 JEV 接入 Auto Router；arcturus-labs《OpenAI is well positioned to fast-follow Jev》获 HN 266 分/196 评论（第二档）——这场争论很快会有市场答案。
 
 ## 六、我怎么看：接口创新真实、营销数字打折、用法边界清晰
 

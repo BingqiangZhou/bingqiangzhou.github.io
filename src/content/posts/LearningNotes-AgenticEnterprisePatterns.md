@@ -35,7 +35,7 @@ collectionOrder: 5
 3. **Resource-Aware Optimization 的核心是「按复杂度动态选模型」**：路由 Agent 把简单请求送便宜模型（Gemini Flash）、复杂的送强模型（Gemini Pro），critic Agent 反馈改进路由。OpenRouter 的 `openrouter/auto`（自动选模型）和有序 fallback 是现成实现。⚠️ 质量/成本权衡是固有的。
 4. **Reasoning Techniques 是个密集章节**，覆盖 CoT、ToT、自我纠错、PALMs（生成并执行代码）、**RLVR（带可验证奖励的 RL，训练推理模型）**、ReAct（Think→Act→Observe 循环，Agent 操作循环的核心）、Chain/Graph of Debates、**Deep Research**。**底层原则是「推理扩展定律」**——给小模型更多「思考预算」能超过用简单生成的大模型。
 5. **Guardrails 不是「限制能力」而是「引导行为」**：输入校验/输出过滤/行为约束/工具限制/审核 API/HITL 多层防御。⚠️ **2025 研究（arXiv:2504.11168）证实坚定攻击者能绕过护栏检测——所以必须纵深防御，单层不够**。NVIDIA NeMo Guardrails 是标杆开源库。
-6. **Evaluation 的核心洞见是「传统测试对概率性 Agent 不够」**：要评**轨迹**（Agent 走的步骤序列）而非只看最终输出；**LLM-as-a-Judge** 评主观质量；本书还提出**「高级承包商」模型**（形式化契约 + 动态协商 + 自我验证 + 层级分解）作为生产可靠性的范式。
+6. **Evaluation 的核心洞见是「传统测试对概率性 Agent 不够」**：要评**轨迹**（Agent 走的步骤序列）而非只看最终输出；**LLM-as-a-Judge** 评主观质量；本书还提出「**高级承包商」模型**（形式化契约 + 动态协商 + 自我验证 + 层级分解）作为生产可靠性的范式。
 7. **Prioritization 四要素**（紧急/重要/依赖/成本）+ 多层级（目标/子任务/即时动作）+ 动态重排。⚠️ 过度重排会 thrashing（不停重规划不前进）；过度重紧急会饿死重要不紧急任务。
 8. **Exploration 用两个真实系统当样板**：**Google AI Co-Scientist**（Gemini 多 Agent 科研协作，含生成/反思/排名/演化/邻近/元评审六类 Agent，已在药物重定位上获体外验证）和 **Agent Laboratory**（MIT 许可，按学术角色分层）。共同强调**增强而非自动化**（scientist-in-the-loop），受限于开放文献与负结果缺失，且要防危险研究（Co-Scientist 对 1200 个对抗研究目标做筛查）。
 

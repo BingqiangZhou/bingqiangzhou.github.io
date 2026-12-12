@@ -11,7 +11,7 @@ collectionOrder: 2
 
 > **本系列**：《CMU 11-768 AI Agents（2026 秋）》14 讲课程笔记（共 15 篇）
 >
-> [（0）课程总览](/posts/cmu-agents-2026-overview/)｜[（一）什么是 Agent](/posts/cmu-agents-2026-01/)｜**（二）工具调用**（本篇）｜[（三）长上下文](/posts/cmu-agents-2026-03/)｜[（四）记忆与技能](/posts/cmu-agents-2026-04/)｜[（五）规划与多智能体](/posts/cmu-agents-2026-05/)｜[（六）编码 Agent](/posts/cmu-agents-2026-06/)｜[（七）Computer Use](/posts/cmu-agents-2026-07/)｜[（八）SFT](/posts/cmu-agents-2026-08/)｜[（九）RL 基础](/posts/cmu-agents-2026-09/)｜[（十）深度研究](/posts/cmu-agents-2026-10/)｜[（十一）进阶 RL](/posts/cmu-agents-2026-11/)｜[（十二）RL 系统](/posts/cmu-agents-2026-12/)｜[（十三）Agent 安全](/posts/cmu-agents-2026-13/)｜[（十四）OpenHands](/posts/cmu-agents-2026-14/)
+> [（0）课程总览](/posts/cmu-agents-2026-overview/)｜[（一）什么是 Agent](/posts/cmu-agents-2026-01/)｜（**二）工具调用**（本篇）｜[（三）长上下文](/posts/cmu-agents-2026-03/)｜[（四）记忆与技能](/posts/cmu-agents-2026-04/)｜[（五）规划与多智能体](/posts/cmu-agents-2026-05/)｜[（六）编码 Agent](/posts/cmu-agents-2026-06/)｜[（七）Computer Use](/posts/cmu-agents-2026-07/)｜[（八）SFT](/posts/cmu-agents-2026-08/)｜[（九）RL 基础](/posts/cmu-agents-2026-09/)｜[（十）深度研究](/posts/cmu-agents-2026-10/)｜[（十一）进阶 RL](/posts/cmu-agents-2026-11/)｜[（十二）RL 系统](/posts/cmu-agents-2026-12/)｜[（十三）Agent 安全](/posts/cmu-agents-2026-13/)｜[（十四）OpenHands](/posts/cmu-agents-2026-14/)
 
 第二讲由 Graham Neubig 独讲，主题是工具调用。他的开场定义很干脆：
 
@@ -112,7 +112,7 @@ CodeAct 论文的结果也支持这一点：在展示的子集里，**代码在 
 
 Neubig 提醒：**文本回复和工具调用经常出现在同一次输出里**——ReAct 不再需要「单独的代码结构」，它更像一次 completion 里同时包含 thought、给用户看的文本、以及 tool call。用推理模型时，还可能多一段不给用户看的 thinking token。
 
-有个学生问：这些特殊 token 必须在预训练词表里吗？他的回答很细：预训练在整个互联网上做时不一定有；更常见的做法是在**中训练（mid-training）**阶段引入这些格式 token，然后再做 RL。这也是上一讲「预训练 → 中训练/SFT → RL」三段论的延伸。
+有个学生问：这些特殊 token 必须在预训练词表里吗？他的回答很细：预训练在整个互联网上做时不一定有；更常见的做法是在**中训练（mid-training**）阶段引入这些格式 token，然后再做 RL。这也是上一讲「预训练 → 中训练/SFT → RL」三段论的延伸。
 
 ### 4.2 chat template：把消息序列化成一条 token 流
 

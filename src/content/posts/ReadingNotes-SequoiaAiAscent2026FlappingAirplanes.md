@@ -9,28 +9,28 @@ collectionOrder: 12
 
 ## 视频介绍与演讲者背景
 
-* **[`00:00`](http://www.youtube.com/watch?v=ZBpY7MEra9w&t=0)** 开场与介绍**
+* **[`00:00`](http://www.youtube.com/watch?v=ZBpY7MEra9w&t=0)** 开场与介绍
 * 主持人将两位演讲嘉宾带上舞台：Ben Spector 和 Asher Spector，他们是初创公司 Flapping Airplanes 的创始人。
 
-* **[`00:35`](http://www.youtube.com/watch?v=ZBpY7MEra9w&t=35)** 团队背景介绍**
+* **[`00:35`](http://www.youtube.com/watch?v=ZBpY7MEra9w&t=35)** 团队背景介绍
 * **Ben Spector**：曾在斯坦福大学攻读博士学位（并在毕业前 8 个月退学），期间深耕底层 GPU 系统，编写了"Mega kernels（巨型内核）"。他曾帮助创办过一家名为 Prod 的孵化器，该孵化器孵化了许多成功的公司。
 * **Asher Spector**：Ben 的哥哥。同样是斯坦福大学的博士，曾在 Cursor、Mercor 和 Meta 等公司工作。
 * **Aidan Smith**（未到场）：第三位联合创始人，Thiel Fellow（泰尔奖学金获得者）。他曾在大学和 Neuralink 之间经历了三年的"超级通勤"，非常精通大脑神经科学和机器学习。
 
-* **[`01:17`](http://www.youtube.com/watch?v=ZBpY7MEra9w&t=77)** 澄清公司的业务性质**
+* **[`01:17`](http://www.youtube.com/watch?v=ZBpY7MEra9w&t=77)** 澄清公司的业务性质
 * **重要引述**："We are not an airplane... we are an AI lab."（我们不是一家飞机公司……我们是一家人工智能实验室。）
 * 公司成立仅三个月，收到了大量来自航空业（Aviation Industry）的业务咨询。
 * **示例**：演讲者幽默地提到，有人试图向他们推销"跑道（Runways）"——不是指风投领域的资金生命线，而是真实的飞机跑道；还有人推销飞机零件和风洞。因此他们在此正式澄清，公司与制造飞机无关，纯粹是做 AI 研究的。
 
-* **[`01:46`](http://www.youtube.com/watch?v=ZBpY7MEra9w&t=106)** 演讲大纲概述**
+* **[`01:46`](http://www.youtube.com/watch?v=ZBpY7MEra9w&t=106)** 演讲大纲概述
 * 本次演讲涵盖两大主题：
 1. **论点 (Thesis)**：为什么未来属于数据高效（Data-efficient）的 AI。
 2. **方法 (Approach)**：他们融合系统架构与底层算法来解决这一问题的具体方法。
 
 ## 当前 AI 模型的现状与局限
 
-* **[`01:59`](http://www.youtube.com/watch?v=ZBpY7MEra9w&t=119)** 大型模型在高数据任务上的统治力**
-* 演讲者指出，当前的大型语言模型（LLMs）在处理两类极具价值的任务时表现极为出色：**搜索（Search）**和**编程（Coding）**。这两个领域代表了至少万亿美元级别的市场。
+* **[`01:59`](http://www.youtube.com/watch?v=ZBpY7MEra9w&t=119)** 大型模型在高数据任务上的统治力
+* 演讲者指出，当前的大型语言模型（LLMs）在处理两类极具价值的任务时表现极为出色：**搜索（Search）** 和**编程（Coding）**。这两个领域代表了至少万亿美元级别的市场。
 * **关键细节**：它们表现优异的核心原因是这些任务**资源极其丰富（Well-resourced）**。搜索模型可以吸收几乎整个互联网的数据，而编程任务也占据了互联网数据的巨大份额。
 * **术语定义**：
 * **LLMs (大型语言模型)**：基于深度学习构建的系统，通过摄入海量文本数据来理解、生成人类语言或代码。
@@ -40,7 +40,7 @@ collectionOrder: 12
 
 ## 长尾经济领域的数据缺乏
 
-* **[`02:53`](http://www.youtube.com/watch?v=ZBpY7MEra9w&t=173)** 其他实体经济的现实**
+* **[`02:53`](http://www.youtube.com/watch?v=ZBpY7MEra9w&t=173)** 其他实体经济的现实
 * **图表和视觉参考**：屏幕上展示了一个从左向右横向排列的气泡图。左侧代表"数据量大"的领域，有两个巨大的蓝色气泡："搜索 (\$200B)"和"编程 (\$1T)"。右侧代表"数据量低"的领域，显示了多个粉色气泡，包括："交易 (Trading)"、"机器人 (Robotics)"、"科学发现 (Scientific Discovery)"，以及最右侧的一个小气泡："端到端烤面包机供应链 (End-to-end toaster supply chain)"。
 * **示例和类比**：演讲者使用"端到端烤面包机供应链"作为隐喻。
 * **使用原因**：这并不意味着他们真的要去做烤面包机，而是作为一个象征，代表了广泛的宏观经济中成千上万个极其细分、缺乏数字化数据积累的"长尾任务"。现实世界的经济并不只有搜索和编程，它是由大量这类"数据匮乏"的实体流程组成的。
@@ -49,7 +49,7 @@ collectionOrder: 12
 
 ## 经济学视角：算力与数据的扩展差异
 
-* **[`03:31`](http://www.youtube.com/watch?v=ZBpY7MEra9w&t=211)** 算力比数据更容易扩展 (Compute is easier to scale than data)**
+* **[`03:31`](http://www.youtube.com/watch?v=ZBpY7MEra9w&t=211)** 算力比数据更容易扩展 (Compute is easier to scale than data)
 * **图表和视觉参考**：屏幕上展示了一条指数增长的曲线图，名为"部署的 FLOPS (Deployed FLOPS)"，展示了从 2023 年到 2025 年，以英伟达 (Nvidia)、AMD 等公司为首的算力规模呈爆炸式、指数级上升。
 * **术语定义**：
 * **Flops (每秒浮点运算次数)**：衡量计算机运算速度和算力性能的标准化指标。
@@ -61,7 +61,7 @@ collectionOrder: 12
 
 ## 哲学视角：AI 民主化
 
-* **[`04:21`](http://www.youtube.com/watch?v=ZBpY7MEra9w&t=261)** 打破数据垄断，改变世界格局**
+* **[`04:21`](http://www.youtube.com/watch?v=ZBpY7MEra9w&t=261)** 打破数据垄断，改变世界格局
 * 演讲者提出了一个"哲学层面"的理由。
 * 现今世界上能训练 AI 大模型的公司寥寥无几，这不仅是因为算力集中，更是因为**数据集中（Centralization of data）**。
 * **示例**：演讲者提到传闻中一些顶级 AI 实验室（如 Neo labs）为了获取特定的训练数据创造新能力，甚至会**直接买下陷入财务困境的实体书店**，或者前往稀有的老旧图书馆，仅仅是为了收集训练前沿模型所需的那一点点"壁龛（Niches）"数据。
@@ -70,7 +70,7 @@ collectionOrder: 12
 
 ## 探索硬件交互的新原语
 
-* **[`05:17`](http://www.youtube.com/watch?v=ZBpY7MEra9w&t=317)** 如何设计新的数据高效 AI**
+* **[`05:17`](http://www.youtube.com/watch?v=ZBpY7MEra9w&t=317)** 如何设计新的数据高效 AI
 * 他们的核心知识产权（Core IP）是设计新算法，但演讲重点放在了如何"在新的地方寻找新能力"。
 * **方法论**：为了开发出全新的高效算法，必须寻找与硬件交互的新"原语（Primitives）"。
 * **图表和视觉参考**：屏幕上展示了一个维恩图（Venn Diagram）。外部是一个巨大的浅蓝色圆，标为"GPU 能高效做的事情"。内部嵌套了一个深灰色的较小圆圈，标为"当前框架（如 PyTorch）能高效表达的事情"。
@@ -80,13 +80,13 @@ collectionOrder: 12
 * **Primitives (原语)**：操作系统或硬件提供给程序员的最底层、最基本的操作指令集。
 * **Fine-grainedness (细粒度操作)**：将计算任务分解为极小、极分散、可高度独立执行的微小步骤。由于框架限制，这在当前的 PyTorch 中很难实现，但 GPU 硬件本身完全有能力高效处理。
 
-* **[`06:09`](http://www.youtube.com/watch?v=ZBpY7MEra9w&t=369)** 历史的证明**
+* **[`06:09`](http://www.youtube.com/watch?v=ZBpY7MEra9w&t=369)** 历史的证明
 * 演讲者回顾了过去 15 到 100 年的 AI 发展史。很多重大的算法突破（例如 DistBelief, Transformers, FlashAttention）本质上都是找到了新的、与底层硬件交互的原语，而不仅仅是依靠开发新芯片。
 * 他们在 Flapping Airplanes 要做的就是深入这层"处女地"，榨干现有 GPU 技术的潜力。
 
 ## 突破现有框架的局限
 
-* **[`06:25`](http://www.youtube.com/watch?v=ZBpY7MEra9w&t=385)** 深入底层架构（Into the weeds）**
+* **[`06:25`](http://www.youtube.com/watch?v=ZBpY7MEra9w&t=385)** 深入底层架构（Into the weeds）
 * Ben 提到他在博士期间研究的 **Mega kernels（巨型内核）**，就是试图让 GPU 做"非常奇怪的事情"。现在他们正在精神层面上向更深处推进。
 * **为什么现有框架局限了算法？**
 * 当前机器学习框架易于使用的代价是：它们在高度并行的处理器上综合抽象出了一个**单线程编程模型 (Single-threaded programming model)**。
@@ -103,7 +103,7 @@ collectionOrder: 12
 
 ## 内部虚拟机演示
 
-* **[`07:43`](http://www.youtube.com/watch?v=ZBpY7MEra9w&t=463)** 虚拟机 (Virtual Machine) 技术预告**
+* **[`07:43`](http://www.youtube.com/watch?v=ZBpY7MEra9w&t=463)** 虚拟机 (Virtual Machine) 技术预告
 * 演讲者展示了他们为了绕过现有框架而自建的底层系统。
 * 他们构建了一个基于虚拟机 (Virtual Machine) 的内部框架，直接"接管了整个 GPU"。
 * **图表和视觉参考**：屏幕展示了一张名为"我们虚拟机的抢先看 (A sneak peek of our virtual machine)"的 UI 截图。这是一个极度密集的代码/执行追踪图（Trace plot），屏幕上布满了无数细小的、五颜六色的短横线和色块，在时间轴上快速排列。
@@ -116,7 +116,7 @@ collectionOrder: 12
 
 ## 结语与招聘
 
-* **[`08:28`](http://www.youtube.com/watch?v=ZBpY7MEra9w&t=508)** 呼吁创意人才加入**
+* **[`08:28`](http://www.youtube.com/watch?v=ZBpY7MEra9w&t=508)** 呼吁创意人才加入
 * 团队自诩为"Creativity-maxxing"（创意拉满/将创意最大化）。
 * 他们热烈欢迎具有非传统背景（Unconventional backgrounds）、但有极高创造力的人才加入。
 * 幻灯片上展示的趣味团队特征包括：部落冲突 (Clash of Clans) 世界冠军、现役高中生、国际奥数 (IMO) 满分得主，以及 1T 模型爱好者。

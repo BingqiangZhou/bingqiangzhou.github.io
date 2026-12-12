@@ -63,7 +63,7 @@ curl "https://gen.pollinations.ai/video/A%20fluffy%20orange%20cat%20walking%20on
 |---|---|---|
 | [![单主体 run1](/assets/images/2026/20260627/pollinations-video/midframes/single_subject_run1__ltx-2.webp)](/assets/images/2026/20260627/pollinations-video/videos/single_subject_run1__ltx-2.mp4) | [![单主体 run2](/assets/images/2026/20260627/pollinations-video/midframes/single_subject_run2__ltx-2.webp)](/assets/images/2026/20260627/pollinations-video/videos/single_subject_run2__ltx-2.mp4) | [![单主体 run3](/assets/images/2026/20260627/pollinations-video/midframes/single_subject_run3__ltx-2.webp)](/assets/images/2026/20260627/pollinations-video/videos/single_subject_run3__ltx-2.mp4) |
 
-日落海滩、海浪、一只四足动物在走，画面清晰无多肢体崩坏。n=3 三次画面完全相同，视觉模型都把这只动物看成**「疑似狗」而非橘猫**——运动和场景没问题，但**主体物种不够稳**。
+日落海滩、海浪、一只四足动物在走，画面清晰无多肢体崩坏。n=3 三次画面完全相同，视觉模型都把这只动物看成「**疑似狗」而非橘猫**——运动和场景没问题，但**主体物种不够稳**。
 
 ### 第 2 题：复杂多动态 · 夜间城市航拍 — ✅
 

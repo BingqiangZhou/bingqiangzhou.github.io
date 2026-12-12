@@ -28,7 +28,7 @@ abbrlink: frontend-slides-skill-survey
 - 根目录 = 独立 skill 形态，手动复制到 `~/.claude/skills/frontend-slides/` 即可被任意代理读 `SKILL.md` 使用；
 - `plugins/frontend-slides/` = Claude Code 插件形态（`plugin.json` + marketplace 清单），`/plugin marketplace add <URL>` + `/plugin install` 两步安装，调用带命名空间 `/frontend-slides:frontend-slides`。
 
-注意仓库实际只有** 1 个 skill**（同名），不是 skill 集；「skills」复数指的是它的可复用资产层（12 预设 + 34 模板 + 3 脚本）。
+注意仓库实际只有 **1 个 skill**（同名），不是 skill 集；「skills」复数指的是它的可复用资产层（12 预设 + 34 模板 + 3 脚本）。
 
 ## 3 工作流：SKILL.md 六阶段
 

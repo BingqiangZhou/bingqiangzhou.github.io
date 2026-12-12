@@ -11,7 +11,7 @@ collectionOrder: 1
 
 > **资源**：[喜马拉雅原节目](https://www.ximalaya.com/album/98108036) ｜ [资料存档（夸克网盘）](https://pan.quark.cn/s/436549875f1b)
 >
-> [（0）人物背景与争议](/posts/readingnotes-sunyuchenfinancialfreedom00background/)｜**（1）开篇世界观**｜[（2）流动性过剩](/posts/readingnotes-sunyuchenfinancialfreedom02liquidity/)｜[（3）90 后三不主义](/posts/readingnotes-sunyuchenfinancialfreedom03threeno/)｜[（4）原始积累](/posts/readingnotes-sunyuchenfinancialfreedom04accumulation/)｜[（5）不确定性](/posts/readingnotes-sunyuchenfinancialfreedom05uncertainty/)｜[（6）互联网](/posts/readingnotes-sunyuchenfinancialfreedom06internet/)｜[（7）比特币与区块链](/posts/readingnotes-sunyuchenfinancialfreedom07bitcoin/)｜[（8）医疗·财富防御 I](/posts/readingnotes-sunyuchenfinancialfreedom08healthdefense/)｜[（9）家人边界·财富防御 II](/posts/readingnotes-sunyuchenfinancialfreedom09familyboundary/)｜[（10）财富天问](/posts/readingnotes-sunyuchenfinancialfreedom10wealthquestions/)｜[（11）财富流向](/posts/readingnotes-sunyuchenfinancialfreedom11wealthflow/)｜[（12）一周年复盘](/posts/readingnotes-sunyuchenfinancialfreedom12retrospective/)
+> [（0）人物背景与争议](/posts/readingnotes-sunyuchenfinancialfreedom00background/)｜（**1）开篇世界观**｜[（2）流动性过剩](/posts/readingnotes-sunyuchenfinancialfreedom02liquidity/)｜[（3）90 后三不主义](/posts/readingnotes-sunyuchenfinancialfreedom03threeno/)｜[（4）原始积累](/posts/readingnotes-sunyuchenfinancialfreedom04accumulation/)｜[（5）不确定性](/posts/readingnotes-sunyuchenfinancialfreedom05uncertainty/)｜[（6）互联网](/posts/readingnotes-sunyuchenfinancialfreedom06internet/)｜[（7）比特币与区块链](/posts/readingnotes-sunyuchenfinancialfreedom07bitcoin/)｜[（8）医疗·财富防御 I](/posts/readingnotes-sunyuchenfinancialfreedom08healthdefense/)｜[（9）家人边界·财富防御 II](/posts/readingnotes-sunyuchenfinancialfreedom09familyboundary/)｜[（10）财富天问](/posts/readingnotes-sunyuchenfinancialfreedom10wealthquestions/)｜[（11）财富流向](/posts/readingnotes-sunyuchenfinancialfreedom11wealthflow/)｜[（12）一周年复盘](/posts/readingnotes-sunyuchenfinancialfreedom12retrospective/)
 
 本篇覆盖节目第 1-21 集，是整档节目的"地基"：5 条名人推荐、1 集创刊词、1 集投资精华，加上正片 010-021。孙宇晨在这里完成了三件事——重新定义"财富自由"、用案例破除常见误读、抛出 52 周课纲与"价值观站队"的战略地图。理解这一篇，等于拿到了后续 130 多集的解码钥匙。
 
@@ -129,7 +129,7 @@ collectionOrder: 1
 
 第 019 集回应大 V 对他"五分钟走向财富自由"微博问答的批评。他发现一个有趣现象：王小山一边说他"没睡醒"、指责中国人太拜金，置顶微博却在卖红酒变现——**反对者行为上都在践行财富自由，只是嘴上不承认**。他的核心立场是：中国绝大多数致富者是干净致富、没有原罪的，最缺的是"有钱人的骄傲"。
 
-第 020 集续讲课纲后半段，两个论点值得记住：一是**"永远留在大城市"**——自 17 世纪以来新科技、新理念、新道德都产生于特大城市，小城市的传统道德会"杀死"有进步思想的青年；二是**道德是变化的**——缠小脚曾是道德、后来放天足才是道德，50 年前"指责别人山寨"是道德的，现在反成"专利流氓"。他对财富自由主义者的道德定位很微妙：道德既是最有利的（我们本就是道德最高尚的一群），又是最无力的（用道德指控别人是最愚蠢的）。
+第 020 集续讲课纲后半段，两个论点值得记住：一是"**永远留在大城市"**——自 17 世纪以来新科技、新理念、新道德都产生于特大城市，小城市的传统道德会"杀死"有进步思想的青年；二是**道德是变化的**——缠小脚曾是道德、后来放天足才是道德，50 年前"指责别人山寨"是道德的，现在反成"专利流氓"。他对财富自由主义者的道德定位很微妙：道德既是最有利的（我们本就是道德最高尚的一群），又是最无力的（用道德指控别人是最愚蠢的）。
 
 :::tip[我的思考]
 "道德是变化的"这个历史观察是准确的，缠足、专利、模仿的道德评价确实在流变。但孙宇晨的用法暗藏一个陷阱：他用"道德会变"来论证"当下的主流道德（锄强扶弱、质疑资本）是错的、我们才是未来的道德"，这其实是一种**用未来为自己当下的立场背书**的修辞。未来会不会真的站在他这边，并无定论。"道德会变"这个真命题，不能直接推出"我的道德才是对的"这个结论。
