@@ -392,6 +392,6 @@ agents/
 
 | ← 上一篇 | 下一篇 → |
 | --- | --- |
-| [第二篇：Skill](02-Skill.md) | [第四篇：Hooks](04-Hooks.md) |
+| [第二篇：Skill](/posts/learningnotes-claudecodeskill/) | [第四篇：Hooks](/posts/learningnotes-claudecodehooks/) |
 
 > 📌 **本文相关仓库**：[BingqiangZhou/CCStatusline](https://github.com/BingqiangZhou/CCStatusline) — Claude Code 插件系统学习笔记 &amp; GLM StatusLine 实践案例

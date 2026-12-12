@@ -62,7 +62,7 @@ $ chromedriver --version
 
 ### 2、开始爬取成绩
 
-`Seleium`官方给的[快速入门](ttps://www.selenium.dev/documentation/en/getting_started/)，特别不粗，看一遍，直接就能上手，这里我不具体来说爬成绩的代码，而是简单讲一讲`Seleium`使用`WebDriver`的简单上手。
+`Seleium`官方给的[快速入门](https://www.selenium.dev/documentation/en/getting_started/)，特别不粗，看一遍，直接就能上手，这里我不具体来说爬成绩的代码，而是简单讲一讲`Seleium`使用`WebDriver`的简单上手。
 
 #### 设置无头加载
 

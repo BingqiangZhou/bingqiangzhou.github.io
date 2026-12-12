@@ -536,6 +536,6 @@ GLM StatusLine 插件**没有使用 MCP**。插件直接通过 Node.js `http`/`h
 
 | ← 上一篇 | 下一篇 → |
 | --- | --- |
-| [第四篇：Hooks](04-Hooks.md) | [第六篇：LSP](06-LSP.md) |
+| [第四篇：Hooks](/posts/learningnotes-claudecodehooks/) | [第六篇：LSP](/posts/learningnotes-claudecodelsp/) |
 
 > 📌 **本文相关仓库**：[BingqiangZhou/CCStatusline](https://github.com/BingqiangZhou/CCStatusline) — Claude Code 插件系统学习笔记 &amp; GLM StatusLine 实践案例

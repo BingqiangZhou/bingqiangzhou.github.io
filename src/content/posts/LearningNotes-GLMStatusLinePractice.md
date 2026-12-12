@@ -59,7 +59,7 @@ GLM（智谱 AI）和 Z.ai 是提供 Claude Code 兼容 API 的平台。用户�
 
 ## 3. 能力选型
 
-根据 [第一篇](01-插件系统概览.md) 的能力地图，本插件需要用到：
+根据 [第一篇](/posts/learningnotes-claudecodepluginsystemoverview/) 的能力地图，本插件需要用到：
 
 | 能力 | 是否使用 | 理由 |
 | --- | --- | --- |
@@ -560,16 +560,16 @@ description: When discussing GLM/Z.ai usage, suggest optimizations.
 
 | 篇号 | 主题 | 文件 |
 | --- | --- | --- |
-| 1 | 插件系统概览 | [01-插件系统概览.md](01-插件系统概览.md) |
-| 2 | Skill | [02-Skill.md](02-Skill.md) |
-| 3 | Agents | [03-Agents.md](03-Agents.md) |
-| 4 | Hooks | [04-Hooks.md](04-Hooks.md) |
-| 5 | MCP | [05-MCP.md](05-MCP.md) |
-| 6 | LSP | [06-LSP.md](06-LSP.md) |
-| 7 | Output Styles | [07-Output-Styles.md](07-Output-Styles.md) |
-| 8 | Themes | [08-Themes.md](08-Themes.md) |
-| 9 | Monitors | [09-Monitors.md](09-Monitors.md) |
-| 10 | Bin | [10-Bin.md](10-Bin.md) |
+| 1 | 插件系统概览 | [01-插件系统概览.md](/posts/learningnotes-claudecodepluginsystemoverview/) |
+| 2 | Skill | [02-Skill.md](/posts/learningnotes-claudecodeskill/) |
+| 3 | Agents | [03-Agents.md](/posts/learningnotes-claudecodeagents/) |
+| 4 | Hooks | [04-Hooks.md](/posts/learningnotes-claudecodehooks/) |
+| 5 | MCP | [05-MCP.md](/posts/learningnotes-claudecodemcp/) |
+| 6 | LSP | [06-LSP.md](/posts/learningnotes-claudecodelsp/) |
+| 7 | Output Styles | [07-Output-Styles.md](/posts/learningnotes-claudecodeoutputstyles/) |
+| 8 | Themes | [08-Themes.md](/posts/learningnotes-claudecodethemes/) |
+| 9 | Monitors | [09-Monitors.md](/posts/learningnotes-claudecodemonitors/) |
+| 10 | Bin | [10-Bin.md](/posts/learningnotes-claudecodebin/) |
 | 11 | **实践案例：GLM StatusLine** | 本篇 |
 
 ## 参考资料

@@ -1805,8 +1805,7 @@ color = "white"
 | frontend-slides | 免费 | $5-50/月* | 本地 | **$5-50/月** |
 | guizang-ppt-skill | 免费 | $5-50/月* | 本地 | **$5-50/月** |
 
-*\* 取决于 AI 模型使用量（Claude/GPT）*
-*（双星号）取决于 OpenAI API 使用量*
+\* 取决于 AI 模型使用量（Claude/GPT）
 
 ### 17.3 商业支持选项
 

@@ -11,12 +11,12 @@ collectionOrder: 14
 >
 > **相关文章**：
 >
-> - [Sequoia AI Ascent 2026（一）：Keynote — 这是 AGI 时代](ReadingNotes-SequoiaAiAscent2026Keynote)
-> - [Sequoia AI Ascent 2026（二）：Greg Brockman — 为什么人类注意力是新的瓶颈](ReadingNotes-OpenAIGregBrockmanHumanAttentionBottleneck)
-> - [Sequoia AI Ascent 2026（五）：Dmitri Dolgov — 2000 万次行程与全自动驾驶之路](ReadingNotes-SequoiaAiAscent2026WaymoDmitriDolgov)
-> - [Sequoia AI Ascent 2026（六）：Andrej Karpathy — 从氛围编程到智能体工程](ReadingNotes-SequoiaAiAscent2026AndrejKarpathy)
-> - [Sequoia AI Ascent 2026（七）：StarCloud — 为什么最廉价的算力将在太空](ReadingNotes-SequoiaAiAscent2026StarCloudSpaceDataCenter)
-> - [Sequoia AI Ascent 2026（九）：Oege de Moor — 自主 AI 黑客的崛起](ReadingNotes-SequoiaAiAscent2026OegeDeMoor)
+> - [Sequoia AI Ascent 2026（一）：Keynote — 这是 AGI 时代](/posts/readingnotes-sequoiaaiascent2026keynote/)
+> - [Sequoia AI Ascent 2026（二）：Greg Brockman — 为什么人类注意力是新的瓶颈](/posts/readingnotes-openaigregbrockmanhumanattentionbottleneck/)
+> - [Sequoia AI Ascent 2026（五）：Dmitri Dolgov — 2000 万次行程与全自动驾驶之路](/posts/readingnotes-sequoiaaiascent2026waymodmitridolgov/)
+> - [Sequoia AI Ascent 2026（六）：Andrej Karpathy — 从氛围编程到智能体工程](/posts/readingnotes-sequoiaaiascent2026andrejkarpathy/)
+> - [Sequoia AI Ascent 2026（七）：StarCloud — 为什么最廉价的算力将在太空](/posts/readingnotes-sequoiaaiascent2026starcloudspacedatacenter/)
+> - [Sequoia AI Ascent 2026（九）：Oege de Moor — 自主 AI 黑客的崛起](/posts/readingnotes-sequoiaaiascent2026oegedemoor/)
 
 ---
 

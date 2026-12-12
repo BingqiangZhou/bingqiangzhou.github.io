@@ -402,6 +402,6 @@ disable-model-invocation: true
 
 | ← 上一篇 | 下一篇 → |
 | --- | --- |
-| [第一篇：插件系统概览](01-插件系统概览.md) | [第三篇：Agents](03-Agents.md) |
+| [第一篇：插件系统概览](/posts/learningnotes-claudecodepluginsystemoverview/) | [第三篇：Agents](/posts/learningnotes-claudecodeagents/) |
 
 > 📌 **本文相关仓库**：[BingqiangZhou/CCStatusline](https://github.com/BingqiangZhou/CCStatusline) — Claude Code 插件系统学习笔记 &amp; GLM StatusLine 实践案例

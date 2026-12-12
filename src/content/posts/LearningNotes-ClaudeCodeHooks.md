@@ -729,6 +729,6 @@ GLM StatusLine 插件目前**没有使用 hooks**。插件的核心功能通过 
 
 | ← 上一篇 | 下一篇 → |
 | --- | --- |
-| [第三篇：Agents](03-Agents.md) | [第五篇：MCP](05-MCP.md) |
+| [第三篇：Agents](/posts/learningnotes-claudecodeagents/) | [第五篇：MCP](/posts/learningnotes-claudecodemcp/) |
 
 > 📌 **本文相关仓库**：[BingqiangZhou/CCStatusline](https://github.com/BingqiangZhou/CCStatusline) — Claude Code 插件系统学习笔记 &amp; GLM StatusLine 实践案例

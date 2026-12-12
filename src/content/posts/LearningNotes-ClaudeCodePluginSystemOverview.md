@@ -144,15 +144,15 @@ my-plugin/
 
 | 目录/文件 | 作用 | 详细笔记 |
 | --- | --- | --- |
-| `skills/` | 可复用的指令包，用户可以 `/name` 调用 | [第二篇：Skill](02-Skill.md) |
-| `agents/` | 自定义 subagent 定义 | [第三篇：Agents](03-Agents.md) |
-| `hooks/hooks.json` | 生命周期事件自动触发 | [第四篇：Hooks](04-Hooks.md) |
-| `.mcp.json` | 外部工具连接器 | [第五篇：MCP](05-MCP.md) |
-| `.lsp.json` | 语言服务器连接 | [第六篇：LSP](06-LSP.md) |
-| `output-styles/` | 改变回答格式/语气 | [第七篇：Output Styles](07-Output-Styles.md) |
-| `themes/` | 终端视觉主题 | [第八篇：Themes](08-Themes.md) |
-| `monitors/monitors.json` | 后台长驻命令 | [第九篇：Monitors](09-Monitors.md) |
-| `bin/` | 加入 PATH 的脚本 | [第十篇：Bin](10-Bin.md) |
+| `skills/` | 可复用的指令包，用户可以 `/name` 调用 | [第二篇：Skill](/posts/learningnotes-claudecodeskill/) |
+| `agents/` | 自定义 subagent 定义 | [第三篇：Agents](/posts/learningnotes-claudecodeagents/) |
+| `hooks/hooks.json` | 生命周期事件自动触发 | [第四篇：Hooks](/posts/learningnotes-claudecodehooks/) |
+| `.mcp.json` | 外部工具连接器 | [第五篇：MCP](/posts/learningnotes-claudecodemcp/) |
+| `.lsp.json` | 语言服务器连接 | [第六篇：LSP](/posts/learningnotes-claudecodelsp/) |
+| `output-styles/` | 改变回答格式/语气 | [第七篇：Output Styles](/posts/learningnotes-claudecodeoutputstyles/) |
+| `themes/` | 终端视觉主题 | [第八篇：Themes](/posts/learningnotes-claudecodethemes/) |
+| `monitors/monitors.json` | 后台长驻命令 | [第九篇：Monitors](/posts/learningnotes-claudecodemonitors/) |
+| `bin/` | 加入 PATH 的脚本 | [第十篇：Bin](/posts/learningnotes-claudecodebin/) |
 
 ---
 
@@ -289,7 +289,7 @@ claude plugin update plugin-name@marketplace-name
 
 Claude Code 会创建新的缓存目录（新版本号），旧版本可能被清理。
 
-**注意**：如果 `settings.json` 中的配置指向了旧缓存路径，需要考虑稳定 launcher 方案（见 [第十一篇：实践案例](11-实践案例-GLM-StatusLine.md)）。
+**注意**：如果 `settings.json` 中的配置指向了旧缓存路径，需要考虑稳定 launcher 方案（见 [第十一篇：实践案例](/posts/learningnotes-glmstatuslinepractice/)）。
 
 ### 6.3 卸载
 
@@ -392,17 +392,17 @@ package.json                   →  "version": "1.2.3"
 
 | 篇号 | 主题 | 文件 |
 | --- | --- | --- |
-| 1 | 插件系统概览 | [01-插件系统概览.md](01-插件系统概览.md)（本篇） |
-| 2 | Skill | [02-Skill.md](02-Skill.md) |
-| 3 | Agents | [03-Agents.md](03-Agents.md) |
-| 4 | Hooks | [04-Hooks.md](04-Hooks.md) |
-| 5 | MCP | [05-MCP.md](05-MCP.md) |
-| 6 | LSP | [06-LSP.md](06-LSP.md) |
-| 7 | Output Styles | [07-Output-Styles.md](07-Output-Styles.md) |
-| 8 | Themes | [08-Themes.md](08-Themes.md) |
-| 9 | Monitors | [09-Monitors.md](09-Monitors.md) |
-| 10 | Bin | [10-Bin.md](10-Bin.md) |
-| 11 | 实践案例：GLM StatusLine | [11-实践案例-GLM-StatusLine.md](11-实践案例-GLM-StatusLine.md) |
+| 1 | 插件系统概览 | [01-插件系统概览.md](/posts/learningnotes-claudecodepluginsystemoverview/)（本篇） |
+| 2 | Skill | [02-Skill.md](/posts/learningnotes-claudecodeskill/) |
+| 3 | Agents | [03-Agents.md](/posts/learningnotes-claudecodeagents/) |
+| 4 | Hooks | [04-Hooks.md](/posts/learningnotes-claudecodehooks/) |
+| 5 | MCP | [05-MCP.md](/posts/learningnotes-claudecodemcp/) |
+| 6 | LSP | [06-LSP.md](/posts/learningnotes-claudecodelsp/) |
+| 7 | Output Styles | [07-Output-Styles.md](/posts/learningnotes-claudecodeoutputstyles/) |
+| 8 | Themes | [08-Themes.md](/posts/learningnotes-claudecodethemes/) |
+| 9 | Monitors | [09-Monitors.md](/posts/learningnotes-claudecodemonitors/) |
+| 10 | Bin | [10-Bin.md](/posts/learningnotes-claudecodebin/) |
+| 11 | 实践案例：GLM StatusLine | [11-实践案例-GLM-StatusLine.md](/posts/learningnotes-glmstatuslinepractice/) |
 
 ---
 

@@ -406,6 +406,6 @@ done
 
 | ← 上一篇 | 下一篇 → |
 | --- | --- |
-| [第八篇：Themes](08-Themes.md) | [第十篇：Bin](10-Bin.md) |
+| [第八篇：Themes](/posts/learningnotes-claudecodethemes/) | [第十篇：Bin](/posts/learningnotes-claudecodebin/) |
 
 > 📌 **本文相关仓库**：[BingqiangZhou/CCStatusline](https://github.com/BingqiangZhou/CCStatusline) — Claude Code 插件系统学习笔记 &amp; GLM StatusLine 实践案例

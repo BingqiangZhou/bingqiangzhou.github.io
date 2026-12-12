@@ -37,7 +37,7 @@ abbrlink: video-talkcraft-skill-deep-dive
 | `references/cards/` | 动效配方卡，7 大类 | 78 张 |
 | `template/cards/` | 逐卡自包含 Remotion tsx（**实现以它为准**） | 78 份 |
 | `demos/` + `gallery/` | HTML 预览 + 一页全览画廊（本地/在线同款） | 78 个 + 在线版 |
-| `template/motion-systems|components/` | 相机/视差/让位/环境/转场/长镜头系统 + 字幕/花字组件 | 16 + 4 个文件 |
+| `template/motion-systems` / `components/` | 相机/视差/让位/环境/转场/长镜头系统 + 字幕/花字组件 | 16 + 4 个文件 |
 | `scripts/` | 时间戳、节拍 lint、卡片保真、画面健康、音效两查、QA 抽帧、人脸安全区等 | 11 个 |
 | `demos/_lib/sfx*` | 逐卡音效 cue 表 + WebAudio 合成引擎 + 内嵌真采样 | 78 张表 / 188 记 cue |
 

@@ -293,6 +293,6 @@ GLM StatusLine 插件**没有提供 Theme**。状态栏的颜色由终端本身�
 
 | ← 上一篇 | 下一篇 → |
 | --- | --- |
-| [第七篇：Output Styles](07-Output-Styles.md) | [第九篇：Monitors](09-Monitors.md) |
+| [第七篇：Output Styles](/posts/learningnotes-claudecodeoutputstyles/) | [第九篇：Monitors](/posts/learningnotes-claudecodemonitors/) |
 
 > 📌 **本文相关仓库**：[BingqiangZhou/CCStatusline](https://github.com/BingqiangZhou/CCStatusline) — Claude Code 插件系统学习笔记 &amp; GLM StatusLine 实践案例

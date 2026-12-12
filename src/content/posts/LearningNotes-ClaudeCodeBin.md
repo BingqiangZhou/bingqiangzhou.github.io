@@ -405,6 +405,6 @@ glm-statusline-install.js install $ARGUMENTS
 
 | ← 上一篇 | 下一篇 → |
 | --- | --- |
-| [第九篇：Monitors](09-Monitors.md) | [第十一篇：实践案例 - GLM StatusLine](11-实践案例-GLM-StatusLine.md) |
+| [第九篇：Monitors](/posts/learningnotes-claudecodemonitors/) | [第十一篇：实践案例 - GLM StatusLine](/posts/learningnotes-glmstatuslinepractice/) |
 
 > 📌 **本文相关仓库**：[BingqiangZhou/CCStatusline](https://github.com/BingqiangZhou/CCStatusline) — Claude Code 插件系统学习笔记 &amp; GLM StatusLine 实践案例

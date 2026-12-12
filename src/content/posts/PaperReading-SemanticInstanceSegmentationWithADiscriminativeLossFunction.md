@@ -5,9 +5,9 @@ description: "论文提出一种将特征空间的点分簇的损失函数，损
 tags: ["论文阅读笔记"]
 ---
 
-[带有歧视的损失函数的语义实体分割（Semantic Instance Segmentation with a Discriminative Loss Function）](论文地址)
+[带有歧视的损失函数的语义实体分割（Semantic Instance Segmentation with a Discriminative Loss Function）](https://arxiv.org/abs/1708.02551)
 
-论文提出一种将特征空间的点分簇的损失函数，损失函数主要分为三项构成，分别为方差项（variance term），距离项（distance term），正则项（regulariztion trem），其中方差项计算的是簇内的距离，距离项计算的是簇与簇的距离，分别控制同簇点与簇中心之间的距离在`δv`之内，不同簇与簇的中心距离大于`δd`，[论文下载地址](https://arxiv.org/pdf/1703.10277.pdf)
+论文提出一种将特征空间的点分簇的损失函数，损失函数主要分为三项构成，分别为方差项（variance term），距离项（distance term），正则项（regulariztion trem），其中方差项计算的是簇内的距离，距离项计算的是簇与簇的距离，分别控制同簇点与簇中心之间的距离在`δv`之内，不同簇与簇的中心距离大于`δd`，[论文下载地址](https://arxiv.org/pdf/1708.02551.pdf)
 
 
 

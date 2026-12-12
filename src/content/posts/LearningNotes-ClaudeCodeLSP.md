@@ -404,6 +404,6 @@ GLM StatusLine 插件**没有使用 LSP**。插件是用 JavaScript/Node.js 编�
 
 | ← 上一篇 | 下一篇 → |
 | --- | --- |
-| [第五篇：MCP](05-MCP.md) | [第七篇：Output Styles](07-Output-Styles.md) |
+| [第五篇：MCP](/posts/learningnotes-claudecodemcp/) | [第七篇：Output Styles](/posts/learningnotes-claudecodeoutputstyles/) |
 
 > 📌 **本文相关仓库**：[BingqiangZhou/CCStatusline](https://github.com/BingqiangZhou/CCStatusline) — Claude Code 插件系统学习笔记 &amp; GLM StatusLine 实践案例
