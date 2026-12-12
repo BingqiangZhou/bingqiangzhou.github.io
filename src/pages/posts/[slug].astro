@@ -5,11 +5,10 @@ import PostDate from '@/components/PostDate.astro'
 import TagList from '@/components/TagList.astro'
 import BackButton from '@/components/Widgets/BackButton.astro'
 import CollectionNav from '@/components/Widgets/CollectionNav.astro'
-import RelatedPosts from '@/components/Widgets/RelatedPosts.astro'
 import TOC from '@/components/Widgets/TOC.astro'
 import Layout from '@/layouts/Layout.astro'
 import { getPostCollectionContexts } from '@/utils/collections'
-import { checkPostSlugDuplication, getRelatedPosts } from '@/utils/content'
+import { checkPostSlugDuplication } from '@/utils/content'
 import { getPostDescription } from '@/utils/description'
 
 export async function getStaticPaths() {
@@ -41,9 +40,6 @@ const description = getPostDescription(post, 'meta')
 const { Content, headings, remarkPluginFrontmatter } = await render(post)
 const hasToc = Boolean(post.data.toc) && headings.some(h => h.depth >= 2 && h.depth <= 4)
 const collectionContexts = await getPostCollectionContexts(post.id)
-const relatedPosts = collectionContexts.length === 0
-  ? await getRelatedPosts(post, 4)
-  : []
 ---
 
 <Layout
@@ -129,10 +125,8 @@ const relatedPosts = collectionContexts.length === 0
     <!-- Content -->
     <div id="post-content">
       <Content />
-      <!-- Collection Navigation or Related Posts -->
-      {collectionContexts.length > 0
-        ? <CollectionNav contexts={collectionContexts} variant="footer" />
-        : <RelatedPosts posts={relatedPosts} />}
+      <!-- Collection Navigation -->
+      {collectionContexts.length > 0 && <CollectionNav contexts={collectionContexts} variant="footer" />}
     </div>
   </article>
 </Layout>

@@ -155,65 +155,6 @@ async function _getTagCounts() {
 export const getTagCounts = memoize(_getTagCounts)
 
 /**
- * Find related posts using IDF-weighted tag overlap and publication date proximity.
- * Intended for standalone posts (not belonging to a collection).
- */
-export async function getRelatedPosts(
-  currentPost: CollectionEntry<'posts'>,
-  limit = 4,
-): Promise<Post[]> {
-  const currentTags = currentPost.data.tags ?? []
-  if (currentTags.length === 0) {
-    return []
-  }
-
-  const [allPosts, tagMap] = await Promise.all([
-    getPosts(),
-    getPostsGroupByTags(),
-  ])
-  const totalPosts = allPosts.length
-  const currentTagWeights = new Map<string, number>()
-
-  for (const tag of currentTags) {
-    const df = tagMap.get(tag)?.length ?? 1
-    // IDF weighting: rarer/more specific tags contribute much more than broad tags
-    currentTagWeights.set(tag, Math.log(1 + totalPosts / df))
-  }
-
-  const currentTime = currentPost.data.published.valueOf()
-  const scored: { post: Post, score: number, timeDiff: number }[] = []
-
-  for (const post of allPosts) {
-    if (post.id === currentPost.id) {
-      continue
-    }
-    let score = 0
-    for (const tag of post.data.tags ?? []) {
-      const weight = currentTagWeights.get(tag)
-      if (weight !== undefined) {
-        score += weight
-      }
-    }
-    if (score > 0) {
-      scored.push({
-        post,
-        score,
-        timeDiff: Math.abs(post.data.published.valueOf() - currentTime),
-      })
-    }
-  }
-
-  scored.sort((a, b) => {
-    if (Math.abs(b.score - a.score) > 1e-6) {
-      return b.score - a.score
-    }
-    return a.timeDiff - b.timeDiff
-  })
-
-  return scored.slice(0, limit).map(item => item.post)
-}
-
-/**
  * Get all posts that contain a specific tag
  *
  * @param tag The tag name to filter posts by
