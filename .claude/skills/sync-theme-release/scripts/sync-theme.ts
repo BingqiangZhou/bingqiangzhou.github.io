@@ -59,6 +59,7 @@ const OVERWRITE_FILES = [
   'public/icons/og-default.png',
   'public/icons/og-logo.png',
   'scripts/apply-lqip.ts',
+  'scripts/check-posts.ts',
   'scripts/format-posts.ts',
   'src/content.config.ts',
   'src/env.d.ts',
