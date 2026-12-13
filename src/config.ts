@@ -106,6 +106,10 @@ export const themeConfig: ThemeConfig = {
         name: 'RSS',
         url: '/rss.xml',
       },
+      {
+        name: 'Theme',
+        url: 'https://github.com/BingqiangZhou/astro-retypeset-blog',
+      },
     ],
     // year of website start
     startYear: 2019,
