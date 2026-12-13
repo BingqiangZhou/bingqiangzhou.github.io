@@ -146,13 +146,6 @@ improvising:
 
 All skills' descriptions are in Chinese. Follow the relevant skill rather than improvising.
 
-## Legacy Jekyll URLs
-
-The old Jekyll site served posts at `/YYYY/MM/DD/Title.html` (TeXt `permalink: date`). Those URLs
-are intentionally **not** redirected — the old posts live only at their Astro URLs
-(`/posts/<abbrlink|id>/`). A redirect experiment (static pages, then an Astro
-`/[year]/[month]/[day]/[...slug]` route) was fully removed on 2026-08-25; don't re-add it.
-
 ## Branches & deployment
 
 - The deploy workflow (`.github/workflows/deploy.yml`) triggers on **push to `main`** (also
@@ -161,8 +154,6 @@ are intentionally **not** redirected — the old posts live only at their Astro 
   public blog theme without personal posts or images; `sync-theme-release` syncs theme updates to
   it on demand via `.cache/astro-retypeset-blog/` (gitignored) and triggers
   `.github/workflows/release-theme.yml` on `v*` tags to publish GitHub Releases.
-- The old Jekyll-era `master` branch and legacy `Dockerfile.dev` were removed (2026-08-25);
-  `origin/HEAD` points at `main`.
 
 ## Notes
 
