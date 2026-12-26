@@ -54,13 +54,15 @@ const fontStyle = themeConfig.global.fontStyle === 'serif'
     isDetailPage ? 'scroll-smooth' : '',
   ]}
 >
-  <Head {postTitle} {postDescription} {postSlug} {hasMath} {hasToc} {published} {updated} {tags} />
+  <Head {postTitle} {postDescription} {postSlug} {hasMath} {published} {updated} {tags} />
   <body>
     <div
       class:list={[
-        'mx-auto max-w-205.848 min-h-vh w-full px-[min(7.25vw,3.731rem)] py-10 min-h-dvh',
+        'art-main-shell mx-auto max-w-205.848 min-h-vh w-full px-[min(7.25vw,3.731rem)] py-10 min-h-dvh',
         'lg:(mb-12 ml-[max(20rem,calc(50vw-24rem))] mr-[2rem] max-w-[min(calc(75vw-16rem),50rem)] min-h-full p-0)',
-        isHome ? 'lg:mt-0' : 'lg:mt-12',
+        (isHome || isDetailPage)
+? 'lg:mt-0'
+: 'lg:mt-12',
       ]}
     >
       <Header />
@@ -71,7 +73,7 @@ const fontStyle = themeConfig.global.fontStyle === 'serif'
       <Footer />
     </div>
     <Button />
-    <BackToTopFloat hasToc={hasToc} />
+    <BackToTopFloat hasToc={hasToc} showProgress={!isDetailPage} />
     <SoundEffect />
     <CodeCopyButton />
     <MediaEmbed />

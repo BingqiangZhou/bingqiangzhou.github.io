@@ -1,12 +1,12 @@
 import type { CollectionEntry } from 'astro:content'
-import type { Post } from '@/types'
+import type { Post, PostTimelineContext } from '@/types'
 import { getCollection, render } from 'astro:content'
 import { memoize } from '@/utils/cache'
 
-const metaCache = new Map<string, { minutes: number }>()
+const metaCache = new Map<string, { minutes: number, words?: number }>()
 
 /**
- * Add metadata including reading time to a post
+ * Add metadata including reading time and word count to a post
  *
  * @param post The post to enhance with metadata
  * @returns Enhanced post with reading time information
@@ -21,7 +21,7 @@ async function addMetaToPost(post: CollectionEntry<'posts'>): Promise<Post> {
   }
 
   const { remarkPluginFrontmatter } = await render(post)
-  const meta = remarkPluginFrontmatter as { minutes: number }
+  const meta = remarkPluginFrontmatter as { minutes: number, words?: number }
   metaCache.set(post.id, meta)
 
   return {
@@ -166,3 +166,38 @@ async function _getPostsByTag(tag: string) {
 }
 
 export const getPostsByTag = memoize(_getPostsByTag)
+
+async function _getPostTimelineContextMap(): Promise<Map<string, PostTimelineContext>> {
+  const posts = await getPosts()
+  const dayCounts = new Map<string, number>()
+
+  for (const post of posts) {
+    const iso = post.data.published.toISOString().split('T')[0]
+    dayCounts.set(iso, (dayCounts.get(iso) ?? 0) + 1)
+  }
+
+  const map = new Map<string, PostTimelineContext>()
+  posts.forEach((post, index) => {
+    const dateIso = post.data.published.toISOString().split('T')[0]
+    map.set(post.id.toLowerCase(), {
+      dateIso,
+      sameDayCount: dayCounts.get(dateIso) ?? 1,
+      // Posts are sorted newest-first: older post is index + 1 (prev), newer post is index - 1 (next)
+      prev: index < posts.length - 1
+        ? posts[index + 1]
+        : null,
+      next: index > 0
+        ? posts[index - 1]
+        : null,
+    })
+  })
+
+  return map
+}
+
+const getPostTimelineContextMap = memoize(_getPostTimelineContextMap)
+
+export async function getPostTimelineContext(postId: string): Promise<PostTimelineContext | null> {
+  const map = await getPostTimelineContextMap()
+  return map.get(postId.toLowerCase()) ?? null
+}

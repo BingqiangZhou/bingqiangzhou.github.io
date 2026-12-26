@@ -8,11 +8,20 @@ interface Props {
   date: Date
   updatedDate?: Date
   minutes: number
+  words?: number
+  dateHref?: string
   hideDate?: boolean
 }
 
-const { date, updatedDate, minutes, hideDate = false } = Astro.props
+const { date, updatedDate, minutes, words, dateHref, hideDate = false } = Astro.props
 const { dateFormat: format } = themeConfig.global
+
+function formatWordCount(count: number) {
+  if (count >= 1000) {
+    return `约 ${(count / 1000).toFixed(1)}k 字`
+  }
+  return `约 ${count} 字`
+}
 
 function formatDate(date: Date, format: DateFormat) {
   if (format === 'YYYY-MM-DD') {
@@ -63,9 +72,23 @@ function formatDate(date: Date, format: DateFormat) {
 
 <!-- published date -->
 {!hideDate && (
-  <time datetime={date.toISOString().split('T')[0]}>
-    {formatDate(date, format)}
-  </time>
+  dateHref
+    ? (
+        <a
+          href={dateHref}
+          class="no-heti c-primary/90 transition-colors hover:(c-primary underline underline-offset-4)"
+          title={`点击查看 ${date.toISOString().split('T')[0]} 当天全部文章`}
+        >
+          <time datetime={date.toISOString().split('T')[0]}>
+            {formatDate(date, format)}
+          </time>
+        </a>
+      )
+    : (
+        <time datetime={date.toISOString().split('T')[0]}>
+          {formatDate(date, format)}
+        </time>
+      )
 )}
 
 <!-- updated date -->
@@ -78,6 +101,14 @@ function formatDate(date: Date, format: DateFormat) {
   </>
 )}
 
+<!-- word count -->
+{words && words > 0 && (
+  <>
+    {!hideDate && <span class="mx-1.5 select-none opacity-60" aria-hidden="true">·</span>}
+    <span>{formatWordCount(words)}</span>
+  </>
+)}
+
 <!-- reading time -->
-{!hideDate && <span class="mx-1.5 select-none opacity-60" aria-hidden="true">·</span>}
+{(!hideDate || (words && words > 0)) && <span class="mx-1.5 select-none opacity-60" aria-hidden="true">·</span>}
 <span>{minutes} 分钟</span>

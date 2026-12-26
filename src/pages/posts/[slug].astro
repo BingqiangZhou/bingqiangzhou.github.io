@@ -1,15 +1,17 @@
 ---
 import type { CollectionEntry } from 'astro:content'
 import { getCollection, render } from 'astro:content'
+import CalendarIcon from '@/assets/icons/calendar-icon.svg'
 import PostDate from '@/components/PostDate.astro'
-import TagList from '@/components/TagList.astro'
-import BackButton from '@/components/Widgets/BackButton.astro'
+import ArticleBar from '@/components/Widgets/ArticleBar.astro'
 import CollectionNav from '@/components/Widgets/CollectionNav.astro'
 import TOC from '@/components/Widgets/TOC.astro'
 import Layout from '@/layouts/Layout.astro'
+import { ui } from '@/ui'
 import { getPostCollectionContexts } from '@/utils/collections'
-import { checkPostSlugDuplication } from '@/utils/content'
+import { checkPostSlugDuplication, getPostTimelineContext } from '@/utils/content'
 import { getPostDescription } from '@/utils/description'
+import { withBase } from '@/utils/page'
 
 export async function getStaticPaths() {
   const posts: CollectionEntry<'posts'>[] = await getCollection('posts')
@@ -39,7 +41,22 @@ const primaryTag = post.data.tags?.[0]
 const description = getPostDescription(post, 'meta')
 const { Content, headings, remarkPluginFrontmatter } = await render(post)
 const hasToc = Boolean(post.data.toc) && headings.some(h => h.depth >= 2 && h.depth <= 4)
-const collectionContexts = await getPostCollectionContexts(post.id)
+const [collectionContexts, timelineCtx] = await Promise.all([
+  getPostCollectionContexts(post.id),
+  getPostTimelineContext(post.id),
+])
+const primaryCollection = collectionContexts[0] ?? null
+const publishedIso = timelineCtx?.dateIso ?? post.data.published.toISOString().split('T')[0]
+const dateTimelineHref = withBase(`/?date=${publishedIso}`)
+const sameDayCount = timelineCtx?.sameDayCount ?? 1
+const prevTimelinePost = timelineCtx?.prev ?? null
+const nextTimelinePost = timelineCtx?.next ?? null
+const prevTimelineSlug = prevTimelinePost
+  ? (prevTimelinePost.data.abbrlink || prevTimelinePost.id)
+  : ''
+const nextTimelineSlug = nextTimelinePost
+  ? (nextTimelinePost.data.abbrlink || nextTimelinePost.id)
+  : ''
 ---
 
 <Layout
@@ -52,34 +69,63 @@ const collectionContexts = await getPostCollectionContexts(post.id)
   updated={post.data.updated}
   tags={post.data.tags}
 >
-  <!-- Back Button (< 2xl inline above post; 2xl without TOC uses fixed right rail) -->
-  <div class="mb-4 2xl:hidden" data-pagefind-ignore>
-    <BackButton slug={slug} />
-  </div>
-  {!hasToc && (
-    <div
-      class="hidden 2xl:(fixed right-[2rem] top-36.5 block w-[min(calc(50vw-33rem),23rem)])"
-      data-pagefind-ignore
-    >
-      <BackButton slug={slug} />
-    </div>
-  )}
+  {/* Solid sticky reading bar + Focus Mode floating dock */}
+  <ArticleBar
+    slug={slug}
+    postTitle={post.data.title}
+    hasToc={hasToc}
+    collectionTitle={primaryCollection?.collection.title}
+  />
+
   <article
     class="heti"
     data-pagefind-body
   >
-    <!-- Pagefind filters: type separates posts from other pages, tag powers the search page chips -->
+    {/* Pagefind filters: type separates posts from other pages, tag powers the search page chips */}
     <meta data-pagefind-filter="type[content]" content="post" />
     {post.data.tags?.map(tag => (
       <meta data-pagefind-filter="tag[content]" content={tag} />
     ))}
-    <div
-      class="relative"
+
+    {/* Article Header */}
+    <header
+      class="mb-9"
       data-pagefind-meta={primaryTag
-? `category:${primaryTag}`
-: undefined}
+        ? `category:${primaryTag}`
+        : undefined}
     >
-      <!-- Title -->
+      {/* Eyebrow: Primary Category + Collection Badge */}
+      {(primaryTag || primaryCollection) && (
+        <div
+          class="no-heti mb-3 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-3.25 c-secondary/65"
+          data-pagefind-ignore
+        >
+          {primaryTag && (
+            <a
+              href={withBase(`/tags/${encodeURIComponent(primaryTag)}/`)}
+              class="c-primary/90 font-medium transition-opacity hover:underline"
+            >
+              {primaryTag}
+            </a>
+          )}
+          {primaryTag && primaryCollection && (
+            <span class="select-none opacity-30" aria-hidden="true">/</span>
+          )}
+          {primaryCollection && (
+            <a
+              href="#collection-footer"
+              class="tl-count-badge inline-flex items-center gap-1.5 rounded-full px-2.25 py-0.5 text-3 leading-snug transition-opacity hover:opacity-80"
+            >
+              <span>{primaryCollection.collection.title}</span>
+              <span class="font-time opacity-75">
+                {primaryCollection.index + 1}/{primaryCollection.collection.posts.length}
+              </span>
+            </a>
+          )}
+        </div>
+      )}
+
+      {/* Title */}
       <h1 id="post-title-top" class="post-title" data-pagefind-meta="title">
         <span
           transition:name={`post-${slug}`}
@@ -88,45 +134,128 @@ const collectionContexts = await getPostCollectionContexts(post.id)
           {post.data.title}
         </span>
       </h1>
-    </div>
 
-    <!-- Date & Tags Meta Row -->
-    <div
-      id="post-date"
-      class:list={[
-        'flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5',
-        collectionContexts.length > 0
-? 'mb-4'
-: 'mb-10',
-      ]}
-      data-pagefind-ignore
-      data-pagefind-meta={`date:${post.data.published.toISOString().split('T')[0]}`}
-      data-pagefind-sort={`date:${post.data.published.toISOString().split('T')[0]}`}
-    >
+      {/* Meta Row: Clickable Published Date -> Same-Day Timeline, Word Count, Reading Time & Subtle Tags */}
       <div
-        class="max-w-full shrink-0 text-3.5 c-secondary/75 font-time"
-        transition:name={`time-${slug}`}
-        data-disable-theme-toggle-transition
+        id="post-date"
+        class="mt-3.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-secondary/10 pb-6"
+        data-pagefind-ignore
+        data-pagefind-meta={`date:${publishedIso}`}
+        data-pagefind-sort={`date:${publishedIso}`}
       >
-        <PostDate
-          date={post.data.published}
-          updatedDate={post.data.updated}
-          minutes={remarkPluginFrontmatter.minutes}
-        />
+        <div
+          class="max-w-full shrink-0 text-3.25 c-secondary/70 font-time"
+          transition:name={`time-${slug}`}
+          data-disable-theme-toggle-transition
+        >
+          <PostDate
+            date={post.data.published}
+            updatedDate={post.data.updated}
+            minutes={remarkPluginFrontmatter.minutes}
+            words={remarkPluginFrontmatter.words}
+            dateHref={dateTimelineHref}
+          />
+        </div>
+        {post.data.tags?.length > 0 && (
+          <div class="no-heti flex flex-wrap items-center gap-x-2.5 gap-y-1 text-3 c-secondary/60">
+            {post.data.tags.map(tag => (
+              <a
+                href={withBase(`/tags/${encodeURIComponent(tag)}/`)}
+                class="transition-colors hover:(c-primary underline underline-offset-4)"
+              >
+                #{tag}
+              </a>
+            ))}
+          </div>
+        )}
       </div>
-      {post.data.tags?.length > 0 && (
-        <TagList tags={post.data.tags} variant="compact" />
-      )}
-    </div>
-    <!-- Collection Banner -->
-    {collectionContexts.length > 0 && <CollectionNav contexts={collectionContexts} variant="banner" />}
-    <!-- TOC -->
-    {post.data.toc && <TOC headings={headings} postTitle={post.data.title} slug={slug} />}
-    <!-- Content -->
+    </header>
+
+    {/* TOC: Wide Right Rail (2xl) + Unified Popover/Drawer (< 2xl & Focus Mode) */}
+    {hasToc && <TOC headings={headings} collectionContexts={collectionContexts} />}
+
+    {/* Content */}
     <div id="post-content">
       <Content />
-      <!-- Collection Navigation -->
-      {collectionContexts.length > 0 && <CollectionNav contexts={collectionContexts} variant="footer" />}
     </div>
+
+    {/* End-of-Article Colophon & Same-Day Timeline Backlink */}
+    <div
+      class="no-heti mt-14 flex flex-col items-center gap-3 border-t border-secondary/10 pt-6 text-center"
+      data-pagefind-ignore
+    >
+      <div class="select-none text-3.75 c-secondary/30 tracking-[0.55em]" aria-hidden="true">
+        * * *
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-3.25 c-secondary/65">
+        <span class="font-time">写于 {publishedIso}</span>
+        <span class="select-none opacity-40" aria-hidden="true">·</span>
+        <a
+          href={dateTimelineHref}
+          class="inline-flex items-center gap-1 c-primary transition-opacity hover:(underline underline-offset-4)"
+        >
+          <CalendarIcon aria-hidden="true" class="aspect-square w-3.25 shrink-0" />
+          <span>{ui.timelineSameDay}（共 {sameDayCount} 篇）→</span>
+        </a>
+      </div>
+    </div>
+
+    {/* Collection Navigation OR Chronological Adjacent Timeline Navigation */}
+    {collectionContexts.length > 0
+      ? (
+          <div id="collection-footer" class="scroll-mt-24 lg:scroll-mt-32">
+            <CollectionNav contexts={collectionContexts} variant="footer" />
+          </div>
+        )
+      : (prevTimelinePost || nextTimelinePost) && (
+          <nav
+            aria-label="时间线上下篇导航"
+            class="no-heti grid grid-cols-1 mt-8 gap-3 border-t border-secondary/10 pt-5 sm:grid-cols-2"
+            data-pagefind-ignore
+          >
+            <div>
+              {prevTimelinePost && (
+                <a
+                  href={withBase(`/posts/${prevTimelineSlug}/`)}
+                  class="group block border border-secondary/12 rounded-lg bg-secondary/2.5 p-3.5 text-left transition-colors hover:(border-secondary/30 bg-secondary/4)"
+                >
+                  <span class="block text-3 c-secondary/55 font-time">
+                    ← {ui.timelinePrevPost} · {prevTimelinePost.data.published.toISOString().split('T')[0]}
+                  </span>
+                  <span class="mt-1 block text-3.5 c-primary/90 leading-snug transition-colors group-hover:(c-primary underline underline-offset-4)">
+                    {prevTimelinePost.data.title}
+                  </span>
+                </a>
+              )}
+            </div>
+            <div class="sm:text-right">
+              {nextTimelinePost
+                ? (
+                    <a
+                      href={withBase(`/posts/${nextTimelineSlug}/`)}
+                      class="group block border border-secondary/12 rounded-lg bg-secondary/2.5 p-3.5 transition-colors hover:(border-secondary/30 bg-secondary/4) sm:text-right"
+                    >
+                      <span class="block text-3 c-secondary/55 font-time">
+                        {ui.timelineNextPost} · {nextTimelinePost.data.published.toISOString().split('T')[0]} →
+                      </span>
+                      <span class="mt-1 block text-3.5 c-primary/90 leading-snug transition-colors group-hover:(c-primary underline underline-offset-4)">
+                        {nextTimelinePost.data.title}
+                      </span>
+                    </a>
+                  )
+                : (
+                    <a
+                      href={withBase('/')}
+                      class="group block border border-secondary/12 rounded-lg bg-secondary/2.5 p-3.5 transition-colors hover:(border-secondary/30 bg-secondary/4) sm:text-right"
+                    >
+                      <span class="block text-3 c-secondary/55 font-time">{ui.timelineLatestPost}</span>
+                      <span class="mt-1 block text-3.5 c-primary/90 leading-snug transition-colors group-hover:(c-primary underline underline-offset-4)">
+                        {ui.timelineBackHome} →
+                      </span>
+                    </a>
+                  )}
+            </div>
+          </nav>
+        )}
   </article>
 </Layout>

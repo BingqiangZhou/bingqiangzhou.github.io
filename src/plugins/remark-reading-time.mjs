@@ -14,5 +14,6 @@ export function remarkReadingTime() {
     const minutes = cjkCount / CJK_CHARS_PER_MIN + latinCount / LATIN_WORDS_PER_MIN
 
     data.astro.frontmatter.minutes = Math.max(1, Math.round(minutes))
+    data.astro.frontmatter.words = cjkCount + latinCount
   }
 }

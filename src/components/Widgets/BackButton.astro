@@ -4,9 +4,11 @@ import { withBase } from '@/utils/page'
 
 interface Props {
   slug?: string
+  iconOnly?: boolean
+  class?: string
 }
 
-const { slug = '' } = Astro.props
+const { slug = '', iconOnly = false, class: className = '' } = Astro.props
 ---
 
 <a
@@ -14,15 +16,22 @@ const { slug = '' } = Astro.props
     ? withBase(`/#post-${slug}`)
     : withBase('/')}
   data-back-button
-  class="back-button group inline-flex items-center gap-1.5 text-3.5 c-secondary/60 transition-colors ease-out hover:c-primary active:scale-95!"
+  class:list={[
+    'back-button group inline-flex items-center transition-colors ease-out hover:c-primary active:scale-95!',
+    iconOnly
+      ? 'justify-center rounded-md p-1 c-primary/80'
+      : 'gap-1.5 text-3.5 c-secondary/60',
+    className,
+  ]}
   aria-label="返回首页"
+  title="返回首页"
 >
   <GoBackIcon
     aria-hidden="true"
     class="aspect-square w-3.5 transition-transform ease-out group-hover:-translate-x-0.5"
     fill="currentColor"
   />
-  <span data-back-label>返回首页</span>
+  {!iconOnly && <span data-back-label>返回首页</span>}
 </a>
 
 <script>
@@ -77,6 +86,7 @@ function syncBackButtonLabels() {
 
   buttons.forEach((button) => {
     button.setAttribute('aria-label', label)
+    button.setAttribute('title', label)
     const labelEl = button.querySelector('[data-back-label]')
     if (labelEl) {
       labelEl.textContent = label

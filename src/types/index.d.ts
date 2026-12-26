@@ -3,7 +3,15 @@ import type { CollectionEntry } from 'astro:content'
 export type Post = CollectionEntry<'posts'> & {
   remarkPluginFrontmatter: {
     minutes: number
+    words?: number
   }
+}
+
+export interface PostTimelineContext {
+  dateIso: string
+  sameDayCount: number
+  prev: Post | null
+  next: Post | null
 }
 
 export type CollectionStatus = 'ongoing' | 'completed'

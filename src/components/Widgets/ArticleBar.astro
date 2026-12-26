@@ -1,0 +1,623 @@
+---
+import FocusExitIcon from '@/assets/icons/focus-exit-icon.svg'
+import FocusIcon from '@/assets/icons/focus-icon.svg'
+import GoBackIcon from '@/assets/icons/go-back.svg'
+import TocIcon from '@/assets/icons/toc-icon.svg'
+import BackButton from '@/components/Widgets/BackButton.astro'
+import { ui } from '@/ui'
+import { withBase } from '@/utils/page'
+
+interface Props {
+  slug: string
+  postTitle: string
+  hasToc: boolean
+  collectionTitle?: string
+}
+
+const { slug, postTitle, hasToc, collectionTitle = '' } = Astro.props
+const fallbackHref = slug
+  ? withBase(`/#post-${slug}`)
+  : withBase('/')
+---
+
+{/* Solid sticky top reading bar (desktop aligned with left site title & 2xl right TOC) */}
+<div
+  id="article-bar"
+  class="art-top-bar sticky top-0 z-30 mb-6 border-b border-secondary/10 bg-background px-[min(7.25vw,3.731rem)] py-2.5 -mx-[min(7.25vw,3.731rem)] lg:(mb-7 px-5 pb-3.5 pt-12 -mx-5)"
+  data-pagefind-ignore
+>
+  <div class="flex items-center justify-between gap-3 lg:h-10">
+    {/* Permanent Back Arrow + Directional Rolling Slot */}
+    <div class="min-w-0 flex flex-1 items-center gap-1.5">
+      <BackButton slug={slug} iconOnly={true} class="shrink-0 -ml-1" />
+      <div
+        id="article-bar-slot"
+        class="art-slot-wrap min-w-0 flex-1"
+        data-post-title={postTitle}
+        data-has-toc={hasToc ? 'true' : 'false'}
+        data-collection-title={collectionTitle}
+        data-fallback-href={fallbackHref}
+      >
+        <div class="art-slot-item" data-slot-key="top">
+          <div class="min-w-0 flex items-center text-3.5">
+            <a
+              href={fallbackHref}
+              data-back-button
+              class="shrink-0 c-primary font-medium transition-opacity hover:underline"
+              aria-label="返回首页"
+            >
+              <span data-back-label>返回首页</span>
+            </a>
+            {collectionTitle && (
+              <>
+                <span class="mx-1.5 select-none opacity-30" aria-hidden="true">/</span>
+                <a
+                  href="#collection-footer"
+                  class="truncate text-3.25 c-secondary/65 transition-colors hover:(c-primary underline)"
+                >
+                  {collectionTitle}
+                </a>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {/* Right Actions: TOC (< 2xl only, when headings exist) + Focus (desktop lg+) */}
+    <div class="flex shrink-0 items-center gap-2">
+      {hasToc && (
+        <button
+          id="article-toc-trigger"
+          type="button"
+          data-article-toc-toggle
+          class="inline-flex cursor-pointer items-center gap-1.5 border border-secondary/20 rounded-full px-2.75 py-1 text-3.25 c-primary leading-none transition-colors 2xl:hidden hover:(border-secondary/50 bg-highlight/60)"
+          aria-label="打开文章目录"
+          aria-controls="article-toc-popover"
+          aria-expanded="false"
+        >
+          <TocIcon aria-hidden="true" class="aspect-square w-3.25 shrink-0" fill="currentColor" />
+          <span>{ui.toc}</span>
+        </button>
+      )}
+      <button
+        id="article-focus-enter"
+        type="button"
+        data-focus-toggle
+        class="hidden cursor-pointer items-center gap-1.25 border border-secondary/20 rounded-full px-2.75 py-1 text-3.25 c-primary leading-none transition-colors lg:inline-flex hover:(border-secondary/50 bg-highlight/60)"
+        aria-label="进入专注阅读模式"
+        aria-pressed="false"
+      >
+        <FocusIcon aria-hidden="true" class="aspect-square w-3.25 shrink-0" />
+        <span>{ui.focusEnter}</span>
+      </button>
+    </div>
+  </div>
+
+  {/* Flush 1.5px Monochrome Ink Reading Progress Hairline */}
+  <div class="pointer-events-none absolute inset-x-0 bottom-[-1px] h-[1.5px]">
+    <div id="article-bar-progress" class="h-full origin-left bg-primary/85" style="transform:scaleX(0)" />
+  </div>
+</div>
+
+{/* Focus Mode Top 1.5px Reading Progress Hairline */}
+<div
+  id="article-focus-top-track"
+  class="art-focus-only-top pointer-events-none fixed inset-x-0 top-0 z-40 h-[1.5px]"
+  aria-hidden="true"
+  data-pagefind-ignore
+>
+  <div id="article-focus-progress" class="h-full origin-left bg-primary/85" style="transform:scaleX(0)" />
+</div>
+
+{/* Focus Mode Bottom Floating Pill Dock (Scheme C style) */}
+<div
+  id="article-focus-dock-wrap"
+  class="art-focus-only-dock fixed bottom-6 left-1/2 z-40 max-w-[calc(100vw-2rem)] -translate-x-1/2"
+  data-pagefind-ignore
+>
+  <div class="art-focus-dock flex items-center gap-2 rounded-full px-3.5 py-1.5 text-3.25 c-primary">
+    <BackButton slug={slug} iconOnly={true} />
+    <span class="select-none opacity-20" aria-hidden="true">|</span>
+    {hasToc && (
+      <>
+        <button
+          type="button"
+          data-article-toc-toggle
+          class="max-w-52 inline-flex cursor-pointer items-center gap-1.5 text-left transition-opacity hover:opacity-75"
+          aria-label="打开文章目录"
+          aria-controls="article-toc-popover"
+          aria-expanded="false"
+        >
+          <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-primary" aria-hidden="true" />
+          <span id="article-focus-section" class="truncate font-medium">{postTitle}</span>
+        </button>
+        <span class="select-none opacity-20" aria-hidden="true">|</span>
+      </>
+    )}
+    <div class="inline-flex items-center gap-0.5" role="group" aria-label="调整正文字号">
+      <button
+        type="button"
+        data-font-size="dec"
+        class="cursor-pointer rounded px-1.5 py-0.5 text-3 transition-opacity hover:opacity-70"
+        aria-label="减小正文字号"
+        title="减小字号"
+      >
+        A-
+      </button>
+      <button
+        type="button"
+        data-font-size="inc"
+        class="cursor-pointer rounded px-1.5 py-0.5 text-3.25 font-semibold transition-opacity hover:opacity-70"
+        aria-label="增大正文字号"
+        title="增大字号"
+      >
+        A+
+      </button>
+    </div>
+    <span class="select-none opacity-20" aria-hidden="true">|</span>
+    <button
+      type="button"
+      data-focus-toggle
+      class="inline-flex cursor-pointer items-center gap-1 rounded-full bg-highlight/80 px-2.25 py-0.75 text-3 c-primary leading-none transition-opacity hover:opacity-80"
+      aria-label="退出专注阅读模式"
+      title="退出专注模式 (Esc)"
+    >
+      <FocusExitIcon aria-hidden="true" class="aspect-square w-3.25 shrink-0" />
+      <span>{ui.focusExit}</span>
+    </button>
+    <span class="select-none opacity-20" aria-hidden="true">|</span>
+    <button
+      type="button"
+      data-back-to-top
+      class="inline-flex cursor-pointer items-center justify-center rounded-full p-1 transition-opacity hover:opacity-70"
+      aria-label={ui.backToTop}
+      title={ui.backToTop}
+    >
+      <GoBackIcon aria-hidden="true" class="aspect-square w-3.25 rotate-90" fill="currentColor" />
+    </button>
+  </div>
+</div>
+
+<script>
+const FONT_SIZES = [15, 16, 17.5] as const
+const FONT_SIZE_KEY = 'article-font-size'
+const isLgMedia = window.matchMedia('(min-width: 1024px)')
+const is2xlMedia = window.matchMedia('(min-width: 1536px)')
+
+let ticking = false
+let lastScrollY = 0
+let lastActiveId = ''
+let tocOpen = false
+let headingEls: HTMLElement[] = []
+
+let barEl: HTMLElement | null = null
+let slotEl: HTMLElement | null = null
+let barProgressEl: HTMLElement | null = null
+let focusProgressEl: HTMLElement | null = null
+let focusSectionEl: HTMLElement | null = null
+let titleEl: HTMLElement | null = null
+let popoverEl: HTMLElement | null = null
+let backdropEl: HTMLElement | null = null
+
+function getStoredFontSize(): number {
+  try {
+    const raw = sessionStorage.getItem(FONT_SIZE_KEY)
+    const parsed = raw
+      ? Number(raw)
+      : Number.NaN
+    if (FONT_SIZES.includes(parsed as typeof FONT_SIZES[number])) {
+      return parsed
+    }
+  }
+  catch {}
+  return 16
+}
+
+function applyFontSize(size: number) {
+  const contentEl = document.getElementById('post-content')
+  if (contentEl) {
+    contentEl.style.setProperty('--art-font-size', `${size}px`)
+  }
+  try {
+    sessionStorage.setItem(FONT_SIZE_KEY, String(size))
+  }
+  catch {}
+}
+
+function getSyncedBackLabel(): string {
+  const backBtn = document.querySelector<HTMLElement>('[data-back-button]')
+  return backBtn?.getAttribute('aria-label') || '返回首页'
+}
+
+function buildTopSlotNode(): HTMLElement {
+  const wrap = document.createElement('div')
+  wrap.className = 'min-w-0 flex items-center text-3.5'
+
+  const fallbackHref = slotEl?.dataset.fallbackHref || '/'
+  const backLink = document.createElement('a')
+  backLink.href = fallbackHref
+  backLink.setAttribute('data-back-button', '')
+  const label = getSyncedBackLabel()
+  backLink.setAttribute('aria-label', label)
+  backLink.className = 'art-slot-back-link'
+
+  const labelSpan = document.createElement('span')
+  labelSpan.setAttribute('data-back-label', '')
+  labelSpan.textContent = label
+  backLink.appendChild(labelSpan)
+  wrap.appendChild(backLink)
+
+  const collectionTitle = slotEl?.dataset.collectionTitle || ''
+  if (collectionTitle) {
+    const sep = document.createElement('span')
+    sep.className = 'art-slot-sep'
+    sep.setAttribute('aria-hidden', 'true')
+    sep.textContent = '/'
+    wrap.appendChild(sep)
+
+    const colLink = document.createElement('a')
+    colLink.href = '#collection-footer'
+    colLink.className = 'art-slot-col-link'
+    colLink.textContent = collectionTitle
+    wrap.appendChild(colLink)
+  }
+
+  return wrap
+}
+
+function buildSectionSlotNode(labelText: string, interactive: boolean): HTMLElement {
+  const dot = document.createElement('span')
+  dot.className = 'art-slot-dot'
+  dot.setAttribute('aria-hidden', 'true')
+
+  const text = document.createElement('span')
+  text.className = 'art-slot-sec-text'
+  text.textContent = labelText
+
+  if (interactive) {
+    const btn = document.createElement('button')
+    btn.type = 'button'
+    btn.setAttribute('data-article-toc-toggle', '')
+    btn.setAttribute('aria-controls', 'article-toc-popover')
+    btn.setAttribute('aria-expanded', tocOpen ? 'true' : 'false')
+    btn.className = 'art-slot-toc-btn'
+    btn.appendChild(dot)
+    btn.appendChild(text)
+    return btn
+  }
+
+  const div = document.createElement('div')
+  div.className = 'art-slot-sec-plain'
+  div.appendChild(dot)
+  div.appendChild(text)
+  return div
+}
+
+function rollSlot(nextKey: string, contentNode: HTMLElement, direction: 'down' | 'up') {
+  if (!slotEl) {
+    return
+  }
+  const current = slotEl.querySelector<HTMLElement>('.art-slot-item:last-of-type')
+  if (current && current.dataset.slotKey === nextKey) {
+    return
+  }
+
+  const reduce = document.documentElement.classList.contains('reduce-motion')
+  const incoming = document.createElement('div')
+  incoming.className = 'art-slot-item'
+  incoming.dataset.slotKey = nextKey
+  incoming.appendChild(contentNode)
+
+  if (reduce) {
+    slotEl.replaceChildren(incoming)
+    return
+  }
+
+  incoming.classList.add(direction === 'down'
+    ? 'tl-anim-in-up'
+    : 'tl-anim-in-down')
+  if (current) {
+    current.classList.remove('tl-anim-in-up', 'tl-anim-in-down')
+    current.classList.add(direction === 'down'
+      ? 'tl-anim-out-up'
+      : 'tl-anim-out-down')
+    window.setTimeout(() => current.remove(), 260)
+  }
+  slotEl.appendChild(incoming)
+}
+
+function syncActiveTocLinks(targetId: string) {
+  if (targetId === lastActiveId) {
+    return
+  }
+  lastActiveId = targetId
+
+  const selectors = ['#article-right-toc-nav', '#article-toc-panel-toc']
+  for (const sel of selectors) {
+    const nav = document.querySelector<HTMLElement>(sel)
+    if (!nav) {
+      continue
+    }
+    let activeEl: HTMLElement | null = null
+    nav.querySelectorAll<HTMLElement>('[data-toc-target]').forEach((el) => {
+      const match = el.dataset.tocTarget === targetId
+      el.classList.toggle('is-active', match)
+      if (match) {
+        activeEl = el
+      }
+    })
+
+    // Gently keep the active item visible inside the right-rail scroll container
+    if (sel === '#article-right-toc-nav' && activeEl && is2xlMedia.matches) {
+      const navRect = nav.getBoundingClientRect()
+      const elRect = (activeEl as HTMLElement).getBoundingClientRect()
+      const pad = 28
+      if (elRect.top < navRect.top + pad) {
+        nav.scrollTo({
+          top: Math.max(0, nav.scrollTop - (navRect.top + pad - elRect.top)),
+          behavior: 'smooth',
+        })
+      }
+      else if (elRect.bottom > navRect.bottom - pad) {
+        nav.scrollTo({
+          top: nav.scrollTop + (elRect.bottom - (navRect.bottom - pad)),
+          behavior: 'smooth',
+        })
+      }
+    }
+  }
+}
+
+function updateScrollState() {
+  ticking = false
+  if (!barEl || !slotEl) {
+    return
+  }
+
+  const y = window.scrollY
+  const dir: 'down' | 'up' = y >= lastScrollY
+    ? 'down'
+    : 'up'
+  lastScrollY = y
+
+  const maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 0)
+  const ratio = maxScroll > 0
+    ? Math.min(Math.max(y / maxScroll, 0), 1)
+    : 0
+  const scale = `scaleX(${ratio})`
+  if (barProgressEl) {
+    barProgressEl.style.transform = scale
+  }
+  if (focusProgressEl) {
+    focusProgressEl.style.transform = scale
+  }
+
+  const barRect = barEl.getBoundingClientRect()
+  const barBottom = barRect.height > 0
+    ? barRect.bottom
+    : 102
+  const passed = titleEl
+    ? titleEl.getBoundingClientRect().bottom <= barBottom + 8
+    : y > 130
+
+  barEl.classList.toggle('is-stuck', passed)
+
+  // Determine current active heading
+  const threshold = barBottom + 44
+  let activeHeading: HTMLElement | null = null
+  for (const el of headingEls) {
+    if (el.getBoundingClientRect().top <= threshold) {
+      activeHeading = el
+    }
+    else {
+      break
+    }
+  }
+
+  const postTitle = slotEl.dataset.postTitle || ''
+  const hasToc = slotEl.dataset.hasToc === 'true'
+  const activeId = activeHeading ? activeHeading.id : 'post-title-top'
+  const activeLabel = activeHeading
+    ? (activeHeading.textContent?.trim() || postTitle)
+    : postTitle
+
+  if (focusSectionEl) {
+    focusSectionEl.textContent = passed ? activeLabel : postTitle
+  }
+
+  if (!passed) {
+    rollSlot('top', buildTopSlotNode(), dir)
+  }
+  else {
+    const canOpenToc = hasToc && !is2xlMedia.matches
+    const secKey = `sec-${activeId}-${canOpenToc ? 'btn' : 'plain'}`
+    rollSlot(secKey, buildSectionSlotNode(activeLabel, canOpenToc), dir)
+  }
+
+  syncActiveTocLinks(activeId)
+}
+
+function requestScrollUpdate() {
+  if (!ticking) {
+    ticking = true
+    window.requestAnimationFrame(updateScrollState)
+  }
+}
+
+function syncTocExpandedAttr(open: boolean) {
+  document.querySelectorAll<HTMLElement>('[data-article-toc-toggle]').forEach((el) => {
+    el.setAttribute('aria-expanded', open ? 'true' : 'false')
+  })
+}
+
+function setTocPopoverOpen(open: boolean) {
+  if (!popoverEl || !backdropEl) {
+    return
+  }
+  tocOpen = open
+  popoverEl.classList.toggle('hidden', !open)
+  popoverEl.classList.toggle('flex', open)
+  backdropEl.classList.toggle('hidden', !open)
+  syncTocExpandedAttr(open)
+
+  if (open) {
+    const active = popoverEl.querySelector<HTMLElement>('#article-toc-panel-toc .is-active')
+    if (active) {
+      active.scrollIntoView({ block: 'center', behavior: 'instant' })
+    }
+  }
+}
+
+function switchTocTab(tab: 'toc' | 'collection') {
+  if (!popoverEl) {
+    return
+  }
+  const tocPanel = document.getElementById('article-toc-panel-toc')
+  const colPanel = document.getElementById('article-toc-panel-collection')
+  if (tocPanel) {
+    tocPanel.classList.toggle('hidden', tab !== 'toc')
+  }
+  if (colPanel) {
+    colPanel.classList.toggle('hidden', tab !== 'collection')
+  }
+  popoverEl.querySelectorAll<HTMLElement>('[data-toc-tab]').forEach((btn) => {
+    btn.classList.toggle('is-active', btn.dataset.tocTab === tab)
+  })
+}
+
+function setFocusMode(active: boolean) {
+  if (active && !isLgMedia.matches) {
+    return
+  }
+  setTocPopoverOpen(false)
+  document.documentElement.classList.toggle('is-focus-reading', active)
+  document.querySelectorAll<HTMLElement>('[data-focus-toggle]').forEach((btn) => {
+    btn.setAttribute('aria-pressed', active ? 'true' : 'false')
+  })
+  requestScrollUpdate()
+}
+
+function handleDocumentClick(event: MouseEvent) {
+  if (!(event.target instanceof Element)) {
+    return
+  }
+  const tocToggle = event.target.closest('[data-article-toc-toggle]')
+  if (tocToggle) {
+    setTocPopoverOpen(!tocOpen)
+    return
+  }
+  if (event.target.closest('#article-toc-close') || event.target.closest('#article-toc-backdrop')) {
+    setTocPopoverOpen(false)
+    return
+  }
+  const tabBtn = event.target.closest<HTMLElement>('[data-toc-tab]')
+  if (tabBtn && (tabBtn.dataset.tocTab === 'toc' || tabBtn.dataset.tocTab === 'collection')) {
+    switchTocTab(tabBtn.dataset.tocTab)
+    return
+  }
+  if (tocOpen && event.target.closest('#article-toc-popover a')) {
+    setTocPopoverOpen(false)
+    return
+  }
+  if (event.target.closest('[data-focus-toggle]')) {
+    setFocusMode(!document.documentElement.classList.contains('is-focus-reading'))
+    return
+  }
+  const fontBtn = event.target.closest<HTMLElement>('[data-font-size]')
+  if (fontBtn) {
+    const current = getStoredFontSize()
+    const idx = FONT_SIZES.indexOf(current as typeof FONT_SIZES[number])
+    const baseIdx = idx >= 0
+      ? idx
+      : 1
+    const nextIdx = fontBtn.dataset.fontSize === 'inc'
+      ? Math.min(FONT_SIZES.length - 1, baseIdx + 1)
+      : Math.max(0, baseIdx - 1)
+    applyFontSize(FONT_SIZES[nextIdx])
+  }
+}
+
+function handleKeydown(event: KeyboardEvent) {
+  if (event.key !== 'Escape') {
+    return
+  }
+  if (tocOpen) {
+    event.preventDefault()
+    setTocPopoverOpen(false)
+    return
+  }
+  if (document.documentElement.classList.contains('is-focus-reading')) {
+    event.preventDefault()
+    setFocusMode(false)
+  }
+}
+
+function handleViewportChange() {
+  if (!isLgMedia.matches && document.documentElement.classList.contains('is-focus-reading')) {
+    setFocusMode(false)
+  }
+  if (is2xlMedia.matches && !document.documentElement.classList.contains('is-focus-reading') && tocOpen) {
+    setTocPopoverOpen(false)
+  }
+  requestScrollUpdate()
+}
+
+function cleanupArticleBar() {
+  setTocPopoverOpen(false)
+  document.documentElement.classList.remove('is-focus-reading')
+  window.removeEventListener('scroll', requestScrollUpdate)
+  window.removeEventListener('resize', requestScrollUpdate)
+  barEl = null
+  slotEl = null
+  barProgressEl = null
+  focusProgressEl = null
+  focusSectionEl = null
+  titleEl = null
+  popoverEl = null
+  backdropEl = null
+  headingEls = []
+  lastActiveId = ''
+  ticking = false
+}
+
+function setupArticleBar() {
+  cleanupArticleBar()
+
+  barEl = document.getElementById('article-bar')
+  slotEl = document.getElementById('article-bar-slot')
+  if (!barEl || !slotEl) {
+    return
+  }
+
+  barProgressEl = document.getElementById('article-bar-progress')
+  focusProgressEl = document.getElementById('article-focus-progress')
+  focusSectionEl = document.getElementById('article-focus-section')
+  titleEl = document.getElementById('post-title-top')
+  popoverEl = document.getElementById('article-toc-popover')
+  backdropEl = document.getElementById('article-toc-backdrop')
+
+  const contentEl = document.getElementById('post-content')
+  headingEls = contentEl
+    ? Array.from(contentEl.querySelectorAll<HTMLElement>('h2[id], h3[id], h4[id]'))
+    : []
+
+  const savedSize = getStoredFontSize()
+  if (savedSize !== 16) {
+    applyFontSize(savedSize)
+  }
+
+  lastScrollY = window.scrollY
+  updateScrollState()
+
+  window.addEventListener('scroll', requestScrollUpdate, { passive: true })
+  window.addEventListener('resize', requestScrollUpdate, { passive: true })
+}
+
+document.addEventListener('click', handleDocumentClick)
+document.addEventListener('keydown', handleKeydown)
+isLgMedia.addEventListener('change', handleViewportChange)
+is2xlMedia.addEventListener('change', handleViewportChange)
+document.addEventListener('astro:page-load', setupArticleBar)
+document.addEventListener('astro:before-swap', cleanupArticleBar)
+</script>

@@ -1,430 +1,193 @@
 ---
 import type { MarkdownHeading } from 'astro'
-import TocIcon from '@/assets/icons/toc-icon.svg'
-import BackButton from '@/components/Widgets/BackButton.astro'
-import BackToTopButton from '@/components/Widgets/BackToTopButton.astro'
+import type { PostCollectionContext } from '@/types'
+import GoBackIcon from '@/assets/icons/go-back.svg'
 import { ui } from '@/ui'
+import { formatChapterNumber } from '@/utils/collections'
+import { withBase } from '@/utils/page'
 
 interface Props {
   headings: MarkdownHeading[]
-  postTitle?: string
-  slug?: string
+  collectionContexts?: PostCollectionContext[]
 }
 
-const { headings = [], postTitle = '', slug = '' } = Astro.props
+const { headings = [], collectionContexts = [] } = Astro.props
 const filteredHeadings = headings.filter(heading => heading.depth >= 2 && heading.depth <= 4)
-const indentByDepth: Record<number, string> = postTitle
-  ? { 2: 'ml-4', 3: 'ml-8', 4: 'ml-12' }
-  : { 2: 'ml-0', 3: 'ml-4', 4: 'ml-8' }
+const primaryCollection = collectionContexts[0] ?? null
 ---
 
 {filteredHeadings.length > 0 && (
   <>
-    {/* TOC Container */}
-    <div
-      id="toc-container"
-      class="mb-6 uno-round-border bg-secondary/5 2xl:(fixed right-[2rem] top-36.5 max-w-[min(calc(50vw-33rem),23rem)] border-none bg-secondary/0)"
+    {/* Wide Desktop Right Rail (>= 2xl): top-12 & bottom border at 102px matching #article-bar */}
+    <aside
+      id="article-right-toc"
+      class="art-right-toc fixed bottom-12 right-[2rem] top-12 z-20 hidden w-[min(calc(50vw-33rem),23rem)] flex-col 2xl:flex"
+      aria-label="文章目录"
       data-pagefind-ignore
     >
-      {/* Back Button - visible on desktop alongside TOC */}
-      <div class="hidden 2xl:block">
-        <BackButton slug={slug} />
+      <div class="shrink-0 border-b border-secondary/10 pb-3.5">
+        <div class="h-10 flex items-center">
+          <span class="text-3.25 c-primary font-semibold tracking-wider">{ui.tocOutline}</span>
+        </div>
       </div>
 
-      {/* Hidden Checkbox */}
-      <input
-        type="checkbox"
-        id="toc-toggle"
-        hidden
-      />
-      {/* TOC Toggle */}
-      <div class="relative h-12 w-full">
-        <label
-          for="toc-toggle"
-          class="absolute inset-0 flex cursor-pointer items-center 2xl:(static flex c-secondary/60 transition-colors ease-out hover:c-primary)"
-        >
-          {/* Title on Mobile */}
-          <span id="toc-mobile-text">
-            {ui.toc}
-          </span>
+      <nav
+        id="article-right-toc-nav"
+        aria-label="文章目录大纲"
+        class="art-toc-fade my-2 min-h-0 flex-1 overflow-y-auto py-2 scrollbar-hidden"
+      >
+        <div class="art-spine-toc">
+          <a
+            href="#post-title-top"
+            data-toc-target="post-title-top"
+            class="no-heti art-spine-item is-active"
+          >
+            {ui.tocBackToTitle}
+          </a>
+          {filteredHeadings.map(heading => (
+            <a
+              href={`#${heading.slug}`}
+              data-toc-target={heading.slug}
+              class:list={[
+                'no-heti art-spine-item',
+                heading.depth === 3 && 'is-h3',
+                heading.depth === 4 && 'is-h4',
+              ]}
+            >
+              <span class="line-clamp-2">{heading.text}</span>
+            </a>
+          ))}
+        </div>
+      </nav>
 
-          {/* Icon on Desktop */}
-          <TocIcon
-            id="toc-desktop-icon"
+      {/* Fixed bottom back-to-top link (never scrolls away on long 40+ section posts) */}
+      <div class="shrink-0 pt-3">
+        <button
+          id="back-to-top-button"
+          type="button"
+          data-back-to-top
+          class="group inline-flex cursor-pointer items-center gap-1.5 text-3.25 c-secondary/65 transition-colors ease-out hover:c-primary active:scale-95!"
+          aria-label={ui.backToTop}
+        >
+          <GoBackIcon
             aria-hidden="true"
-            class="ml-4 hidden aspect-square w-4.2 2xl:(mt-4 block origin-center active:scale-90!)"
+            class="aspect-square w-3.25 rotate-90 transition-transform ease-out group-hover:-translate-y-0.5"
             fill="currentColor"
           />
-        </label>
+          <span>{ui.backToTop}</span>
+        </button>
       </div>
+    </aside>
 
-      {/* Expandable Content Wrapper with Accordion Animation */}
-      <div id="toc-accordion-wrapper">
-        <nav
-          id="toc-accordion-content"
-          aria-label="文章目录"
-        >
-          {/* TOC List */}
-          <ul id="toc-links-list">
-            {postTitle && (
-              <li class="ml-0">
-                <a
-                  href="#post-title-top"
-                  class="no-heti toc-links-h1"
-                >
-                  {postTitle}
-                </a>
-              </li>
-            )}
-            {filteredHeadings.map(heading => (
-              <li class={indentByDepth[heading.depth]}>
-                <a
-                  href={`#${heading.slug}`}
-                  class:list={[
-                    { 'no-heti toc-links-h2': heading.depth === 2 },
-                    { 'no-heti toc-links-h3': heading.depth === 3 },
-                    { 'no-heti toc-links-h4': heading.depth === 4 },
-                  ]}
-                >
-                  {heading.text}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      </div>
-
-      {/* Back to Top - desktop only, below the TOC list (mobile uses the floating button) */}
-      <div class="hidden pb-1 pt-3.5 2xl:block">
-        <BackToTopButton />
-      </div>
-    </div>
-
-    {/* Floating TOC trigger for < 2xl viewports (mobile + 13"/14" laptops) */}
-    <button
-      id="toc-float-trigger"
-      type="button"
-      class="pointer-events-none fixed bottom-17.5 right-5 z-50 size-9 flex items-center justify-center rounded-full bg-background/80 c-secondary/80 opacity-0 shadow-sm ring-1 ring-secondary/15 backdrop-blur transition-[opacity,color] duration-300 ease-out 2xl:hidden active:scale-90 hover:c-primary"
-      aria-label="打开文章目录"
-      aria-controls="toc-drawer"
-      aria-expanded="false"
-      tabindex="-1"
-      data-pagefind-ignore
-    >
-      <TocIcon
-        aria-hidden="true"
-        class="aspect-square w-4"
-        fill="currentColor"
-      />
-    </button>
-
-    {/* Floating TOC Drawer (< 2xl only) */}
+    {/* Unified TOC / Collection Popover (< 2xl & Focus Mode) + Mobile Bottom Sheet */}
     <div
-      id="toc-drawer-backdrop"
-      class="fixed inset-0 z-60 hidden bg-black/25 backdrop-blur-[1px] 2xl:hidden dark:bg-black/45"
+      id="article-toc-backdrop"
+      class="art-toc-backdrop fixed inset-0 z-60 hidden"
       data-pagefind-ignore
     />
     <aside
-      id="toc-drawer"
+      id="article-toc-popover"
       role="dialog"
       aria-modal="true"
       aria-label="文章目录"
-      class="no-heti fixed bottom-28 right-5 z-61 hidden max-h-[65dvh] max-w-[min(calc(100vw-2.5rem),22rem)] w-full flex-col border border-secondary/15 rounded-lg bg-background/95 shadow-lg backdrop-blur 2xl:hidden"
+      class="art-toc-popover no-heti fixed z-61 hidden flex-col"
       data-pagefind-ignore
     >
-      <div class="flex items-center justify-between border-b border-secondary/10 px-4 py-2.5">
-        <span class="text-3.5 c-primary font-semibold">{ui.toc}</span>
+      <div class="art-toc-pop-head">
+        <div class="flex items-center gap-2 text-3.25">
+          <button
+            type="button"
+            data-toc-tab="toc"
+            class="art-toc-tab is-active"
+          >
+            {ui.tocArticleTab}
+            <span class="ml-1 text-2.75 font-time opacity-60">{filteredHeadings.length}</span>
+          </button>
+          {primaryCollection && (
+            <>
+              <span class="select-none opacity-25" aria-hidden="true">|</span>
+              <button
+                type="button"
+                data-toc-tab="collection"
+                class="art-toc-tab"
+              >
+                {ui.tocCollectionTab}
+                <span class="ml-1 text-2.75 font-time opacity-60">{primaryCollection.collection.posts.length}</span>
+              </button>
+            </>
+          )}
+        </div>
         <button
-          id="toc-drawer-close"
+          id="article-toc-close"
           type="button"
-          class="cursor-pointer rounded px-1.5 py-0.5 text-3.25 c-secondary/70 transition-colors hover:c-primary"
+          class="cursor-pointer rounded px-1.5 py-0.5 text-3.25 c-secondary/65 transition-colors hover:c-primary"
           aria-label="关闭目录"
         >
           ✕
         </button>
       </div>
+
       <nav
-        id="toc-drawer-body"
+        id="article-toc-panel-toc"
         aria-label="文章目录导航"
-        class="overflow-y-auto px-4 py-3"
-      />
+        class="art-toc-pop-body"
+      >
+        <div class="art-spine-toc">
+          <a
+            href="#post-title-top"
+            data-toc-target="post-title-top"
+            class="no-heti art-spine-item is-active"
+          >
+            {ui.tocBackToTitle}
+          </a>
+          {filteredHeadings.map(heading => (
+            <a
+              href={`#${heading.slug}`}
+              data-toc-target={heading.slug}
+              class:list={[
+                'no-heti art-spine-item',
+                heading.depth === 3 && 'is-h3',
+                heading.depth === 4 && 'is-h4',
+              ]}
+            >
+              <span class="line-clamp-2">{heading.text}</span>
+            </a>
+          ))}
+        </div>
+      </nav>
+
+      {primaryCollection && (
+        <div
+          id="article-toc-panel-collection"
+          class="art-toc-pop-body hidden space-y-1"
+          aria-label={`${primaryCollection.collection.title} 合集目录`}
+        >
+          {primaryCollection.collection.posts.map((chapter, chapterIdx) => {
+            const chapterSlug = chapter.data.abbrlink || chapter.id
+            const chapterLabel = primaryCollection.collection.numbered
+              ? formatChapterNumber(chapter, chapterIdx, primaryCollection.collection.startFromZero)
+              : chapter.data.published.toISOString().split('T')[0]
+            const isCurrent = chapterIdx === primaryCollection.index
+
+            return isCurrent
+              ? (
+                  <div class="flex items-baseline gap-2 rounded bg-highlight/60 px-2 py-1.25 text-3.25 c-primary font-semibold">
+                    <span class="shrink-0 text-2.75 font-time opacity-60">{chapterLabel}</span>
+                    <span class="line-clamp-2">{chapter.data.title}</span>
+                  </div>
+                )
+              : (
+                  <a
+                    href={withBase(`/posts/${chapterSlug}/`)}
+                    class="flex items-baseline gap-2 rounded px-2 py-1.25 text-3.25 c-secondary/80 transition-colors hover:(bg-secondary/5 c-primary)"
+                  >
+                    <span class="shrink-0 text-2.75 font-time opacity-50">{chapterLabel}</span>
+                    <span class="line-clamp-2">{chapter.data.title}</span>
+                  </a>
+                )
+          })}
+        </div>
+      )}
     </aside>
   </>
 )}
-
-<script>
-const is2xl = window.matchMedia('(min-width: 1536px)')
-const SHOW_FLOAT_AFTER = 400
-
-let ticking = false
-let floatTicking = false
-let lastLink: Element | null = null
-let fallbackObserver: IntersectionObserver | null = null
-let floatTriggerEl: HTMLButtonElement | null = null
-let drawerEl: HTMLElement | null = null
-let backdropEl: HTMLElement | null = null
-let drawerBodyEl: HTMLElement | null = null
-let drawerOpen = false
-
-function scrollActiveIntoView(activeLink: Element | null) {
-  if (activeLink && activeLink !== lastLink) {
-    if (is2xl.matches) {
-      activeLink.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
-    }
-    lastLink = activeLink
-  }
-}
-
-// Native CSS :target-current path (Chromium 140+)
-function scrollToActiveLink() {
-  const tocList = document.getElementById('toc-links-list')
-  if (!tocList) {
-    ticking = false
-    return
-  }
-
-  scrollActiveIntoView(tocList.querySelector('a:target-current'))
-  ticking = false
-}
-
-// Throttle scroll events
-function handleScroll() {
-  if (!ticking && is2xl.matches) {
-    window.requestAnimationFrame(scrollToActiveLink)
-    ticking = true
-  }
-  if (!floatTicking && !is2xl.matches && floatTriggerEl) {
-    window.requestAnimationFrame(updateFloatTrigger)
-    floatTicking = true
-  }
-}
-
-function updateFloatTrigger() {
-  floatTicking = false
-  if (!floatTriggerEl) {
-    return
-  }
-  const container = document.getElementById('toc-container')
-  const containerHiddenAbove = container
-    ? container.getBoundingClientRect().bottom < 0
-    : window.scrollY > SHOW_FLOAT_AFTER
-  const visible = !is2xl.matches && (window.scrollY > SHOW_FLOAT_AFTER || containerHiddenAbove)
-  floatTriggerEl.classList.toggle('opacity-0', !visible)
-  floatTriggerEl.classList.toggle('pointer-events-none', !visible)
-  floatTriggerEl.tabIndex = visible
-    ? 0
-    : -1
-}
-
-function findCurrentHeadingId(links: HTMLAnchorElement[]): string | null {
-  let activeId: string | null = null
-  for (const link of links) {
-    const href = link.getAttribute('href')
-    if (!href || !href.startsWith('#')) {
-      continue
-    }
-    const id = decodeURIComponent(href.slice(1))
-    const target = document.getElementById(id)
-    if (!target) {
-      continue
-    }
-    if (target.getBoundingClientRect().top <= 140) {
-      activeId = id
-    }
-    else {
-      break
-    }
-  }
-  return activeId
-}
-
-function closeTocDrawer(restoreFocus = false) {
-  if (!drawerOpen) {
-    return
-  }
-  drawerOpen = false
-  drawerEl?.classList.add('hidden')
-  drawerEl?.classList.remove('flex')
-  backdropEl?.classList.add('hidden')
-  floatTriggerEl?.setAttribute('aria-expanded', 'false')
-  if (restoreFocus) {
-    floatTriggerEl?.focus()
-  }
-}
-
-function openTocDrawer() {
-  const sourceList = document.getElementById('toc-links-list')
-  if (!sourceList || !drawerEl || !backdropEl || !drawerBodyEl) {
-    return
-  }
-
-  const cloned = sourceList.cloneNode(true) as HTMLUListElement
-  cloned.removeAttribute('id')
-  cloned.className = 'list-none pl-0 space-y-1.5'
-
-  const links = Array.from(cloned.querySelectorAll<HTMLAnchorElement>('a[href^="#"]'))
-  const currentId = findCurrentHeadingId(links)
-  let activeEl: HTMLAnchorElement | null = null
-  for (const link of links) {
-    link.classList.remove('is-active')
-    const id = decodeURIComponent(link.getAttribute('href')!.slice(1))
-    if (currentId && id === currentId) {
-      link.classList.add('c-primary!', 'font-medium!')
-      activeEl = link
-    }
-  }
-
-  drawerBodyEl.replaceChildren(cloned)
-  backdropEl.classList.remove('hidden')
-  drawerEl.classList.remove('hidden')
-  drawerEl.classList.add('flex')
-  drawerOpen = true
-  floatTriggerEl?.setAttribute('aria-expanded', 'true')
-
-  if (activeEl) {
-    activeEl.scrollIntoView({ block: 'center', behavior: 'instant' })
-  }
-}
-
-// Fallback active-heading tracking for browsers without :target-current (Safari / Firefox)
-function setupFallbackHighlight(tocList: HTMLElement) {
-  const links = Array.from(tocList.querySelectorAll<HTMLAnchorElement>('a[href^="#"]'))
-  const linkById = new Map<string, HTMLAnchorElement>()
-  const targets: HTMLElement[] = []
-
-  for (const link of links) {
-    const id = decodeURIComponent(link.getAttribute('href')!.slice(1))
-    const heading = document.getElementById(id)
-    if (heading) {
-      linkById.set(id, link)
-      targets.push(heading)
-    }
-  }
-  if (targets.length === 0) {
-    return
-  }
-
-  const visibleIds = new Set<string>()
-  const setActive = (id: string) => {
-    const next = linkById.get(id) ?? null
-    if (!next || next === lastLink) {
-      return
-    }
-    lastLink?.classList.remove('is-active')
-    next.classList.add('is-active')
-    scrollActiveIntoView(next)
-  }
-
-  fallbackObserver = new IntersectionObserver((entries) => {
-    for (const entry of entries) {
-      if (entry.isIntersecting) {
-        visibleIds.add(entry.target.id)
-      }
-      else {
-        visibleIds.delete(entry.target.id)
-      }
-    }
-
-    // Highlight the topmost visible heading, or fall back to the last heading scrolled past
-    const topmostVisible = targets.find(el => visibleIds.has(el.id))
-    if (topmostVisible) {
-      setActive(topmostVisible.id)
-      return
-    }
-    let lastPassed: HTMLElement | null = null
-    for (const el of targets) {
-      if (el.getBoundingClientRect().top <= 120) {
-        lastPassed = el
-      }
-      else {
-        break
-      }
-    }
-    if (lastPassed) {
-      setActive(lastPassed.id)
-    }
-  }, { rootMargin: '-80px 0px -65% 0px', threshold: 0 })
-
-  targets.forEach(el => fallbackObserver?.observe(el))
-}
-
-function handleDocumentClick(event: MouseEvent) {
-  if (!(event.target instanceof Element)) {
-    return
-  }
-  if (event.target.closest('#toc-float-trigger')) {
-    if (drawerOpen) {
-      closeTocDrawer()
-    }
-    else {
-      openTocDrawer()
-    }
-    return
-  }
-  if (
-    event.target.closest('#toc-drawer-close')
-    || event.target.closest('#toc-drawer-backdrop')
-  ) {
-    closeTocDrawer(true)
-    return
-  }
-  if (drawerOpen && event.target.closest('#toc-drawer a[href^="#"]')) {
-    closeTocDrawer()
-  }
-}
-
-function handleKeydown(event: KeyboardEvent) {
-  if (event.key === 'Escape' && drawerOpen) {
-    event.preventDefault()
-    closeTocDrawer(true)
-  }
-}
-
-// Cleanup listener and reset state
-function cleanupAutoScroll() {
-  closeTocDrawer()
-  document.removeEventListener('scroll', handleScroll)
-  fallbackObserver?.disconnect()
-  fallbackObserver = null
-  floatTriggerEl = null
-  drawerEl = null
-  backdropEl = null
-  drawerBodyEl = null
-  lastLink = null
-  ticking = false
-  floatTicking = false
-}
-
-// Initialize TOC tracking
-function setupAutoScroll() {
-  cleanupAutoScroll()
-
-  const tocList = document.getElementById('toc-links-list')
-  if (!tocList) {
-    return
-  }
-
-  floatTriggerEl = document.getElementById('toc-float-trigger') as HTMLButtonElement | null
-  drawerEl = document.getElementById('toc-drawer')
-  backdropEl = document.getElementById('toc-drawer-backdrop')
-  drawerBodyEl = document.getElementById('toc-drawer-body')
-
-  document.addEventListener('scroll', handleScroll, { passive: true })
-  updateFloatTrigger()
-
-  if (!CSS.supports('selector(:target-current)') && 'IntersectionObserver' in window) {
-    setupFallbackHighlight(tocList)
-  }
-}
-
-document.addEventListener('click', handleDocumentClick)
-document.addEventListener('keydown', handleKeydown)
-is2xl.addEventListener('change', () => {
-  if (is2xl.matches) {
-    closeTocDrawer()
-  }
-  updateFloatTrigger()
-})
-document.addEventListener('astro:page-load', setupAutoScroll)
-document.addEventListener('astro:before-swap', cleanupAutoScroll)
-</script>
