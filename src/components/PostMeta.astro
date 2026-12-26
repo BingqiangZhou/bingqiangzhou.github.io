@@ -6,11 +6,12 @@ interface Props {
   date: Date
   updatedDate?: Date
   minutes: number
+  hideDate?: boolean
   class?: string
 }
 
 // Client-side search results in src/pages/search/index.astro mirror this markup — keep both in sync.
-const { primaryTag, date, updatedDate, minutes, class: className } = Astro.props
+const { primaryTag, date, updatedDate, minutes, hideDate = false, class: className } = Astro.props
 ---
 
 <div class:list={['mt-1.25 flex flex-wrap items-center text-3.25 c-secondary/70 leading-snug', className]}>
@@ -28,6 +29,7 @@ const { primaryTag, date, updatedDate, minutes, class: className } = Astro.props
       date={date}
       updatedDate={updatedDate}
       minutes={minutes}
+      hideDate={hideDate}
     />
   </div>
 </div>

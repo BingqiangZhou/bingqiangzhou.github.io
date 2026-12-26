@@ -16,7 +16,7 @@ const SubtitleTag = hasOwnHeading ? 'div' : 'h2'
 
 <header
   class:list={[
-    'lg:(uno-desktop-column top-20) cjk:tracking-wide',
+    'lg:(uno-desktop-column top-12) cjk:tracking-wide',
     isDetailPage
       ? 'mb-6'
       : 'mb-10.5',
@@ -24,9 +24,9 @@ const SubtitleTag = hasOwnHeading ? 'div' : 'h2'
 >
   <TitleTag
     class:list={[
-      'font-bold font-title whitespace-nowrap text-8 c-primary lg:text-9',
+      'font-bold font-title whitespace-nowrap text-8 c-primary lg:(mb-0 h-10 flex items-center text-8.5 leading-none)',
       isDetailPage
-        ? 'mb-0 lg:mb-1.8'
+        ? 'mb-0'
         : 'mb-1.8 w-75% lg:w-full',
     ]}
   >
@@ -48,7 +48,7 @@ const SubtitleTag = hasOwnHeading ? 'div' : 'h2'
   {headerSubtitle && (
     <SubtitleTag
       class:list={[
-        'text-3.5 c-secondary italic font-navbar lg:text-4',
+        'text-3.5 c-secondary/80 italic font-navbar lg:(mt-3 text-3.5 leading-none tracking-[0.12em])',
         isDetailPage
           ? 'hidden lg:block'
           : 'w-75% lg:w-full',

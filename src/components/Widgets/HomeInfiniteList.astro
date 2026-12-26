@@ -1,15 +1,44 @@
 <script>
-import type { HomeFeedItem } from '@/utils/home-feed'
+import type { HomeFeedItem, TimelineIndexPayload } from '@/utils/home-feed'
+import type {
+  CalendarLabels,
+  CalendarView,
+  FilterType,
+  PreparedTimelineIndex,
+} from '@/utils/timeline-calendar'
+import {
+  appendTimelineItems,
+  prepareTimelineIndex,
+  renderCalendarContent,
+  renderFilteredTimeline,
+} from '@/utils/timeline-calendar'
 
-// Infinite scroll for the home list. Rows come pre-rendered (PostItem.astro)
-// from /home-feed/N.json and are inserted as-is.
+// Unified home page controller:
+// 1. Infinite scroll for /home-feed/N.json (merging same-day rows across chunk boundaries)
+// 2. Live scroll-push date tracking for the solid sticky top horizontal bar
+// 3. Lazy-loaded /timeline-index.json powering the calendar popover/drawer & ?date=/?month= filters
+// 4. Back navigation state restoration & View Transitions compatibility
 const STATE_KEY = 'home-feed-state'
 const BACK_PATH_KEY = 'home-back-path'
+const DESKTOP_MQ = window.matchMedia('(min-width: 1024px)')
+
+interface SavedHomeState {
+  loaded: number
+  y: number
+  filterType?: FilterType
+  filterValue?: string | null
+}
 
 let observer: IntersectionObserver | null = null
 let loadedPages = 0
 let restoreOnNextInit = false
 let homeBase = ''
+let cachedIndexPromise: Promise<PreparedTimelineIndex> | null = null
+let cleanupCurrentPage: (() => void) | null = null
+
+// Active page state mirrored at module scope so astro:before-preparation can save it
+let currentFilterType: FilterType = null
+let currentFilterValue: string | null = null
 
 function isHome(url: URL | string) {
   const path = (typeof url === 'string'
@@ -18,28 +47,15 @@ function isHome(url: URL | string) {
   return path === homeBase
 }
 
-function appendItems(feed: HTMLElement, items: HomeFeedItem[]) {
-  for (const item of items) {
-    const year = String(item.year)
-    let section = feed.lastElementChild as HTMLElement | null
-    if (!section || section.dataset.year !== year) {
-      section = document.createElement('section')
-      section.className = 'mb-7.5'
-      section.dataset.year = year
-      const heading = document.createElement('div')
-      heading.className = 'mb-4.5 flex items-center gap-3 lg:mb-6'
-      const line = document.createElement('div')
-      line.className = 'h-0.25 w-10 bg-secondary/25 lg:w-11'
-      const label = document.createElement('span')
-      label.className = 'select-none text-3.25 c-secondary/45 tracking-wider font-time'
-      label.textContent = year
-      heading.append(line, label)
-      section.append(heading, document.createElement('ul'))
-      feed.append(section)
-    }
-    // Row markup is rendered at build time by PostItem.astro
-    section.querySelector('ul')!.insertAdjacentHTML('beforeend', item.html)
+function isEditableElement(target: EventTarget | null): boolean {
+  if (!(target instanceof Element)) {
+    return false
   }
+  const tag = target.tagName
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
+    return true
+  }
+  return Boolean(target.closest('[contenteditable="true"]'))
 }
 
 async function fetchChunk(feedBase: string, page: number): Promise<HomeFeedItem[]> {
@@ -48,6 +64,24 @@ async function fetchChunk(feedBase: string, page: number): Promise<HomeFeedItem[
     throw new Error(String(response.status))
   }
   return await response.json() as HomeFeedItem[]
+}
+
+function loadTimelineIndex(indexUrl: string): Promise<PreparedTimelineIndex> {
+  if (!cachedIndexPromise) {
+    cachedIndexPromise = fetch(indexUrl)
+      .then(async (response) => {
+        if (!response.ok) {
+          throw new Error(String(response.status))
+        }
+        const payload = await response.json() as TimelineIndexPayload
+        return prepareTimelineIndex(payload)
+      })
+      .catch((error) => {
+        cachedIndexPromise = null
+        throw error
+      })
+  }
+  return cachedIndexPromise
 }
 
 function centerPostHash(): boolean {
@@ -70,36 +104,136 @@ function centerPostHash(): boolean {
   return true
 }
 
+function updateSlot(elId: string, newText: string, direction: 'up' | 'down', animate: boolean) {
+  const wrap = document.getElementById(elId)
+  if (!wrap) {
+    return
+  }
+  if (wrap.dataset.val === newText) {
+    return
+  }
+  wrap.dataset.val = newText
+
+  const reduce = !animate || document.documentElement.classList.contains('reduce-motion')
+  const oldSpan = wrap.querySelector<HTMLElement>('.tl-slot-current')
+
+  if (reduce) {
+    wrap.replaceChildren()
+    const plain = document.createElement('span')
+    plain.className = 'tl-slot-item tl-slot-current'
+    plain.textContent = newText
+    wrap.append(plain)
+    return
+  }
+
+  // Clear any lingering out-animating spans if scrolling rapidly
+  wrap.querySelectorAll('.tl-slot-item:not(.tl-slot-current)').forEach(el => el.remove())
+
+  const nextSpan = document.createElement('span')
+  nextSpan.className = `tl-slot-item tl-slot-current ${
+    direction === 'up'
+      ? 'tl-anim-in-up'
+      : 'tl-anim-in-down'
+  }`
+  nextSpan.textContent = newText
+
+  if (oldSpan) {
+    oldSpan.classList.remove('tl-slot-current', 'tl-anim-in-up', 'tl-anim-in-down')
+    oldSpan.classList.add(direction === 'up'
+      ? 'tl-anim-out-up'
+      : 'tl-anim-out-down')
+    oldSpan.addEventListener('animationend', () => oldSpan.remove(), { once: true })
+  }
+  wrap.append(nextSpan)
+}
+
+function readCalendarLabels(panel: HTMLElement): CalendarLabels {
+  const ds = panel.dataset
+  return {
+    monthView: ds.msgMonthView ?? '月历',
+    yearView: ds.msgYearView ?? '热力',
+    chooseMonth: ds.msgChooseMonth ?? '选择 {y} 年月份',
+    backMonth: ds.msgBackMonth ?? '返回月历',
+    viewMonth: ds.msgViewMonth ?? '查看本月 {n} 篇',
+    filteredMonth: ds.msgFilteredMonth ?? '已筛选本月',
+    randomDay: ds.msgRandomDay ?? '随机一天',
+    noPosts: ds.msgNoPosts ?? '无文章',
+    yearHeat: ds.msgYearHeat ?? '{y} 年写作热力',
+    heatHint: ds.msgHeatHint ?? '点击有色方块直达当天',
+    less: ds.msgLess ?? '少',
+    more: ds.msgMore ?? '多',
+    prevMonth: ds.msgPrevMonth ?? '上一个有文章的月份',
+    nextMonth: ds.msgNextMonth ?? '下一个有文章的月份',
+  }
+}
+
 async function initHomeFeed() {
+  cleanupCurrentPage?.()
+  cleanupCurrentPage = null
   observer?.disconnect()
   observer = null
 
   const feed = document.getElementById('home-feed')
-  const sentinel = document.getElementById('home-sentinel')
-  const status = document.getElementById('home-feed-status')
-  if (!feed || !sentinel || !status) {
+  const bar = document.getElementById('timeline-bar')
+  const filteredFeed = document.getElementById('timeline-filtered-feed')
+  const calPanel = document.getElementById('timeline-cal-panel')
+  const calBackdrop = document.getElementById('timeline-cal-backdrop')
+  const calBody = document.getElementById('timeline-cal-body')
+  if (!feed || !bar || !filteredFeed || !calPanel || !calBackdrop || !calBody) {
     return
   }
 
+  const sentinel = document.getElementById('home-sentinel')
+  const status = document.getElementById('home-feed-status')
+  const pinnedSection = document.getElementById('pinned-posts')
+  const barBrowse = document.getElementById('timeline-bar-browse')
+  const barFilter = document.getElementById('timeline-bar-filter')
+  const filterLabelEl = document.getElementById('timeline-filter-label')
+  const filterCountEl = document.getElementById('timeline-filter-count')
+  const filterDayNavEl = document.getElementById('timeline-filter-day-nav')
+  const prevDayBtn = document.getElementById('timeline-prev-day') as HTMLButtonElement | null
+  const nextDayBtn = document.getElementById('timeline-next-day') as HTMLButtonElement | null
+  const dayCountBadge = document.getElementById('bar-day-count')
+
   const totalPages = Number(feed.dataset.pages ?? 0)
   const feedBase = feed.dataset.base ?? '/home-feed'
-  const base = feedBase.replace(/\/home-feed$/, '')
-  homeBase = base
-  loadedPages = 0
-  let loading = false
+  const indexUrl = feed.dataset.indexUrl ?? '/timeline-index.json'
+  const postBase = feed.dataset.postBase ?? '/posts'
+  homeBase = feedBase.replace(/\/home-feed$/, '')
 
+  loadedPages = 0
+  currentFilterType = null
+  currentFilterValue = null
+
+  const initialDate = bar.dataset.initialDate ?? ''
+  let activeDate = initialDate
+  let calYear = Number(initialDate.slice(0, 4)) || new Date().getUTCFullYear()
+  let calMonth = Number(initialDate.slice(5, 7)) || (new Date().getUTCMonth() + 1)
+  let calView: CalendarView = 'month'
+  let calOpen = false
+  let loadingChunk = false
+  let loadedIndex: PreparedTimelineIndex | null = null
+  let preFilterScrollY = 0
+  let scrollRaf = false
+  let lastTriggerEl: HTMLElement | null = null
+
+  const labels = readCalendarLabels(calPanel)
+  const ac = new AbortController()
+  const { signal } = ac
+
+  // ---- Infinite scroll chunk loader ----
   async function loadNext(): Promise<boolean> {
-    if (loading || loadedPages >= totalPages) {
+    if (loadingChunk || loadedPages >= totalPages || currentFilterType !== null) {
       return false
     }
-    loading = true
-    status!.classList.add('hidden')
+    loadingChunk = true
+    status?.classList.add('hidden')
     try {
       const items = await fetchChunk(feedBase, loadedPages + 1)
       if (!feed!.isConnected) {
         return false
       }
-      appendItems(feed!, items)
+      appendTimelineItems(feed!, items)
       loadedPages++
       if (loadedPages >= totalPages) {
         observer?.disconnect()
@@ -108,35 +242,657 @@ async function initHomeFeed() {
       return true
     }
     catch {
-      if (status!.isConnected) {
-        status!.textContent = '加载失败，点击重试'
-        status!.classList.remove('hidden')
-        status!.style.cursor = 'pointer'
+      if (status?.isConnected) {
+        status.textContent = '加载失败，点击重试'
+        status.classList.remove('hidden')
+        status.style.cursor = 'pointer'
       }
       return false
     }
     finally {
-      loading = false
+      loadingChunk = false
     }
   }
 
-  status.onclick = () => {
-    loadNext().then((ok) => {
-      if (ok && observer && sentinel.isConnected) {
-        observer.unobserve(sentinel)
-        observer.observe(sentinel)
+  function armInfiniteObserver() {
+    observer?.disconnect()
+    observer = null
+    if (!sentinel || loadedPages >= totalPages || currentFilterType !== null) {
+      return
+    }
+    observer = new IntersectionObserver((entries) => {
+      if (entries.some(e => e.isIntersecting)) {
+        loadNext().then((ok) => {
+          if (ok && observer && sentinel.isConnected && currentFilterType === null) {
+            observer.unobserve(sentinel)
+            observer.observe(sentinel)
+          }
+        })
       }
+    }, { rootMargin: '600px 0px' })
+    observer.observe(sentinel)
+  }
+
+  if (status) {
+    status.onclick = () => {
+      loadNext().then((ok) => {
+        if (ok && observer && sentinel?.isConnected) {
+          observer.unobserve(sentinel)
+          observer.observe(sentinel)
+        }
+      })
+    }
+  }
+
+  // ---- Scroll-push date bar tracker ----
+  function pushDateIntoTopBar(nextDate: string, dayCount: number, animate: boolean) {
+    if (!nextDate) {
+      return
+    }
+    if (nextDate !== activeDate) {
+      const direction: 'up' | 'down' = nextDate < activeDate
+        ? 'up'
+        : 'down'
+      activeDate = nextDate
+
+      const [y, m, d] = nextDate.split('-')
+      updateSlot('bar-slot-year', y, direction, animate)
+      updateSlot('bar-slot-month', `${Number(m)} 月`, direction, animate)
+      updateSlot('bar-slot-day', `${Number(d)} 日`, direction, animate)
+
+      if (dayCountBadge) {
+        dayCountBadge.textContent = `${dayCount} 篇`
+        dayCountBadge.classList.toggle('opacity-100', dayCount > 1)
+        dayCountBadge.classList.toggle('opacity-72', dayCount <= 1)
+      }
+
+      if (!calOpen && currentFilterType === null) {
+        calYear = Number(y)
+        calMonth = Number(m)
+      }
+
+      feed!.querySelectorAll<HTMLElement>('.tl-day-group').forEach((group) => {
+        const dot = group.querySelector('.tl-dot')
+        dot?.classList.toggle('is-active', group.dataset.date === nextDate)
+      })
+    }
+  }
+
+  function syncTopBarFromScroll(animate: boolean) {
+    scrollRaf = false
+    if (!bar!.isConnected) {
+      return
+    }
+    const isStuck = window.scrollY > 8 || currentFilterType !== null
+    bar!.classList.toggle('is-stuck', isStuck)
+
+    if (currentFilterType !== null) {
+      return
+    }
+
+    const barBottom = bar!.getBoundingClientRect().bottom
+    const groups = feed!.querySelectorAll<HTMLElement>('.tl-day-group[data-date]')
+    if (groups.length === 0) {
+      return
+    }
+
+    let matched = groups[0]
+    for (const group of groups) {
+      if (group.getBoundingClientRect().top <= barBottom + 14) {
+        matched = group
+      }
+      else {
+        break
+      }
+    }
+
+    const nextDate = matched.dataset.date ?? initialDate
+    const nextCount = Number(matched.dataset.dayCount ?? 1)
+    pushDateIntoTopBar(nextDate, nextCount, animate)
+  }
+
+  // ---- Calendar positioning & open/close ----
+  function positionCalendarPopover() {
+    if (!calOpen) {
+      return
+    }
+    if (DESKTOP_MQ.matches) {
+      const barRect = bar!.getBoundingClientRect()
+      const panelWidth = 312
+      const top = Math.max(16, Math.min(barRect.bottom + 8, window.innerHeight - 160))
+      const rightEdge = Math.min(barRect.right - 20, window.innerWidth - 16)
+      const left = Math.max(16, rightEdge - panelWidth)
+      calPanel!.style.top = `${top}px`
+      calPanel!.style.left = `${left}px`
+    }
+    else {
+      calPanel!.style.top = ''
+      calPanel!.style.left = ''
+    }
+  }
+
+  function syncTriggerExpanded(expanded: boolean) {
+    document.querySelectorAll<HTMLElement>('[data-cal-toggle]').forEach((el) => {
+      el.setAttribute('aria-expanded', String(expanded))
+      el.classList.toggle('bg-highlight/70', expanded)
     })
   }
 
-  // Back navigation: fetch previously loaded chunks in parallel, append in order, then restore scroll
+  function renderCalendarUI() {
+    if (!loadedIndex) {
+      return
+    }
+    renderCalendarContent(
+      calBody!,
+      loadedIndex,
+      {
+        calYear,
+        calMonth,
+        calView,
+        filterType: currentFilterType,
+        filterValue: currentFilterValue,
+        activeDate,
+      },
+      labels,
+    )
+  }
+
+  async function ensureIndexLoaded(): Promise<PreparedTimelineIndex | null> {
+    if (loadedIndex) {
+      return loadedIndex
+    }
+    try {
+      loadedIndex = await loadTimelineIndex(indexUrl)
+      return loadedIndex
+    }
+    catch {
+      return null
+    }
+  }
+
+  function closeCalendar(restoreFocus = false) {
+    if (!calOpen) {
+      return
+    }
+    calOpen = false
+    calPanel!.classList.add('hidden')
+    calBackdrop!.classList.add('hidden')
+    syncTriggerExpanded(false)
+    if (restoreFocus && lastTriggerEl?.isConnected) {
+      lastTriggerEl.focus()
+    }
+  }
+
+  async function openCalendar(trigger?: HTMLElement | null) {
+    lastTriggerEl = trigger ?? null
+
+    // Position calendar to current active filter or live scrolled date
+    const focusDate = currentFilterType === 'date' && currentFilterValue
+      ? currentFilterValue
+      : currentFilterType === 'month' && currentFilterValue
+        ? `${currentFilterValue}-01`
+        : activeDate
+    if (focusDate && /^\d{4}-\d{2}/.test(focusDate)) {
+      calYear = Number(focusDate.slice(0, 4))
+      calMonth = Number(focusDate.slice(5, 7))
+    }
+
+    calOpen = true
+    calBackdrop!.classList.remove('hidden')
+    calPanel!.classList.remove('hidden')
+    syncTriggerExpanded(true)
+    positionCalendarPopover()
+
+    if (!loadedIndex) {
+      calBody!.replaceChildren()
+      const msg = document.createElement('p')
+      msg.className = 'py-8 text-center text-3.25 c-secondary/60 font-time'
+      msg.textContent = calPanel!.dataset.msgLoading ?? '加载日历索引中…'
+      calBody!.append(msg)
+
+      const idx = await ensureIndexLoaded()
+      if (!calPanel!.isConnected) {
+        return
+      }
+      if (!idx) {
+        calBody!.replaceChildren()
+        const retry = document.createElement('button')
+        retry.type = 'button'
+        retry.className = 'w-full cursor-pointer py-8 text-center text-3.25 c-secondary/75 hover:c-primary'
+        retry.textContent = calPanel!.dataset.msgFailed ?? '日历索引加载失败，点击重试'
+        retry.onclick = () => {
+          void openCalendar(trigger)
+        }
+        calBody!.append(retry)
+        return
+      }
+    }
+
+    renderCalendarUI()
+    positionCalendarPopover()
+  }
+
+  // ---- URL sync & Date/Month filter ----
+  function syncFilterUrl(type: FilterType, value: string | null) {
+    const params = new URLSearchParams(location.search)
+    params.delete('date')
+    params.delete('month')
+    if (type === 'date' && value) {
+      params.set('date', value)
+    }
+    else if (type === 'month' && value) {
+      params.set('month', value)
+    }
+    const qs = params.toString()
+    history.replaceState(
+      history.state,
+      '',
+      `${location.pathname}${qs
+        ? `?${qs}`
+        : ''}${location.hash}`,
+    )
+  }
+
+  function updateFilterBarUI(idx: PreparedTimelineIndex) {
+    if (!barBrowse || !barFilter) {
+      return
+    }
+    if (currentFilterType === null || !currentFilterValue) {
+      barBrowse.classList.remove('hidden')
+      barBrowse.classList.add('flex')
+      barFilter.classList.add('hidden')
+      barFilter.classList.remove('flex')
+      return
+    }
+
+    barBrowse.classList.add('hidden')
+    barBrowse.classList.remove('flex')
+    barFilter.classList.remove('hidden')
+    barFilter.classList.add('flex')
+
+    if (currentFilterType === 'date') {
+      const entries = idx.byDate.get(currentFilterValue) ?? []
+      if (filterLabelEl) {
+        filterLabelEl.textContent = currentFilterValue
+      }
+      if (filterCountEl) {
+        filterCountEl.textContent = `共 ${entries.length} 篇`
+      }
+      filterDayNavEl?.classList.remove('hidden')
+      filterDayNavEl?.classList.add('flex')
+
+      const pos = idx.activeDatesDesc.indexOf(currentFilterValue)
+      const newerDate = pos > 0
+        ? idx.activeDatesDesc[pos - 1]
+        : null
+      const olderDate = pos >= 0 && pos < idx.activeDatesDesc.length - 1
+        ? idx.activeDatesDesc[pos + 1]
+        : null
+
+      if (prevDayBtn) {
+        prevDayBtn.disabled = !olderDate
+        prevDayBtn.dataset.targetDate = olderDate ?? ''
+        prevDayBtn.title = olderDate
+          ? `前一个有文章的日期：${olderDate}`
+          : '已是最早日期'
+      }
+      if (nextDayBtn) {
+        nextDayBtn.disabled = !newerDate
+        nextDayBtn.dataset.targetDate = newerDate ?? ''
+        nextDayBtn.title = newerDate
+          ? `后一个有文章的日期：${newerDate}`
+          : '已是最新日期'
+      }
+    }
+    else {
+      const entries = idx.byMonth.get(currentFilterValue) ?? []
+      const [fy, fm] = currentFilterValue.split('-')
+      if (filterLabelEl) {
+        filterLabelEl.textContent = `${fy} 年 ${Number(fm)} 月`
+      }
+      if (filterCountEl) {
+        filterCountEl.textContent = `整月共 ${entries.length} 篇`
+      }
+      filterDayNavEl?.classList.add('hidden')
+      filterDayNavEl?.classList.remove('flex')
+    }
+  }
+
+  async function applyFilter(
+    type: 'date' | 'month',
+    value: string,
+    options: { syncUrl?: boolean, scrollToY?: number } = {},
+  ) {
+    const { syncUrl = true, scrollToY = 0 } = options
+    if (currentFilterType === null) {
+      preFilterScrollY = window.scrollY
+    }
+
+    const idx = await ensureIndexLoaded()
+    if (!idx || !feed!.isConnected) {
+      return
+    }
+
+    currentFilterType = type
+    currentFilterValue = value
+    calYear = Number(value.slice(0, 4))
+    calMonth = Number(value.slice(5, 7))
+
+    observer?.disconnect()
+    observer = null
+
+    feed!.classList.add('hidden')
+    pinnedSection?.classList.add('hidden')
+    sentinel?.classList.add('hidden')
+    status?.classList.add('hidden')
+    filteredFeed!.classList.remove('hidden')
+
+    const entries = type === 'date'
+      ? (idx.byDate.get(value) ?? [])
+      : (idx.byMonth.get(value) ?? [])
+
+    renderFilteredTimeline(
+      filteredFeed!,
+      entries,
+      postBase,
+      idx,
+      type === 'date'
+        ? value
+        : undefined,
+    )
+    updateFilterBarUI(idx)
+    bar!.classList.add('is-stuck')
+
+    if (syncUrl) {
+      syncFilterUrl(type, value)
+    }
+    closeCalendar()
+    window.scrollTo({ top: scrollToY, behavior: 'instant' })
+  }
+
+  function clearFilter(restorePreScroll = true) {
+    if (currentFilterType === null) {
+      return
+    }
+    currentFilterType = null
+    currentFilterValue = null
+
+    filteredFeed!.classList.add('hidden')
+    filteredFeed!.replaceChildren()
+    feed!.classList.remove('hidden')
+    pinnedSection?.classList.remove('hidden')
+    sentinel?.classList.remove('hidden')
+
+    barBrowse?.classList.remove('hidden')
+    barBrowse?.classList.add('flex')
+    barFilter?.classList.add('hidden')
+    barFilter?.classList.remove('flex')
+
+    syncFilterUrl(null, null)
+    closeCalendar()
+
+    if (restorePreScroll) {
+      window.scrollTo({ top: preFilterScrollY, behavior: 'instant' })
+    }
+    syncTopBarFromScroll(false)
+    armInfiniteObserver()
+  }
+
+  // ---- Event listeners (cleaned up automatically via AbortController) ----
+  window.addEventListener('scroll', () => {
+    if (calOpen && DESKTOP_MQ.matches) {
+      positionCalendarPopover()
+    }
+    if (!scrollRaf) {
+      scrollRaf = true
+      window.requestAnimationFrame(() => syncTopBarFromScroll(true))
+    }
+  }, { passive: true, signal })
+
+  window.addEventListener('resize', () => {
+    if (calOpen) {
+      positionCalendarPopover()
+    }
+  }, { passive: true, signal })
+
+  document.addEventListener('click', (event) => {
+    if (!(event.target instanceof Element)) {
+      return
+    }
+
+    // Open/toggle calendar
+    const toggleBtn = event.target.closest<HTMLElement>('[data-cal-toggle], #timeline-current-date-btn')
+    if (toggleBtn) {
+      if (calOpen) {
+        closeCalendar(true)
+      }
+      else {
+        void openCalendar(toggleBtn)
+      }
+      return
+    }
+
+    // Close calendar
+    if (event.target.closest('#timeline-cal-close') || event.target.closest('#timeline-cal-backdrop')) {
+      closeCalendar(true)
+      return
+    }
+
+    // Clear active filter
+    if (event.target.closest('#timeline-filter-clear')) {
+      clearFilter(true)
+      return
+    }
+
+    // Prev/next active day buttons in filter bar
+    const prevBtn = event.target.closest<HTMLButtonElement>('#timeline-prev-day')
+    if (prevBtn && !prevBtn.disabled && prevBtn.dataset.targetDate) {
+      void applyFilter('date', prevBtn.dataset.targetDate)
+      return
+    }
+    const nextBtn = event.target.closest<HTMLButtonElement>('#timeline-next-day')
+    if (nextBtn && !nextBtn.disabled && nextBtn.dataset.targetDate) {
+      void applyFilter('date', nextBtn.dataset.targetDate)
+      return
+    }
+
+    // Direct date/month click inside the timeline itself
+    const tlDateBtn = event.target.closest<HTMLElement>('[data-timeline-date]')
+    if (tlDateBtn?.dataset.timelineDate) {
+      const targetDate = tlDateBtn.dataset.timelineDate
+      if (currentFilterType === 'date' && currentFilterValue === targetDate) {
+        clearFilter(true)
+      }
+      else {
+        void applyFilter('date', targetDate)
+      }
+      return
+    }
+
+    const tlMonthBtn = event.target.closest<HTMLElement>('[data-timeline-month]')
+    if (tlMonthBtn?.dataset.timelineMonth) {
+      const targetYm = tlMonthBtn.dataset.timelineMonth
+      if (currentFilterType === 'month' && currentFilterValue === targetYm) {
+        clearFilter(true)
+      }
+      else {
+        void applyFilter('month', targetYm)
+      }
+      return
+    }
+
+    // Calendar internal actions
+    const calActionEl = event.target.closest<HTMLElement>('[data-cal-action]')
+    if (!calActionEl || !loadedIndex) {
+      return
+    }
+    const action = calActionEl.dataset.calAction
+    switch (action) {
+      case 'set-view': {
+        const nextView = calActionEl.dataset.view as CalendarView | undefined
+        if (nextView) {
+          calView = nextView
+          renderCalendarUI()
+        }
+        break
+      }
+      case 'pick-year': {
+        const y = calActionEl.dataset.year
+        if (y) {
+          calYear = Number(y)
+          const latestInYear = loadedIndex.activeMonthsDesc.find(m => m.startsWith(y))
+          if (latestInYear) {
+            calMonth = Number(latestInYear.slice(5, 7))
+          }
+          renderCalendarUI()
+        }
+        break
+      }
+      case 'goto-month': {
+        const ym = calActionEl.dataset.ym
+        if (ym) {
+          calYear = Number(ym.slice(0, 4))
+          calMonth = Number(ym.slice(5, 7))
+          calView = 'month'
+          renderCalendarUI()
+        }
+        break
+      }
+      case 'prev-month': {
+        const cur = `${calYear}-${String(calMonth).padStart(2, '0')}`
+        const older = loadedIndex.activeMonthsDesc.find(m => m < cur)
+        if (older) {
+          calYear = Number(older.slice(0, 4))
+          calMonth = Number(older.slice(5, 7))
+          renderCalendarUI()
+        }
+        break
+      }
+      case 'next-month': {
+        const cur = `${calYear}-${String(calMonth).padStart(2, '0')}`
+        const newerList = loadedIndex.activeMonthsDesc.filter(m => m > cur)
+        const next = newerList.at(-1)
+        if (next) {
+          calYear = Number(next.slice(0, 4))
+          calMonth = Number(next.slice(5, 7))
+          renderCalendarUI()
+        }
+        break
+      }
+      case 'select-date': {
+        const dateStr = calActionEl.dataset.date
+        if (!dateStr) {
+          break
+        }
+        if (currentFilterType === 'date' && currentFilterValue === dateStr) {
+          clearFilter(true)
+        }
+        else {
+          void applyFilter('date', dateStr)
+        }
+        break
+      }
+      case 'select-month': {
+        const ym = calActionEl.dataset.ym
+        if (!ym) {
+          break
+        }
+        if (currentFilterType === 'month' && currentFilterValue === ym) {
+          clearFilter(true)
+        }
+        else {
+          void applyFilter('month', ym)
+        }
+        break
+      }
+      case 'random-day': {
+        const list = loadedIndex.activeDatesDesc
+        if (list.length === 0) {
+          break
+        }
+        const candidates = list.length > 1 && currentFilterType === 'date'
+          ? list.filter(d => d !== currentFilterValue)
+          : list
+        const pick = candidates[Math.floor(Math.random() * candidates.length)]
+        if (pick) {
+          void applyFilter('date', pick)
+        }
+        break
+      }
+    }
+  }, { signal })
+
+  document.addEventListener('keydown', (event) => {
+    if (event.defaultPrevented || event.isComposing) {
+      return
+    }
+    if (event.key === 'Escape' && calOpen) {
+      event.preventDefault()
+      closeCalendar(true)
+      return
+    }
+    if (
+      event.key.toLowerCase() === 'c'
+      && !event.metaKey
+      && !event.ctrlKey
+      && !event.altKey
+      && !event.shiftKey
+      && !isEditableElement(event.target)
+    ) {
+      event.preventDefault()
+      if (calOpen) {
+        closeCalendar(true)
+      }
+      else {
+        const trigger = currentFilterType === null
+          ? document.getElementById('timeline-cal-trigger')
+          : document.getElementById('timeline-cal-trigger-filter')
+        void openCalendar(trigger)
+      }
+    }
+  }, { signal })
+
+  cleanupCurrentPage = () => {
+    closeCalendar(false)
+    ac.abort()
+    observer?.disconnect()
+    observer = null
+  }
+
+  // ---- Restore Back-navigation state or direct ?date= / ?month= URL ----
+  let saved: SavedHomeState | null = null
   if (restoreOnNextInit) {
     restoreOnNextInit = false
     try {
-      const saved = JSON.parse(sessionStorage.getItem(STATE_KEY) ?? 'null') as { loaded: number, y: number } | null
-      const target = saved
-        ? Math.min(saved.loaded, totalPages)
-        : 0
+      saved = JSON.parse(sessionStorage.getItem(STATE_KEY) ?? 'null') as SavedHomeState | null
+    }
+    catch {}
+  }
+
+  const params = new URLSearchParams(location.search)
+  const dateParam = params.get('date')
+  const monthParam = params.get('month')
+
+  if (dateParam && /^\d{4}-\d{2}-\d{2}$/.test(dateParam)) {
+    const restoreY = saved?.filterType === 'date' && saved.filterValue === dateParam
+      ? saved.y
+      : 0
+    await applyFilter('date', dateParam, { syncUrl: false, scrollToY: restoreY })
+    return
+  }
+
+  if (monthParam && /^\d{4}-\d{2}$/.test(monthParam)) {
+    const restoreY = saved?.filterType === 'month' && saved.filterValue === monthParam
+      ? saved.y
+      : 0
+    await applyFilter('month', monthParam, { syncUrl: false, scrollToY: restoreY })
+    return
+  }
+
+  // Restore previously loaded infinite-scroll chunks & scroll position on Back navigation
+  if (saved) {
+    try {
+      const target = Math.min(saved.loaded, totalPages)
       if (target > 0) {
         const chunks = await Promise.all(
           Array.from({ length: target }, (_, i) => fetchChunk(feedBase, i + 1)),
@@ -145,11 +901,11 @@ async function initHomeFeed() {
           return
         }
         for (const items of chunks) {
-          appendItems(feed, items)
+          appendTimelineItems(feed, items)
         }
         loadedPages = target
       }
-      if (saved && feed.isConnected) {
+      if (feed.isConnected) {
         window.scrollTo({ top: saved.y, behavior: 'instant' })
       }
     }
@@ -169,29 +925,21 @@ async function initHomeFeed() {
     }
   }
 
-  if (loadedPages >= totalPages) {
-    return
-  }
-
-  observer = new IntersectionObserver((entries) => {
-    if (entries.some(e => e.isIntersecting)) {
-      loadNext().then((ok) => {
-        if (ok && observer && sentinel.isConnected) {
-          // Sentinel may still be in view after appending: re-arm the observer
-          observer.unobserve(sentinel)
-          observer.observe(sentinel)
-        }
-      })
-    }
-  }, { rootMargin: '600px 0px' })
-  observer.observe(sentinel)
+  syncTopBarFromScroll(false)
+  armInfiniteObserver()
 }
 
 document.addEventListener('astro:before-preparation', (event) => {
-  // Leaving home: remember how far the reader got and mark direct-from-home return path
+  // Leaving home: remember loaded chunks, scroll position, and active filter
   if (isHome(event.from)) {
     try {
-      sessionStorage.setItem(STATE_KEY, JSON.stringify({ loaded: loadedPages, y: window.scrollY }))
+      const payload: SavedHomeState = {
+        loaded: loadedPages,
+        y: window.scrollY,
+        filterType: currentFilterType,
+        filterValue: currentFilterValue,
+      }
+      sessionStorage.setItem(STATE_KEY, JSON.stringify(payload))
       if (event.navigationType === 'push') {
         sessionStorage.setItem(BACK_PATH_KEY, event.to.pathname)
       }
@@ -219,8 +967,8 @@ document.addEventListener('astro:before-preparation', (event) => {
 })
 
 document.addEventListener('astro:before-swap', () => {
-  observer?.disconnect()
-  observer = null
+  cleanupCurrentPage?.()
+  cleanupCurrentPage = null
 })
 
 // Center SSR #post-<slug> targets before the View Transition captures the new-page snapshot

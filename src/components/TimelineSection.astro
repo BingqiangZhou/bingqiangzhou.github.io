@@ -1,0 +1,81 @@
+---
+import type { Post } from '@/types'
+import type { TimelineYearGroup } from '@/utils/home-feed'
+import PostItem from '@/components/PostItem.astro'
+
+interface Props {
+  years: TimelineYearGroup<Post>[]
+  activeDate?: string
+}
+
+const { years, activeDate = '' } = Astro.props
+---
+
+{years.map(yearGroup => (
+  <section class="mb-8" data-year={yearGroup.year}>
+    <div class="mb-4 flex items-center gap-3">
+      <div class="h-0.25 w-10 bg-secondary/20 lg:w-11" />
+      <span class="select-none text-3.75 c-primary font-semibold tracking-wider font-time">
+        {yearGroup.year}
+      </span>
+      <span class="select-none text-3 c-secondary/50 font-time">
+        {yearGroup.yearCount} 篇
+      </span>
+    </div>
+
+    {yearGroup.months.map(monthGroup => (
+      <div class="mb-6" data-month={monthGroup.ym}>
+        <div class="mb-4 flex items-center gap-2 text-3.25 c-secondary/60 font-time">
+          <button
+            type="button"
+            data-timeline-month={monthGroup.ym}
+            class="cursor-pointer transition-colors hover:(c-primary underline)"
+            title={`点击查看 ${monthGroup.year} 年 ${monthGroup.month} 月全部文章`}
+          >
+            {monthGroup.month} 月 · {monthGroup.monthCount} 篇
+          </button>
+        </div>
+
+        <div class="tl-spine">
+          {monthGroup.days.map(dayGroup => (
+            <div
+              class="tl-day-group relative pb-8 pl-7"
+              data-date={dayGroup.date}
+              data-day-count={dayGroup.dayCount}
+            >
+              <span
+                class:list={[
+                  'tl-dot absolute left-0 top-1.25',
+                  dayGroup.date === activeDate
+? 'is-active'
+: '',
+                ]}
+                aria-hidden="true"
+              />
+              <div class="flex items-center gap-2">
+                <button
+                  type="button"
+                  data-timeline-date={dayGroup.date}
+                  class="cursor-pointer text-3.25 c-primary font-semibold tracking-wider font-time transition-opacity hover:underline"
+                  title={`点击仅查看 ${dayGroup.date} 当天文章`}
+                >
+                  {dayGroup.md}
+                </button>
+                {dayGroup.dayCount > 1 && (
+                  <span class="tl-count-badge rounded-full px-1.75 py-0.5 text-2.75 leading-none font-time">
+                    {dayGroup.dayCount} 篇
+                  </span>
+                )}
+              </div>
+              <ul>
+                {dayGroup.posts.map(post => (
+                  <PostItem post={post} isHome={true} inTimelineDay={true} />
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </div>
+    ))}
+  </section>
+))}

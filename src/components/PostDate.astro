@@ -8,9 +8,10 @@ interface Props {
   date: Date
   updatedDate?: Date
   minutes: number
+  hideDate?: boolean
 }
 
-const { date, updatedDate, minutes } = Astro.props
+const { date, updatedDate, minutes, hideDate = false } = Astro.props
 const { dateFormat: format } = themeConfig.global
 
 function formatDate(date: Date, format: DateFormat) {
@@ -61,12 +62,14 @@ function formatDate(date: Date, format: DateFormat) {
 ---
 
 <!-- published date -->
-<time datetime={date.toISOString().split('T')[0]}>
-  {formatDate(date, format)}
-</time>
+{!hideDate && (
+  <time datetime={date.toISOString().split('T')[0]}>
+    {formatDate(date, format)}
+  </time>
+)}
 
 <!-- updated date -->
-{updatedDate && (
+{!hideDate && updatedDate && (
   <>
     <span class="mx-1.5 select-none opacity-60" aria-hidden="true">·</span>
     <time datetime={updatedDate.toISOString().split('T')[0]}>
@@ -76,5 +79,5 @@ function formatDate(date: Date, format: DateFormat) {
 )}
 
 <!-- reading time -->
-<span class="mx-1.5 select-none opacity-60" aria-hidden="true">·</span>
+{!hideDate && <span class="mx-1.5 select-none opacity-60" aria-hidden="true">·</span>}
 <span>{minutes} 分钟</span>

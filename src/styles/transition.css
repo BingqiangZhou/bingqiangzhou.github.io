@@ -156,8 +156,18 @@ html.reduce-motion {
   }
 
   .zoom-overlay,
-  .zoom-img {
+  .zoom-img,
+  .tl-dot,
+  .tl-cal-day,
+  .tl-hm-cell {
     transition: none;
+  }
+
+  .tl-anim-in-up,
+  .tl-anim-out-up,
+  .tl-anim-in-down,
+  .tl-anim-out-down {
+    animation: none;
   }
 
   #toc-container,

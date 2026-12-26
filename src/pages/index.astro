@@ -1,57 +1,69 @@
 ---
 import PostList from '@/components/PostList.astro'
+import TimelineSection from '@/components/TimelineSection.astro'
 import HomeInfiniteList from '@/components/Widgets/HomeInfiniteList.astro'
+import TimelineBar from '@/components/Widgets/TimelineBar.astro'
+import TimelineCalendar from '@/components/Widgets/TimelineCalendar.astro'
 import Layout from '@/layouts/Layout.astro'
-import { getPinnedPosts, getRegularPosts } from '@/utils/content'
-import { HOME_CHUNK, HOME_INITIAL } from '@/utils/home-feed'
+import { getPinnedPosts, getPosts, getRegularPosts } from '@/utils/content'
+import {
+  buildPeriodCounts,
+  formatUtcIsoDate,
+  groupPostsByTimeline,
+  HOME_CHUNK,
+  HOME_INITIAL,
+} from '@/utils/home-feed'
 import { withBase } from '@/utils/page'
 
-const pinnedPosts = await getPinnedPosts()
-const regularPosts = await getRegularPosts()
+const [allPosts, pinnedPosts, regularPosts] = await Promise.all([
+  getPosts(),
+  getPinnedPosts(),
+  getRegularPosts(),
+])
 
 // Only the first HOME_INITIAL posts are rendered here; the rest stream in via
 // /home-feed/N.json as the reader scrolls (see HomeInfiniteList.astro).
 const initialPosts = regularPosts.slice(0, HOME_INITIAL)
 const totalPages = Math.ceil(Math.max(regularPosts.length - HOME_INITIAL, 0) / HOME_CHUNK)
+const regularCounts = buildPeriodCounts(regularPosts)
+const years = groupPostsByTimeline(initialPosts, regularCounts)
 
-// Group by year (UTC, matching the date display); posts are already date-sorted
-const sections: { year: number, posts: typeof initialPosts }[] = []
-for (const post of initialPosts) {
-  const year = post.data.published.getUTCFullYear()
-  const last = sections.at(-1)
-  if (last?.year === year) {
-    last.posts.push(post)
-  }
-  else {
-    sections.push({
-year,
-posts: [post],
-})
-  }
-}
+const latestRegular = regularPosts[0] ?? allPosts[0]
+const initialDate = latestRegular
+  ? formatUtcIsoDate(latestRegular.data.published)
+  : formatUtcIsoDate(new Date())
+const initialDayCount = regularCounts.dayCounts.get(initialDate) ?? (latestRegular ? 1 : 0)
 ---
 
 <Layout>
-  <!-- Pinned Posts -->
+  {/* Solid sticky top horizontal bar (aligned on desktop with site title) */}
+  <TimelineBar
+    initialDate={initialDate}
+    initialDayCount={initialDayCount}
+    totalPosts={allPosts.length}
+  />
+
+  {/* Pinned Posts (shown below top bar when present) */}
   {pinnedPosts.length > 0 && (
-    <section class="mb-7.5">
+    <section id="pinned-posts" class="mb-7.5">
       <div class="uno-decorative-line" />
       <PostList posts={pinnedPosts} pinned={true} />
     </section>
   )}
 
-  <!-- Regular Posts (first page; the rest loads on scroll) -->
-  <div id="home-feed" data-pages={totalPages} data-base={withBase('/home-feed')}>
-    {sections.map(({ year, posts }) => (
-      <section class="mb-7.5" data-year={year}>
-        <div class="mb-4.5 flex items-center gap-3 lg:mb-6">
-          <div class="h-0.25 w-10 bg-secondary/25 lg:w-11" />
-          <span class="select-none text-3.25 c-secondary/45 tracking-wider font-time">{year}</span>
-        </div>
-        <PostList posts={posts} />
-      </section>
-    ))}
+  {/* Regular Posts Timeline (first page SSR; the rest loads on scroll) */}
+  <div
+    id="home-feed"
+    data-pages={totalPages}
+    data-base={withBase('/home-feed')}
+    data-index-url={withBase('/timeline-index.json')}
+    data-post-base={withBase('/posts')}
+  >
+    <TimelineSection years={years} activeDate={initialDate} />
   </div>
+
+  {/* Filtered Timeline Container (populated on demand when a date/month is chosen) */}
+  <div id="timeline-filtered-feed" class="hidden" aria-live="polite" />
 
   {totalPages > 0 && (
     <>
@@ -65,5 +77,6 @@ posts: [post],
     </>
   )}
 
+  <TimelineCalendar />
   <HomeInfiniteList />
 </Layout>

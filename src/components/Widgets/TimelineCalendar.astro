@@ -1,0 +1,53 @@
+---
+import { ui } from '@/ui'
+---
+
+{/* Backdrop: subtle dimming on mobile sheet, transparent click-outside capture on desktop */}
+<div
+  id="timeline-cal-backdrop"
+  class="fixed inset-0 z-60 hidden bg-black/25 backdrop-blur-[1px] dark:bg-black/45 lg:(bg-transparent backdrop-blur-none dark:bg-transparent)"
+  aria-hidden="true"
+/>
+
+{/* Calendar Popover (desktop) / Bottom Sheet Drawer (mobile) */}
+<aside
+  id="timeline-cal-panel"
+  role="dialog"
+  aria-modal="true"
+  aria-label={ui.calendarBrowseByDate}
+  class="no-heti fixed inset-x-0 bottom-0 z-61 hidden border-t border-secondary/15 rounded-t-2xl bg-background shadow-xl lg:(inset-x-auto bottom-auto w-78 border border-secondary/15 rounded-xl shadow-lg)"
+  data-msg-browse={ui.calendarBrowseByDate}
+  data-msg-month-view={ui.calendarMonthView}
+  data-msg-year-view={ui.calendarYearView}
+  data-msg-choose-month={ui.calendarChooseMonth}
+  data-msg-back-month={ui.calendarBackToMonth}
+  data-msg-view-month={ui.calendarViewMonth}
+  data-msg-filtered-month={ui.calendarFilteredMonth}
+  data-msg-random-day={ui.calendarRandomDay}
+  data-msg-close={ui.calendarClose}
+  data-msg-no-posts={ui.calendarNoPosts}
+  data-msg-year-heat={ui.calendarYearHeatTitle}
+  data-msg-heat-hint={ui.calendarHeatmapHint}
+  data-msg-less={ui.calendarLess}
+  data-msg-more={ui.calendarMore}
+  data-msg-prev-month={ui.calendarPrevActiveMonth}
+  data-msg-next-month={ui.calendarNextActiveMonth}
+  data-msg-loading={ui.calendarLoading}
+  data-msg-failed={ui.calendarLoadFailed}
+>
+  {/* Mobile sheet header */}
+  <div class="flex items-center justify-between border-b border-secondary/10 px-4 py-3 lg:hidden">
+    <span class="text-3.25 c-primary font-semibold">{ui.calendarBrowseByDate}</span>
+    <button
+      id="timeline-cal-close"
+      type="button"
+      class="cursor-pointer rounded px-1.5 py-0.5 text-3.25 c-secondary/70 transition-colors hover:c-primary"
+      aria-label={ui.calendarClose}
+    >
+      {ui.calendarClose} ✕
+    </button>
+  </div>
+
+  {/* Dynamic calendar body rendered by timeline controller */}
+  <div id="timeline-cal-body" class="p-4 lg:p-3.5" />
+</aside>
