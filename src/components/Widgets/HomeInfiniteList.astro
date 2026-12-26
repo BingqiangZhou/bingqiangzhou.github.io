@@ -47,17 +47,6 @@ function isHome(url: URL | string) {
   return path === homeBase
 }
 
-function isEditableElement(target: EventTarget | null): boolean {
-  if (!(target instanceof Element)) {
-    return false
-  }
-  const tag = target.tagName
-  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
-    return true
-  }
-  return Boolean(target.closest('[contenteditable="true"]'))
-}
-
 async function fetchChunk(feedBase: string, page: number): Promise<HomeFeedItem[]> {
   const response = await fetch(`${feedBase}/${page}.json`)
   if (!response.ok) {
@@ -829,26 +818,6 @@ async function initHomeFeed() {
     if (event.key === 'Escape' && calOpen) {
       event.preventDefault()
       closeCalendar(true)
-      return
-    }
-    if (
-      event.key.toLowerCase() === 'c'
-      && !event.metaKey
-      && !event.ctrlKey
-      && !event.altKey
-      && !event.shiftKey
-      && !isEditableElement(event.target)
-    ) {
-      event.preventDefault()
-      if (calOpen) {
-        closeCalendar(true)
-      }
-      else {
-        const trigger = currentFilterType === null
-          ? document.getElementById('timeline-cal-trigger')
-          : document.getElementById('timeline-cal-trigger-filter')
-        void openCalendar(trigger)
-      }
     }
   }, { signal })
 

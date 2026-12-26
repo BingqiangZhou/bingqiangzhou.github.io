@@ -153,6 +153,10 @@ html.dark {
 .tl-top-bar.is-stuck {
   border-bottom-color: oklch(var(--un-preset-theme-colors-secondary) / 0.2);
 }
+/* Use EarlySummer metrics first on pure-CJK calendar button so STIX's Latin descender strut doesn't lift text above the icon */
+html.font-serif #timeline-cal-trigger {
+  font-family: 'EarlySummer', 'STIX', ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif;
+}
 
 .tl-count-badge {
   background-color: var(--tl-badge-bg);
