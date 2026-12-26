@@ -1,0 +1,128 @@
+---
+import type { CollectionMonthGroup, ResolvedCollection } from '@/types'
+import GoBackIcon from '@/assets/icons/go-back.svg'
+import { ui } from '@/ui'
+import { formatChapterNumber } from '@/utils/collections'
+import { withBase } from '@/utils/page'
+
+interface Props {
+  collection: ResolvedCollection
+  monthGroups: CollectionMonthGroup[]
+  otherCollections: ResolvedCollection[]
+}
+
+const { collection, monthGroups, otherCollections } = Astro.props
+---
+
+{/* Wide Desktop Right Rail (>= 2xl): top-12 & bottom border at 102.67px matching #collection-bar */}
+<aside
+  id="collection-right-rail"
+  class="fixed bottom-12 right-[2rem] top-12 z-20 hidden w-[min(calc(50vw-33rem),23rem)] flex-col 2xl:flex"
+  aria-label="合集定位导航"
+  data-pagefind-ignore
+>
+  <div class="shrink-0 border-b border-secondary/10 pb-3.5">
+    <div class="h-10 flex items-center justify-between">
+      <span class="text-3.25 c-primary font-semibold tracking-wider">
+        {collection.numbered
+          ? ui.collectionDetailRail
+          : ui.collectionMonthRail}
+      </span>
+      <span class="text-3 c-secondary/60 font-time">
+        {collection.posts.length} 篇
+      </span>
+    </div>
+  </div>
+
+  {/* Scrollable Spine Anchors */}
+  <nav
+    id="collection-rail-nav"
+    aria-label="合集卷内导航"
+    class="art-toc-fade my-2 min-h-0 flex-1 overflow-y-auto py-2 scrollbar-hidden"
+  >
+    <div class="art-spine-toc">
+      <a
+        href="#collection-title-top"
+        data-rail-target="collection-title-top"
+        class="no-heti art-spine-item is-active"
+      >
+        卷首
+      </a>
+
+      {collection.numbered
+        ? collection.posts.map((post, index) => {
+            const slug = post.data.abbrlink || post.id
+            const chapterNo = formatChapterNumber(post, index, collection.startFromZero)
+            return (
+              <a
+                href={`#post-${slug}`}
+                data-rail-target={`post-${slug}`}
+                class="no-heti art-spine-item"
+              >
+                <span class="flex items-baseline gap-1.5">
+                  <span class="shrink-0 text-2.75 font-time opacity-55">{chapterNo}</span>
+                  <span class="truncate">{post.data.title}</span>
+                </span>
+              </a>
+            )
+          })
+        : monthGroups.map(group => (
+            <a
+              href={`#col-month-${group.ym}`}
+              data-rail-target={`col-month-${group.ym}`}
+              class="no-heti art-spine-item"
+            >
+              <span class="flex items-baseline justify-between gap-2">
+                <span>{group.year} 年 {group.month} 月</span>
+                <span class="shrink-0 text-2.75 font-time opacity-55">{group.posts.length}</span>
+              </span>
+            </a>
+          ))}
+    </div>
+  </nav>
+
+  {/* Quick Switch to Other Collections */}
+  {otherCollections.length > 0 && (
+    <div class="mt-1 shrink-0 border-t border-secondary/10 pt-3.5">
+      <div class="mb-2 flex items-center justify-between text-2.75 c-secondary/60">
+        <span class="font-medium">{ui.collectionSwitchOther}</span>
+        <a
+          href={withBase('/collections/')}
+          class="transition-colors hover:c-primary"
+        >
+          {ui.collectionViewAll} →
+        </a>
+      </div>
+      <ul class="text-3 space-y-1.25">
+        {otherCollections.map(other => (
+          <li>
+            <a
+              href={withBase(`/collections/${other.slug}/`)}
+              class="flex items-baseline justify-between gap-2 c-secondary/75 transition-colors hover:c-primary"
+            >
+              <span class="truncate">{other.title}</span>
+              <span class="shrink-0 text-2.75 font-time opacity-55">{other.posts.length}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )}
+
+  {/* Fixed Bottom Back-to-Top Link */}
+  <div class="shrink-0 pt-3">
+    <button
+      type="button"
+      data-back-to-top
+      class="group inline-flex cursor-pointer items-center gap-1.5 text-3.25 c-secondary/65 transition-colors ease-out hover:c-primary active:scale-95!"
+      aria-label={ui.backToTop}
+    >
+      <GoBackIcon
+        aria-hidden="true"
+        class="aspect-square w-3.25 rotate-90 transition-transform ease-out group-hover:-translate-y-0.5"
+        fill="currentColor"
+      />
+      <span>{ui.backToTop}</span>
+    </button>
+  </div>
+</aside>

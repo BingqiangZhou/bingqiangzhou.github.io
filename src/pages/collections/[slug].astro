@@ -1,11 +1,18 @@
 ---
 import type { ResolvedCollection } from '@/types'
 import { render } from 'astro:content'
-import GoBackIcon from '@/assets/icons/go-back.svg'
-import PostMeta from '@/components/PostMeta.astro'
+import CollectionBar from '@/components/Widgets/CollectionBar.astro'
+import CollectionRail from '@/components/Widgets/CollectionRail.astro'
 import Layout from '@/layouts/Layout.astro'
 import { ui } from '@/ui'
-import { formatChapterNumber, getCollections } from '@/utils/collections'
+import {
+  formatChapterNumber,
+  formatCollectionDateSpan,
+  formatCollectionDuration,
+  formatCollectionWords,
+  getCollections,
+  groupCollectionPostsByMonth,
+} from '@/utils/collections'
 import { getPostDescription } from '@/utils/description'
 import { withBase } from '@/utils/page'
 
@@ -13,19 +20,41 @@ export async function getStaticPaths() {
   const collections = await getCollections()
   return collections.map(collection => ({
     params: { slug: collection.slug },
-    props: { collection },
+    props: {
+      collection,
+      otherCollections: collections
+        .filter(item => item.slug !== collection.slug)
+        .slice(0, 6),
+    },
   }))
 }
 
 interface Props {
   collection: ResolvedCollection
+  otherCollections: ResolvedCollection[]
 }
 
-const { collection } = Astro.props
-const hasBody = Boolean(collection.entry.body?.trim())
-const { Content, remarkPluginFrontmatter } = hasBody
+const { collection, otherCollections } = Astro.props
+const { Content, remarkPluginFrontmatter } = collection.hasBody
   ? await render(collection.entry)
   : { Content: null, remarkPluginFrontmatter: undefined }
+
+const monthGroups = collection.numbered
+  ? []
+  : groupCollectionPostsByMonth(collection.posts)
+
+const firstPost = collection.posts[0]
+const lastPost = collection.posts[collection.posts.length - 1]
+const firstSlug = firstPost
+  ? (firstPost.data.abbrlink || firstPost.id)
+  : ''
+const lastSlug = lastPost
+  ? (lastPost.data.abbrlink || lastPost.id)
+  : ''
+const firstChapterNo = firstPost && collection.numbered
+  ? formatChapterNumber(firstPost, 0, collection.startFromZero)
+  : ''
+const showFilterInput = collection.posts.length >= 8
 
 function formatIsoDate(date: Date) {
   return date.toISOString().split('T')[0]
@@ -37,109 +66,884 @@ function formatIsoDate(date: Date) {
   postDescription={collection.description}
   hasMath={Boolean(remarkPluginFrontmatter?.hasMath)}
 >
-  <!-- Back to Collections -->
-  <div class="mb-5">
-    <a
-      href={withBase('/collections/')}
-      class="group inline-flex items-center gap-1.5 text-3.5 c-secondary/60 transition-colors ease-out hover:c-primary active:scale-95!"
+  <CollectionBar
+    title={collection.title}
+    status={collection.status}
+    postCount={collection.posts.length}
+    defaultSort={collection.sort}
+  />
+
+  <CollectionRail
+    collection={collection}
+    monthGroups={monthGroups}
+    otherCollections={otherCollections}
+  />
+
+  {/* Collection Header */}
+  <header id="collection-header" class="mb-7 lg:mb-8">
+    <h1
+      id="collection-title-top"
+      class="mb-3 scroll-mt-32 text-6.5 c-primary font-bold leading-1.35em lg:text-8 cjk:tracking-wide"
     >
-      <GoBackIcon
-        aria-hidden="true"
-        class="aspect-square w-3.5 transition-transform ease-out group-hover:-translate-x-0.5"
-        fill="currentColor"
-      />
-      <span>{ui.collectionBack}</span>
-    </a>
-  </div>
-
-  <!-- Decorative Line -->
-  <div class="uno-decorative-line" />
-
-  <!-- Collection Header -->
-  <header class="mb-9 lg:mb-11">
-    <h1 class="mb-3 text-7 c-primary font-bold leading-1.35em lg:text-8 cjk:tracking-wide">
       {collection.title}
     </h1>
 
-    <div class="mb-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-3.5 c-secondary/80 font-time">
+    {/* Human-Readable Metadata Row */}
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-3.25 c-secondary/75 font-time">
       <span
         class:list={[
-          'inline-block rounded-full px-2 py-0.25 text-2.75 leading-tight',
+          'inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-2.75 leading-none',
           collection.status === 'ongoing'
-            ? 'border border-secondary/35 c-primary'
+            ? 'tl-count-badge'
             : 'border border-secondary/20 c-secondary/80',
         ]}
       >
-        {collection.status === 'ongoing'
-? ui.collectionOngoing
-: ui.collectionCompleted}
+        {collection.status === 'ongoing' && (
+          <span class="col-dot-pulse h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
+        )}
+        <span>
+          {collection.status === 'ongoing'
+            ? ui.collectionOngoing
+            : ui.collectionCompleted}
+        </span>
       </span>
-      <span class="select-none opacity-60" aria-hidden="true">·</span>
+      <span class="select-none opacity-45" aria-hidden="true">·</span>
       <span>共 {collection.posts.length} 篇</span>
-      <span class="select-none opacity-60" aria-hidden="true">·</span>
-      <span>共 {collection.totalMinutes} 分钟</span>
-      <span class="select-none opacity-60" aria-hidden="true">·</span>
-      <time datetime={formatIsoDate(collection.latestDate)}>
-        更新于 {formatIsoDate(collection.latestDate)}
-      </time>
+      {collection.totalWords > 0 && (
+        <>
+          <span class="select-none opacity-45" aria-hidden="true">·</span>
+          <span>{formatCollectionWords(collection.totalWords)}</span>
+        </>
+      )}
+      <span class="select-none opacity-45" aria-hidden="true">·</span>
+      <span>{formatCollectionDuration(collection.totalMinutes)}</span>
+      <span class="select-none opacity-45" aria-hidden="true">·</span>
+      <span>{formatCollectionDateSpan(collection.earliestDate, collection.latestDate)}</span>
     </div>
 
-    <div class="heti c-secondary/80">
-      {Content
-? <Content />
-: <p>{collection.description}</p>}
+    {/* Concise Description */}
+    <p class="mt-3.5 text-pretty text-3.75 c-secondary/85 leading-relaxed cjk:tracking-wide">
+      {collection.description}
+    </p>
+
+    {/* Quick Entry Action Bar (Start / Continue / Latest / Local Read Count) */}
+    <div
+      class="mt-4.5 flex flex-wrap items-center gap-2 text-3.25"
+      data-col-actions
+      data-pagefind-ignore
+    >
+      {firstSlug && (
+        <a
+          href={withBase(`/posts/${firstSlug}/`)}
+          class="inline-flex items-center rounded-full bg-primary px-3.75 py-1.5 c-background font-medium leading-none transition-opacity hover:opacity-85"
+        >
+          {collection.sort === 'desc'
+            ? '读最新一篇'
+            : `从第 ${firstChapterNo || '01'} 篇开始`}
+        </a>
+      )}
+
+      <a
+        id="collection-continue-btn"
+        href="#"
+        class="hidden items-center border border-secondary/25 rounded-full px-3.25 py-1.5 c-primary leading-none font-time transition-colors hover:(border-secondary/50 bg-highlight/50)"
+      />
+
+      {collection.sort === 'asc' && collection.posts.length >= 3 && lastSlug && (
+        <a
+          href={withBase(`/posts/${lastSlug}/`)}
+          class="inline-flex items-center border border-secondary/15 rounded-full px-3.25 py-1.5 c-secondary/85 leading-none transition-colors hover:(border-secondary/45 c-primary)"
+        >
+          直达最新篇
+        </a>
+      )}
+
+      <span
+        id="collection-read-summary"
+        class="hidden text-3 c-secondary/60 font-time sm:ml-auto"
+        title="点击任意章节左侧圆点可手动切换已读状态"
+      />
     </div>
+
+    {/* Collapsible Long Editorial Intro (e.g., IF 2027 5000-char intro kept folded so Ch.00 stays above the fold) */}
+    {Content && (
+      <details id="collection-intro-details" class="col-intro-details mt-5 p-4">
+        <summary class="col-intro-summary flex items-center justify-between gap-3">
+          <span class="text-3.25 c-primary font-semibold tracking-wide">
+            {ui.collectionIntroTitle}
+          </span>
+          <span class="shrink-0 text-3 c-primary/80 transition-opacity hover:opacity-100">
+            <span class="col-intro-label-open">{ui.collectionIntroExpand} ⌄</span>
+            <span class="col-intro-label-close">{ui.collectionIntroCollapse} ⌃</span>
+          </span>
+        </summary>
+        <div class="heti mt-3.5 border-t border-secondary/10 pt-3.5 text-3.75 c-secondary/85">
+          <Content />
+        </div>
+      </details>
+    )}
   </header>
 
-  <!-- Chapter List Divider -->
-  <div class="uno-decorative-line" />
+  {/* Chapter Directory Header + Optional Inline Filter (>= 8 posts) */}
+  <div
+    id="collection-filter-wrap"
+    class="mb-6 flex flex-wrap items-center justify-between gap-2 border-b border-secondary/10 pb-3"
+    data-pagefind-ignore
+  >
+    <div class="flex items-baseline gap-2">
+      <span class="text-3.25 c-primary font-semibold tracking-wider">
+        {collection.numbered
+          ? '章节目录'
+          : '时间归档'}
+      </span>
+      <span id="collection-visible-count" class="text-3 c-secondary/60 font-time">
+        {collection.posts.length} 篇
+      </span>
+    </div>
 
-  <!-- Ordered Chapters -->
-  <ol>
-    {collection.posts.map((post, index) => {
-      const slug = post.data.abbrlink || post.id
-      const chapterNo = collection.numbered
-        ? formatChapterNumber(post, index, collection.startFromZero)
-        : ''
-      const primaryTag = post.data.tags?.[0]
-
-      return (
-        <li
-          id={`post-${slug}`}
-          data-slug={slug}
-          class:list={[
-            'mb-6 scroll-mt-20 lg:mb-9.5',
-            collection.numbered ? 'flex items-baseline gap-3.5 lg:gap-4.5' : '',
-          ]}
+    {showFilterInput && (
+      <div class="relative flex items-center">
+        <input
+          id="collection-filter-input"
+          type="text"
+          autocomplete="off"
+          placeholder={ui.collectionFilterPlaceholder}
+          aria-label="筛选合集篇目"
+          class="col-search-input w-44 rounded-full px-3 py-1 pr-7 text-3 sm:w-52"
+        />
+        <button
+          id="collection-filter-clear"
+          type="button"
+          class="absolute right-2.25 hidden cursor-pointer text-3 c-secondary/60 transition-colors hover:c-primary"
+          aria-label="清除筛选"
         >
-          {collection.numbered && (
-            <span class="w-6 shrink-0 select-none text-3.5 c-secondary/45 font-time lg:(w-7 text-4)">
-              {chapterNo}
-            </span>
-          )}
-          <div class="min-w-0 flex-1">
-            <h2 class="c-primary leading-snug lg:(text-4.25 font-medium) cjk:tracking-wide">
-              <a
-                class="transition-colors hover:c-primary/75"
-                href={withBase(`/posts/${slug}/`)}
-                data-vt="title"
+          ✕
+        </button>
+      </div>
+    )}
+  </div>
+
+  {/* Adaptive Chapter List: Numbered Ink-Spine OR Unnumbered Monthly Timeline Spine */}
+  <div
+    id="collection-chapters-root"
+    data-numbered={collection.numbered ? 'true' : 'false'}
+    data-total-posts={collection.posts.length}
+  >
+    {collection.numbered
+      ? (
+          <ol id="collection-chapter-list" class="col-spine">
+            {collection.posts.map((post, index) => {
+              const slug = post.data.abbrlink || post.id
+              const chapterNo = formatChapterNumber(post, index, collection.startFromZero)
+              const publishedIso = formatIsoDate(post.data.published)
+              const desc = getPostDescription(post, 'list')
+              const primaryTag = post.data.tags?.[0]
+
+              return (
+                <li
+                  id={`post-${slug}`}
+                  data-slug={slug}
+                  data-ch-item
+                  data-ch-order={index}
+                  data-ch-no={chapterNo}
+                  data-ch-label={`第 ${chapterNo} 篇`}
+                  data-ch-href={withBase(`/posts/${slug}/`)}
+                  data-ch-search={`${chapterNo} ${post.data.title} ${desc}`.toLowerCase()}
+                  class="col-row relative scroll-mt-32 pb-7 pl-7 lg:pb-8"
+                >
+                  <button
+                    type="button"
+                    data-read-toggle={slug}
+                    class="col-dot col-dot-btn absolute left-0 top-1.5"
+                    aria-label={`切换「${post.data.title}」已读状态`}
+                    aria-pressed="false"
+                    title="点击切换已读状态"
+                  />
+
+                  <div class="flex items-baseline gap-2.5 lg:gap-3">
+                    <span
+                      data-ch-num
+                      class="w-6 shrink-0 select-none text-3.25 c-secondary/55 font-semibold font-time lg:w-6.5"
+                    >
+                      {chapterNo}
+                    </span>
+
+                    <div class="min-w-0 flex-1">
+                      <h2 class="c-primary leading-snug lg:(text-4.25 font-medium) cjk:tracking-wide">
+                        <a
+                          class="transition-colors hover:c-primary/75"
+                          href={withBase(`/posts/${slug}/`)}
+                          data-vt="title"
+                        >
+                          {post.data.title}
+                        </a>
+                      </h2>
+
+                      <div class="mt-1 flex flex-wrap items-center gap-x-1.75 gap-y-0.5 text-3 c-secondary/65 leading-snug font-time">
+                        {primaryTag && (
+                          <>
+                            <span class="font-sans sm:font-serif">{primaryTag}</span>
+                            <span class="select-none opacity-45" aria-hidden="true">/</span>
+                          </>
+                        )}
+                        <span data-vt="time" class="inline-flex items-center gap-1.5">
+                          <a
+                            href={withBase(`/?date=${publishedIso}`)}
+                            class="transition-colors hover:(c-primary underline underline-offset-4)"
+                            title={`查看 ${publishedIso} 当天时间线`}
+                          >
+                            <time datetime={publishedIso}>{publishedIso}</time>
+                          </a>
+                          <span class="select-none opacity-45" aria-hidden="true">·</span>
+                          <span>{post.remarkPluginFrontmatter.minutes} 分钟</span>
+                        </span>
+                        <span
+                          data-read-badge
+                          class="hidden items-center gap-1.5 c-primary/85 font-medium"
+                        >
+                          <span class="select-none opacity-45" aria-hidden="true">·</span>
+                          <span>{ui.collectionReadMark}</span>
+                        </span>
+                      </div>
+
+                      <p class="line-clamp-2 mt-1.5 hidden text-pretty text-3.5 c-secondary/80 leading-relaxed lg:block cjk:tracking-wide">
+                        {desc}
+                      </p>
+                    </div>
+                  </div>
+                </li>
+              )
+            })}
+          </ol>
+        )
+      : (
+          <div id="collection-month-container">
+            {monthGroups.map((group, groupIdx) => (
+              <section
+                id={`col-month-${group.ym}`}
+                data-month-group
+                data-month-order={groupIdx}
+                data-month-label={`${group.year} 年 ${group.month} 月`}
+                class="mb-7 scroll-mt-32"
               >
-                {post.data.title}
-              </a>
-            </h2>
+                <div class="mb-4 flex items-center gap-2.5 text-3.25 c-secondary/65 font-time">
+                  <div class="h-0.25 w-6 bg-secondary/20" />
+                  <span class="c-primary font-semibold">
+                    {group.year} 年 {group.month} 月
+                  </span>
+                  <span data-month-count>· {group.posts.length} 篇</span>
+                </div>
 
-            <PostMeta
-              primaryTag={primaryTag}
-              date={post.data.published}
-              minutes={post.remarkPluginFrontmatter.minutes}
-            />
+                <ol class="col-spine" data-month-list>
+                  {group.posts.map((post, postIdx) => {
+                    const slug = post.data.abbrlink || post.id
+                    const publishedIso = formatIsoDate(post.data.published)
+                    const md = publishedIso.slice(5)
+                    const desc = getPostDescription(post, 'list')
 
-            <p class="hidden text-pretty text-3.75 c-secondary/80 leading-relaxed lg:(mt-1 block) cjk:tracking-wide">
-              {getPostDescription(post, 'list')}
-            </p>
+                    return (
+                      <li
+                        id={`post-${slug}`}
+                        data-slug={slug}
+                        data-ch-item
+                        data-ch-order={postIdx}
+                        data-ch-label={`${group.year} 年 ${group.month} 月`}
+                        data-ch-href={withBase(`/posts/${slug}/`)}
+                        data-ch-search={`${publishedIso} ${post.data.title} ${desc}`.toLowerCase()}
+                        class="col-row relative scroll-mt-32 pb-6.5 pl-7 lg:pb-7.5"
+                      >
+                        <button
+                          type="button"
+                          data-read-toggle={slug}
+                          class="col-dot col-dot-btn absolute left-0 top-1.5"
+                          aria-label={`切换「${post.data.title}」已读状态`}
+                          aria-pressed="false"
+                          title="点击切换已读状态"
+                        />
+
+                        <div class="flex items-baseline justify-between gap-3">
+                          <h2 class="min-w-0 flex-1 c-primary leading-snug lg:(text-4.25 font-medium) cjk:tracking-wide">
+                            <a
+                              class="transition-colors hover:c-primary/75"
+                              href={withBase(`/posts/${slug}/`)}
+                              data-vt="title"
+                            >
+                              {post.data.title}
+                            </a>
+                          </h2>
+                          <a
+                            href={withBase(`/?date=${publishedIso}`)}
+                            data-vt="time"
+                            class="shrink-0 text-3 c-secondary/60 font-time transition-colors hover:(c-primary underline underline-offset-4)"
+                            title={`查看 ${publishedIso} 当天时间线`}
+                          >
+                            <time datetime={publishedIso}>{md}</time>
+                          </a>
+                        </div>
+
+                        <div class="mt-1 flex flex-wrap items-center gap-x-1.75 text-3 c-secondary/65 leading-snug font-time">
+                          <span>{post.remarkPluginFrontmatter.minutes} 分钟</span>
+                          <span
+                            data-read-badge
+                            class="hidden items-center gap-1.5 c-primary/85 font-medium"
+                          >
+                            <span class="select-none opacity-45" aria-hidden="true">·</span>
+                            <span>{ui.collectionReadMark}</span>
+                          </span>
+                        </div>
+
+                        <p class="line-clamp-2 mt-1.5 hidden text-pretty text-3.5 c-secondary/80 leading-relaxed lg:block cjk:tracking-wide">
+                          {desc}
+                        </p>
+                      </li>
+                    )
+                  })}
+                </ol>
+              </section>
+            ))}
           </div>
-        </li>
-      )
-    })}
-  </ol>
+        )}
+
+    <p id="collection-filter-empty" class="hidden py-10 text-center text-3.5 c-secondary/65" aria-live="polite" />
+  </div>
 </Layout>
+
+<script>
+const READ_POSTS_KEY = 'read-posts-v1'
+const MAX_READ_POSTS = 500
+const is2xlMedia = window.matchMedia('(min-width: 1536px)')
+
+let isReversed = false
+let filterQuery = ''
+let ticking = false
+let lastScrollY = 0
+let lastSlotKey = ''
+let lastRailTarget = ''
+
+let barEl: HTMLElement | null = null
+let slotEl: HTMLElement | null = null
+let progressEl: HTMLElement | null = null
+let titleEl: HTMLElement | null = null
+let orderBtnEl: HTMLButtonElement | null = null
+let chaptersRootEl: HTMLElement | null = null
+let visibleCountEl: HTMLElement | null = null
+let filterInputEl: HTMLInputElement | null = null
+let filterClearEl: HTMLButtonElement | null = null
+let filterEmptyEl: HTMLElement | null = null
+let continueBtnEl: HTMLAnchorElement | null = null
+let readSummaryEl: HTMLElement | null = null
+let railNavEl: HTMLElement | null = null
+let chapterItems: HTMLLIElement[] = []
+
+function loadReadSet(): Set<string> {
+  try {
+    const raw = localStorage.getItem(READ_POSTS_KEY)
+    const parsed = raw
+      ? JSON.parse(raw)
+      : []
+    if (Array.isArray(parsed)) {
+      return new Set(parsed.filter((item): item is string => typeof item === 'string'))
+    }
+  }
+  catch {}
+  return new Set()
+}
+
+function saveReadSet(set: Set<string>) {
+  try {
+    const arr = Array.from(set)
+    if (arr.length > MAX_READ_POSTS) {
+      arr.splice(0, arr.length - MAX_READ_POSTS)
+    }
+    localStorage.setItem(READ_POSTS_KEY, JSON.stringify(arr))
+  }
+  catch {}
+}
+
+function syncReadUi() {
+  if (!chaptersRootEl) {
+    return
+  }
+  const readSet = loadReadSet()
+  const isNumbered = chaptersRootEl.dataset.numbered === 'true'
+  let readCount = 0
+  let firstUnread: HTMLLIElement | null = null
+
+  for (const li of chapterItems) {
+    const slug = li.dataset.slug || ''
+    const isRead = Boolean(slug && readSet.has(slug))
+    if (isRead) {
+      readCount += 1
+    }
+    else if (!firstUnread) {
+      firstUnread = li
+    }
+
+    const dotBtn = li.querySelector<HTMLButtonElement>('[data-read-toggle]')
+    if (dotBtn) {
+      dotBtn.classList.toggle('is-read', isRead)
+      dotBtn.setAttribute('aria-pressed', isRead ? 'true' : 'false')
+      dotBtn.title = isRead ? '已读（点击取消标记）' : '点击标记已读'
+    }
+    const badge = li.querySelector<HTMLElement>('[data-read-badge]')
+    if (badge) {
+      badge.classList.toggle('hidden', !isRead)
+      badge.classList.toggle('inline-flex', isRead)
+    }
+    const numEl = li.querySelector<HTMLElement>('[data-ch-num]')
+    if (numEl) {
+      numEl.classList.toggle('c-primary', isRead)
+      numEl.classList.toggle('c-secondary/55', !isRead)
+    }
+  }
+
+  if (continueBtnEl) {
+    if (readCount > 0 && firstUnread) {
+      const href = firstUnread.dataset.chHref || '#'
+      const chNo = firstUnread.dataset.chNo || ''
+      continueBtnEl.href = href
+      continueBtnEl.textContent = isNumbered && chNo
+        ? `继续阅读 · 第 ${chNo} 篇`
+        : '继续阅读下一篇未读'
+      continueBtnEl.classList.remove('hidden')
+      continueBtnEl.classList.add('inline-flex')
+    }
+    else {
+      continueBtnEl.classList.add('hidden')
+      continueBtnEl.classList.remove('inline-flex')
+    }
+  }
+
+  if (readSummaryEl) {
+    if (readCount > 0) {
+      readSummaryEl.textContent = `已读 ${readCount} / ${chapterItems.length}`
+      readSummaryEl.classList.remove('hidden')
+    }
+    else {
+      readSummaryEl.classList.add('hidden')
+    }
+  }
+}
+
+function applyChapterFilter() {
+  if (!chaptersRootEl) {
+    return
+  }
+  const q = filterQuery.trim().toLowerCase()
+  let visible = 0
+
+  for (const li of chapterItems) {
+    const hay = li.dataset.chSearch || ''
+    const match = !q || hay.includes(q)
+    li.classList.toggle('hidden', !match)
+    if (match) {
+      visible += 1
+    }
+  }
+
+  // Hide empty month groups & update per-month visible counts
+  const monthGroups = chaptersRootEl.querySelectorAll<HTMLElement>('[data-month-group]')
+  monthGroups.forEach((sec) => {
+    const visibleInGroup = sec.querySelectorAll<HTMLElement>('[data-ch-item]:not(.hidden)').length
+    sec.classList.toggle('hidden', visibleInGroup === 0)
+    const countEl = sec.querySelector<HTMLElement>('[data-month-count]')
+    if (countEl) {
+      countEl.textContent = `· ${visibleInGroup} 篇`
+    }
+  })
+
+  if (visibleCountEl) {
+    visibleCountEl.textContent = `${visible} 篇`
+  }
+  if (filterClearEl) {
+    filterClearEl.classList.toggle('hidden', !filterQuery)
+  }
+  if (filterEmptyEl) {
+    if (visible === 0 && q) {
+      filterEmptyEl.textContent = `没有匹配「${filterQuery.trim()}」的篇目`
+      filterEmptyEl.classList.remove('hidden')
+    }
+    else {
+      filterEmptyEl.classList.add('hidden')
+    }
+  }
+
+  requestScrollUpdate()
+}
+
+function applyChapterOrder() {
+  if (!chaptersRootEl || !orderBtnEl) {
+    return
+  }
+  const isNumbered = chaptersRootEl.dataset.numbered === 'true'
+  const defaultSort = orderBtnEl.dataset.defaultSort || 'asc'
+
+  orderBtnEl.setAttribute('aria-pressed', isReversed ? 'true' : 'false')
+  if (defaultSort === 'desc') {
+    orderBtnEl.textContent = isReversed ? '↑ 最早优先' : '↓ 最新优先'
+  }
+  else {
+    orderBtnEl.textContent = isReversed ? '↓ 倒序' : '↑ 正序'
+  }
+
+  if (isNumbered) {
+    const listEl = document.getElementById('collection-chapter-list')
+    if (listEl) {
+      const sorted = [...chapterItems].sort((a, b) => {
+        const diff = Number(a.dataset.chOrder) - Number(b.dataset.chOrder)
+        return isReversed
+          ? -diff
+          : diff
+      })
+      listEl.replaceChildren(...sorted)
+    }
+  }
+  else {
+    const container = document.getElementById('collection-month-container')
+    if (container) {
+      const sections = Array.from(container.querySelectorAll<HTMLElement>('[data-month-group]'))
+      sections.sort((a, b) => {
+        const diff = Number(a.dataset.monthOrder) - Number(b.dataset.monthOrder)
+        return isReversed
+          ? -diff
+          : diff
+      })
+      for (const sec of sections) {
+        const ol = sec.querySelector<HTMLElement>('[data-month-list]')
+        if (ol) {
+          const items = Array.from(ol.querySelectorAll<HTMLLIElement>('[data-ch-item]'))
+          items.sort((a, b) => {
+            const diff = Number(a.dataset.chOrder) - Number(b.dataset.chOrder)
+            return isReversed
+              ? -diff
+              : diff
+          })
+          ol.replaceChildren(...items)
+        }
+      }
+      container.replaceChildren(...sections)
+    }
+  }
+
+  requestScrollUpdate()
+}
+
+function buildTopSlotNode(): HTMLElement {
+  const wrap = document.createElement('div')
+  wrap.className = 'min-w-0 flex items-center text-3.5'
+
+  const backLink = document.createElement('a')
+  backLink.href = slotEl?.dataset.backHref || '/collections/'
+  backLink.className = 'art-slot-back-link'
+  backLink.textContent = '返回合集'
+  wrap.appendChild(backLink)
+
+  const sep = document.createElement('span')
+  sep.className = 'art-slot-sep'
+  sep.setAttribute('aria-hidden', 'true')
+  sep.textContent = '/'
+  wrap.appendChild(sep)
+
+  const meta = document.createElement('span')
+  meta.className = 'art-slot-col-link font-time'
+  meta.textContent = `${slotEl?.dataset.statusLabel || ''} · ${slotEl?.dataset.postCount || ''} 篇`
+  wrap.appendChild(meta)
+
+  return wrap
+}
+
+function buildStuckSlotNode(title: string, hint: string): HTMLElement {
+  const wrap = document.createElement('div')
+  wrap.className = 'col-slot-row'
+
+  const dot = document.createElement('span')
+  dot.className = 'art-slot-dot'
+  dot.setAttribute('aria-hidden', 'true')
+  wrap.appendChild(dot)
+
+  const titleSpan = document.createElement('span')
+  titleSpan.className = 'col-slot-sec-text'
+  titleSpan.textContent = title
+  wrap.appendChild(titleSpan)
+
+  if (hint) {
+    const hintSpan = document.createElement('span')
+    hintSpan.className = 'col-slot-hint hidden sm:inline'
+    hintSpan.textContent = hint
+    wrap.appendChild(hintSpan)
+  }
+
+  return wrap
+}
+
+function rollSlot(key: string, node: HTMLElement, dir: 'down' | 'up') {
+  if (!slotEl || key === lastSlotKey) {
+    return
+  }
+  lastSlotKey = key
+
+  const existing = Array.from(slotEl.querySelectorAll<HTMLElement>('.art-slot-item'))
+  const current = existing.pop() ?? null
+  for (const stale of existing) {
+    stale.remove()
+  }
+
+  const incoming = document.createElement('div')
+  incoming.className = 'art-slot-item'
+  incoming.dataset.slotKey = key
+  incoming.appendChild(node)
+
+  if (document.documentElement.classList.contains('reduce-motion')) {
+    slotEl.replaceChildren(incoming)
+    return
+  }
+
+  incoming.classList.add(dir === 'down'
+    ? 'tl-anim-in-up'
+    : 'tl-anim-in-down')
+  if (current) {
+    current.classList.remove('tl-anim-in-up', 'tl-anim-in-down')
+    current.classList.add(dir === 'down'
+      ? 'tl-anim-out-up'
+      : 'tl-anim-out-down')
+    window.setTimeout(() => current.remove(), 250)
+  }
+  slotEl.appendChild(incoming)
+}
+
+function syncRailHighlight(targetId: string) {
+  if (!railNavEl || targetId === lastRailTarget) {
+    return
+  }
+  lastRailTarget = targetId
+
+  let activeEl: HTMLElement | null = null
+  railNavEl.querySelectorAll<HTMLElement>('[data-rail-target]').forEach((el) => {
+    const match = el.dataset.railTarget === targetId
+    el.classList.toggle('is-active', match)
+    if (match) {
+      activeEl = el
+    }
+  })
+
+  if (activeEl && is2xlMedia.matches) {
+    const navRect = railNavEl.getBoundingClientRect()
+    const elRect = (activeEl as HTMLElement).getBoundingClientRect()
+    const pad = 26
+    if (elRect.top < navRect.top + pad) {
+      railNavEl.scrollTo({
+        top: Math.max(0, railNavEl.scrollTop - (navRect.top + pad - elRect.top)),
+        behavior: 'smooth',
+      })
+    }
+    else if (elRect.bottom > navRect.bottom - pad) {
+      railNavEl.scrollTo({
+        top: railNavEl.scrollTop + (elRect.bottom - (navRect.bottom - pad)),
+        behavior: 'smooth',
+      })
+    }
+  }
+}
+
+function updateScroll() {
+  ticking = false
+  if (!barEl || !slotEl || !chaptersRootEl) {
+    return
+  }
+
+  const y = window.scrollY
+  const dir: 'down' | 'up' = y >= lastScrollY
+    ? 'down'
+    : 'up'
+  lastScrollY = y
+
+  const maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 0)
+  const ratio = maxScroll > 0
+    ? Math.min(Math.max(y / maxScroll, 0), 1)
+    : 0
+  if (progressEl) {
+    progressEl.style.transform = `scaleX(${ratio})`
+  }
+
+  const barBottom = barEl.getBoundingClientRect().bottom || 102
+  const passed = titleEl
+    ? titleEl.getBoundingClientRect().bottom <= barBottom + 8
+    : y > 130
+  barEl.classList.toggle('is-stuck', passed)
+
+  const isNumbered = chaptersRootEl.dataset.numbered === 'true'
+  let activeHint = ''
+  let activeRailId = 'collection-title-top'
+
+  if (passed) {
+    const threshold = barBottom + 52
+    if (isNumbered) {
+      const visibleItems = Array.from(chaptersRootEl.querySelectorAll<HTMLElement>('[data-ch-item]:not(.hidden)'))
+      for (const item of visibleItems) {
+        if (item.getBoundingClientRect().top <= threshold) {
+          activeHint = item.dataset.chLabel || ''
+          activeRailId = item.id
+        }
+        else {
+          break
+        }
+      }
+    }
+    else {
+      const visibleMonths = Array.from(chaptersRootEl.querySelectorAll<HTMLElement>('[data-month-group]:not(.hidden)'))
+      for (const sec of visibleMonths) {
+        if (sec.getBoundingClientRect().top <= threshold) {
+          activeHint = sec.dataset.monthLabel || ''
+          activeRailId = sec.id
+        }
+        else {
+          break
+        }
+      }
+    }
+
+    const colTitle = slotEl.dataset.colTitle || ''
+    rollSlot(`stuck-${activeHint}`, buildStuckSlotNode(colTitle, activeHint), dir)
+  }
+  else {
+    rollSlot('top', buildTopSlotNode(), dir)
+  }
+
+  syncRailHighlight(activeRailId)
+}
+
+function requestScrollUpdate() {
+  if (!ticking) {
+    ticking = true
+    window.requestAnimationFrame(updateScroll)
+  }
+}
+
+function handleDocumentClick(event: MouseEvent) {
+  if (!barEl || !(event.target instanceof Element)) {
+    return
+  }
+
+  if (event.target.closest('[data-col-order-toggle]')) {
+    isReversed = !isReversed
+    applyChapterOrder()
+    return
+  }
+
+  const readBtn = event.target.closest<HTMLButtonElement>('[data-read-toggle]')
+  if (readBtn) {
+    const slug = readBtn.dataset.readToggle
+    if (slug) {
+      const set = loadReadSet()
+      if (set.has(slug)) {
+        set.delete(slug)
+      }
+      else {
+        set.add(slug)
+      }
+      saveReadSet(set)
+      syncReadUi()
+    }
+    return
+  }
+
+  if (event.target.closest('#collection-filter-clear')) {
+    filterQuery = ''
+    if (filterInputEl) {
+      filterInputEl.value = ''
+      filterInputEl.focus()
+    }
+    applyChapterFilter()
+    return
+  }
+
+  const railLink = event.target.closest<HTMLAnchorElement>('#collection-rail-nav a[data-rail-target]')
+  if (railLink) {
+    const targetId = railLink.dataset.railTarget
+    const target = targetId
+      ? document.getElementById(targetId)
+      : null
+    if (target) {
+      event.preventDefault()
+      const reduce = document.documentElement.classList.contains('reduce-motion')
+      const top = targetId === 'collection-title-top'
+        ? 0
+        : Math.max(0, target.getBoundingClientRect().top + window.scrollY - 118)
+      window.scrollTo({
+        top,
+        behavior: reduce ? 'auto' : 'smooth',
+      })
+      if (targetId) {
+        syncRailHighlight(targetId)
+      }
+    }
+  }
+}
+
+function handleDocumentInput(event: Event) {
+  if (event.target instanceof HTMLInputElement && event.target.id === 'collection-filter-input') {
+    filterQuery = event.target.value
+    applyChapterFilter()
+  }
+}
+
+function cleanupCollectionDetail() {
+  window.removeEventListener('scroll', requestScrollUpdate)
+  window.removeEventListener('resize', requestScrollUpdate)
+  barEl = null
+  slotEl = null
+  progressEl = null
+  titleEl = null
+  orderBtnEl = null
+  chaptersRootEl = null
+  visibleCountEl = null
+  filterInputEl = null
+  filterClearEl = null
+  filterEmptyEl = null
+  continueBtnEl = null
+  readSummaryEl = null
+  railNavEl = null
+  chapterItems = []
+  lastSlotKey = ''
+  lastRailTarget = ''
+  ticking = false
+}
+
+function setupCollectionDetail() {
+  cleanupCollectionDetail()
+
+  barEl = document.getElementById('collection-bar')
+  slotEl = document.getElementById('collection-bar-slot')
+  chaptersRootEl = document.getElementById('collection-chapters-root')
+  if (!barEl || !slotEl || !chaptersRootEl) {
+    return
+  }
+
+  progressEl = document.getElementById('collection-bar-progress')
+  titleEl = document.getElementById('collection-title-top')
+  orderBtnEl = document.getElementById('collection-order-btn') as HTMLButtonElement | null
+  visibleCountEl = document.getElementById('collection-visible-count')
+  filterInputEl = document.getElementById('collection-filter-input') as HTMLInputElement | null
+  filterClearEl = document.getElementById('collection-filter-clear') as HTMLButtonElement | null
+  filterEmptyEl = document.getElementById('collection-filter-empty')
+  continueBtnEl = document.getElementById('collection-continue-btn') as HTMLAnchorElement | null
+  readSummaryEl = document.getElementById('collection-read-summary')
+  railNavEl = document.getElementById('collection-rail-nav')
+  chapterItems = Array.from(chaptersRootEl.querySelectorAll<HTMLLIElement>('[data-ch-item]'))
+
+  isReversed = false
+  filterQuery = ''
+  lastScrollY = window.scrollY
+
+  syncReadUi()
+  updateScroll()
+
+  window.addEventListener('scroll', requestScrollUpdate, { passive: true })
+  window.addEventListener('resize', requestScrollUpdate, { passive: true })
+}
+
+document.addEventListener('click', handleDocumentClick)
+document.addEventListener('input', handleDocumentInput)
+document.addEventListener('astro:page-load', setupCollectionDetail)
+document.addEventListener('astro:before-swap', cleanupCollectionDetail)
+</script>

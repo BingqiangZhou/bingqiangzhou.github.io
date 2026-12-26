@@ -1,4 +1,4 @@
-import type { Post, PostCollectionContext, ResolvedCollection } from '@/types'
+import type { CollectionMonthGroup, Post, PostCollectionContext, ResolvedCollection } from '@/types'
 import { getCollection } from 'astro:content'
 import { memoize } from '@/utils/cache'
 import { getPosts } from '@/utils/content'
@@ -101,10 +101,12 @@ async function _getCollections(): Promise<ResolvedCollection[]> {
     posts.sort((a, b) => compareCollectionPosts(a, b, entry.data.sort))
 
     let totalMinutes = 0
+    let totalWords = 0
     let latestMs = -Infinity
     let earliestMs = Infinity
     for (const post of posts) {
       totalMinutes += post.remarkPluginFrontmatter.minutes
+      totalWords += post.remarkPluginFrontmatter.words ?? 0
       const ms = post.data.published.valueOf()
       if (ms > latestMs) {
         latestMs = ms
@@ -124,8 +126,10 @@ async function _getCollections(): Promise<ResolvedCollection[]> {
       numbered: entry.data.numbered,
       startFromZero: entry.data.startFromZero,
       pin: entry.data.pin,
+      hasBody: Boolean(entry.body?.trim()),
       posts,
       totalMinutes,
+      totalWords,
       latestDate: new Date(latestMs),
       earliestDate: new Date(earliestMs),
     })
@@ -187,4 +191,63 @@ export function formatChapterNumber(post: Post, index: number, startFromZero: bo
     ? index
     : index + 1)
   return String(num).padStart(2, '0')
+}
+
+export function formatCollectionDuration(minutes: number): string {
+  if (minutes >= 120) {
+    const hours = minutes / 60
+    return hours >= 10
+      ? `约 ${Math.round(hours)} 小时`
+      : `约 ${hours.toFixed(1)} 小时`
+  }
+  return `${minutes} 分钟`
+}
+
+export function formatCollectionWords(words: number): string {
+  if (words >= 10000) {
+    return `约 ${(words / 10000).toFixed(1)} 万字`
+  }
+  if (words >= 1000) {
+    return `约 ${(words / 1000).toFixed(1)}k 字`
+  }
+  return `约 ${words} 字`
+}
+
+export function formatCollectionDateSpan(earliest: Date, latest: Date): string {
+  const startIso = earliest.toISOString().split('T')[0]
+  const endIso = latest.toISOString().split('T')[0]
+  if (startIso === endIso) {
+    return endIso
+  }
+  const [startYear] = startIso.split('-')
+  const [endYear, endMonth, endDay] = endIso.split('-')
+  if (startYear === endYear) {
+    return `${startIso} — ${endMonth}-${endDay}`
+  }
+  return `${startIso} — ${endIso}`
+}
+
+export function groupCollectionPostsByMonth(posts: Post[]): CollectionMonthGroup[] {
+  const groups: CollectionMonthGroup[] = []
+  const byYm = new Map<string, CollectionMonthGroup>()
+
+  for (const post of posts) {
+    const iso = post.data.published.toISOString().split('T')[0]
+    const [yearRaw, monthRaw] = iso.split('-')
+    const ym = `${yearRaw}-${monthRaw}`
+    let group = byYm.get(ym)
+    if (!group) {
+      group = {
+        ym,
+        year: Number(yearRaw),
+        month: Number(monthRaw),
+        posts: [],
+      }
+      byYm.set(ym, group)
+      groups.push(group)
+    }
+    group.posts.push(post)
+  }
+
+  return groups
 }

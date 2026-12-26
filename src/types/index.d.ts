@@ -28,10 +28,19 @@ export interface ResolvedCollection {
   numbered: boolean
   startFromZero: boolean
   pin: number
+  hasBody: boolean
   posts: Post[]
   totalMinutes: number
+  totalWords: number
   latestDate: Date
   earliestDate: Date
+}
+
+export interface CollectionMonthGroup {
+  ym: string
+  year: number
+  month: number
+  posts: Post[]
 }
 
 export interface PostCollectionContext {

@@ -33,6 +33,7 @@ const fallbackHref = slug
       <div
         id="article-bar-slot"
         class="art-slot-wrap min-w-0 flex-1"
+        data-slug={slug}
         data-post-title={postTitle}
         data-has-toc={hasToc ? 'true' : 'false'}
         data-collection-title={collectionTitle}
@@ -182,8 +183,31 @@ const fallbackHref = slug
 <script>
 const FONT_SIZES = [15, 16, 17.5] as const
 const FONT_SIZE_KEY = 'article-font-size'
+const READ_POSTS_KEY = 'read-posts-v1'
+const MAX_READ_POSTS = 500
 const isLgMedia = window.matchMedia('(min-width: 1024px)')
 const is2xlMedia = window.matchMedia('(min-width: 1536px)')
+
+function recordReadPost(slug: string) {
+  if (!slug) {
+    return
+  }
+  try {
+    const raw = localStorage.getItem(READ_POSTS_KEY)
+    const parsed = raw
+      ? JSON.parse(raw)
+      : []
+    const list = Array.isArray(parsed)
+      ? parsed.filter((item): item is string => typeof item === 'string' && item !== slug)
+      : []
+    list.push(slug)
+    if (list.length > MAX_READ_POSTS) {
+      list.splice(0, list.length - MAX_READ_POSTS)
+    }
+    localStorage.setItem(READ_POSTS_KEY, JSON.stringify(list))
+  }
+  catch {}
+}
 
 let ticking = false
 let lastScrollY = 0
@@ -606,6 +630,8 @@ function setupArticleBar() {
   if (savedSize !== 16) {
     applyFontSize(savedSize)
   }
+
+  recordReadPost(slotEl.dataset.slug || '')
 
   lastScrollY = window.scrollY
   updateScrollState()

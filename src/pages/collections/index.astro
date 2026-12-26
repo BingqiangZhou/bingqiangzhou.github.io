@@ -1,14 +1,35 @@
 ---
+import type { ResolvedCollection } from '@/types'
+import CollectionsIndexBar from '@/components/Widgets/CollectionsIndexBar.astro'
+import CollectionsIndexRail from '@/components/Widgets/CollectionsIndexRail.astro'
 import Layout from '@/layouts/Layout.astro'
 import { ui } from '@/ui'
-import { getCollections } from '@/utils/collections'
+import {
+  formatCollectionDateSpan,
+  formatCollectionDuration,
+  formatCollectionWords,
+  getCollections,
+} from '@/utils/collections'
 import { withBase } from '@/utils/page'
 
 const collections = await getCollections()
 const uniquePostCount = new Set(collections.flatMap(col => col.posts.map(p => p.id))).size
+const ongoingCollections = collections.filter(col => col.status === 'ongoing')
+const completedCollections = collections.filter(col => col.status === 'completed')
+const seriesCount = collections.filter(col => col.numbered).length
+const columnCount = collections.length - seriesCount
 
 function formatIsoDate(date: Date) {
   return date.toISOString().split('T')[0]
+}
+
+function getPreviewPost(col: ResolvedCollection) {
+  if (col.status === 'ongoing') {
+    return col.sort === 'desc'
+      ? col.posts[0]
+      : col.posts[col.posts.length - 1]
+  }
+  return col.posts[0]
 }
 ---
 
@@ -16,54 +37,603 @@ function formatIsoDate(date: Date) {
   postTitle={ui.collections}
   postDescription="按主题与体裁整理的系列连载、课程笔记、深度拆解与持续记录合集"
 >
-  <!-- Decorative Line -->
-  <div class="uno-decorative-line" />
+  <CollectionsIndexBar
+    totalCollections={collections.length}
+    totalPosts={uniquePostCount}
+    ongoingCount={ongoingCollections.length}
+    completedCount={completedCollections.length}
+  />
 
-  <!-- Summary Meta -->
-  <p class="mb-7.5 text-3.5 c-secondary/80 font-time lg:mb-9">
-    共 {collections.length} 个合集 · 收录 {uniquePostCount} 篇文章
-  </p>
+  <CollectionsIndexRail
+    collections={collections}
+    seriesCount={seriesCount}
+    columnCount={columnCount}
+  />
 
-  <!-- Collections List -->
-  <ul>
-    {collections.map(collection => (
-      <li class="mb-7.5 lg:mb-10">
-        <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-          <h2 class="inline c-primary leading-snug lg:(text-4.5 font-medium) cjk:tracking-wide">
-            <a
-              href={withBase(`/collections/${collection.slug}/`)}
-              class="transition-colors hover:c-primary/75"
-            >
-              {collection.title}
-            </a>
-          </h2>
-          {collection.status === 'ongoing' && (
-            <span class="inline-block border border-secondary/30 rounded-full px-2 py-0.25 text-2.75 c-primary/90 leading-tight">
-              {ui.collectionOngoing}
-            </span>
-          )}
+  {/* Default Grouped Two-Section View (SSR complete for zero-JS & SEO) */}
+  <div id="collections-grouped-view">
+    {ongoingCollections.length > 0 && (
+      <section
+        id="collections-sec-ongoing"
+        class="mb-9"
+        data-col-section={`${ui.collectionOngoingSection} · ${ongoingCollections.length} 卷`}
+      >
+        <div class="mb-5 flex items-center gap-3">
+          <div class="h-0.25 w-8 bg-secondary/20" />
+          <span class="inline-flex select-none items-center gap-1.5 text-3.5 c-primary font-semibold tracking-wider">
+            <span class="col-dot-pulse h-1.5 w-1.5 rounded-full bg-primary" aria-hidden="true" />
+            <span>{ui.collectionOngoingSection}</span>
+          </span>
+          <span class="select-none text-3 c-secondary/55 font-time">
+            {ongoingCollections.length} 卷
+          </span>
         </div>
 
-        <div class="mt-1.25 text-3.25 c-secondary/70 leading-snug font-time">
-          <span>共 {collection.posts.length} 篇</span>
-          <span class="mx-1.5 select-none opacity-60" aria-hidden="true">·</span>
-          <span>{collection.totalMinutes} 分钟</span>
-          <span class="mx-1.5 select-none opacity-60" aria-hidden="true">·</span>
-          <time datetime={formatIsoDate(collection.latestDate)}>
-            更新于 {formatIsoDate(collection.latestDate)}
-          </time>
-          {collection.status === 'completed' && (
-            <>
-              <span class="mx-1.5 select-none opacity-60" aria-hidden="true">·</span>
-              <span>{ui.collectionCompleted}</span>
-            </>
-          )}
+        <ul id="collections-list-ongoing" class="col-spine">
+          {ongoingCollections.map((collection, idx) => {
+            const previewPost = getPreviewPost(collection)
+            const previewSlug = previewPost
+              ? (previewPost.data.abbrlink || previewPost.id)
+              : ''
+            const latestIso = formatIsoDate(collection.latestDate)
+
+            return (
+              <li
+                id={`col-item-${collection.slug}`}
+                class="col-row relative scroll-mt-32 pb-7.5 pl-7 lg:pb-8.5"
+                data-col-item
+                data-home-list="ongoing"
+                data-init-index={idx}
+                data-slug={collection.slug}
+                data-status={collection.status}
+                data-kind={collection.numbered ? 'series' : 'column'}
+                data-latest={collection.latestDate.valueOf()}
+                data-count={collection.posts.length}
+                data-minutes={collection.totalMinutes}
+              >
+                <span class="col-dot is-ongoing absolute left-0 top-1.5" aria-hidden="true" />
+
+                <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                  <div class="min-w-0 flex flex-wrap items-baseline gap-2">
+                    <h2 class="inline c-primary leading-snug lg:(text-4.5 font-medium) cjk:tracking-wide">
+                      <a
+                        href={withBase(`/collections/${collection.slug}/`)}
+                        class="transition-colors hover:c-primary/75"
+                      >
+                        {collection.title}
+                      </a>
+                    </h2>
+                    <span class="tl-count-badge shrink-0 rounded-full px-1.75 py-0.5 text-2.75 leading-none font-time">
+                      {collection.posts.length} 篇
+                    </span>
+                    {!collection.numbered && (
+                      <span class="shrink-0 border border-secondary/15 rounded px-1.5 py-0.25 text-2.75 c-secondary/65 leading-tight">
+                        {ui.collectionColumn}
+                      </span>
+                    )}
+                  </div>
+                  <time datetime={latestIso} class="shrink-0 text-3 c-secondary/60 font-time">
+                    {latestIso}
+                  </time>
+                </div>
+
+                <div class="mt-1 flex flex-wrap items-center gap-x-1.75 gap-y-0.5 text-3.25 c-secondary/65 leading-snug font-time">
+                  {collection.totalWords > 0 && (
+                    <>
+                      <span>{formatCollectionWords(collection.totalWords)}</span>
+                      <span class="select-none opacity-45" aria-hidden="true">·</span>
+                    </>
+                  )}
+                  <span>{formatCollectionDuration(collection.totalMinutes)}</span>
+                  <span class="select-none opacity-45" aria-hidden="true">·</span>
+                  <span>{formatCollectionDateSpan(collection.earliestDate, collection.latestDate)}</span>
+                  {collection.hasBody && (
+                    <>
+                      <span class="select-none opacity-45" aria-hidden="true">·</span>
+                      <span>{ui.collectionHasIntro}</span>
+                    </>
+                  )}
+                </div>
+
+                <p class="line-clamp-2 mt-1.5 text-pretty text-3.75 c-secondary/80 leading-relaxed cjk:tracking-wide">
+                  {collection.description}
+                </p>
+
+                {previewPost && (
+                  <div class="mt-2 min-w-0 flex items-center gap-2 text-3.25">
+                    <span class="shrink-0 rounded bg-secondary/7 px-1.5 py-0.25 text-2.75 c-secondary/70 leading-tight">
+                      {ui.collectionLatestBadge}
+                    </span>
+                    <a
+                      href={withBase(`/posts/${previewSlug}/`)}
+                      class="truncate c-secondary/85 transition-colors hover:(c-primary underline underline-offset-4)"
+                    >
+                      {previewPost.data.title}
+                    </a>
+                  </div>
+                )}
+              </li>
+            )
+          })}
+        </ul>
+      </section>
+    )}
+
+    {completedCollections.length > 0 && (
+      <section
+        id="collections-sec-completed"
+        data-col-section={`${ui.collectionCompleted} · ${completedCollections.length} 卷`}
+      >
+        <div class="mb-5 flex items-center gap-3">
+          <div class="h-0.25 w-8 bg-secondary/20" />
+          <span class="select-none text-3.5 c-primary font-semibold tracking-wider">
+            {ui.collectionCompletedSection}
+          </span>
+          <span class="select-none text-3 c-secondary/55 font-time">
+            {completedCollections.length} 卷
+          </span>
         </div>
 
-        <p class="mt-1.5 text-pretty text-3.75 c-secondary/80 leading-relaxed lg:mt-1 cjk:tracking-wide">
-          {collection.description}
-        </p>
-      </li>
-    ))}
-  </ul>
+        <ul id="collections-list-completed" class="col-spine">
+          {completedCollections.map((collection, idx) => {
+            const previewPost = getPreviewPost(collection)
+            const previewSlug = previewPost
+              ? (previewPost.data.abbrlink || previewPost.id)
+              : ''
+            const latestIso = formatIsoDate(collection.latestDate)
+
+            return (
+              <li
+                id={`col-item-${collection.slug}`}
+                class="col-row relative scroll-mt-32 pb-7.5 pl-7 lg:pb-8.5"
+                data-col-item
+                data-home-list="completed"
+                data-init-index={idx}
+                data-slug={collection.slug}
+                data-status={collection.status}
+                data-kind={collection.numbered ? 'series' : 'column'}
+                data-latest={collection.latestDate.valueOf()}
+                data-count={collection.posts.length}
+                data-minutes={collection.totalMinutes}
+              >
+                <span class="col-dot absolute left-0 top-1.5" aria-hidden="true" />
+
+                <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                  <div class="min-w-0 flex flex-wrap items-baseline gap-2">
+                    <h2 class="inline c-primary leading-snug lg:(text-4.5 font-medium) cjk:tracking-wide">
+                      <a
+                        href={withBase(`/collections/${collection.slug}/`)}
+                        class="transition-colors hover:c-primary/75"
+                      >
+                        {collection.title}
+                      </a>
+                    </h2>
+                    <span class="tl-count-badge shrink-0 rounded-full px-1.75 py-0.5 text-2.75 leading-none font-time">
+                      {collection.posts.length} 篇
+                    </span>
+                  </div>
+                  <time datetime={latestIso} class="shrink-0 text-3 c-secondary/60 font-time">
+                    {latestIso}
+                  </time>
+                </div>
+
+                <div class="mt-1 flex flex-wrap items-center gap-x-1.75 gap-y-0.5 text-3.25 c-secondary/65 leading-snug font-time">
+                  {collection.totalWords > 0 && (
+                    <>
+                      <span>{formatCollectionWords(collection.totalWords)}</span>
+                      <span class="select-none opacity-45" aria-hidden="true">·</span>
+                    </>
+                  )}
+                  <span>{formatCollectionDuration(collection.totalMinutes)}</span>
+                  <span class="select-none opacity-45" aria-hidden="true">·</span>
+                  <span>{formatCollectionDateSpan(collection.earliestDate, collection.latestDate)}</span>
+                  {collection.hasBody && (
+                    <>
+                      <span class="select-none opacity-45" aria-hidden="true">·</span>
+                      <span>{ui.collectionHasIntro}</span>
+                    </>
+                  )}
+                </div>
+
+                <p class="line-clamp-2 mt-1.5 text-pretty text-3.75 c-secondary/80 leading-relaxed cjk:tracking-wide">
+                  {collection.description}
+                </p>
+
+                {previewPost && (
+                  <div class="mt-2 min-w-0 flex items-center gap-2 text-3.25">
+                    <span class="shrink-0 rounded bg-secondary/7 px-1.5 py-0.25 text-2.75 c-secondary/70 leading-tight">
+                      {ui.collectionFirstBadge}
+                    </span>
+                    <a
+                      href={withBase(`/posts/${previewSlug}/`)}
+                      class="truncate c-secondary/85 transition-colors hover:(c-primary underline underline-offset-4)"
+                    >
+                      {previewPost.data.title}
+                    </a>
+                  </div>
+                )}
+              </li>
+            )
+          })}
+        </ul>
+      </section>
+    )}
+  </div>
+
+  {/* Dynamic Flat View (used when filtered or custom-sorted) */}
+  <ul id="collections-flat-list" class="col-spine hidden" aria-live="polite" />
 </Layout>
+
+<script>
+type IndexFilter = 'all' | 'ongoing' | 'completed' | 'series' | 'column'
+type IndexSort = 'latest' | 'count' | 'volume'
+
+const SORT_ORDER: IndexSort[] = ['latest', 'count', 'volume']
+const SORT_LABELS: Record<IndexSort, string> = {
+  latest: '↓ 按更新',
+  count: '↓ 按篇数',
+  volume: '↓ 按体量',
+}
+const FILTER_TITLES: Record<IndexFilter, string> = {
+  all: '合集',
+  ongoing: '更新中',
+  completed: '已完结',
+  series: '专题连载',
+  column: '持续栏目',
+}
+
+let activeFilter: IndexFilter = 'all'
+let activeSort: IndexSort = 'latest'
+let allItems: HTMLLIElement[] = []
+let lastScrollY = 0
+let lastSlotKey = ''
+let lastRailSlug = ''
+let ticking = false
+
+let barEl: HTMLElement | null = null
+let slotEl: HTMLElement | null = null
+let groupedViewEl: HTMLElement | null = null
+let ongoingListEl: HTMLUListElement | null = null
+let completedListEl: HTMLUListElement | null = null
+let flatListEl: HTMLUListElement | null = null
+let railCountEl: HTMLElement | null = null
+let railListEl: HTMLElement | null = null
+let railNavEl: HTMLElement | null = null
+
+function matchesFilter(el: HTMLElement, filter: IndexFilter): boolean {
+  if (filter === 'all') {
+    return true
+  }
+  if (filter === 'ongoing' || filter === 'completed') {
+    return el.dataset.status === filter || el.dataset.railStatus === filter
+  }
+  return el.dataset.kind === filter || el.dataset.railKind === filter
+}
+
+function compareItems(a: HTMLElement, b: HTMLElement, sort: IndexSort): number {
+  const aLatest = Number(a.dataset.latest ?? a.dataset.railLatest ?? 0)
+  const bLatest = Number(b.dataset.latest ?? b.dataset.railLatest ?? 0)
+  if (sort === 'count') {
+    const aCount = Number(a.dataset.count ?? a.dataset.railCount ?? 0)
+    const bCount = Number(b.dataset.count ?? b.dataset.railCount ?? 0)
+    return bCount - aCount || bLatest - aLatest
+  }
+  if (sort === 'volume') {
+    const aMin = Number(a.dataset.minutes ?? a.dataset.railMinutes ?? 0)
+    const bMin = Number(b.dataset.minutes ?? b.dataset.railMinutes ?? 0)
+    return bMin - aMin || bLatest - aLatest
+  }
+  return bLatest - aLatest
+}
+
+function buildSlotNode(title: string, subtitle?: string): HTMLElement {
+  const wrap = document.createElement('div')
+  wrap.className = 'col-slot-row'
+
+  const titleSpan = document.createElement('span')
+  titleSpan.className = 'col-slot-sec-text'
+  titleSpan.textContent = title
+  wrap.appendChild(titleSpan)
+
+  if (subtitle) {
+    const subSpan = document.createElement('span')
+    subSpan.className = 'col-slot-hint hidden sm:inline'
+    subSpan.textContent = subtitle
+    wrap.appendChild(subSpan)
+  }
+
+  return wrap
+}
+
+function rollSlot(key: string, node: HTMLElement, dir: 'down' | 'up') {
+  if (!slotEl || key === lastSlotKey) {
+    return
+  }
+  lastSlotKey = key
+
+  const existing = Array.from(slotEl.querySelectorAll<HTMLElement>('.art-slot-item'))
+  const current = existing.pop() ?? null
+  for (const stale of existing) {
+    stale.remove()
+  }
+
+  const incoming = document.createElement('div')
+  incoming.className = 'art-slot-item'
+  incoming.dataset.slotKey = key
+  incoming.appendChild(node)
+
+  if (document.documentElement.classList.contains('reduce-motion')) {
+    slotEl.replaceChildren(incoming)
+    return
+  }
+
+  incoming.classList.add(dir === 'down'
+    ? 'tl-anim-in-up'
+    : 'tl-anim-in-down')
+  if (current) {
+    current.classList.remove('tl-anim-in-up', 'tl-anim-in-down')
+    current.classList.add(dir === 'down'
+      ? 'tl-anim-out-up'
+      : 'tl-anim-out-down')
+    window.setTimeout(() => current.remove(), 250)
+  }
+  slotEl.appendChild(incoming)
+}
+
+function syncRailHighlight(slug: string) {
+  if (!railListEl || slug === lastRailSlug) {
+    return
+  }
+  lastRailSlug = slug
+  let activeLink: HTMLElement | null = null
+  railListEl.querySelectorAll<HTMLElement>('[data-rail-slug]').forEach((link) => {
+    const match = link.dataset.railSlug === slug
+    link.classList.toggle('is-active', match)
+    if (match) {
+      activeLink = link
+    }
+  })
+  if (activeLink && railNavEl) {
+    const navRect = railNavEl.getBoundingClientRect()
+    const elRect = (activeLink as HTMLElement).getBoundingClientRect()
+    const pad = 24
+    if (elRect.top < navRect.top + pad) {
+      railNavEl.scrollTo({
+        top: Math.max(0, railNavEl.scrollTop - (navRect.top + pad - elRect.top)),
+        behavior: 'smooth',
+      })
+    }
+    else if (elRect.bottom > navRect.bottom - pad) {
+      railNavEl.scrollTo({
+        top: railNavEl.scrollTop + (elRect.bottom - (navRect.bottom - pad)),
+        behavior: 'smooth',
+      })
+    }
+  }
+}
+
+function updateScroll() {
+  ticking = false
+  if (!barEl || !slotEl) {
+    return
+  }
+
+  const y = window.scrollY
+  const dir: 'down' | 'up' = y >= lastScrollY
+    ? 'down'
+    : 'up'
+  lastScrollY = y
+  barEl.classList.toggle('is-stuck', y > 24)
+
+  const barBottom = barEl.getBoundingClientRect().bottom || 102
+  const totalCols = slotEl.dataset.totalCollections || ''
+  const totalPosts = slotEl.dataset.totalPosts || ''
+
+  // Top bar directional slot roll on default grouped view
+  if (activeFilter === 'all' && activeSort === 'latest' && groupedViewEl && !groupedViewEl.classList.contains('hidden')) {
+    const sections = Array.from(groupedViewEl.querySelectorAll<HTMLElement>('[data-col-section]'))
+    let activeSection = ''
+    for (const sec of sections) {
+      if (sec.getBoundingClientRect().top <= barBottom + 16) {
+        activeSection = sec.dataset.colSection || ''
+      }
+    }
+    if (y > 40 && activeSection) {
+      rollSlot(`sec-${activeSection}`, buildSlotNode(activeSection), dir)
+    }
+    else {
+      rollSlot('top', buildSlotNode('合集', `${totalCols} 卷 · ${totalPosts} 篇`), dir)
+    }
+  }
+  else {
+    const visibleCount = flatListEl ? flatListEl.children.length : 0
+    rollSlot(`filtered-${activeFilter}-${activeSort}-${visibleCount}`, buildSlotNode(FILTER_TITLES[activeFilter], `${visibleCount} 卷`), dir)
+  }
+
+  // Highlight active collection in 2xl right rail
+  const visibleItems = activeFilter === 'all' && activeSort === 'latest'
+    ? allItems
+    : (flatListEl
+        ? Array.from(flatListEl.children) as HTMLElement[]
+        : [])
+  let currentSlug = visibleItems[0]?.dataset.slug || ''
+  for (const item of visibleItems) {
+    if (item.getBoundingClientRect().top <= barBottom + 80) {
+      currentSlug = item.dataset.slug || currentSlug
+    }
+    else {
+      break
+    }
+  }
+  if (currentSlug) {
+    syncRailHighlight(currentSlug)
+  }
+}
+
+function requestScrollUpdate() {
+  if (!ticking) {
+    ticking = true
+    window.requestAnimationFrame(updateScroll)
+  }
+}
+
+function applyIndexView() {
+  if (!groupedViewEl || !flatListEl) {
+    return
+  }
+
+  // Sync filter buttons across top bar and right rail
+  document.querySelectorAll<HTMLElement>('[data-col-filter]').forEach((btn) => {
+    const active = btn.dataset.colFilter === activeFilter
+    btn.classList.toggle('is-active', active)
+    btn.setAttribute('aria-pressed', active ? 'true' : 'false')
+  })
+
+  // Sync sort button labels (desktop + mobile)
+  document.querySelectorAll<HTMLElement>('[data-col-sort-cycle]').forEach((btn) => {
+    btn.textContent = SORT_LABELS[activeSort]
+  })
+
+  const useGrouped = activeFilter === 'all' && activeSort === 'latest'
+  let visibleCount = 0
+
+  if (useGrouped) {
+    const ongoing = allItems
+      .filter(el => el.dataset.homeList === 'ongoing')
+      .sort((a, b) => Number(a.dataset.initIndex) - Number(b.dataset.initIndex))
+    const completed = allItems
+      .filter(el => el.dataset.homeList === 'completed')
+      .sort((a, b) => Number(a.dataset.initIndex) - Number(b.dataset.initIndex))
+
+    if (ongoingListEl) {
+      ongoingListEl.replaceChildren(...ongoing)
+    }
+    if (completedListEl) {
+      completedListEl.replaceChildren(...completed)
+    }
+    groupedViewEl.classList.remove('hidden')
+    flatListEl.classList.add('hidden')
+    visibleCount = allItems.length
+  }
+  else {
+    const filtered = allItems
+      .filter(el => matchesFilter(el, activeFilter))
+      .sort((a, b) => compareItems(a, b, activeSort))
+    flatListEl.replaceChildren(...filtered)
+    groupedViewEl.classList.add('hidden')
+    flatListEl.classList.remove('hidden')
+    visibleCount = filtered.length
+  }
+
+  // Sync 2xl right rail items & count
+  if (railCountEl) {
+    railCountEl.textContent = `${visibleCount} 卷`
+  }
+  if (railListEl) {
+    const railLinks = Array.from(railListEl.querySelectorAll<HTMLElement>('[data-rail-slug]'))
+    const sortedRail = useGrouped
+      ? [...railLinks].sort((a, b) => Number(a.dataset.railInit) - Number(b.dataset.railInit))
+      : [...railLinks].sort((a, b) => compareItems(a, b, activeSort))
+    for (const link of sortedRail) {
+      link.classList.toggle('hidden', !matchesFilter(link, activeFilter))
+      railListEl.appendChild(link)
+    }
+  }
+
+  lastSlotKey = ''
+  lastRailSlug = ''
+  requestScrollUpdate()
+}
+
+function handleDocumentClick(event: MouseEvent) {
+  if (!barEl || !(event.target instanceof Element)) {
+    return
+  }
+
+  const filterBtn = event.target.closest<HTMLElement>('[data-col-filter]')
+  if (filterBtn) {
+    const next = filterBtn.dataset.colFilter as IndexFilter
+    if (next && next in FILTER_TITLES) {
+      activeFilter = next
+      applyIndexView()
+    }
+    return
+  }
+
+  if (event.target.closest('[data-col-sort-cycle]')) {
+    const idx = SORT_ORDER.indexOf(activeSort)
+    activeSort = SORT_ORDER[(idx + 1) % SORT_ORDER.length]
+    applyIndexView()
+    return
+  }
+
+  const railLink = event.target.closest<HTMLAnchorElement>('#collections-rail-list a[data-rail-slug]')
+  if (railLink) {
+    const slug = railLink.dataset.railSlug
+    const target = slug
+      ? document.getElementById(`col-item-${slug}`)
+      : null
+    if (target) {
+      event.preventDefault()
+      const reduce = document.documentElement.classList.contains('reduce-motion')
+      const top = Math.max(0, target.getBoundingClientRect().top + window.scrollY - 118)
+      window.scrollTo({
+        top,
+        behavior: reduce ? 'auto' : 'smooth',
+      })
+      if (slug) {
+        syncRailHighlight(slug)
+      }
+    }
+  }
+}
+
+function cleanupCollectionsIndex() {
+  window.removeEventListener('scroll', requestScrollUpdate)
+  window.removeEventListener('resize', requestScrollUpdate)
+  barEl = null
+  slotEl = null
+  groupedViewEl = null
+  ongoingListEl = null
+  completedListEl = null
+  flatListEl = null
+  railCountEl = null
+  railListEl = null
+  railNavEl = null
+  allItems = []
+  lastSlotKey = ''
+  lastRailSlug = ''
+  ticking = false
+}
+
+function setupCollectionsIndex() {
+  cleanupCollectionsIndex()
+
+  barEl = document.getElementById('collections-index-bar')
+  slotEl = document.getElementById('collections-bar-slot')
+  groupedViewEl = document.getElementById('collections-grouped-view')
+  flatListEl = document.getElementById('collections-flat-list') as HTMLUListElement | null
+  if (!barEl || !slotEl || !groupedViewEl || !flatListEl) {
+    return
+  }
+
+  ongoingListEl = document.getElementById('collections-list-ongoing') as HTMLUListElement | null
+  completedListEl = document.getElementById('collections-list-completed') as HTMLUListElement | null
+  railCountEl = document.getElementById('collections-rail-count')
+  railListEl = document.getElementById('collections-rail-list')
+  railNavEl = document.getElementById('collections-rail-nav')
+  allItems = Array.from(document.querySelectorAll<HTMLLIElement>('[data-col-item]'))
+
+  activeFilter = 'all'
+  activeSort = 'latest'
+  lastScrollY = window.scrollY
+  updateScroll()
+
+  window.addEventListener('scroll', requestScrollUpdate, { passive: true })
+  window.addEventListener('resize', requestScrollUpdate, { passive: true })
+}
+
+document.addEventListener('click', handleDocumentClick)
+document.addEventListener('astro:page-load', setupCollectionsIndex)
+document.addEventListener('astro:before-swap', cleanupCollectionsIndex)
+</script>
