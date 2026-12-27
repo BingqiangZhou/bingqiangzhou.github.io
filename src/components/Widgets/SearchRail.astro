@@ -1,5 +1,4 @@
 ---
-import GoBackIcon from '@/assets/icons/go-back.svg'
 import { ui } from '@/ui'
 import { withBase } from '@/utils/page'
 
@@ -54,7 +53,7 @@ const quickTags = tags.slice(0, 10)
 {/* Desktop Right Rail (>= xl / 1280px): top-12 & bottom border at 102.67px matching #search-bar */}
 <aside
   id="search-right-rail"
-  class="side-rail-panel fixed bottom-12 right-[2rem] top-12 z-20 hidden flex-col xl:flex"
+  class="side-rail-panel fixed bottom-20 right-[2rem] top-12 z-20 hidden flex-col xl:flex"
   aria-label="标签与年份索引"
   data-pagefind-ignore
 >
@@ -127,23 +126,6 @@ const quickTags = tags.slice(0, 10)
       })}
     </div>
   </nav>
-
-  {/* Fixed bottom back-to-top link */}
-  <div class="shrink-0 pt-3">
-    <button
-      type="button"
-      data-back-to-top
-      class="group inline-flex cursor-pointer items-center gap-1.5 text-3.25 c-secondary/65 transition-colors ease-out hover:c-primary active:scale-95!"
-      aria-label={ui.backToTop}
-    >
-      <GoBackIcon
-        aria-hidden="true"
-        class="aspect-square w-3.25 rotate-90 transition-transform ease-out group-hover:-translate-y-0.5"
-        fill="currentColor"
-      />
-      <span>{ui.backToTop}</span>
-    </button>
-  </div>
 </aside>
 
 {/* Narrow / Mobile Filter Popover & Bottom Sheet (< xl / 1280px) */}
