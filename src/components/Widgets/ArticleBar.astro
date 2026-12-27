@@ -26,13 +26,13 @@ const {
 const hasTopMeta = Boolean(primaryTag || collectionTitle)
 ---
 
-{/* Solid sticky top reading bar (desktop aligned with left site title & 2xl right TOC) */}
+{/* Solid sticky top reading bar (desktop aligned with left site title & xl right TOC) */}
 <div
   id="article-bar"
-  class="art-top-bar sticky top-0 z-30 mb-6 border-b border-secondary/10 bg-background px-[min(7.25vw,3.731rem)] py-2.5 -mx-[min(7.25vw,3.731rem)] lg:(mb-7 px-5 pb-3.5 pt-12 -mx-5)"
+  class="sticky-top-bar sticky top-0 z-30 mb-6 border-b border-secondary/10 bg-background px-[min(7.25vw,3.731rem)] py-2.5 -mx-[min(7.25vw,3.731rem)] lg:(mb-7 px-5 pb-3.5 pt-12 -mx-5)"
   data-pagefind-ignore
 >
-  <div class="flex items-center justify-between gap-3 lg:h-10">
+  <div class="h-9 flex items-center justify-between gap-3 lg:h-10">
     {/* Left Directional Rolling Slot: Primary Category + Collection at top -> Current Section on scroll */}
     <div
       id="article-bar-slot"
@@ -46,7 +46,7 @@ const hasTopMeta = Boolean(primaryTag || collectionTitle)
           ? (
               <div
                 id="article-bar-meta"
-                class="min-w-0 flex items-center gap-2 text-3.25 c-secondary/65 leading-[1.25]"
+                class="ui-cjk-control min-w-0 flex items-center gap-2 text-3.25 c-secondary/65 leading-[1.25]"
               >
                 {primaryTag && (
                   <a
@@ -90,9 +90,9 @@ const hasTopMeta = Boolean(primaryTag || collectionTitle)
           id="article-toc-trigger"
           type="button"
           data-article-toc-toggle
-          class="inline-flex shrink-0 cursor-pointer items-center gap-1.5 border border-secondary/20 rounded-full px-2.75 py-1 text-3.25 c-primary leading-none transition-colors xl:hidden hover:(border-secondary/50 bg-highlight/60)"
+          class="ui-cjk-control inline-flex shrink-0 cursor-pointer items-center gap-1.5 border border-secondary/20 rounded-full px-2.75 py-1 text-3.25 c-primary leading-none transition-colors xl:hidden hover:(border-secondary/50 bg-highlight/60)"
           aria-label="打开文章目录"
-          aria-controls="article-toc-popover"
+          aria-controls="article-toc"
           aria-expanded="false"
         >
           <TocIcon aria-hidden="true" class="aspect-square w-3.25 shrink-0" fill="currentColor" />
@@ -115,32 +115,20 @@ const hasTopMeta = Boolean(primaryTag || collectionTitle)
 </div>
 
 <script>
-const READ_POSTS_KEY = 'read-posts-v1'
-const MAX_READ_POSTS = 500
+import {
+  centerElementInScrollContainer,
+  findLastPassedIndex,
+  focusDialogPanel,
+  keepElementInScrollView,
+  recordReadPost,
+  restoreDialogFocus,
+  rollSlotItem,
+} from '@/utils/sticky-ui'
+
 const isXlMedia = window.matchMedia('(min-width: 1280px)')
 
-function recordReadPost(slug: string) {
-  if (!slug) {
-    return
-  }
-  try {
-    const raw = localStorage.getItem(READ_POSTS_KEY)
-    const parsed = raw
-      ? JSON.parse(raw)
-      : []
-    const list = Array.isArray(parsed)
-      ? parsed.filter((item): item is string => typeof item === 'string' && item !== slug)
-      : []
-    list.push(slug)
-    if (list.length > MAX_READ_POSTS) {
-      list.splice(0, list.length - MAX_READ_POSTS)
-    }
-    localStorage.setItem(READ_POSTS_KEY, JSON.stringify(list))
-  }
-  catch {}
-}
-
 let ticking = false
+let rafId: number | null = null
 let lastScrollY = 0
 let lastActiveId = ''
 let tocOpen = false
@@ -150,9 +138,15 @@ let barEl: HTMLElement | null = null
 let slotEl: HTMLElement | null = null
 let barProgressEl: HTMLElement | null = null
 let titleEl: HTMLElement | null = null
-let popoverEl: HTMLElement | null = null
+let tocShellEl: HTMLElement | null = null
+let tocNavEl: HTMLElement | null = null
+let colPanelEl: HTMLElement | null = null
+let colListEl: HTMLElement | null = null
 let backdropEl: HTMLElement | null = null
 let topSlotTemplate: HTMLElement | null = null
+let activeTocLinkEl: HTMLElement | null = null
+let tocLinkMap = new Map<string, HTMLElement>()
+let lastTriggerEl: HTMLElement | null = null
 
 function buildTopSlotNode(): HTMLElement {
   if (topSlotTemplate) {
@@ -177,7 +171,7 @@ function buildSectionSlotNode(labelText: string, interactive: boolean): HTMLElem
     const btn = document.createElement('button')
     btn.type = 'button'
     btn.setAttribute('data-article-toc-toggle', '')
-    btn.setAttribute('aria-controls', 'article-toc-popover')
+    btn.setAttribute('aria-controls', 'article-toc')
     btn.setAttribute('aria-expanded', tocOpen ? 'true' : 'false')
     btn.className = 'art-slot-toc-btn'
     btn.appendChild(dot)
@@ -192,87 +186,29 @@ function buildSectionSlotNode(labelText: string, interactive: boolean): HTMLElem
   return div
 }
 
-function rollSlot(nextKey: string, contentNode: HTMLElement, direction: 'down' | 'up') {
-  if (!slotEl) {
-    return
-  }
-  const existing = Array.from(slotEl.querySelectorAll<HTMLElement>('.art-slot-item'))
-  const current = existing.pop() ?? null
-  if (current && current.dataset.slotKey === nextKey) {
-    return
-  }
-  for (const stale of existing) {
-    stale.remove()
-  }
-
-  const reduce = document.documentElement.classList.contains('reduce-motion')
-  const incoming = document.createElement('div')
-  incoming.className = 'art-slot-item'
-  incoming.dataset.slotKey = nextKey
-  incoming.appendChild(contentNode)
-
-  if (reduce) {
-    slotEl.replaceChildren(incoming)
-    return
-  }
-
-  incoming.classList.add(direction === 'down'
-    ? 'tl-anim-in-up'
-    : 'tl-anim-in-down')
-  if (current) {
-    current.classList.remove('tl-anim-in-up', 'tl-anim-in-down')
-    current.classList.add(direction === 'down'
-      ? 'tl-anim-out-up'
-      : 'tl-anim-out-down')
-    window.setTimeout(() => current.remove(), 260)
-  }
-  slotEl.appendChild(incoming)
-}
-
 function syncActiveTocLinks(targetId: string) {
   if (targetId === lastActiveId) {
     return
   }
   lastActiveId = targetId
 
-  const selectors = ['#article-right-toc-nav', '#article-toc-panel-toc']
-  for (const sel of selectors) {
-    const nav = document.querySelector<HTMLElement>(sel)
-    if (!nav) {
-      continue
-    }
-    let activeEl: HTMLElement | null = null
-    nav.querySelectorAll<HTMLElement>('[data-toc-target]').forEach((el) => {
-      const match = el.dataset.tocTarget === targetId
-      el.classList.toggle('is-active', match)
-      if (match) {
-        activeEl = el
-      }
-    })
+  const nextEl = tocLinkMap.get(targetId) ?? null
+  if (activeTocLinkEl && activeTocLinkEl !== nextEl) {
+    activeTocLinkEl.classList.remove('is-active')
+  }
+  if (nextEl) {
+    nextEl.classList.add('is-active')
+  }
+  activeTocLinkEl = nextEl
 
-    // Gently keep the active item visible inside the right-rail scroll container
-    if (sel === '#article-right-toc-nav' && activeEl && isXlMedia.matches) {
-      const navRect = nav.getBoundingClientRect()
-      const elRect = (activeEl as HTMLElement).getBoundingClientRect()
-      const pad = 28
-      if (elRect.top < navRect.top + pad) {
-        nav.scrollTo({
-          top: Math.max(0, nav.scrollTop - (navRect.top + pad - elRect.top)),
-          behavior: 'smooth',
-        })
-      }
-      else if (elRect.bottom > navRect.bottom - pad) {
-        nav.scrollTo({
-          top: nav.scrollTop + (elRect.bottom - (navRect.bottom - pad)),
-          behavior: 'smooth',
-        })
-      }
-    }
+  if (tocNavEl && nextEl && isXlMedia.matches) {
+    keepElementInScrollView(tocNavEl, nextEl, 28)
   }
 }
 
 function updateScrollState() {
   ticking = false
+  rafId = null
   if (!barEl || !slotEl) {
     return
   }
@@ -291,6 +227,8 @@ function updateScrollState() {
     barProgressEl.style.transform = `scaleX(${ratio})`
   }
 
+  barEl.classList.toggle('is-stuck', y > 12)
+
   const barRect = barEl.getBoundingClientRect()
   const barBottom = barRect.height > 0
     ? barRect.bottom
@@ -299,34 +237,32 @@ function updateScrollState() {
     ? titleEl.getBoundingClientRect().bottom <= barBottom + 8
     : y > 130
 
-  barEl.classList.toggle('is-stuck', passed)
-
-  // Determine current active heading
+  // Determine current active heading in O(log N)
   const threshold = barBottom + 44
-  let activeHeading: HTMLElement | null = null
-  for (const el of headingEls) {
-    if (el.getBoundingClientRect().top <= threshold) {
-      activeHeading = el
-    }
-    else {
-      break
-    }
+  let activeIdx = findLastPassedIndex(headingEls, threshold)
+  if (y > 40 && maxScroll > 0 && y >= maxScroll - 16 && headingEls.length > 0) {
+    activeIdx = headingEls.length - 1
   }
+  const activeHeading = activeIdx >= 0
+    ? headingEls[activeIdx]
+    : null
 
   const postTitle = slotEl.dataset.postTitle || ''
   const hasToc = slotEl.dataset.hasToc === 'true'
-  const activeId = activeHeading ? activeHeading.id : 'post-title-top'
+  const activeId = activeHeading
+    ? activeHeading.id
+    : 'post-title-top'
   const activeLabel = activeHeading
     ? (activeHeading.textContent?.trim() || postTitle)
     : postTitle
 
   if (!passed) {
-    rollSlot('top', buildTopSlotNode(), dir)
+    rollSlotItem(slotEl, 'top', buildTopSlotNode(), dir)
   }
   else {
     const canOpenToc = hasToc && !isXlMedia.matches
     const secKey = `sec-${activeId}-${canOpenToc ? 'btn' : 'plain'}`
-    rollSlot(secKey, buildSectionSlotNode(activeLabel, canOpenToc), dir)
+    rollSlotItem(slotEl, secKey, buildSectionSlotNode(activeLabel, canOpenToc), dir)
   }
 
   syncActiveTocLinks(activeId)
@@ -335,7 +271,7 @@ function updateScrollState() {
 function requestScrollUpdate() {
   if (!ticking) {
     ticking = true
-    window.requestAnimationFrame(updateScrollState)
+    rafId = window.requestAnimationFrame(updateScrollState)
   }
 }
 
@@ -345,69 +281,56 @@ function syncTocExpandedAttr(open: boolean) {
   })
 }
 
-function setTocPopoverOpen(open: boolean) {
-  if (!popoverEl || !backdropEl) {
+function setTocPopoverOpen(open: boolean, options: { trigger?: HTMLElement | null, restoreFocus?: boolean } = {}) {
+  if (!tocShellEl || !backdropEl) {
     return
   }
+  if (open && options.trigger) {
+    lastTriggerEl = options.trigger
+  }
   tocOpen = open
-  popoverEl.classList.toggle('hidden', !open)
-  popoverEl.classList.toggle('flex', open)
+  tocShellEl.classList.toggle('is-open', open)
   backdropEl.classList.toggle('hidden', !open)
   syncTocExpandedAttr(open)
 
-  if (open) {
-    const active = popoverEl.querySelector<HTMLElement>('#article-toc-panel-toc .is-active')
-    if (active) {
-      active.scrollIntoView({ block: 'center', behavior: 'instant' })
+  if (open && !isXlMedia.matches) {
+    tocShellEl.setAttribute('role', 'dialog')
+    tocShellEl.setAttribute('aria-modal', 'true')
+    if (tocNavEl && activeTocLinkEl && !tocNavEl.classList.contains('hidden')) {
+      centerElementInScrollContainer(tocNavEl, activeTocLinkEl)
+    }
+    if (colPanelEl && colListEl && !colPanelEl.classList.contains('hidden')) {
+      const current = colListEl.querySelector<HTMLElement>('[data-collection-current]')
+      centerElementInScrollContainer(colListEl, current)
+    }
+    focusDialogPanel(tocShellEl)
+  }
+  else {
+    tocShellEl.removeAttribute('role')
+    tocShellEl.removeAttribute('aria-modal')
+    if (options.restoreFocus) {
+      restoreDialogFocus(lastTriggerEl)
     }
   }
 }
 
-function switchTocTab(tab: 'toc' | 'collection') {
-  if (!popoverEl) {
+function switchPanelTab(tab: 'toc' | 'collection') {
+  if (!tocShellEl) {
     return
   }
-  const tocPanel = document.getElementById('article-toc-panel-toc')
-  const colPanel = document.getElementById('article-toc-panel-collection')
-  if (tocPanel) {
-    tocPanel.classList.toggle('hidden', tab !== 'toc')
+  if (tocNavEl) {
+    tocNavEl.classList.toggle('hidden', tab !== 'toc')
   }
-  if (colPanel) {
-    colPanel.classList.toggle('hidden', tab !== 'collection')
-    if (tab === 'collection') {
-      const current = colPanel.querySelector<HTMLElement>('[data-collection-current]')
-      if (current) {
-        current.scrollIntoView({ block: 'center', behavior: 'instant' })
-      }
+  if (colPanelEl) {
+    colPanelEl.classList.toggle('hidden', tab !== 'collection')
+    colPanelEl.classList.toggle('flex', tab === 'collection')
+    if (tab === 'collection' && colListEl) {
+      const current = colListEl.querySelector<HTMLElement>('[data-collection-current]')
+      centerElementInScrollContainer(colListEl, current)
     }
   }
-  popoverEl.querySelectorAll<HTMLElement>('[data-toc-tab]').forEach((btn) => {
-    btn.classList.toggle('is-active', btn.dataset.tocTab === tab)
-  })
-}
-
-function switchRightTocTab(tab: 'toc' | 'collection') {
-  const rightAside = document.getElementById('article-right-toc')
-  if (!rightAside) {
-    return
-  }
-  const tocNav = document.getElementById('article-right-toc-nav')
-  const colNav = document.getElementById('article-right-collection-nav')
-  if (tocNav) {
-    tocNav.classList.toggle('hidden', tab !== 'toc')
-  }
-  if (colNav) {
-    colNav.classList.toggle('hidden', tab !== 'collection')
-    colNav.classList.toggle('flex', tab === 'collection')
-    if (tab === 'collection') {
-      const current = colNav.querySelector<HTMLElement>('[data-collection-current]')
-      if (current) {
-        current.scrollIntoView({ block: 'center', behavior: 'instant' })
-      }
-    }
-  }
-  rightAside.querySelectorAll<HTMLElement>('[data-right-toc-tab]').forEach((btn) => {
-    const active = btn.dataset.rightTocTab === tab
+  tocShellEl.querySelectorAll<HTMLElement>('[data-toc-tab]').forEach((btn) => {
+    const active = btn.dataset.tocTab === tab
     btn.classList.toggle('is-active', active)
     btn.setAttribute('aria-pressed', active ? 'true' : 'false')
   })
@@ -417,26 +340,21 @@ function handleDocumentClick(event: MouseEvent) {
   if (!(event.target instanceof Element)) {
     return
   }
-  const rightTabBtn = event.target.closest<HTMLElement>('[data-right-toc-tab]')
-  if (rightTabBtn && (rightTabBtn.dataset.rightTocTab === 'toc' || rightTabBtn.dataset.rightTocTab === 'collection')) {
-    switchRightTocTab(rightTabBtn.dataset.rightTocTab)
-    return
-  }
-  const tocToggle = event.target.closest('[data-article-toc-toggle]')
+  const tocToggle = event.target.closest<HTMLElement>('[data-article-toc-toggle]')
   if (tocToggle) {
-    setTocPopoverOpen(!tocOpen)
+    setTocPopoverOpen(!tocOpen, { trigger: tocToggle, restoreFocus: tocOpen })
     return
   }
   if (event.target.closest('#article-toc-close') || event.target.closest('#article-toc-backdrop')) {
-    setTocPopoverOpen(false)
+    setTocPopoverOpen(false, { restoreFocus: true })
     return
   }
   const tabBtn = event.target.closest<HTMLElement>('[data-toc-tab]')
   if (tabBtn && (tabBtn.dataset.tocTab === 'toc' || tabBtn.dataset.tocTab === 'collection')) {
-    switchTocTab(tabBtn.dataset.tocTab)
+    switchPanelTab(tabBtn.dataset.tocTab)
     return
   }
-  if (tocOpen && event.target.closest('#article-toc-popover a')) {
+  if (tocOpen && event.target.closest('#article-toc a')) {
     setTocPopoverOpen(false)
   }
 }
@@ -444,7 +362,7 @@ function handleDocumentClick(event: MouseEvent) {
 function handleKeydown(event: KeyboardEvent) {
   if (event.key === 'Escape' && tocOpen) {
     event.preventDefault()
-    setTocPopoverOpen(false)
+    setTocPopoverOpen(false, { restoreFocus: true })
   }
 }
 
@@ -456,6 +374,10 @@ function handleViewportChange() {
 }
 
 function cleanupArticleBar() {
+  if (rafId !== null) {
+    window.cancelAnimationFrame(rafId)
+    rafId = null
+  }
   setTocPopoverOpen(false)
   window.removeEventListener('scroll', requestScrollUpdate)
   window.removeEventListener('resize', requestScrollUpdate)
@@ -463,9 +385,15 @@ function cleanupArticleBar() {
   slotEl = null
   barProgressEl = null
   titleEl = null
-  popoverEl = null
+  tocShellEl = null
+  tocNavEl = null
+  colPanelEl = null
+  colListEl = null
   backdropEl = null
   topSlotTemplate = null
+  activeTocLinkEl = null
+  tocLinkMap = new Map()
+  lastTriggerEl = null
   headingEls = []
   lastActiveId = ''
   ticking = false
@@ -487,12 +415,29 @@ function setupArticleBar() {
 
   barProgressEl = document.getElementById('article-bar-progress')
   titleEl = document.getElementById('post-title-top')
-  popoverEl = document.getElementById('article-toc-popover')
+  tocShellEl = document.getElementById('article-toc')
+  tocNavEl = document.getElementById('article-toc-panel-toc')
+  colPanelEl = document.getElementById('article-toc-panel-collection')
+  colListEl = document.getElementById('article-toc-collection-list')
   backdropEl = document.getElementById('article-toc-backdrop')
+
+  tocLinkMap = new Map()
+  if (tocNavEl) {
+    tocNavEl.querySelectorAll<HTMLElement>('[data-toc-target]').forEach((el) => {
+      const target = el.dataset.tocTarget
+      if (target) {
+        tocLinkMap.set(target, el)
+      }
+      if (el.classList.contains('is-active')) {
+        activeTocLinkEl = el
+      }
+    })
+  }
 
   const contentEl = document.getElementById('post-content')
   headingEls = contentEl
-    ? Array.from(contentEl.querySelectorAll<HTMLElement>('h2[id], h3[id], h4[id]'))
+    ? Array.from(contentEl.querySelectorAll<HTMLElement>('h2[id]:not(.sr-only), h3[id]:not(.sr-only), h4[id]:not(.sr-only)'))
+        .filter(el => !el.closest('section[data-footnotes]'))
     : []
 
   recordReadPost(slotEl.dataset.slug || '')

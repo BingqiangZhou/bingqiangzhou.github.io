@@ -11,13 +11,13 @@ interface Props {
 const { totalCollections, totalPosts, ongoingCount, completedCount } = Astro.props
 ---
 
-{/* Solid sticky top bar for /collections/ (aligned at 102.67px with left site title & 2xl right rail) */}
+{/* Solid sticky top bar for /collections/ (aligned at 102.67px with left site title & xl right rail) */}
 <div
   id="collections-index-bar"
-  class="col-top-bar sticky top-0 z-30 mb-5 border-b border-secondary/10 bg-background px-[min(7.25vw,3.731rem)] py-2.5 -mx-[min(7.25vw,3.731rem)] lg:(mb-7 px-5 pb-3.5 pt-12 -mx-5)"
+  class="sticky-top-bar sticky top-0 z-30 mb-5 border-b border-secondary/10 bg-background px-[min(7.25vw,3.731rem)] py-2.5 -mx-[min(7.25vw,3.731rem)] lg:(mb-7 px-5 pb-3.5 pt-12 -mx-5)"
   data-pagefind-ignore
 >
-  <div class="flex items-center justify-between gap-2.5 lg:h-10">
+  <div class="h-9 flex items-center justify-between gap-2.5 lg:h-10">
     {/* Left: Ink dot + directional push-up slot */}
     <div class="min-w-0 flex flex-1 items-center gap-2">
       <span class="h-2 w-2 shrink-0 rounded-full bg-primary" aria-hidden="true" />
@@ -45,7 +45,7 @@ const { totalCollections, totalPosts, ongoingCount, completedCount } = Astro.pro
       >
         <button
           type="button"
-          data-col-filter="all"
+          data-col-status="all"
           class="col-filter-pill is-active"
           aria-pressed="true"
         >
@@ -53,7 +53,7 @@ const { totalCollections, totalPosts, ongoingCount, completedCount } = Astro.pro
         </button>
         <button
           type="button"
-          data-col-filter="ongoing"
+          data-col-status="ongoing"
           class="col-filter-pill"
           aria-pressed="false"
         >
@@ -61,7 +61,7 @@ const { totalCollections, totalPosts, ongoingCount, completedCount } = Astro.pro
         </button>
         <button
           type="button"
-          data-col-filter="completed"
+          data-col-status="completed"
           class="col-filter-pill"
           aria-pressed="false"
         >
@@ -73,7 +73,7 @@ const { totalCollections, totalPosts, ongoingCount, completedCount } = Astro.pro
         id="collections-sort-btn"
         type="button"
         data-col-sort-cycle
-        class="hidden cursor-pointer items-center border border-secondary/15 rounded-full px-2.5 py-1 text-3 c-secondary/80 leading-none transition-colors sm:inline-flex hover:(border-secondary/45 c-primary)"
+        class="ui-cjk-control hidden cursor-pointer items-center border border-secondary/15 rounded-full px-2.5 py-1 text-3 c-secondary/80 leading-none transition-colors sm:inline-flex hover:(border-secondary/45 c-primary)"
         aria-label="切换合集排序方式"
         title="点击切换排序：按更新 / 按篇数"
       >
@@ -89,7 +89,7 @@ const { totalCollections, totalPosts, ongoingCount, completedCount } = Astro.pro
   <button
     type="button"
     data-col-sort-cycle
-    class="cursor-pointer border border-secondary/15 rounded-full px-2.25 py-0.75 c-primary/85 leading-none"
+    class="ui-cjk-control cursor-pointer border border-secondary/15 rounded-full px-2.25 py-0.75 c-primary/85 leading-none"
     aria-label="切换合集排序方式"
   >
     ↓ {ui.collectionSortLatest}

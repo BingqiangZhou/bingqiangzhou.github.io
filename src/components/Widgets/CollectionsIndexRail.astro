@@ -27,11 +27,11 @@ const { collections, seriesCount, columnCount } = Astro.props
     </div>
   </div>
 
-  {/* Kind Quick Filters */}
+  {/* Kind Quick Filters (orthogonal to top-bar status filters) */}
   <div class="mb-1.5 mt-3.5 flex shrink-0 flex-wrap gap-1.5 text-2.75 font-time" role="group" aria-label="按合集体裁筛选">
     <button
       type="button"
-      data-col-filter="all"
+      data-col-kind="all"
       class="col-filter-pill is-active border border-transparent"
       aria-pressed="true"
     >
@@ -39,7 +39,7 @@ const { collections, seriesCount, columnCount } = Astro.props
     </button>
     <button
       type="button"
-      data-col-filter="series"
+      data-col-kind="series"
       class="col-filter-pill border border-secondary/15"
       aria-pressed="false"
     >
@@ -47,7 +47,7 @@ const { collections, seriesCount, columnCount } = Astro.props
     </button>
     <button
       type="button"
-      data-col-filter="column"
+      data-col-kind="column"
       class="col-filter-pill border border-secondary/15"
       aria-pressed="false"
     >

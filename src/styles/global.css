@@ -92,7 +92,7 @@ h4:hover .heading-anchor-link svg:hover {
   }
 }
 .code-copy-button {
-  --at-apply: 'absolute right-2.2 top-2.2 z-99 grid aspect-square w-8 cursor-pointer place-items-center uno-round-border';
+  --at-apply: 'absolute right-2.2 top-2.2 z-10 grid aspect-square w-8 cursor-pointer place-items-center uno-round-border';
   --at-apply: 'border-secondary/15 bg-background c-secondary/80 op-0 hover:(border-primary/15 c-primary/80)';
   transition: opacity 0.15s ease-out, background-color 0.15s ease-out;
 }
@@ -147,19 +147,16 @@ html.dark {
   --tl-heat-4-fg: oklch(18% 0.005 298);
 }
 
-.tl-top-bar {
+/* Shared Sticky Top Bar & CJK Control Metrics >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> */
+.sticky-top-bar {
   transition: border-color 0.18s ease;
 }
-.tl-top-bar.is-stuck {
+.sticky-top-bar.is-stuck {
   border-bottom-color: oklch(var(--un-preset-theme-colors-secondary) / 0.2);
 }
 /* Use EarlySummer metrics first on CJK UI controls so STIX's Latin descender strut doesn't shift CJK text vertically */
-html.font-serif #timeline-cal-trigger,
-html.font-serif #article-bar-meta,
-html.font-serif #search-filter-trigger,
-html.font-serif #search-sort,
-html.font-serif #tag-bar a,
-html.font-serif #about-bar a,
+html.font-serif .ui-cjk-control,
+html.font-serif .col-filter-pill,
 html.font-serif .abt-copy-btn {
   font-family: 'EarlySummer', 'STIX', ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif;
 }
@@ -451,6 +448,7 @@ html.font-serif .abt-copy-btn {
   font-variant-numeric: tabular-nums;
 }
 .tl-hm-scroll {
+  position: relative;
   overflow-x: auto;
   padding-bottom: 0.375rem;
   scrollbar-width: thin;
@@ -600,13 +598,6 @@ html.font-serif .abt-copy-btn {
 }
 
 /* Article Reading Bar & Spine TOC >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> */
-.art-top-bar {
-  transition: border-color 0.18s ease;
-}
-.art-top-bar.is-stuck {
-  border-bottom-color: oklch(var(--un-preset-theme-colors-secondary) / 0.2);
-}
-
 .art-slot-wrap {
   display: grid;
   overflow: hidden;
@@ -798,6 +789,47 @@ html.dark .art-toc-popover {
     right: 2rem;
   }
 }
+
+/* Unified Article TOC Shell: mobile/tablet popover (< xl) <-> fixed desktop right rail (xl+) */
+.art-toc-shell {
+  display: none;
+}
+.art-toc-shell.is-open {
+  display: flex;
+}
+@media (min-width: 1280px) {
+  .art-toc-shell {
+    display: flex;
+    left: auto;
+    right: 2rem;
+    top: 3rem;
+    bottom: 5rem;
+    width: min(max(calc(25vw - 9.5rem), calc(50vw - 31.5rem)), 22rem);
+    max-height: none;
+    z-index: 20;
+    border: none;
+    border-radius: 0;
+    background-color: transparent;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+  html.dark .art-toc-shell {
+    box-shadow: none;
+  }
+  .art-toc-shell .art-toc-pop-head {
+    padding: 0 0 0.875rem;
+  }
+  .art-toc-shell .art-toc-pop-body {
+    padding: 0.5rem 0;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    mask-image: linear-gradient(to bottom, transparent 0%, black 12px, black calc(100% - 16px), transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 12px, black calc(100% - 16px), transparent 100%);
+  }
+  .art-toc-shell .art-toc-pop-body::-webkit-scrollbar {
+    display: none;
+  }
+}
 .art-toc-pop-head {
   display: flex;
   align-items: center;
@@ -826,13 +858,6 @@ html.dark .art-toc-popover {
 }
 
 /* Collections (Ink-Spine Editorial — Twin of Homepage Timeline & Article Bar) >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> */
-.col-top-bar {
-  transition: border-color 0.18s ease;
-}
-.col-top-bar.is-stuck {
-  border-bottom-color: oklch(var(--un-preset-theme-colors-secondary) / 0.2);
-}
-
 .col-spine {
   position: relative;
 }
@@ -972,12 +997,6 @@ html.reduce-motion .col-dot-pulse {
 }
 
 /* Search & Tag Pages (Sticky Search Bar + Ink-Spine Results + Dynamic Facet Rail) >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> */
-.srch-top-bar {
-  transition: border-color 0.18s ease;
-}
-.srch-top-bar.is-stuck {
-  border-bottom-color: oklch(var(--un-preset-theme-colors-secondary) / 0.2);
-}
 .srch-input::-webkit-search-cancel-button,
 .srch-input::-webkit-search-decoration {
   -webkit-appearance: none;
@@ -992,12 +1011,6 @@ html.reduce-motion .col-dot-pulse {
 }
 
 /* About Page (Editorial Colophon & Living Ledger) >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> */
-.abt-top-bar {
-  transition: border-color 0.18s ease;
-}
-.abt-top-bar.is-stuck {
-  border-bottom-color: oklch(var(--un-preset-theme-colors-secondary) / 0.2);
-}
 .abt-colophon-heading {
   display: inline-flex;
   align-items: center;
@@ -1044,8 +1057,7 @@ html.reduce-motion .col-dot-pulse {
   nav,
   footer,
   #article-bar,
-  #article-right-toc,
-  #article-toc-popover,
+  #article-toc,
   #article-toc-backdrop,
   #collections-index-bar,
   #collections-index-rail,

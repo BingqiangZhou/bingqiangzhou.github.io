@@ -6,36 +6,12 @@ import { withBase } from '@/utils/page'
 
 interface Props {
   contexts: PostCollectionContext[]
-  variant: 'banner' | 'footer'
 }
 
-const { contexts, variant } = Astro.props
+const { contexts } = Astro.props
 ---
 
-{variant === 'banner' && contexts.length > 0 && (
-  <div
-    class="no-heti mb-7 space-y-2"
-    data-pagefind-ignore
-  >
-    {contexts.map(({ collection, index }) => (
-      <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 border-l-2 border-secondary/30 pl-3 text-3.5 c-secondary/75">
-        <span class="c-secondary/55">{ui.collections}</span>
-        <span class="c-secondary/35">·</span>
-        <a
-          href={withBase(`/collections/${collection.slug}/`)}
-          class="c-primary font-medium transition-colors hover:(underline underline-offset-3)"
-        >
-          {collection.title}
-        </a>
-        <span class="c-secondary/55 font-time">
-          （第 {index + 1} / {collection.posts.length} 篇）
-        </span>
-      </div>
-    ))}
-  </div>
-)}
-
-{variant === 'footer' && contexts.length > 0 && (
+{contexts.length > 0 && (
   <aside
     aria-label="合集导航"
     class="no-heti mt-12 space-y-5"

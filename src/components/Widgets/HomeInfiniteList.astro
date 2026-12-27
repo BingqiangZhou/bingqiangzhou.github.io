@@ -6,6 +6,12 @@ import type {
   FilterType,
   PreparedTimelineIndex,
 } from '@/utils/timeline-calendar'
+import { isHomePage } from '@/utils/page'
+import {
+  findLastPassedIndex,
+  focusDialogPanel,
+  restoreDialogFocus,
+} from '@/utils/sticky-ui'
 import {
   appendTimelineItems,
   prepareTimelineIndex,
@@ -32,7 +38,6 @@ interface SavedHomeState {
 let observer: IntersectionObserver | null = null
 let loadedPages = 0
 let restoreOnNextInit = false
-let homeBase = ''
 let cachedIndexPromise: Promise<PreparedTimelineIndex> | null = null
 let cleanupCurrentPage: (() => void) | null = null
 
@@ -41,10 +46,10 @@ let currentFilterType: FilterType = null
 let currentFilterValue: string | null = null
 
 function isHome(url: URL | string) {
-  const path = (typeof url === 'string'
+  const pathname = typeof url === 'string'
     ? url
-    : url.pathname).replace(/\/$/, '')
-  return path === homeBase
+    : url.pathname
+  return isHomePage(pathname)
 }
 
 async function fetchChunk(feedBase: string, page: number): Promise<HomeFeedItem[]> {
@@ -188,7 +193,6 @@ async function initHomeFeed() {
   const feedBase = feed.dataset.base ?? '/home-feed'
   const indexUrl = feed.dataset.indexUrl ?? '/timeline-index.json'
   const postBase = feed.dataset.postBase ?? '/posts'
-  homeBase = feedBase.replace(/\/home-feed$/, '')
 
   loadedPages = 0
   currentFilterType = null
@@ -204,7 +208,12 @@ async function initHomeFeed() {
   let loadedIndex: PreparedTimelineIndex | null = null
   let preFilterScrollY = 0
   let scrollRaf = false
+  let scrollRafId: number | null = null
   let lastTriggerEl: HTMLElement | null = null
+
+  // Cached day groups & active dot reference so scroll tracking stays O(log N)
+  const dayGroups: HTMLElement[] = Array.from(feed.querySelectorAll<HTMLElement>('.tl-day-group[data-date]'))
+  let activeDayGroupEl: HTMLElement | null = dayGroups.find(g => g.dataset.date === initialDate) ?? dayGroups[0] ?? null
 
   const labels = readCalendarLabels(calPanel)
   const ac = new AbortController()
@@ -222,7 +231,10 @@ async function initHomeFeed() {
       if (!feed!.isConnected) {
         return false
       }
-      appendTimelineItems(feed!, items)
+      const addedGroups = appendTimelineItems(feed!, items)
+      if (addedGroups.length > 0) {
+        dayGroups.push(...addedGroups)
+      }
       loadedPages++
       if (loadedPages >= totalPages) {
         observer?.disconnect()
@@ -234,7 +246,6 @@ async function initHomeFeed() {
       if (status?.isConnected) {
         status.textContent = '加载失败，点击重试'
         status.classList.remove('hidden')
-        status.style.cursor = 'pointer'
       }
       return false
     }
@@ -274,7 +285,7 @@ async function initHomeFeed() {
   }
 
   // ---- Scroll-push date bar tracker ----
-  function pushDateIntoTopBar(nextDate: string, dayCount: number, animate: boolean) {
+  function pushDateIntoTopBar(nextDate: string, dayCount: number, matchedGroup: HTMLElement | null, animate: boolean) {
     if (!nextDate) {
       return
     }
@@ -300,44 +311,36 @@ async function initHomeFeed() {
         calMonth = Number(m)
       }
 
-      feed!.querySelectorAll<HTMLElement>('.tl-day-group').forEach((group) => {
-        const dot = group.querySelector('.tl-dot')
-        dot?.classList.toggle('is-active', group.dataset.date === nextDate)
-      })
+      if (activeDayGroupEl !== matchedGroup) {
+        activeDayGroupEl?.querySelector('.tl-dot')?.classList.remove('is-active')
+        matchedGroup?.querySelector('.tl-dot')?.classList.add('is-active')
+        activeDayGroupEl = matchedGroup
+      }
     }
   }
 
   function syncTopBarFromScroll(animate: boolean) {
     scrollRaf = false
+    scrollRafId = null
     if (!bar!.isConnected) {
       return
     }
-    const isStuck = window.scrollY > 8 || currentFilterType !== null
+    const isStuck = window.scrollY > 12 || currentFilterType !== null
     bar!.classList.toggle('is-stuck', isStuck)
 
-    if (currentFilterType !== null) {
+    if (currentFilterType !== null || dayGroups.length === 0) {
       return
     }
 
     const barBottom = bar!.getBoundingClientRect().bottom
-    const groups = feed!.querySelectorAll<HTMLElement>('.tl-day-group[data-date]')
-    if (groups.length === 0) {
-      return
-    }
-
-    let matched = groups[0]
-    for (const group of groups) {
-      if (group.getBoundingClientRect().top <= barBottom + 14) {
-        matched = group
-      }
-      else {
-        break
-      }
-    }
+    const idx = findLastPassedIndex(dayGroups, barBottom + 14)
+    const matched = idx >= 0
+      ? dayGroups[idx]
+      : dayGroups[0]
 
     const nextDate = matched.dataset.date ?? initialDate
     const nextCount = Number(matched.dataset.dayCount ?? 1)
-    pushDateIntoTopBar(nextDate, nextCount, animate)
+    pushDateIntoTopBar(nextDate, nextCount, matched, animate)
   }
 
   // ---- Calendar positioning & open/close ----
@@ -407,8 +410,8 @@ async function initHomeFeed() {
     calPanel!.classList.add('hidden')
     calBackdrop!.classList.add('hidden')
     syncTriggerExpanded(false)
-    if (restoreFocus && lastTriggerEl?.isConnected) {
-      lastTriggerEl.focus()
+    if (restoreFocus) {
+      restoreDialogFocus(lastTriggerEl)
     }
   }
 
@@ -459,6 +462,7 @@ async function initHomeFeed() {
 
     renderCalendarUI()
     positionCalendarPopover()
+    focusDialogPanel(calPanel!)
   }
 
   // ---- URL sync & Date/Month filter ----
@@ -634,7 +638,7 @@ async function initHomeFeed() {
     }
     if (!scrollRaf) {
       scrollRaf = true
-      window.requestAnimationFrame(() => syncTopBarFromScroll(true))
+      scrollRafId = window.requestAnimationFrame(() => syncTopBarFromScroll(true))
     }
   }, { passive: true, signal })
 
@@ -822,6 +826,11 @@ async function initHomeFeed() {
   }, { signal })
 
   cleanupCurrentPage = () => {
+    if (scrollRafId !== null) {
+      window.cancelAnimationFrame(scrollRafId)
+      scrollRafId = null
+    }
+    scrollRaf = false
     closeCalendar(false)
     ac.abort()
     observer?.disconnect()
@@ -870,7 +879,10 @@ async function initHomeFeed() {
           return
         }
         for (const items of chunks) {
-          appendTimelineItems(feed, items)
+          const addedGroups = appendTimelineItems(feed, items)
+          if (addedGroups.length > 0) {
+            dayGroups.push(...addedGroups)
+          }
         }
         loadedPages = target
       }

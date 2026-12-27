@@ -27,7 +27,7 @@ const { collection, monthGroups, otherCollections } = Astro.props
           ? ui.collectionDetailRail
           : ui.collectionMonthRail}
       </span>
-      <span class="text-3 c-secondary/60 font-time">
+      <span id="collection-rail-count" class="text-3 c-secondary/60 font-time">
         {collection.posts.length} 篇
       </span>
     </div>
@@ -39,7 +39,7 @@ const { collection, monthGroups, otherCollections } = Astro.props
     aria-label="合集卷内导航"
     class="art-toc-fade my-2 min-h-0 flex-1 overflow-y-auto py-2 scrollbar-hidden"
   >
-    <div class="art-spine-toc">
+    <div id="collection-rail-list" class="art-spine-toc">
       <a
         href="#collection-title-top"
         data-rail-target="collection-title-top"
@@ -56,6 +56,7 @@ const { collection, monthGroups, otherCollections } = Astro.props
               <a
                 href={`#post-${slug}`}
                 data-rail-target={`post-${slug}`}
+                data-rail-order={index}
                 class="no-heti art-spine-item"
               >
                 <span class="flex items-baseline gap-1.5">
@@ -65,15 +66,16 @@ const { collection, monthGroups, otherCollections } = Astro.props
               </a>
             )
           })
-        : monthGroups.map(group => (
+        : monthGroups.map((group, groupIdx) => (
             <a
               href={`#col-month-${group.ym}`}
               data-rail-target={`col-month-${group.ym}`}
+              data-rail-order={groupIdx}
               class="no-heti art-spine-item"
             >
               <span class="flex items-baseline justify-between gap-2">
                 <span>{group.year} 年 {group.month} 月</span>
-                <span class="shrink-0 text-2.75 font-time opacity-55">{group.posts.length}</span>
+                <span class="shrink-0 text-2.75 font-time opacity-55" data-rail-month-count>{group.posts.length}</span>
               </span>
             </a>
           ))}

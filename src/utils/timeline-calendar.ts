@@ -138,7 +138,10 @@ function createEl<K extends keyof HTMLElementTagNameMap>(
 
 // Append build-time rendered HomeFeedItem rows into Year -> Month -> Day structure,
 // merging seamlessly when a single day spans across infinite-scroll chunk boundaries.
-export function appendTimelineItems(feed: HTMLElement, items: HomeFeedItem[]) {
+// Returns any newly created `.tl-day-group` nodes so callers can append to a cached list.
+export function appendTimelineItems(feed: HTMLElement, items: HomeFeedItem[]): HTMLElement[] {
+  const createdDayGroups: HTMLElement[] = []
+
   for (const item of items) {
     const yearStr = String(item.year)
     const ym = item.date.slice(0, 7)
@@ -201,11 +204,14 @@ export function appendTimelineItems(feed: HTMLElement, items: HomeFeedItem[]) {
 
       dayGroup.append(dot, dateRow, document.createElement('ul'))
       spine.append(dayGroup)
+      createdDayGroups.push(dayGroup)
     }
 
     // Row markup is rendered at build time by PostItem.astro
     dayGroup.querySelector('ul')!.insertAdjacentHTML('beforeend', item.html)
   }
+
+  return createdDayGroups
 }
 
 // Render filtered posts (by date or month) using safe DOM creation, mirroring TimelineSection + PostItem markup
@@ -307,8 +313,9 @@ export function renderFilteredTimeline(
 
         const ul = document.createElement('ul')
         for (const post of dg.posts) {
+          // Omit `id="post-<slug>"` here because `#home-feed` stays mounted (hidden)
+          // and already owns those IDs; `data-slug` alone drives ListTransition.astro.
           const li = createEl('li', 'tl-dyn-post-li')
-          li.id = `post-${post.slug}`
           li.dataset.slug = post.slug
 
           const h3 = createEl('h3', 'tl-dyn-post-title')
@@ -316,6 +323,11 @@ export function renderFilteredTimeline(
           link.href = `${postBase}/${post.slug}/`
           link.dataset.vt = 'title'
           h3.append(link)
+          if (post.pinned) {
+            h3.append(
+              createEl('span', 'tl-count-badge ml-2 inline-block align-middle rounded-full px-1.75 py-0.5 text-2.75 font-normal leading-none', '置顶'),
+            )
+          }
 
           const meta = createEl('div', 'mt-1.25 flex flex-wrap items-center text-3.25 c-secondary/70 leading-snug')
           if (post.primaryTag) {
@@ -451,14 +463,16 @@ export function renderCalendarContent(
         classes.push('is-selected')
       }
 
-      const cell = createEl('button', classes.join(' '))
-      cell.type = 'button'
-      if (cnt > 0) {
+      const cell = cnt > 0
+        ? createEl('button', classes.join(' '))
+        : createEl('span', classes.join(' '))
+      if (cell instanceof HTMLButtonElement) {
+        cell.type = 'button'
         cell.dataset.calAction = 'goto-month'
         cell.dataset.ym = mKey
       }
       else {
-        cell.disabled = true
+        cell.setAttribute('aria-hidden', 'true')
       }
       cell.append(
         createEl('span', undefined, `${m} 月`),
@@ -505,20 +519,24 @@ export function renderCalendarContent(
         classes.push('is-selected')
       }
 
-      const cell = createEl('button', classes.join(' '))
-      cell.type = 'button'
-      cell.title = cnt > 0
+      const label = cnt > 0
         ? `${iso} · ${cnt} 篇`
         : `${iso} · ${labels.noPosts}`
-      cell.setAttribute('aria-label', cell.title)
       if (cnt > 0) {
+        const cell = createEl('button', classes.join(' '))
+        cell.type = 'button'
+        cell.title = label
+        cell.setAttribute('aria-label', label)
         cell.dataset.calAction = 'select-date'
         cell.dataset.date = iso
+        grid.append(cell)
       }
       else {
-        cell.disabled = true
+        const cell = createEl('span', classes.join(' '))
+        cell.title = label
+        cell.setAttribute('aria-hidden', 'true')
+        grid.append(cell)
       }
-      grid.append(cell)
     }
 
     scrollWrap.append(grid)
@@ -612,19 +630,21 @@ export function renderCalendarContent(
         classes.push('is-selected')
       }
 
-      const cell = createEl('button', classes.join(' '))
-      cell.type = 'button'
-      cell.title = cnt > 0
+      const label = cnt > 0
         ? `${iso} · 共 ${cnt} 篇`
         : `${iso} · ${labels.noPosts}`
-      cell.setAttribute('aria-label', cell.title)
-
-      if (cnt > 0) {
+      const cell = cnt > 0
+        ? createEl('button', classes.join(' '))
+        : createEl('span', classes.join(' '))
+      cell.title = label
+      if (cell instanceof HTMLButtonElement) {
+        cell.type = 'button'
+        cell.setAttribute('aria-label', label)
         cell.dataset.calAction = 'select-date'
         cell.dataset.date = iso
       }
       else {
-        cell.disabled = true
+        cell.setAttribute('aria-hidden', 'true')
       }
 
       cell.append(createEl('span', 'leading-none', String(day)))

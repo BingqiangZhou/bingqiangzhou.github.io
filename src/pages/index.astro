@@ -68,7 +68,11 @@ const initialDayCount = regularCounts.dayCounts.get(initialDate) ?? (latestRegul
   {totalPages > 0 && (
     <>
       <div id="home-sentinel" class="h-1" aria-hidden="true" />
-      <p id="home-feed-status" class="mb-7.5 hidden text-3.5 c-secondary/60 font-time" />
+      <button
+        id="home-feed-status"
+        type="button"
+        class="mb-7.5 hidden cursor-pointer text-3.5 c-secondary/60 font-time transition-colors hover:c-primary"
+      />
       <noscript>
         <p class="mb-7.5 text-3.5 c-secondary/60">
           仅显示最近 {HOME_INITIAL} 篇，完整列表请浏览 <a href={withBase('/search/')}>搜索页</a>。

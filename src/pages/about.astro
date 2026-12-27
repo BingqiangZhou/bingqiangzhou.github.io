@@ -148,9 +148,8 @@ if (stats.totalPosts > 0) {
     </section>
   )}
 
-  {/* Author Markdown Content (about.md) */}
-  <div id="about-content" class="heti" data-pagefind-body>
-    <meta data-pagefind-filter="type[content]" content="page" />
+  {/* Author Markdown Content (about.md; excluded from Pagefind so /search/ stays posts-only) */}
+  <div id="about-content" class="heti">
     {Content && <Content />}
   </div>
 
@@ -286,6 +285,8 @@ if (stats.totalPosts > 0) {
 </Layout>
 
 <script>
+import { findLastPassedIndex, rollSlotItem } from '@/utils/sticky-ui'
+
 let cleanupAboutPage: (() => void) | undefined
 
 function copyTextFallback(text: string): Promise<void> {
@@ -379,27 +380,27 @@ function initAboutPage() {
   }
 
   // Fallback for narrow screens where rail anchors still exist in DOM (hidden xl:flex)
-  let currentSlotKey = 'top'
+  const sectionEls = sections.map(s => s.el)
   let lastScrollY = window.scrollY
   let ticking = false
+  let rafId: number | null = null
 
   function buildSlotNode(key: string, label: string): HTMLDivElement {
-    const item = document.createElement('div')
-    item.className = 'art-slot-item'
-    item.dataset.slotKey = key
+    const wrap = document.createElement('div')
+    wrap.className = 'min-w-0 flex items-center'
 
     if (key === 'top') {
       const titleSpan = document.createElement('span')
       titleSpan.className = 'shrink-0 text-3.75 c-primary font-semibold tracking-wide'
       titleSpan.textContent = '关于'
-      item.appendChild(titleSpan)
+      wrap.appendChild(titleSpan)
       if (totalPosts > 0) {
         const metaSpan = document.createElement('span')
         metaSpan.className = 'ml-2.5 hidden truncate text-3.25 c-secondary/65 font-time sm:inline'
         metaSpan.textContent = `始于 ${startYear} · ${totalPosts} 篇文章`
-        item.appendChild(metaSpan)
+        wrap.appendChild(metaSpan)
       }
-      return item
+      return wrap
     }
 
     const secSpan = document.createElement('span')
@@ -412,44 +413,17 @@ function initAboutPage() {
     const pageSpan = document.createElement('span')
     pageSpan.className = 'shrink-0 text-3.25 c-secondary/65'
     pageSpan.textContent = '关于'
-    item.append(secSpan, sepSpan, pageSpan)
-    return item
-  }
-
-  function updateSlot(key: string, label: string, direction: 'up' | 'down') {
-    if (!slotEl || currentSlotKey === key) {
-      return
-    }
-    currentSlotKey = key
-
-    const reduceMotion = document.documentElement.classList.contains('reduce-motion')
-    const oldItem = slotEl.querySelector<HTMLElement>('.art-slot-item:last-child')
-    const nextItem = buildSlotNode(key, label)
-
-    if (reduceMotion) {
-      slotEl.replaceChildren(nextItem)
-      return
-    }
-
-    nextItem.classList.add(direction === 'up'
-      ? 'tl-anim-in-up'
-      : 'tl-anim-in-down')
-    if (oldItem) {
-      oldItem.classList.remove('tl-anim-in-up', 'tl-anim-in-down')
-      oldItem.classList.add(direction === 'up'
-        ? 'tl-anim-out-up'
-        : 'tl-anim-out-down')
-      window.setTimeout(() => oldItem.remove(), 260)
-    }
-    slotEl.appendChild(nextItem)
+    wrap.append(secSpan, sepSpan, pageSpan)
+    return wrap
   }
 
   function syncScroll() {
     ticking = false
+    rafId = null
     const y = window.scrollY
-    const direction: 'up' | 'down' = y >= lastScrollY
-      ? 'up'
-      : 'down'
+    const scrollDir: 'down' | 'up' = y >= lastScrollY
+      ? 'down'
+      : 'up'
     lastScrollY = y
 
     barEl?.classList.toggle('is-stuck', y > 12)
@@ -461,16 +435,13 @@ function initAboutPage() {
     const offset = window.innerWidth >= 1024
       ? 140
       : 88
-    let active = sections[0]
-    for (const sec of sections) {
-      const top = sec.el.getBoundingClientRect().top
-      if (top <= offset) {
-        active = sec
-      }
-    }
+    const passedIdx = findLastPassedIndex(sectionEls, offset)
+    let active = passedIdx >= 0
+      ? sections[passedIdx]
+      : sections[0]
 
-    // Highlight bottom section when scrolled right to the bottom of the page
-    const atBottom = window.innerHeight + y >= document.documentElement.scrollHeight - 16
+    // Highlight bottom section only after actual scrolling so tall screens keep the first anchor active at y = 0
+    const atBottom = y > 40 && window.innerHeight + y >= document.documentElement.scrollHeight - 16
     if (atBottom && sections.length > 0) {
       active = sections[sections.length - 1]
     }
@@ -480,17 +451,17 @@ function initAboutPage() {
     }
 
     if (y < 90 || active.id === 'about-intro') {
-      updateSlot('top', '关于', direction)
+      rollSlotItem(slotEl, 'top', buildSlotNode('top', '关于'), scrollDir)
     }
     else {
-      updateSlot(active.id, active.label, direction)
+      rollSlotItem(slotEl, active.id, buildSlotNode(active.id, active.label), scrollDir)
     }
   }
 
   function onScroll() {
     if (!ticking) {
       ticking = true
-      window.requestAnimationFrame(syncScroll)
+      rafId = window.requestAnimationFrame(syncScroll)
     }
   }
 
@@ -550,6 +521,11 @@ function initAboutPage() {
   document.addEventListener('click', onClick)
 
   cleanupAboutPage = () => {
+    if (rafId !== null) {
+      window.cancelAnimationFrame(rafId)
+      rafId = null
+    }
+    ticking = false
     window.removeEventListener('scroll', onScroll)
     document.removeEventListener('click', onClick)
   }

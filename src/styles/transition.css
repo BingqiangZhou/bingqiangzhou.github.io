@@ -69,7 +69,7 @@ html[data-theme-changing] [data-disable-theme-toggle-transition] {
   animation: none;
 }
 
-/* Right TOC Gentle Entrance >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> */
+/* Right Rail Gentle Entrance >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> */
 @keyframes fadeInRight {
   from {
     opacity: 0;
@@ -81,8 +81,8 @@ html[data-theme-changing] [data-disable-theme-toggle-transition] {
   }
 }
 
-@media (min-width: 1536px) {
-  #article-right-toc {
+@media (min-width: 1280px) {
+  .side-rail-panel {
     opacity: 0;
     animation: fadeInRight 0.45s cubic-bezier(0.165, 0.84, 0.44, 1) forwards;
     animation-delay: 0.12s;
@@ -100,10 +100,14 @@ html.reduce-motion {
 
   .zoom-overlay,
   .zoom-img,
+  .sticky-top-bar,
   .tl-dot,
   .tl-cal-day,
   .tl-hm-cell,
-  .art-spine-item {
+  .art-spine-item,
+  .col-dot,
+  .col-filter-pill,
+  .abt-copy-btn {
     transition: none;
   }
 
@@ -116,7 +120,7 @@ html.reduce-motion {
 
   #post-date,
   #post-content > *,
-  #article-right-toc {
+  .side-rail-panel {
     opacity: 1;
     transform: translate(0);
     animation: none;

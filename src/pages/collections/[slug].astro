@@ -135,24 +135,26 @@ function formatIsoDate(date: Date) {
       {firstSlug && (
         <a
           href={withBase(`/posts/${firstSlug}/`)}
-          class="inline-flex items-center rounded-full bg-primary px-3.75 py-1.5 c-background font-medium leading-none transition-opacity hover:opacity-85"
+          class="ui-cjk-control inline-flex items-center rounded-full bg-primary px-3.75 py-1.5 c-background font-medium leading-none transition-opacity hover:opacity-85"
         >
           {collection.sort === 'desc'
             ? '读最新一篇'
-            : `从第 ${firstChapterNo || '01'} 篇开始`}
+            : collection.numbered
+              ? `从第 ${firstChapterNo} 篇开始`
+              : '从第一篇开始'}
         </a>
       )}
 
       <a
         id="collection-continue-btn"
         href="#"
-        class="hidden items-center border border-secondary/25 rounded-full px-3.25 py-1.5 c-primary leading-none font-time transition-colors hover:(border-secondary/50 bg-highlight/50)"
+        class="ui-cjk-control hidden items-center border border-secondary/25 rounded-full px-3.25 py-1.5 c-primary leading-none font-time transition-colors hover:(border-secondary/50 bg-highlight/50)"
       />
 
       {collection.sort === 'asc' && collection.posts.length >= 3 && lastSlug && (
         <a
           href={withBase(`/posts/${lastSlug}/`)}
-          class="inline-flex items-center border border-secondary/15 rounded-full px-3.25 py-1.5 c-secondary/85 leading-none transition-colors hover:(border-secondary/45 c-primary)"
+          class="ui-cjk-control inline-flex items-center border border-secondary/15 rounded-full px-3.25 py-1.5 c-secondary/85 leading-none transition-colors hover:(border-secondary/45 c-primary)"
         >
           直达最新篇
         </a>
@@ -282,7 +284,7 @@ function formatIsoDate(date: Date) {
                       <div class="mt-1 flex flex-wrap items-center gap-x-1.75 gap-y-0.5 text-3 c-secondary/65 leading-snug font-time">
                         {primaryTag && (
                           <>
-                            <span class="font-sans sm:font-serif">{primaryTag}</span>
+                            <span>{primaryTag}</span>
                             <span class="select-none opacity-45" aria-hidden="true">/</span>
                           </>
                         )}
@@ -409,15 +411,21 @@ function formatIsoDate(date: Date) {
 </Layout>
 
 <script>
-const READ_POSTS_KEY = 'read-posts-v1'
-const MAX_READ_POSTS = 500
+import {
+  findLastPassedIndex,
+  keepElementInScrollView,
+  loadReadPostSet,
+  rollSlotItem,
+  saveReadPostSet,
+} from '@/utils/sticky-ui'
+
 const isXlMedia = window.matchMedia('(min-width: 1280px)')
 
 let isReversed = false
 let filterQuery = ''
 let ticking = false
+let rafId: number | null = null
 let lastScrollY = 0
-let lastSlotKey = ''
 let lastRailTarget = ''
 
 let barEl: HTMLElement | null = null
@@ -433,38 +441,16 @@ let filterEmptyEl: HTMLElement | null = null
 let continueBtnEl: HTMLAnchorElement | null = null
 let readSummaryEl: HTMLElement | null = null
 let railNavEl: HTMLElement | null = null
+let railListEl: HTMLElement | null = null
+let railCountEl: HTMLElement | null = null
+let activeRailLinkEl: HTMLElement | null = null
 let chapterItems: HTMLLIElement[] = []
-
-function loadReadSet(): Set<string> {
-  try {
-    const raw = localStorage.getItem(READ_POSTS_KEY)
-    const parsed = raw
-      ? JSON.parse(raw)
-      : []
-    if (Array.isArray(parsed)) {
-      return new Set(parsed.filter((item): item is string => typeof item === 'string'))
-    }
-  }
-  catch {}
-  return new Set()
-}
-
-function saveReadSet(set: Set<string>) {
-  try {
-    const arr = Array.from(set)
-    if (arr.length > MAX_READ_POSTS) {
-      arr.splice(0, arr.length - MAX_READ_POSTS)
-    }
-    localStorage.setItem(READ_POSTS_KEY, JSON.stringify(arr))
-  }
-  catch {}
-}
 
 function syncReadUi() {
   if (!chaptersRootEl) {
     return
   }
-  const readSet = loadReadSet()
+  const readSet = loadReadPostSet()
   const isNumbered = chaptersRootEl.dataset.numbered === 'true'
   let readCount = 0
   let firstUnread: HTMLLIElement | null = null
@@ -530,7 +516,10 @@ function applyChapterFilter() {
     return
   }
   const q = filterQuery.trim().toLowerCase()
+  const isNumbered = chaptersRootEl.dataset.numbered === 'true'
   let visible = 0
+  const visibleIds = new Set<string>()
+  const visibleMonthCounts = new Map<string, number>()
 
   for (const li of chapterItems) {
     const hay = li.dataset.chSearch || ''
@@ -538,6 +527,7 @@ function applyChapterFilter() {
     li.classList.toggle('hidden', !match)
     if (match) {
       visible += 1
+      visibleIds.add(li.id)
     }
   }
 
@@ -546,14 +536,36 @@ function applyChapterFilter() {
   monthGroups.forEach((sec) => {
     const visibleInGroup = sec.querySelectorAll<HTMLElement>('[data-ch-item]:not(.hidden)').length
     sec.classList.toggle('hidden', visibleInGroup === 0)
+    visibleMonthCounts.set(sec.id, visibleInGroup)
     const countEl = sec.querySelector<HTMLElement>('[data-month-count]')
     if (countEl) {
       countEl.textContent = `· ${visibleInGroup} 篇`
     }
   })
 
+  // Keep right rail anchors & count in sync with active chapter filter
+  if (railListEl) {
+    railListEl.querySelectorAll<HTMLElement>('[data-rail-order]').forEach((link) => {
+      const targetId = link.dataset.railTarget || ''
+      if (isNumbered) {
+        link.classList.toggle('hidden', !visibleIds.has(targetId))
+      }
+      else {
+        const cnt = visibleMonthCounts.get(targetId) ?? 0
+        link.classList.toggle('hidden', cnt === 0)
+        const countNode = link.querySelector<HTMLElement>('[data-rail-month-count]')
+        if (countNode) {
+          countNode.textContent = String(cnt)
+        }
+      }
+    })
+  }
+
   if (visibleCountEl) {
     visibleCountEl.textContent = `${visible} 篇`
+  }
+  if (railCountEl) {
+    railCountEl.textContent = `${visible} 篇`
   }
   if (filterClearEl) {
     filterClearEl.classList.toggle('hidden', !filterQuery)
@@ -568,6 +580,7 @@ function applyChapterFilter() {
     }
   }
 
+  lastRailTarget = ''
   requestScrollUpdate()
 }
 
@@ -625,6 +638,21 @@ function applyChapterOrder() {
     }
   }
 
+  // Keep right rail anchors aligned with the current ascending/descending order
+  if (railListEl) {
+    const railItems = Array.from(railListEl.querySelectorAll<HTMLElement>('[data-rail-order]'))
+    railItems.sort((a, b) => {
+      const diff = Number(a.dataset.railOrder) - Number(b.dataset.railOrder)
+      return isReversed
+        ? -diff
+        : diff
+    })
+    for (const item of railItems) {
+      railListEl.appendChild(item)
+    }
+  }
+
+  lastRailTarget = ''
   requestScrollUpdate()
 }
 
@@ -634,6 +662,7 @@ function buildTopSlotNode(): HTMLElement {
 
   const backLink = document.createElement('a')
   backLink.href = slotEl?.dataset.backHref || '/collections/'
+  backLink.tabIndex = -1
   backLink.className = 'art-slot-back-link'
   backLink.textContent = '返回合集'
   wrap.appendChild(backLink)
@@ -676,77 +705,28 @@ function buildStuckSlotNode(title: string, hint: string): HTMLElement {
   return wrap
 }
 
-function rollSlot(key: string, node: HTMLElement, dir: 'down' | 'up') {
-  if (!slotEl || key === lastSlotKey) {
-    return
-  }
-  lastSlotKey = key
-
-  const existing = Array.from(slotEl.querySelectorAll<HTMLElement>('.art-slot-item'))
-  const current = existing.pop() ?? null
-  for (const stale of existing) {
-    stale.remove()
-  }
-
-  const incoming = document.createElement('div')
-  incoming.className = 'art-slot-item'
-  incoming.dataset.slotKey = key
-  incoming.appendChild(node)
-
-  if (document.documentElement.classList.contains('reduce-motion')) {
-    slotEl.replaceChildren(incoming)
-    return
-  }
-
-  incoming.classList.add(dir === 'down'
-    ? 'tl-anim-in-up'
-    : 'tl-anim-in-down')
-  if (current) {
-    current.classList.remove('tl-anim-in-up', 'tl-anim-in-down')
-    current.classList.add(dir === 'down'
-      ? 'tl-anim-out-up'
-      : 'tl-anim-out-down')
-    window.setTimeout(() => current.remove(), 250)
-  }
-  slotEl.appendChild(incoming)
-}
-
 function syncRailHighlight(targetId: string) {
   if (!railNavEl || targetId === lastRailTarget) {
     return
   }
   lastRailTarget = targetId
 
-  let activeEl: HTMLElement | null = null
-  railNavEl.querySelectorAll<HTMLElement>('[data-rail-target]').forEach((el) => {
-    const match = el.dataset.railTarget === targetId
-    el.classList.toggle('is-active', match)
-    if (match) {
-      activeEl = el
-    }
-  })
-
-  if (activeEl && isXlMedia.matches) {
-    const navRect = railNavEl.getBoundingClientRect()
-    const elRect = (activeEl as HTMLElement).getBoundingClientRect()
-    const pad = 26
-    if (elRect.top < navRect.top + pad) {
-      railNavEl.scrollTo({
-        top: Math.max(0, railNavEl.scrollTop - (navRect.top + pad - elRect.top)),
-        behavior: 'smooth',
-      })
-    }
-    else if (elRect.bottom > navRect.bottom - pad) {
-      railNavEl.scrollTo({
-        top: railNavEl.scrollTop + (elRect.bottom - (navRect.bottom - pad)),
-        behavior: 'smooth',
-      })
+  const nextEl = railNavEl.querySelector<HTMLElement>(`[data-rail-target="${CSS.escape(targetId)}"]`)
+  if (activeRailLinkEl && activeRailLinkEl !== nextEl) {
+    activeRailLinkEl.classList.remove('is-active')
+  }
+  if (nextEl) {
+    nextEl.classList.add('is-active')
+    if (isXlMedia.matches) {
+      keepElementInScrollView(railNavEl, nextEl, 26)
     }
   }
+  activeRailLinkEl = nextEl
 }
 
 function updateScroll() {
   ticking = false
+  rafId = null
   if (!barEl || !slotEl || !chaptersRootEl) {
     return
   }
@@ -765,11 +745,12 @@ function updateScroll() {
     progressEl.style.transform = `scaleX(${ratio})`
   }
 
+  barEl.classList.toggle('is-stuck', y > 12)
+
   const barBottom = barEl.getBoundingClientRect().bottom || 102
   const passed = titleEl
     ? titleEl.getBoundingClientRect().bottom <= barBottom + 8
     : y > 130
-  barEl.classList.toggle('is-stuck', passed)
 
   const isNumbered = chaptersRootEl.dataset.numbered === 'true'
   let activeHint = ''
@@ -777,36 +758,29 @@ function updateScroll() {
 
   if (passed) {
     const threshold = barBottom + 52
-    if (isNumbered) {
-      const visibleItems = Array.from(chaptersRootEl.querySelectorAll<HTMLElement>('[data-ch-item]:not(.hidden)'))
-      for (const item of visibleItems) {
-        if (item.getBoundingClientRect().top <= threshold) {
-          activeHint = item.dataset.chLabel || ''
-          activeRailId = item.id
-        }
-        else {
-          break
-        }
+    const targets = isNumbered
+      ? Array.from(chaptersRootEl.querySelectorAll<HTMLElement>('[data-ch-item]:not(.hidden)'))
+      : Array.from(chaptersRootEl.querySelectorAll<HTMLElement>('[data-month-group]:not(.hidden)'))
+
+    if (targets.length > 0) {
+      let activeIdx = findLastPassedIndex(targets, threshold)
+      if (y > 40 && maxScroll > 0 && y >= maxScroll - 16) {
+        activeIdx = targets.length - 1
       }
-    }
-    else {
-      const visibleMonths = Array.from(chaptersRootEl.querySelectorAll<HTMLElement>('[data-month-group]:not(.hidden)'))
-      for (const sec of visibleMonths) {
-        if (sec.getBoundingClientRect().top <= threshold) {
-          activeHint = sec.dataset.monthLabel || ''
-          activeRailId = sec.id
-        }
-        else {
-          break
-        }
+      if (activeIdx >= 0) {
+        const activeEl = targets[activeIdx]
+        activeHint = isNumbered
+          ? (activeEl.dataset.chLabel || '')
+          : (activeEl.dataset.monthLabel || '')
+        activeRailId = activeEl.id
       }
     }
 
     const colTitle = slotEl.dataset.colTitle || ''
-    rollSlot(`stuck-${activeHint}`, buildStuckSlotNode(colTitle, activeHint), dir)
+    rollSlotItem(slotEl, `stuck-${activeHint}`, buildStuckSlotNode(colTitle, activeHint), dir)
   }
   else {
-    rollSlot('top', buildTopSlotNode(), dir)
+    rollSlotItem(slotEl, 'top', buildTopSlotNode(), dir)
   }
 
   syncRailHighlight(activeRailId)
@@ -815,7 +789,7 @@ function updateScroll() {
 function requestScrollUpdate() {
   if (!ticking) {
     ticking = true
-    window.requestAnimationFrame(updateScroll)
+    rafId = window.requestAnimationFrame(updateScroll)
   }
 }
 
@@ -834,14 +808,14 @@ function handleDocumentClick(event: MouseEvent) {
   if (readBtn) {
     const slug = readBtn.dataset.readToggle
     if (slug) {
-      const set = loadReadSet()
+      const set = loadReadPostSet()
       if (set.has(slug)) {
         set.delete(slug)
       }
       else {
         set.add(slug)
       }
-      saveReadSet(set)
+      saveReadPostSet(set)
       syncReadUi()
     }
     return
@@ -858,12 +832,12 @@ function handleDocumentClick(event: MouseEvent) {
   }
 
   const railLink = event.target.closest<HTMLAnchorElement>('#collection-rail-nav a[data-rail-target]')
-  if (railLink) {
+  if (railLink && !railLink.classList.contains('hidden')) {
     const targetId = railLink.dataset.railTarget
     const target = targetId
       ? document.getElementById(targetId)
       : null
-    if (target) {
+    if (target && (targetId === 'collection-title-top' || target.offsetParent !== null)) {
       event.preventDefault()
       const reduce = document.documentElement.classList.contains('reduce-motion')
       const top = targetId === 'collection-title-top'
@@ -888,6 +862,10 @@ function handleDocumentInput(event: Event) {
 }
 
 function cleanupCollectionDetail() {
+  if (rafId !== null) {
+    window.cancelAnimationFrame(rafId)
+    rafId = null
+  }
   window.removeEventListener('scroll', requestScrollUpdate)
   window.removeEventListener('resize', requestScrollUpdate)
   barEl = null
@@ -903,8 +881,10 @@ function cleanupCollectionDetail() {
   continueBtnEl = null
   readSummaryEl = null
   railNavEl = null
+  railListEl = null
+  railCountEl = null
+  activeRailLinkEl = null
   chapterItems = []
-  lastSlotKey = ''
   lastRailTarget = ''
   ticking = false
 }
@@ -929,6 +909,9 @@ function setupCollectionDetail() {
   continueBtnEl = document.getElementById('collection-continue-btn') as HTMLAnchorElement | null
   readSummaryEl = document.getElementById('collection-read-summary')
   railNavEl = document.getElementById('collection-rail-nav')
+  railListEl = document.getElementById('collection-rail-list')
+  railCountEl = document.getElementById('collection-rail-count')
+  activeRailLinkEl = railNavEl?.querySelector<HTMLElement>('.is-active') ?? null
   chapterItems = Array.from(chaptersRootEl.querySelectorAll<HTMLLIElement>('[data-ch-item]'))
 
   isReversed = false

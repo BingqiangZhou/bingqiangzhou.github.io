@@ -8,7 +8,7 @@ import { ui } from '@/ui'
   type="button"
   data-back-to-top
   class:list={[
-    'fixed bottom-6 right-5 z-50 flex size-9 items-center justify-center rounded-full',
+    'fixed bottom-6 right-5 z-50 flex size-9 items-center justify-center rounded-full xl:right-[2rem]',
     'bg-background/85 c-secondary/80 shadow-sm backdrop-blur transition-[opacity,color] duration-300 ease-out',
     'hover:c-primary active:scale-90',
     'opacity-0 pointer-events-none',
@@ -50,6 +50,7 @@ const SHOW_AFTER = 400
 const CIRCUMFERENCE = 2 * Math.PI * 16.5
 
 let ticking = false
+let rafId: number | null = null
 let buttonEl: HTMLButtonElement | null = null
 let progressEl: SVGCircleElement | null = null
 let maxScroll = 0
@@ -61,6 +62,7 @@ function updateMetrics() {
 
 function update() {
   ticking = false
+  rafId = null
   if (!buttonEl) {
     return
   }
@@ -84,7 +86,7 @@ function update() {
 function requestUpdate() {
   if (!ticking) {
     ticking = true
-    window.requestAnimationFrame(update)
+    rafId = window.requestAnimationFrame(update)
   }
 }
 
@@ -94,6 +96,10 @@ function handleResize() {
 }
 
 function cleanupBackToTop() {
+  if (rafId !== null) {
+    window.cancelAnimationFrame(rafId)
+    rafId = null
+  }
   window.removeEventListener('scroll', requestUpdate)
   window.removeEventListener('resize', handleResize)
   resizeObserver?.disconnect()

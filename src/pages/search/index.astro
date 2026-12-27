@@ -111,7 +111,8 @@ const totalPosts = posts.length
 </Layout>
 
 <script>
-import { withBase } from '@/utils/page'
+import { isSearchPage, withBase } from '@/utils/page'
+import { focusDialogPanel, restoreDialogFocus } from '@/utils/sticky-ui'
 
 interface PagefindSearchData {
   url: string
@@ -151,8 +152,15 @@ interface PagefindModule {
   filters?: () => Promise<PagefindFilterCounts>
 }
 
+interface SavedSearchState {
+  search: string
+  shown: number
+  y: number
+}
+
 const PAGE_SIZE = 12
 const DEBOUNCE_MS = 180
+const SEARCH_STATE_KEY = 'search-feed-state'
 const isXlMedia = window.matchMedia('(min-width: 1280px)')
 const pagefindUrl = withBase('/pagefind/pagefind.js')
 
@@ -161,6 +169,8 @@ let searchToken = 0
 let debounceTimer: ReturnType<typeof setTimeout> | undefined
 let activeObserver: IntersectionObserver | undefined
 let cleanupListeners: (() => void) | undefined
+let lastShownCount = 0
+let restoreSearchOnNextInit = false
 
 function loadPagefind() {
   if (!pagefindPromise) {
@@ -231,7 +241,6 @@ function initSearch() {
   const filterLabel = document.getElementById('search-filter-label')
   const popoverEl = document.getElementById('search-filter-popover')
   const backdropEl = document.getElementById('search-filter-backdrop')
-  const closeDrawerBtn = document.getElementById('search-filter-close')
   const railSummaryEl = document.getElementById('search-rail-summary')
   const railResetBtn = document.getElementById('search-rail-reset')
   const drawerResetBtn = document.getElementById('search-drawer-reset')
@@ -311,7 +320,7 @@ function initSearch() {
     barEl.classList.toggle('is-stuck', window.scrollY > 12)
   }
 
-  const setDrawerOpen = (open: boolean) => {
+  const setDrawerOpen = (open: boolean, restoreFocus = false) => {
     if (!popoverEl || !backdropEl) {
       return
     }
@@ -320,6 +329,12 @@ function initSearch() {
     popoverEl.classList.toggle('flex', open)
     backdropEl.classList.toggle('hidden', !open)
     filterTrigger?.setAttribute('aria-expanded', open ? 'true' : 'false')
+    if (open) {
+      focusDialogPanel(popoverEl)
+    }
+    else if (restoreFocus) {
+      restoreDialogFocus(filterTrigger)
+    }
   }
 
   const syncInputChrome = () => {
@@ -488,6 +503,7 @@ function initSearch() {
   const resetOutput = () => {
     currentResults = []
     shownCount = 0
+    lastShownCount = 0
     listEl.replaceChildren()
     syncObserver()
   }
@@ -608,7 +624,7 @@ function initSearch() {
       : ''}${location.hash}`)
   }
 
-  const runSearch = async () => {
+  const runSearch = async (restoreOptions?: { initialLimit?: number, scrollY?: number }) => {
     const token = ++searchToken
     const query = input.value.trim()
     const browse = !query
@@ -708,17 +724,28 @@ function initSearch() {
     currentResults = search.results
     currentBrowse = browse
     shownCount = 0
+    lastShownCount = 0
 
+    const batchLimit = Math.min(
+      Math.max(PAGE_SIZE, restoreOptions?.initialLimit ?? PAGE_SIZE),
+      currentResults.length,
+    )
     const firstPage = await Promise.all(
-      currentResults.slice(0, PAGE_SIZE).map(result => result.data()),
+      currentResults.slice(0, batchLimit).map(result => result.data()),
     )
     if (token !== searchToken) {
       return
     }
 
     shownCount = firstPage.length
+    lastShownCount = shownCount
     listEl.replaceChildren(...firstPage.map(renderResult))
     syncObserver()
+
+    if (restoreOptions?.scrollY && restoreOptions.scrollY > 0) {
+      window.scrollTo({ top: restoreOptions.scrollY, behavior: 'instant' })
+      updateScrollBorder()
+    }
   }
 
   const loadMore = async () => {
@@ -733,6 +760,7 @@ function initSearch() {
       )
       if (token === searchToken) {
         shownCount += batch.length
+        lastShownCount = shownCount
         listEl.append(...batch.map(renderResult))
         syncObserver()
       }
@@ -827,11 +855,11 @@ function initSearch() {
 
     // Drawer toggle & close
     if (event.target.closest('[data-search-filter-toggle]')) {
-      setDrawerOpen(!drawerOpen)
+      setDrawerOpen(!drawerOpen, drawerOpen)
       return
     }
     if (event.target.closest('#search-filter-close') || event.target.closest('#search-filter-backdrop')) {
-      setDrawerOpen(false)
+      setDrawerOpen(false, true)
       return
     }
 
@@ -881,7 +909,7 @@ function initSearch() {
   const onKeydown = (event: KeyboardEvent) => {
     if (event.key === 'Escape' && drawerOpen) {
       event.preventDefault()
-      setDrawerOpen(false)
+      setDrawerOpen(false, true)
     }
   }
 
@@ -893,7 +921,6 @@ function initSearch() {
 
   input.addEventListener('input', onInput)
   clearInputBtn.addEventListener('click', onClearInput)
-  closeDrawerBtn?.addEventListener('click', () => setDrawerOpen(false))
   document.addEventListener('click', onTagCaptureClick, true)
   document.addEventListener('click', onDocumentClick)
   document.addEventListener('keydown', onKeydown)
@@ -909,6 +936,19 @@ function initSearch() {
     document.removeEventListener('keydown', onKeydown)
     window.removeEventListener('scroll', updateScrollBorder)
     isXlMedia.removeEventListener('change', onViewportChange)
+  }
+
+  // Restore Back-navigation loaded count & scroll position if traversing back to same query
+  let savedState: SavedSearchState | null = null
+  if (restoreSearchOnNextInit) {
+    restoreSearchOnNextInit = false
+    try {
+      const parsed = JSON.parse(sessionStorage.getItem(SEARCH_STATE_KEY) ?? 'null') as SavedSearchState | null
+      if (parsed && parsed.search === location.search) {
+        savedState = parsed
+      }
+    }
+    catch {}
   }
 
   // Restore initial state from URL (?q=, ?tag=a,b, ?year=, ?sort=)
@@ -930,15 +970,38 @@ function initSearch() {
     ? 'date'
     : 'relevance'
 
-  // Only show full-corpus count upfront when unfiltered; avoid flashing 415 on filtered URLs
+  // Only show full-corpus count upfront when unfiltered; avoid flashing total on filtered URLs
   const hasInitialFilter = Boolean(input.value.trim() || activeTags.length > 0 || activeYear)
   setCountDisplay(hasInitialFilter
     ? null
     : (Number.parseInt(totalPosts, 10) || 0))
   renderFacetControls(undefined, undefined)
   updateScrollBorder()
-  void runSearch()
+  void runSearch(savedState
+    ? { initialLimit: savedState.shown, scrollY: savedState.y }
+    : undefined)
 }
+
+document.addEventListener('astro:before-preparation', (event) => {
+  if (isSearchPage(event.from.pathname)) {
+    try {
+      const payload: SavedSearchState = {
+        search: event.from.search,
+        shown: lastShownCount,
+        y: window.scrollY,
+      }
+      sessionStorage.setItem(SEARCH_STATE_KEY, JSON.stringify(payload))
+    }
+    catch {}
+  }
+  restoreSearchOnNextInit = event.navigationType === 'traverse' && isSearchPage(event.to.pathname)
+  if (!restoreSearchOnNextInit && isSearchPage(event.to.pathname)) {
+    try {
+      sessionStorage.removeItem(SEARCH_STATE_KEY)
+    }
+    catch {}
+  }
+})
 
 document.addEventListener('astro:before-swap', cleanupSearch)
 document.addEventListener('astro:page-load', initSearch)
