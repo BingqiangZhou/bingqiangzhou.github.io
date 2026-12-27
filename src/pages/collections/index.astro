@@ -89,7 +89,6 @@ function getPreviewPost(col: ResolvedCollection) {
                 data-kind={collection.numbered ? 'series' : 'column'}
                 data-latest={collection.latestDate.valueOf()}
                 data-count={collection.posts.length}
-                data-minutes={collection.totalMinutes}
               >
                 <span class="col-dot is-ongoing absolute left-0 top-1.5" aria-hidden="true" />
 
@@ -194,7 +193,6 @@ function getPreviewPost(col: ResolvedCollection) {
                 data-kind={collection.numbered ? 'series' : 'column'}
                 data-latest={collection.latestDate.valueOf()}
                 data-count={collection.posts.length}
-                data-minutes={collection.totalMinutes}
               >
                 <span class="col-dot absolute left-0 top-1.5" aria-hidden="true" />
 
@@ -266,13 +264,12 @@ function getPreviewPost(col: ResolvedCollection) {
 
 <script>
 type IndexFilter = 'all' | 'ongoing' | 'completed' | 'series' | 'column'
-type IndexSort = 'latest' | 'count' | 'volume'
+type IndexSort = 'latest' | 'count'
 
-const SORT_ORDER: IndexSort[] = ['latest', 'count', 'volume']
+const SORT_ORDER: IndexSort[] = ['latest', 'count']
 const SORT_LABELS: Record<IndexSort, string> = {
   latest: '↓ 按更新',
   count: '↓ 按篇数',
-  volume: '↓ 按体量',
 }
 const FILTER_TITLES: Record<IndexFilter, string> = {
   all: '合集',
@@ -317,11 +314,6 @@ function compareItems(a: HTMLElement, b: HTMLElement, sort: IndexSort): number {
     const aCount = Number(a.dataset.count ?? a.dataset.railCount ?? 0)
     const bCount = Number(b.dataset.count ?? b.dataset.railCount ?? 0)
     return bCount - aCount || bLatest - aLatest
-  }
-  if (sort === 'volume') {
-    const aMin = Number(a.dataset.minutes ?? a.dataset.railMinutes ?? 0)
-    const bMin = Number(b.dataset.minutes ?? b.dataset.railMinutes ?? 0)
-    return bMin - aMin || bLatest - aLatest
   }
   return bLatest - aLatest
 }

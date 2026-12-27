@@ -155,6 +155,23 @@ async function _getTagCounts() {
 export const getTagCounts = memoize(_getTagCounts)
 
 /**
+ * Get published year counts sorted descending (newest year first)
+ */
+async function _getYearCounts() {
+  const posts = await getPosts()
+  const counts = new Map<string, number>()
+  for (const post of posts) {
+    const year = post.data.published.toISOString().slice(0, 4)
+    counts.set(year, (counts.get(year) ?? 0) + 1)
+  }
+  return Array.from(counts.entries())
+    .sort((a, b) => b[0].localeCompare(a[0]))
+    .map(([year, count]) => ({ year, count }))
+}
+
+export const getYearCounts = memoize(_getYearCounts)
+
+/**
  * Get all posts that contain a specific tag
  *
  * @param tag The tag name to filter posts by

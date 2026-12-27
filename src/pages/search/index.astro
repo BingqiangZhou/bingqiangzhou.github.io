@@ -1,99 +1,110 @@
 ---
-import SearchIcon from '@/assets/icons/search-icon.svg'
-import TagList from '@/components/TagList.astro'
+import SearchBar from '@/components/Widgets/SearchBar.astro'
+import SearchRail from '@/components/Widgets/SearchRail.astro'
 import Layout from '@/layouts/Layout.astro'
 import { ui } from '@/ui'
-import { getAllTags, getTagCounts } from '@/utils/content'
+import { getAllTags, getPosts, getTagCounts, getYearCounts } from '@/utils/content'
 
-const [allTags, tagCounts] = await Promise.all([
+const [posts, allTags, tagCounts, yearCounts] = await Promise.all([
+  getPosts(),
   getAllTags(),
   getTagCounts(),
+  getYearCounts(),
 ])
+const totalPosts = posts.length
 ---
 
 <Layout
   postTitle={ui.search}
-  postDescription="按关键词或标签检索站内文章"
+  postDescription="按关键词、标签或年份检索站内文章"
 >
-  <!-- Decorative Line -->
-  <div class="uno-decorative-line" />
-  <!-- Search Section -->
+  {/* Solid flush sticky search bar (102.67px aligned) */}
+  <SearchBar totalPosts={totalPosts} />
+
+  {/* Desktop xl+ ink-spine facet rail + narrow quick strip & filter drawer */}
+  <SearchRail
+    tags={allTags}
+    tagCounts={tagCounts}
+    yearCounts={yearCounts}
+    totalPosts={totalPosts}
+  />
+
+  {/* Search Root */}
   <div
     id="search-root"
     class="mb-12"
+    data-total-posts={totalPosts}
     data-msg-searching={ui.searchSearching}
     data-msg-no-results={ui.searchNoResults}
     data-msg-result-count={ui.searchResultCount}
     data-msg-index-missing={ui.searchIndexMissing}
+    data-label-filter={ui.searchFilterBtn}
+    data-label-reset={ui.searchReset}
+    data-label-active={ui.searchActiveLabel}
+    data-label-clear-filters={ui.searchClearFilters}
   >
-    {/* Search Input */}
-    <div class="relative mb-7">
-      <SearchIcon
-        aria-hidden="true"
-        class="pointer-events-none absolute left-3.4 top-1/2 aspect-square w-4.2 translate-y--50% c-secondary/60"
-        fill="currentColor"
-      />
-      <input
-        id="search-input"
-        type="search"
-        placeholder={ui.searchPlaceholder}
-        aria-label={ui.searchPlaceholder}
-        autocomplete="off"
-        autocapitalize="off"
-        enterkeyhint="search"
-        class="w-full uno-round-border bg-secondary/5 py-2.5 pl-10 pr-12 text-4 outline-none transition-colors duration-300 ease-out focus:border-secondary/40 placeholder:c-secondary/50"
-      />
-      <kbd
-        aria-hidden="true"
-        class="pointer-events-none absolute right-3 top-1/2 hidden translate-y--50% border border-secondary/20 rounded px-1.5 py-0.5 text-2.75 c-secondary/50 leading-none font-mono sm:inline-block"
-      >
-        /
-      </kbd>
-    </div>
-    {/* Tag filter chips: plain links without JS, toggled as filters with JS */}
-    <div id="search-tags">
-      <TagList tags={allTags} counts={tagCounts} filterable />
-    </div>
-    {/* Search Status & Sort Controls */}
-    <div class="flex flex-wrap items-center justify-between gap-2">
-      <div id="search-status" class="hidden text-3.5 c-secondary/80 font-time" />
-      <div id="search-sort" class="hidden items-center gap-2 text-3.25 c-secondary/60" role="group" aria-label="排序方式">
+    {/* Mobile-only compact live count row (desktop shows count inside #search-bar) */}
+    <div id="search-mobile-count" class="mb-3 hidden text-3 c-secondary/65 font-time sm:hidden" />
+
+    {/* Active Filter Chips Bar (visible only when tag or year filter is active) */}
+    <div id="search-active-filters" class="mb-5 hidden flex-wrap items-center gap-2 text-3" />
+
+    {/* Transient Status Message (searching / missing index) */}
+    <div id="search-status" class="mb-4 hidden text-3.25 c-secondary/70 font-time" />
+
+    {/* Ink-Spine Result Stream */}
+    <ul id="search-results" class="col-spine pl-6" />
+
+    {/* Clean Empty State (no hot query suggestions) */}
+    <div id="search-empty" class="hidden py-14 text-center">
+      <p id="search-empty-title" class="text-3.75 c-primary font-medium">
+        {ui.searchNoResults}
+      </p>
+      <p class="mt-2 text-3.25 c-secondary/65">
+        {ui.searchEmptyHint}
+      </p>
+      <div id="search-empty-actions" class="mt-5 hidden justify-center">
         <button
           type="button"
-          data-sort="relevance"
-          class="cursor-pointer transition-colors hover:c-primary"
+          data-search-clear-all
+          class="tl-count-badge cursor-pointer rounded-full px-3.5 py-1.25 text-3 font-medium transition-opacity hover:opacity-80"
         >
-          {ui.searchSortRelevance}
-        </button>
-        <span class="select-none opacity-40" aria-hidden="true">/</span>
-        <button
-          type="button"
-          data-sort="date"
-          class="cursor-pointer transition-colors hover:c-primary"
-        >
-          {ui.searchSortDate}
+          {ui.searchClearAll}
         </button>
       </div>
     </div>
-    {/* Search Results */}
-    <ul id="search-results" class="mt-4" />
+
     {/* Auto-load Sentinel */}
     <div id="search-sentinel" class="h-1" aria-hidden="true" />
-    {/* Result item template, cloned by the script below; meta row mirrors src/components/PostMeta.astro */}
+
+    {/* Ink-Spine Result Item Template */}
     <template id="search-result-template">
-      <li class="mb-7">
-        <h3 class="leading-snug cjk:tracking-wide">
-          <a class="transition-colors hover:c-primary" data-result-link />
+      <li class="col-row relative scroll-mt-32 pb-6 not-first:(border-t border-secondary/10 border-dashed pt-5)">
+        <span class="col-dot absolute top-[7px] -left-6" aria-hidden="true" />
+        <h3 class="text-4.25 c-primary font-medium leading-snug lg:text-4.5 cjk:tracking-wide">
+          <a
+            class="transition-colors hover:c-primary/75"
+            data-result-link
+            data-vt="title"
+          />
         </h3>
-        <div class="mt-1.25 flex flex-wrap items-center text-3.25 c-secondary/70 leading-snug" data-result-meta>
-          <span class="hidden items-center gap-1.5 tracking-wide" data-result-category-wrap>
-            <span class="h-1.25 w-1.25 shrink-0 rounded-full bg-current" aria-hidden="true" />
-            <span data-result-category />
-          </span>
-          <span class="mx-2 hidden select-none opacity-50" aria-hidden="true" data-result-sep>/</span>
-          <div class="font-time" data-result-date />
+        <div
+          class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-3.25 c-secondary/65 leading-snug"
+          data-result-meta
+        >
+          <span class="hidden font-time" data-result-date data-vt="time" />
+          <span class="hidden select-none opacity-35" aria-hidden="true" data-result-sep>·</span>
+          <span class="hidden c-secondary/90" data-result-category />
+          <span class="hidden flex-wrap items-center gap-x-2 gap-y-0.5 text-3 c-secondary/60" data-result-tags />
+          <a
+            class="tl-count-badge hidden items-center rounded-full px-2 py-0.5 text-2.75 leading-none transition-opacity hover:opacity-80"
+            data-result-collection
+          />
         </div>
-        <div class="mt-1.25 text-3.5 c-secondary/80" data-result-excerpt />
+        <p
+          class="mt-2 hidden text-pretty text-3.5 c-secondary/82 leading-[1.68] lg:text-3.75 cjk:tracking-wide"
+          data-result-excerpt
+        />
       </li>
     </template>
   </div>
@@ -105,48 +116,69 @@ import { withBase } from '@/utils/page'
 interface PagefindSearchData {
   url: string
   excerpt: string
-  meta: { title?: string, date?: string, category?: string }
+  meta: {
+    title?: string
+    date?: string
+    category?: string
+    description?: string
+    tags?: string
+    collection?: string
+    collectionSlug?: string
+  }
 }
 
 interface PagefindSearchResult {
   data: () => Promise<PagefindSearchData>
 }
 
+type PagefindFilterCounts = Record<string, Record<string, number>>
+
 interface PagefindSearchResponse {
   results: PagefindSearchResult[]
+  unfilteredResultCount?: number
+  filters?: PagefindFilterCounts
+  totalFilters?: PagefindFilterCounts
 }
 
 interface PagefindSearchOptions {
-  filters?: Record<string, string>
+  filters?: Record<string, unknown>
   sort?: Record<string, 'asc' | 'desc'>
 }
 
 interface PagefindModule {
-  // A null query lists every page matching the filters (browse mode)
   search: (query: string | null, options?: PagefindSearchOptions) => Promise<PagefindSearchResponse>
   options?: (options: Record<string, unknown>) => Promise<void>
+  filters?: () => Promise<PagefindFilterCounts>
 }
 
-const PAGE_SIZE = 10
-const DEBOUNCE_MS = 200
-
-// Served from the built output, so it is unavailable in dev before the first build
+const PAGE_SIZE = 12
+const DEBOUNCE_MS = 180
+const isXlMedia = window.matchMedia('(min-width: 1280px)')
 const pagefindUrl = withBase('/pagefind/pagefind.js')
 
 let pagefindPromise: Promise<PagefindModule | null> | null = null
 let searchToken = 0
 let debounceTimer: ReturnType<typeof setTimeout> | undefined
 let activeObserver: IntersectionObserver | undefined
+let cleanupListeners: (() => void) | undefined
 
 function loadPagefind() {
   if (!pagefindPromise) {
     pagefindPromise = import(/* @vite-ignore */ pagefindUrl)
       .then(async (pagefind: PagefindModule) => {
         try {
-          await pagefind.options?.({ excerptLength: 24 })
+          await pagefind.options?.({ excerptLength: 28 })
         }
         catch {
-          // excerptLength tuning is optional and may be unsupported
+          // excerptLength tuning is optional
+        }
+        try {
+          // Preload all tiny filter index chunks (~2.7 KB) once so every query
+          // returns accurate dynamic tag & year facet counts in search.filters.
+          await pagefind.filters?.()
+        }
+        catch {
+          // filter preloading is optional
         }
         return pagefind
       })
@@ -158,11 +190,20 @@ function loadPagefind() {
   return pagefindPromise
 }
 
+function extractPostSlug(url: string): string {
+  const match = url.match(/\/posts\/([^/?#]+)\/?/)
+  return match
+    ? decodeURIComponent(match[1])
+    : ''
+}
+
 function cleanupSearch() {
   clearTimeout(debounceTimer)
   debounceTimer = undefined
   activeObserver?.disconnect()
   activeObserver = undefined
+  cleanupListeners?.()
+  cleanupListeners = undefined
   searchToken++
 }
 
@@ -170,36 +211,88 @@ function initSearch() {
   cleanupSearch()
 
   const root = document.getElementById('search-root')
+  const barEl = document.getElementById('search-bar')
+  const barIcon = document.getElementById('search-bar-icon')
   const input = document.getElementById('search-input') as HTMLInputElement | null
-  const statusEl = document.getElementById('search-status')
+  const clearInputBtn = document.getElementById('search-clear-btn')
+  const countEl = document.getElementById('search-count')
+  const mobileCountEl = document.getElementById('search-mobile-count')
   const sortRoot = document.getElementById('search-sort')
+  const activeFiltersEl = document.getElementById('search-active-filters')
+  const statusEl = document.getElementById('search-status')
   const listEl = document.getElementById('search-results')
+  const emptyEl = document.getElementById('search-empty')
+  const emptyTitleEl = document.getElementById('search-empty-title')
+  const emptyActionsEl = document.getElementById('search-empty-actions')
   const template = document.getElementById('search-result-template') as HTMLTemplateElement | null
   const sentinel = document.getElementById('search-sentinel')
-  const tagsRoot = document.getElementById('search-tags')
-  if (!root || !input || !statusEl || !sortRoot || !listEl || !template || !sentinel || !tagsRoot) {
+
+  const filterTrigger = document.getElementById('search-filter-trigger')
+  const filterLabel = document.getElementById('search-filter-label')
+  const popoverEl = document.getElementById('search-filter-popover')
+  const backdropEl = document.getElementById('search-filter-backdrop')
+  const closeDrawerBtn = document.getElementById('search-filter-close')
+  const railSummaryEl = document.getElementById('search-rail-summary')
+  const railResetBtn = document.getElementById('search-rail-reset')
+  const drawerResetBtn = document.getElementById('search-drawer-reset')
+
+  if (
+    !root || !barEl || !input || !clearInputBtn || !countEl || !mobileCountEl
+    || !sortRoot || !activeFiltersEl || !statusEl || !listEl || !emptyEl
+    || !emptyTitleEl || !emptyActionsEl || !template || !sentinel
+  ) {
     return
   }
 
-  const { msgSearching, msgNoResults, msgResultCount, msgIndexMissing } = root.dataset
-  const chipConfig = tagsRoot.querySelector<HTMLElement>('[data-active-class]')
-  const activeClasses = (chipConfig?.dataset.activeClass ?? '').split(' ').filter(Boolean)
-  const inactiveClasses = (chipConfig?.dataset.inactiveClass ?? '').split(' ').filter(Boolean)
-  const chips = Array.from(tagsRoot.querySelectorAll<HTMLAnchorElement>('a[data-tag]'))
-  const sortButtons = Array.from(sortRoot.querySelectorAll<HTMLButtonElement>('button[data-sort]'))
+  const {
+    totalPosts = '0',
+    msgSearching = '',
+    msgNoResults = '',
+    msgResultCount = '{n} 篇',
+    msgIndexMissing = '',
+    labelFilter = '筛选',
+    labelReset = '重置',
+    labelActive = '已筛选',
+    labelClearFilters = '清除筛选',
+  } = root.dataset
 
-  let activeTag = ''
+  const sortButtons = Array.from(sortRoot.querySelectorAll<HTMLButtonElement>('button[data-sort]'))
+  const tagLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('a[data-search-tag]'))
+  const yearButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-search-year]'))
+  const narrowAllBtn = document.querySelector<HTMLButtonElement>('[data-narrow-all]')
+
+  // Snapshot initial SSR counts so unfiltered state restores cleanly
+  const initialTagCounts = new Map<string, number>()
+  for (const el of tagLinks) {
+    const tag = el.dataset.searchTag
+    const countNode = el.querySelector<HTMLElement>('[data-tag-count]')
+    if (tag && countNode && !initialTagCounts.has(tag)) {
+      initialTagCounts.set(tag, Number.parseInt(countNode.textContent ?? '0', 10) || 0)
+    }
+  }
+  const initialYearCounts = new Map<string, number>()
+  for (const btn of yearButtons) {
+    const yr = btn.dataset.searchYear
+    const countNode = btn.querySelector<HTMLElement>('[data-year-count]')
+    if (yr && countNode && !initialYearCounts.has(yr)) {
+      initialYearCounts.set(yr, Number.parseInt(countNode.textContent ?? '0', 10) || 0)
+    }
+  }
+  const validTagSet = new Set(initialTagCounts.keys())
+  const validYearSet = new Set(initialYearCounts.keys())
+
+  let activeTags: string[] = []
+  let activeYear = ''
   let sortMode: 'relevance' | 'date' = 'relevance'
+  let drawerOpen = false
   let currentResults: PagefindSearchResult[] = []
-  let currentBrowse = false
+  let currentBrowse = true
   let shownCount = 0
   let loadingMore = false
 
-  // Auto-load the next batch when the sentinel scrolls into view
   const moreObserver = 'IntersectionObserver' in window
     ? new IntersectionObserver((entries) => {
         if (entries.some(entry => entry.isIntersecting)) {
-          // The callback only fires after init, so the forward reference is safe
           // eslint-disable-next-line ts/no-use-before-define
           void loadMore()
         }
@@ -207,8 +300,6 @@ function initSearch() {
     : undefined
   activeObserver = moreObserver
 
-  // disconnect + observe forces a fresh intersection check; without it the
-  // observer never re-fires while the sentinel stays in view after appends
   const syncObserver = () => {
     moreObserver?.disconnect()
     if (currentResults.length - shownCount > 0) {
@@ -216,20 +307,182 @@ function initSearch() {
     }
   }
 
+  const updateScrollBorder = () => {
+    barEl.classList.toggle('is-stuck', window.scrollY > 12)
+  }
+
+  const setDrawerOpen = (open: boolean) => {
+    if (!popoverEl || !backdropEl) {
+      return
+    }
+    drawerOpen = open
+    popoverEl.classList.toggle('hidden', !open)
+    popoverEl.classList.toggle('flex', open)
+    backdropEl.classList.toggle('hidden', !open)
+    filterTrigger?.setAttribute('aria-expanded', open ? 'true' : 'false')
+  }
+
+  const syncInputChrome = () => {
+    const hasText = input.value.trim().length > 0
+    clearInputBtn.classList.toggle('hidden', !hasText)
+    clearInputBtn.classList.toggle('inline-flex', hasText)
+    if (barIcon) {
+      barIcon.classList.toggle('c-primary', hasText)
+      barIcon.classList.toggle('c-secondary/60', !hasText)
+    }
+  }
+
+  const setCountDisplay = (n: number | null) => {
+    const text = n === null
+      ? ''
+      : msgResultCount.replace('{n}', String(n))
+    countEl.textContent = text
+    const showMobile = n !== null && (input.value.trim().length > 0 || activeTags.length > 0 || Boolean(activeYear))
+    mobileCountEl.textContent = text
+      ? `共 ${text}`
+      : ''
+    mobileCountEl.classList.toggle('hidden', !showMobile)
+  }
+
   const setStatus = (text: string) => {
     statusEl.textContent = text
-    statusEl.classList.remove('hidden')
+    statusEl.classList.toggle('hidden', !text)
   }
 
   const renderSortControls = (visible: boolean) => {
     sortRoot.classList.toggle('hidden', !visible)
-    sortRoot.classList.toggle('flex', visible)
+    sortRoot.classList.toggle('inline-flex', visible)
     for (const btn of sortButtons) {
       const isActive = btn.dataset.sort === sortMode
-      btn.classList.toggle('c-primary', isActive)
-      btn.classList.toggle('font-medium', isActive)
+      btn.classList.toggle('is-active', isActive)
       btn.setAttribute('aria-pressed', String(isActive))
     }
+  }
+
+  const renderFacetControls = (
+    tagCountsMap?: Record<string, number>,
+    yearCountsMap?: Record<string, number>,
+  ) => {
+    const activeCount = activeTags.length + (activeYear ? 1 : 0)
+
+    // Update rail / drawer reset buttons & narrow trigger badge
+    if (railSummaryEl && railResetBtn) {
+      railSummaryEl.classList.toggle('hidden', activeCount > 0)
+      railResetBtn.classList.toggle('hidden', activeCount === 0)
+      railResetBtn.textContent = `${labelReset} (${activeCount})`
+    }
+    if (drawerResetBtn) {
+      drawerResetBtn.classList.toggle('hidden', activeCount === 0)
+    }
+    if (filterLabel && filterTrigger) {
+      filterLabel.textContent = activeCount > 0
+        ? `${labelFilter} ${activeCount}`
+        : labelFilter
+      filterTrigger.classList.toggle('tl-count-badge', activeCount > 0)
+      filterTrigger.classList.toggle('border-transparent', activeCount > 0)
+      filterTrigger.classList.toggle('border-secondary/20', activeCount === 0)
+      filterTrigger.classList.toggle('font-semibold', activeCount > 0)
+    }
+    if (narrowAllBtn) {
+      const noneSelected = activeCount === 0
+      narrowAllBtn.classList.toggle('is-active', noneSelected)
+      narrowAllBtn.classList.toggle('border-transparent', noneSelected)
+      narrowAllBtn.classList.toggle('border-secondary/15', !noneSelected)
+    }
+
+    // Update year buttons
+    for (const btn of yearButtons) {
+      const yr = btn.dataset.searchYear ?? ''
+      const isAct = yr === activeYear
+      btn.classList.toggle('is-active', isAct)
+      btn.classList.toggle('border-transparent', isAct)
+      btn.classList.toggle('border-secondary/15', !isAct)
+      btn.setAttribute('aria-pressed', String(isAct))
+
+      if (yr) {
+        const countNode = btn.querySelector<HTMLElement>('[data-year-count]')
+        const cnt = yearCountsMap
+          ? (yearCountsMap[yr] ?? 0)
+          : (initialYearCounts.get(yr) ?? 0)
+        if (countNode) {
+          countNode.textContent = String(cnt)
+        }
+        btn.classList.toggle('opacity-35', cnt === 0 && !isAct)
+      }
+    }
+
+    // Update all tag links across rail, drawer, and narrow strip
+    for (const el of tagLinks) {
+      const tag = el.dataset.searchTag ?? ''
+      const isAct = activeTags.includes(tag)
+      const surface = el.dataset.tagSurface
+      const countNode = el.querySelector<HTMLElement>('[data-tag-count]')
+      const cnt = tagCountsMap
+        ? (tagCountsMap[tag] ?? 0)
+        : (initialTagCounts.get(tag) ?? 0)
+
+      if (countNode) {
+        countNode.textContent = String(cnt)
+      }
+
+      el.classList.toggle('is-active', isAct)
+      if (isAct) {
+        el.setAttribute('aria-current', 'true')
+      }
+      else {
+        el.removeAttribute('aria-current')
+      }
+
+      if (surface === 'rail') {
+        el.classList.toggle('is-zero', cnt === 0 && !isAct)
+      }
+      else {
+        el.classList.toggle('border-transparent', isAct)
+        el.classList.toggle('border-secondary/15', !isAct)
+        el.classList.toggle('opacity-35', cnt === 0 && !isAct)
+      }
+    }
+
+    // Render Active Filter Chips bar above results
+    activeFiltersEl.replaceChildren()
+    if (activeCount === 0) {
+      activeFiltersEl.classList.add('hidden')
+      activeFiltersEl.classList.remove('flex')
+      return
+    }
+
+    activeFiltersEl.classList.remove('hidden')
+    activeFiltersEl.classList.add('flex')
+
+    const label = document.createElement('span')
+    label.className = 'c-secondary/60'
+    label.textContent = labelActive
+    activeFiltersEl.appendChild(label)
+
+    for (const tag of activeTags) {
+      const chip = document.createElement('button')
+      chip.type = 'button'
+      chip.dataset.removeTag = tag
+      chip.className = 'tl-count-badge inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-0.5 text-3 transition-opacity hover:opacity-80'
+      chip.textContent = `#${tag} ×`
+      activeFiltersEl.appendChild(chip)
+    }
+
+    if (activeYear) {
+      const chip = document.createElement('button')
+      chip.type = 'button'
+      chip.dataset.removeYear = activeYear
+      chip.className = 'tl-count-badge inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-0.5 text-3 font-time transition-opacity hover:opacity-80'
+      chip.textContent = `${activeYear} 年 ×`
+      activeFiltersEl.appendChild(chip)
+    }
+
+    const clearBtn = document.createElement('button')
+    clearBtn.type = 'button'
+    clearBtn.dataset.searchResetFilters = ''
+    clearBtn.className = 'ml-1 cursor-pointer c-secondary/65 underline underline-offset-4 transition-colors hover:c-primary'
+    clearBtn.textContent = labelClearFilters
+    activeFiltersEl.appendChild(clearBtn)
   }
 
   const resetOutput = () => {
@@ -239,75 +492,112 @@ function initSearch() {
     syncObserver()
   }
 
+  const showEmpty = (show: boolean, query = '') => {
+    emptyEl.classList.toggle('hidden', !show)
+    if (!show) {
+      return
+    }
+    emptyTitleEl.textContent = query
+      ? `未找到与「${query}」匹配的文章`
+      : msgNoResults
+    const hasAnyCondition = Boolean(query || activeTags.length > 0 || activeYear)
+    emptyActionsEl.classList.toggle('hidden', !hasAnyCondition)
+    emptyActionsEl.classList.toggle('flex', hasAnyCondition)
+  }
+
   const renderResult = (data: PagefindSearchData) => {
     const item = template.content.firstElementChild?.cloneNode(true) as HTMLLIElement
-    const category = data.meta.category
+    const slug = extractPostSlug(data.url)
+    if (slug) {
+      item.dataset.slug = slug
+    }
+
     const link = item.querySelector<HTMLAnchorElement>('[data-result-link]')
     if (link) {
       link.href = data.url
       link.textContent = data.meta.title || data.url
     }
+
     const metaEl = item.querySelector<HTMLElement>('[data-result-meta]')
-    const categoryWrapEl = item.querySelector<HTMLElement>('[data-result-category-wrap]')
-    const categoryEl = item.querySelector<HTMLElement>('[data-result-category]')
-    const sepEl = item.querySelector<HTMLElement>('[data-result-sep]')
-    if (categoryWrapEl && categoryEl && category) {
-      categoryEl.textContent = category
-      categoryWrapEl.classList.remove('hidden')
-      categoryWrapEl.classList.add('inline-flex')
-    }
     const dateEl = item.querySelector<HTMLElement>('[data-result-date]')
-    if (dateEl) {
-      if (data.meta.date) {
-        dateEl.textContent = data.meta.date
-      }
-      else {
-        dateEl.classList.add('hidden')
-      }
+    const sepEl = item.querySelector<HTMLElement>('[data-result-sep]')
+    const categoryEl = item.querySelector<HTMLElement>('[data-result-category]')
+    const tagsEl = item.querySelector<HTMLElement>('[data-result-tags]')
+    const collectionEl = item.querySelector<HTMLAnchorElement>('[data-result-collection]')
+
+    const dateVal = data.meta.date ?? ''
+    const categoryVal = data.meta.category ?? ''
+    const allTagsList = (data.meta.tags ?? '')
+      .split(',')
+      .map(s => s.trim())
+      .filter(Boolean)
+    const secondaryTags = allTagsList.filter(t => t !== categoryVal)
+    const colTitle = data.meta.collection ?? ''
+    const colSlug = data.meta.collectionSlug ?? ''
+
+    if (dateEl && dateVal) {
+      dateEl.textContent = dateVal
+      dateEl.classList.remove('hidden')
     }
-    if (sepEl && category && data.meta.date) {
+    if (categoryEl && categoryVal) {
+      categoryEl.textContent = categoryVal
+      categoryEl.classList.remove('hidden')
+    }
+    if (sepEl && dateVal && (categoryVal || secondaryTags.length > 0 || colTitle)) {
       sepEl.classList.remove('hidden')
     }
-    if (metaEl && !category && !data.meta.date) {
+    if (tagsEl && secondaryTags.length > 0) {
+      for (const tg of secondaryTags) {
+        const sp = document.createElement('span')
+        sp.textContent = `#${tg}`
+        tagsEl.appendChild(sp)
+      }
+      tagsEl.classList.remove('hidden')
+      tagsEl.classList.add('inline-flex')
+    }
+    if (collectionEl && colTitle) {
+      collectionEl.textContent = colTitle
+      collectionEl.href = colSlug
+        ? withBase(`/collections/${encodeURIComponent(colSlug)}/`)
+        : withBase('/collections/')
+      collectionEl.classList.remove('hidden')
+      collectionEl.classList.add('inline-flex')
+    }
+    if (metaEl && !dateVal && !categoryVal && secondaryTags.length === 0 && !colTitle) {
       metaEl.classList.add('hidden')
     }
+
     const excerptEl = item.querySelector<HTMLElement>('[data-result-excerpt]')
     if (excerptEl) {
-      // Browse mode (no keyword) has no meaningful excerpt, so show title + date only
       if (currentBrowse) {
-        excerptEl.classList.add('hidden')
+        const desc = data.meta.description?.trim() ?? ''
+        if (desc) {
+          excerptEl.textContent = desc
+          excerptEl.classList.remove('hidden')
+        }
       }
-      else {
+      else if (data.excerpt) {
         // Pagefind excerpts are sanitized and only contain <mark> tags
         excerptEl.innerHTML = data.excerpt
+        excerptEl.classList.remove('hidden')
       }
     }
+
     return item
   }
 
-  const renderChips = () => {
-    for (const chip of chips) {
-      const isActive = chip.dataset.tag === activeTag
-      chip.classList.remove(...(isActive ? inactiveClasses : activeClasses))
-      chip.classList.add(...(isActive ? activeClasses : inactiveClasses))
-      if (isActive) {
-        chip.setAttribute('aria-current', 'true')
-      }
-      else {
-        chip.removeAttribute('aria-current')
-      }
-    }
-  }
-
-  // Keep ?q=, ?tag=, and ?sort= in the address bar so a filtered view can be shared / reloaded
+  // Keep ?q=, ?tag=, ?year=, and ?sort= in the address bar
   const syncUrl = () => {
     const params = new URLSearchParams()
     const query = input.value.trim()
     if (query) {
       params.set('q', query)
     }
-    if (activeTag) {
-      params.set('tag', activeTag)
+    if (activeTags.length > 0) {
+      params.set('tag', activeTags.join(','))
+    }
+    if (activeYear) {
+      params.set('year', activeYear)
     }
     if (query && sortMode === 'date') {
       params.set('sort', 'date')
@@ -322,6 +612,9 @@ function initSearch() {
     const token = ++searchToken
     const query = input.value.trim()
     const browse = !query
+    const isUnfilteredBrowse = browse && activeTags.length === 0 && !activeYear
+
+    syncInputChrome()
 
     const pagefind = await loadPagefind()
     if (token !== searchToken) {
@@ -330,48 +623,86 @@ function initSearch() {
 
     if (!pagefind) {
       resetOutput()
+      showEmpty(false)
       renderSortControls(false)
-      setStatus(msgIndexMissing ?? '')
+      setCountDisplay(null)
+      setStatus(msgIndexMissing)
       return
     }
 
-    setStatus(msgSearching ?? '')
+    setStatus(browse ? '' : msgSearching)
 
-    // Keyword search covers every indexed page; browse mode lists posts only
-    const filters: Record<string, string> = {}
-    if (activeTag) {
-      filters.tag = activeTag
+    const filters: Record<string, unknown> = {}
+    if (activeTags.length === 1) {
+      filters.tag = activeTags[0]
     }
-    else if (browse) {
+    else if (activeTags.length > 1) {
+      filters.tag = { all: activeTags }
+    }
+    if (activeYear) {
+      filters.year = activeYear
+    }
+    if (browse && activeTags.length === 0 && !activeYear) {
       filters.type = 'post'
     }
-    const hasFilters = Object.keys(filters).length > 0
 
     const searchOptions: PagefindSearchOptions = {}
-    if (hasFilters) {
+    if (Object.keys(filters).length > 0) {
       searchOptions.filters = filters
     }
     if (browse || sortMode === 'date') {
       searchOptions.sort = { date: 'desc' }
     }
 
-    const search = browse
-      ? await pagefind.search(null, searchOptions)
-      : await pagefind.search(query, Object.keys(searchOptions).length > 0
-          ? searchOptions
-          : undefined)
+    // When both activeYear and activeTags are set, run a parallel lightweight count query
+    // without year filter so other year pills still display accurate selectable counts.
+    const yearCountPromise = activeYear && activeTags.length > 0
+      ? pagefind.search(browse ? null : query, {
+          filters: {
+            tag: activeTags.length === 1
+              ? activeTags[0]
+              : { all: activeTags },
+          },
+        })
+      : null
+
+    const [search, yearProbe] = await Promise.all([
+      browse
+        ? pagefind.search(null, searchOptions)
+        : pagefind.search(query, Object.keys(searchOptions).length > 0
+            ? searchOptions
+            : undefined),
+      yearCountPromise ?? Promise.resolve(null),
+    ])
+
     if (token !== searchToken) {
       return
     }
 
+    setStatus('')
+
+    // Update dynamic facet counts from Pagefind
+    if (isUnfilteredBrowse) {
+      renderFacetControls(undefined, undefined)
+    }
+    else {
+      const nextTagCounts = search.filters?.tag ?? {}
+      const nextYearCounts = activeYear
+        ? (yearProbe?.filters?.year ?? search.totalFilters?.year ?? {})
+        : (search.filters?.year ?? {})
+      renderFacetControls(nextTagCounts, nextYearCounts)
+    }
+
+    setCountDisplay(search.results.length)
+
     if (search.results.length === 0) {
       resetOutput()
       renderSortControls(false)
-      setStatus(msgNoResults ?? '')
+      showEmpty(true, query)
       return
     }
 
-    setStatus((msgResultCount ?? '').replace('{n}', String(search.results.length)))
+    showEmpty(false)
     renderSortControls(!browse)
 
     currentResults = search.results
@@ -389,46 +720,6 @@ function initSearch() {
     listEl.replaceChildren(...firstPage.map(renderResult))
     syncObserver()
   }
-
-  input.addEventListener('input', () => {
-    clearTimeout(debounceTimer)
-    debounceTimer = setTimeout(() => {
-      syncUrl()
-      void runSearch()
-    }, DEBOUNCE_MS)
-  })
-
-  tagsRoot.addEventListener('click', (event) => {
-    const chip = (event.target as Element).closest<HTMLAnchorElement>('a[data-tag]')
-    // Let modified clicks open the static /tags/xxx/ page in a new tab as usual
-    if (!chip || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
-      return
-    }
-    event.preventDefault()
-    activeTag = activeTag === chip.dataset.tag
-      ? ''
-      : (chip.dataset.tag ?? '')
-    clearTimeout(debounceTimer)
-    renderChips()
-    syncUrl()
-    void runSearch()
-  })
-
-  sortRoot.addEventListener('click', (event) => {
-    const btn = (event.target as Element).closest<HTMLButtonElement>('button[data-sort]')
-    if (!btn) {
-      return
-    }
-    const nextSort = btn.dataset.sort === 'date'
-      ? 'date'
-      : 'relevance'
-    if (nextSort === sortMode) {
-      return
-    }
-    sortMode = nextSort
-    syncUrl()
-    void runSearch()
-  })
 
   const loadMore = async () => {
     if (loadingMore || shownCount >= currentResults.length) {
@@ -451,29 +742,204 @@ function initSearch() {
     }
   }
 
-  // Restore state from the URL, then show the initial view (all posts by default)
+  const toggleTag = (tag: string) => {
+    if (!validTagSet.has(tag)) {
+      return
+    }
+    activeTags = activeTags.includes(tag)
+      ? activeTags.filter(t => t !== tag)
+      : [...activeTags, tag]
+    clearTimeout(debounceTimer)
+    syncUrl()
+    void runSearch()
+  }
+
+  const toggleYear = (yr: string) => {
+    if (yr && !validYearSet.has(yr)) {
+      return
+    }
+    activeYear = activeYear === yr
+      ? ''
+      : yr
+    clearTimeout(debounceTimer)
+    syncUrl()
+    void runSearch()
+  }
+
+  const resetFilters = () => {
+    activeTags = []
+    activeYear = ''
+    clearTimeout(debounceTimer)
+    syncUrl()
+    void runSearch()
+  }
+
+  const clearAll = () => {
+    input.value = ''
+    activeTags = []
+    activeYear = ''
+    sortMode = 'relevance'
+    clearTimeout(debounceTimer)
+    syncUrl()
+    void runSearch()
+    input.focus()
+  }
+
+  const onInput = () => {
+    syncInputChrome()
+    clearTimeout(debounceTimer)
+    debounceTimer = setTimeout(() => {
+      syncUrl()
+      void runSearch()
+    }, DEBOUNCE_MS)
+  }
+
+  const onClearInput = () => {
+    input.value = ''
+    clearTimeout(debounceTimer)
+    syncUrl()
+    void runSearch()
+    input.focus()
+  }
+
+  // Capture-phase interceptor for tag links so we run strictly BEFORE Astro's
+  // ClientRouter bubbling click listener on `document` and filter in-page.
+  const onTagCaptureClick = (event: MouseEvent) => {
+    if (!(event.target instanceof Element)) {
+      return
+    }
+    const tagAnchor = event.target.closest<HTMLAnchorElement>('a[data-search-tag]')
+    if (!tagAnchor) {
+      return
+    }
+    // Let modified / middle clicks open the static /tags/<tag>/ page in a new tab
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+      return
+    }
+    event.preventDefault()
+    toggleTag(tagAnchor.dataset.searchTag ?? '')
+  }
+
+  const onDocumentClick = (event: MouseEvent) => {
+    if (!(event.target instanceof Element)) {
+      return
+    }
+
+    // Drawer toggle & close
+    if (event.target.closest('[data-search-filter-toggle]')) {
+      setDrawerOpen(!drawerOpen)
+      return
+    }
+    if (event.target.closest('#search-filter-close') || event.target.closest('#search-filter-backdrop')) {
+      setDrawerOpen(false)
+      return
+    }
+
+    // Year buttons
+    const yearBtn = event.target.closest<HTMLButtonElement>('button[data-search-year]')
+    if (yearBtn) {
+      toggleYear(yearBtn.dataset.searchYear ?? '')
+      return
+    }
+
+    // Active chip removal
+    const removeTagBtn = event.target.closest<HTMLButtonElement>('button[data-remove-tag]')
+    if (removeTagBtn) {
+      toggleTag(removeTagBtn.dataset.removeTag ?? '')
+      return
+    }
+    const removeYearBtn = event.target.closest<HTMLButtonElement>('button[data-remove-year]')
+    if (removeYearBtn) {
+      toggleYear('')
+      return
+    }
+
+    // Reset filters / clear all
+    if (event.target.closest('[data-search-reset-filters]') || event.target.closest('[data-search-reset-all-filters]')) {
+      resetFilters()
+      return
+    }
+    if (event.target.closest('[data-search-clear-all]')) {
+      clearAll()
+      return
+    }
+
+    // Sort buttons
+    const sortBtn = event.target.closest<HTMLButtonElement>('#search-sort button[data-sort]')
+    if (sortBtn) {
+      const nextSort = sortBtn.dataset.sort === 'date'
+        ? 'date'
+        : 'relevance'
+      if (nextSort !== sortMode) {
+        sortMode = nextSort
+        syncUrl()
+        void runSearch()
+      }
+    }
+  }
+
+  const onKeydown = (event: KeyboardEvent) => {
+    if (event.key === 'Escape' && drawerOpen) {
+      event.preventDefault()
+      setDrawerOpen(false)
+    }
+  }
+
+  const onViewportChange = () => {
+    if (isXlMedia.matches && drawerOpen) {
+      setDrawerOpen(false)
+    }
+  }
+
+  input.addEventListener('input', onInput)
+  clearInputBtn.addEventListener('click', onClearInput)
+  closeDrawerBtn?.addEventListener('click', () => setDrawerOpen(false))
+  document.addEventListener('click', onTagCaptureClick, true)
+  document.addEventListener('click', onDocumentClick)
+  document.addEventListener('keydown', onKeydown)
+  window.addEventListener('scroll', updateScrollBorder, { passive: true })
+  isXlMedia.addEventListener('change', onViewportChange)
+
+  cleanupListeners = () => {
+    setDrawerOpen(false)
+    input.removeEventListener('input', onInput)
+    clearInputBtn.removeEventListener('click', onClearInput)
+    document.removeEventListener('click', onTagCaptureClick, true)
+    document.removeEventListener('click', onDocumentClick)
+    document.removeEventListener('keydown', onKeydown)
+    window.removeEventListener('scroll', updateScrollBorder)
+    isXlMedia.removeEventListener('change', onViewportChange)
+  }
+
+  // Restore initial state from URL (?q=, ?tag=a,b, ?year=, ?sort=)
   const params = new URLSearchParams(location.search)
   input.value = params.get('q') ?? ''
-  const tagParam = params.get('tag') ?? ''
-  activeTag = chips.some(chip => chip.dataset.tag === tagParam)
-    ? tagParam
+
+  const rawTagParam = params.get('tag') ?? ''
+  activeTags = rawTagParam
+    .split(',')
+    .map(s => s.trim())
+    .filter((t, i, arr) => t && validTagSet.has(t) && arr.indexOf(t) === i)
+
+  const yearParam = params.get('year') ?? ''
+  activeYear = validYearSet.has(yearParam)
+    ? yearParam
     : ''
+
   sortMode = params.get('sort') === 'date'
     ? 'date'
     : 'relevance'
-  renderChips()
+
+  // Only show full-corpus count upfront when unfiltered; avoid flashing 415 on filtered URLs
+  const hasInitialFilter = Boolean(input.value.trim() || activeTags.length > 0 || activeYear)
+  setCountDisplay(hasInitialFilter
+    ? null
+    : (Number.parseInt(totalPosts, 10) || 0))
+  renderFacetControls(undefined, undefined)
+  updateScrollBorder()
   void runSearch()
 }
 
 document.addEventListener('astro:before-swap', cleanupSearch)
 document.addEventListener('astro:page-load', initSearch)
 </script>
-
-<style is:global>
-  /* Match the site-wide marker style (see `mark` in markdown.css) */
-  #search-results mark {
-    background: oklch(var(--un-preset-theme-colors-highlight));
-    color: inherit;
-    padding-block: 0.1625rem;
-  }
-</style>

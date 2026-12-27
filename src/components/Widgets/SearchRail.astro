@@ -1,0 +1,231 @@
+---
+import GoBackIcon from '@/assets/icons/go-back.svg'
+import { ui } from '@/ui'
+import { withBase } from '@/utils/page'
+
+interface YearCount {
+  year: string
+  count: number
+}
+
+interface Props {
+  tags: string[]
+  tagCounts: Map<string, number>
+  yearCounts: YearCount[]
+  totalPosts: number
+}
+
+const { tags, tagCounts, yearCounts, totalPosts } = Astro.props
+const quickTags = tags.slice(0, 10)
+---
+
+{/* Narrow / Mobile Horizontal Quick Tag Strip (< xl / 1280px) */}
+<div
+  id="search-narrow-strip"
+  class="mb-4 flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-hidden xl:hidden"
+  aria-label="快捷标签筛选"
+  data-pagefind-ignore
+>
+  <button
+    type="button"
+    data-search-reset-all-filters
+    data-narrow-all
+    class="col-filter-pill is-active shrink-0 border border-transparent text-3 leading-snug"
+  >
+    {ui.searchAll}
+    <span class="ml-1 text-2.75 font-time opacity-60">{totalPosts}</span>
+  </button>
+  {quickTags.map((tag) => {
+    const count = tagCounts.get(tag) ?? 0
+    return (
+      <a
+        href={withBase(`/tags/${encodeURIComponent(tag)}/`)}
+        data-search-tag={tag}
+        data-tag-surface="strip"
+        class="col-filter-pill shrink-0 border border-secondary/15 text-3 leading-snug"
+      >
+        <span>{tag}</span>
+        <span class="ml-1 text-2.75 font-time opacity-60" data-tag-count>{count}</span>
+      </a>
+    )
+  })}
+</div>
+
+{/* Desktop Right Rail (>= xl / 1280px): top-12 & bottom border at 102.67px matching #search-bar */}
+<aside
+  id="search-right-rail"
+  class="side-rail-panel fixed bottom-12 right-[2rem] top-12 z-20 hidden flex-col xl:flex"
+  aria-label="标签与年份索引"
+  data-pagefind-ignore
+>
+  <div class="shrink-0 border-b border-secondary/10 pb-3.5">
+    <div class="h-10 flex items-center justify-between gap-2">
+      <span class="text-3.25 c-primary font-semibold tracking-wider">{ui.searchTagIndex}</span>
+      <span id="search-rail-summary" class="text-3 c-secondary/60 font-time">
+        {ui.searchTagCountUnit.replace('{n}', String(tags.length))}
+      </span>
+      <button
+        id="search-rail-reset"
+        type="button"
+        data-search-reset-filters
+        class="hidden cursor-pointer text-3 c-primary underline underline-offset-4 transition-opacity hover:opacity-75"
+      >
+        {ui.searchReset}
+      </button>
+    </div>
+  </div>
+
+  {/* Year Filter Pills */}
+  <div
+    class="mb-2 mt-3.5 flex shrink-0 flex-wrap items-center gap-1 text-2.75 font-time"
+    role="group"
+    aria-label="按年份筛选"
+  >
+    <button
+      type="button"
+      data-search-year=""
+      aria-pressed="true"
+      class="col-filter-pill is-active border border-transparent px-2 py-0.5"
+    >
+      {ui.searchAll}
+    </button>
+    {yearCounts.map(({ year, count }) => (
+      <button
+        type="button"
+        data-search-year={year}
+        aria-pressed="false"
+        class="col-filter-pill border border-secondary/15 px-2 py-0.5"
+      >
+        <span>{year}</span>
+        <span class="ml-0.75 opacity-60" data-year-count>{count}</span>
+      </button>
+    ))}
+  </div>
+
+  {/* Scrollable Ink-Spine Tag Index (with live Pagefind dynamic counts) */}
+  <nav
+    id="search-rail-nav"
+    aria-label="按标签筛选"
+    class="art-toc-fade my-1 min-h-0 flex-1 overflow-y-auto py-2 scrollbar-hidden"
+  >
+    <div class="art-spine-toc">
+      {tags.map((tag) => {
+        const count = tagCounts.get(tag) ?? 0
+        return (
+          <a
+            href={withBase(`/tags/${encodeURIComponent(tag)}/`)}
+            data-search-tag={tag}
+            data-tag-surface="rail"
+            class="no-heti art-spine-item"
+          >
+            <span class="flex items-baseline justify-between gap-2">
+              <span class="truncate">{tag}</span>
+              <span class="shrink-0 text-2.75 font-time opacity-60" data-tag-count>{count}</span>
+            </span>
+          </a>
+        )
+      })}
+    </div>
+  </nav>
+
+  {/* Fixed bottom back-to-top link */}
+  <div class="shrink-0 pt-3">
+    <button
+      type="button"
+      data-back-to-top
+      class="group inline-flex cursor-pointer items-center gap-1.5 text-3.25 c-secondary/65 transition-colors ease-out hover:c-primary active:scale-95!"
+      aria-label={ui.backToTop}
+    >
+      <GoBackIcon
+        aria-hidden="true"
+        class="aspect-square w-3.25 rotate-90 transition-transform ease-out group-hover:-translate-y-0.5"
+        fill="currentColor"
+      />
+      <span>{ui.backToTop}</span>
+    </button>
+  </div>
+</aside>
+
+{/* Narrow / Mobile Filter Popover & Bottom Sheet (< xl / 1280px) */}
+<div
+  id="search-filter-backdrop"
+  class="art-toc-backdrop fixed inset-0 z-60 hidden"
+  data-pagefind-ignore
+/>
+<aside
+  id="search-filter-popover"
+  role="dialog"
+  aria-modal="true"
+  aria-label={ui.searchFilterDrawerTitle}
+  class="art-toc-popover no-heti fixed z-61 hidden flex-col"
+  data-pagefind-ignore
+>
+  <div class="art-toc-pop-head">
+    <span class="text-3.25 c-primary font-semibold">{ui.searchFilterDrawerTitle}</span>
+    <div class="flex items-center gap-3">
+      <button
+        id="search-drawer-reset"
+        type="button"
+        data-search-reset-filters
+        class="hidden cursor-pointer text-3 c-primary underline underline-offset-4 transition-opacity hover:opacity-75"
+      >
+        {ui.searchReset}
+      </button>
+      <button
+        id="search-filter-close"
+        type="button"
+        class="cursor-pointer rounded px-1.5 py-0.5 text-3.25 c-secondary/65 transition-colors hover:c-primary"
+        aria-label="关闭筛选面板"
+      >
+        ✕
+      </button>
+    </div>
+  </div>
+
+  <div class="art-toc-pop-body space-y-4">
+    <div>
+      <div class="mb-2 text-3 c-secondary/65">{ui.searchYearLabel}</div>
+      <div class="flex flex-wrap gap-1.5 text-3 font-time" role="group" aria-label="按年份筛选">
+        <button
+          type="button"
+          data-search-year=""
+          aria-pressed="true"
+          class="col-filter-pill is-active border border-transparent"
+        >
+          {ui.searchAll}
+        </button>
+        {yearCounts.map(({ year, count }) => (
+          <button
+            type="button"
+            data-search-year={year}
+            aria-pressed="false"
+            class="col-filter-pill border border-secondary/15"
+          >
+            <span>{year}</span>
+            <span class="ml-1 opacity-60" data-year-count>{count}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <div>
+      <div class="mb-2 text-3 c-secondary/65">{ui.searchTagMultiHint}</div>
+      <div class="flex flex-wrap gap-1.5 text-3">
+        {tags.map((tag) => {
+          const count = tagCounts.get(tag) ?? 0
+          return (
+            <a
+              href={withBase(`/tags/${encodeURIComponent(tag)}/`)}
+              data-search-tag={tag}
+              data-tag-surface="drawer"
+              class="col-filter-pill border border-secondary/15"
+            >
+              <span>{tag}</span>
+              <span class="ml-1 text-2.75 font-time opacity-60" data-tag-count>{count}</span>
+            </a>
+          )
+        })}
+      </div>
+    </div>
+  </div>
+</aside>

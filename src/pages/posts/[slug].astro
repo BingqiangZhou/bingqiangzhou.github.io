@@ -39,6 +39,7 @@ const { post } = Astro.props
 const slug = post.data.abbrlink || post.id
 const primaryTag = post.data.tags?.[0]
 const description = getPostDescription(post, 'meta')
+const listDescription = getPostDescription(post, 'list')
 const { Content, headings, remarkPluginFrontmatter } = await render(post)
 const hasHeadings = Boolean(post.data.toc) && headings.some(h => h.depth >= 2 && h.depth <= 4)
 const [collectionContexts, timelineCtx] = await Promise.all([
@@ -87,11 +88,24 @@ const nextTimelineSlug = nextTimelinePost
     class="heti"
     data-pagefind-body
   >
-    {/* Pagefind filters: type separates posts from other pages, tag powers the search page chips */}
+    {/* Pagefind filters & metadata powering /search/ dynamic facets and rich cards */}
     <meta data-pagefind-filter="type[content]" content="post" />
+    <meta data-pagefind-filter="year[content]" content={publishedIso.slice(0, 4)} />
     {post.data.tags?.map(tag => (
       <meta data-pagefind-filter="tag[content]" content={tag} />
     ))}
+    {listDescription && (
+      <meta data-pagefind-meta="description[content]" content={listDescription} />
+    )}
+    {post.data.tags?.length > 0 && (
+      <meta data-pagefind-meta="tags[content]" content={post.data.tags.join(',')} />
+    )}
+    {primaryCollection && (
+      <>
+        <meta data-pagefind-meta="collection[content]" content={primaryCollection.collection.title} />
+        <meta data-pagefind-meta="collectionSlug[content]" content={primaryCollection.collection.slug} />
+      </>
+    )}
 
     {/* Article Header */}
     <header

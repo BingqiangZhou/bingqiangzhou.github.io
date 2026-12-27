@@ -71,7 +71,6 @@ const { collections, seriesCount, columnCount } = Astro.props
           data-rail-kind={col.numbered ? 'series' : 'column'}
           data-rail-latest={col.latestDate.valueOf()}
           data-rail-count={col.posts.length}
-          data-rail-minutes={col.totalMinutes}
           data-rail-init={idx}
           class:list={[
             'no-heti art-spine-item',

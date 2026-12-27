@@ -155,7 +155,10 @@ html.dark {
 }
 /* Use EarlySummer metrics first on CJK UI controls so STIX's Latin descender strut doesn't shift CJK text vertically */
 html.font-serif #timeline-cal-trigger,
-html.font-serif #article-bar-meta {
+html.font-serif #article-bar-meta,
+html.font-serif #search-filter-trigger,
+html.font-serif #search-sort,
+html.font-serif #tag-bar a {
   font-family: 'EarlySummer', 'STIX', ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif;
 }
 
@@ -747,6 +750,9 @@ html.font-serif #article-bar-meta {
   border-color: oklch(var(--un-preset-theme-colors-primary));
   transform: scale(1.18);
 }
+.art-spine-item.is-zero {
+  opacity: 0.34;
+}
 .art-toc-fade {
   mask-image: linear-gradient(to bottom, transparent 0%, black 12px, black calc(100% - 16px), transparent 100%);
   -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 12px, black calc(100% - 16px), transparent 100%);
@@ -963,6 +969,26 @@ html.reduce-motion .col-dot-pulse {
   background-color: oklch(var(--un-preset-theme-colors-background));
 }
 
+/* Search & Tag Pages (Sticky Search Bar + Ink-Spine Results + Dynamic Facet Rail) >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> */
+.srch-top-bar {
+  transition: border-color 0.18s ease;
+}
+.srch-top-bar.is-stuck {
+  border-bottom-color: oklch(var(--un-preset-theme-colors-secondary) / 0.2);
+}
+.srch-input::-webkit-search-cancel-button,
+.srch-input::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+}
+#search-results mark {
+  background: oklch(var(--un-preset-theme-colors-highlight));
+  color: oklch(var(--un-preset-theme-colors-primary));
+  padding: 0.06em 0.14em;
+  border-radius: 2px;
+  font-weight: 500;
+}
+
 /* Print Styles >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> */
 @media print {
   header,
@@ -977,6 +1003,14 @@ html.reduce-motion .col-dot-pulse {
   #collection-bar,
   #collection-right-rail,
   #collection-filter-wrap,
+  #search-bar,
+  #search-right-rail,
+  #search-filter-popover,
+  #search-filter-backdrop,
+  #search-narrow-strip,
+  #tag-bar,
+  #tag-right-rail,
+  #tag-narrow-strip,
   [data-col-actions],
   #timeline-cal-panel,
   #timeline-cal-backdrop,
