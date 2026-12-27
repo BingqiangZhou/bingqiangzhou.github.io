@@ -12,10 +12,10 @@ interface Props {
 const { collections, seriesCount, columnCount } = Astro.props
 ---
 
-{/* Wide Desktop Right Rail (>= 2xl): top-12 & bottom border at 102.67px matching #collections-index-bar */}
+{/* Desktop Right Rail (>= xl / 1280px): top-12 & bottom border at 102.67px matching #collections-index-bar */}
 <aside
   id="collections-index-rail"
-  class="fixed bottom-12 right-[2rem] top-12 z-20 hidden w-[min(calc(50vw-33rem),23rem)] flex-col 2xl:flex"
+  class="side-rail-panel fixed bottom-12 right-[2rem] top-12 z-20 hidden flex-col xl:flex"
   aria-label="合集卷帙索引"
   data-pagefind-ignore
 >

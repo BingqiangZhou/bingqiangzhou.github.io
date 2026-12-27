@@ -153,8 +153,9 @@ html.dark {
 .tl-top-bar.is-stuck {
   border-bottom-color: oklch(var(--un-preset-theme-colors-secondary) / 0.2);
 }
-/* Use EarlySummer metrics first on pure-CJK calendar button so STIX's Latin descender strut doesn't lift text above the icon */
-html.font-serif #timeline-cal-trigger {
+/* Use EarlySummer metrics first on CJK UI controls so STIX's Latin descender strut doesn't shift CJK text vertically */
+html.font-serif #timeline-cal-trigger,
+html.font-serif #article-bar-meta {
   font-family: 'EarlySummer', 'STIX', ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif;
 }
 
@@ -593,7 +594,7 @@ html.font-serif #timeline-cal-trigger {
   }
 }
 
-/* Article Reading Bar, Spine TOC & Focus Mode >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> */
+/* Article Reading Bar & Spine TOC >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> */
 .art-top-bar {
   transition: border-color 0.18s ease;
 }
@@ -604,8 +605,8 @@ html.font-serif #timeline-cal-trigger {
 .art-slot-wrap {
   display: grid;
   overflow: hidden;
-  height: 1.55em;
-  line-height: 1.55em;
+  height: 1.75em;
+  line-height: 1.75em;
 }
 .art-slot-item {
   grid-area: 1 / 1;
@@ -670,6 +671,10 @@ html.font-serif #timeline-cal-trigger {
 .art-slot-toc-btn:hover .art-slot-sec-text {
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+.side-rail-panel {
+  width: min(max(calc(25vw - 9.5rem), calc(50vw - 31.5rem)), 22rem);
 }
 
 /* Spine TOC (shared monochrome ink spine aesthetic with homepage timeline) */
@@ -810,56 +815,6 @@ html.dark .art-toc-popover {
   padding: 0.75rem 1rem 0.9rem;
   scrollbar-width: thin;
   scrollbar-color: oklch(var(--un-preset-theme-colors-secondary) / 0.2) transparent;
-}
-
-/* Focus Mode & Floating Reading Dock (Scheme C dock on Focus) */
-.art-focus-only-top,
-.art-focus-only-dock {
-  display: none;
-}
-.art-focus-dock {
-  border: 1px solid oklch(var(--un-preset-theme-colors-secondary) / 0.18);
-  background-color: oklch(var(--un-preset-theme-colors-background) / 0.92);
-  backdrop-filter: blur(12px);
-  box-shadow: 0 10px 30px -10px oklch(15% 0.005 298 / 0.2), 0 1px 3px oklch(15% 0.005 298 / 0.08);
-}
-html.dark .art-focus-dock {
-  box-shadow: 0 12px 34px -8px oklch(5% 0.005 298 / 0.6), 0 1px 3px oklch(5% 0.005 298 / 0.35);
-}
-
-@media (min-width: 1024px) {
-  .art-main-shell {
-    transition: max-width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  html.is-focus-reading header,
-  html.is-focus-reading nav[aria-label="主导航"],
-  html.is-focus-reading footer,
-  html.is-focus-reading [data-sidebar-chrome],
-  html.is-focus-reading #article-right-toc,
-  html.is-focus-reading #article-bar,
-  html.is-focus-reading #back-to-top-float {
-    display: none !important;
-  }
-  html.is-focus-reading .art-main-shell {
-    margin-left: auto !important;
-    margin-right: auto !important;
-    max-width: 46rem !important;
-    padding-top: 3.5rem !important;
-    padding-bottom: 4.5rem !important;
-  }
-  html.is-focus-reading .art-focus-only-top,
-  html.is-focus-reading .art-focus-only-dock {
-    display: block;
-  }
-  html.is-focus-reading .art-toc-popover {
-    top: auto;
-    right: auto;
-    left: 50%;
-    bottom: 4.75rem;
-    transform: translateX(-50%);
-    width: 22rem;
-    max-height: min(60dvh, 26rem);
-  }
 }
 
 /* Collections (Ink-Spine Editorial — Twin of Homepage Timeline & Article Bar) >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> */
@@ -1014,8 +969,6 @@ html.reduce-motion .col-dot-pulse {
   nav,
   footer,
   #article-bar,
-  #article-focus-top-track,
-  #article-focus-dock-wrap,
   #article-right-toc,
   #article-toc-popover,
   #article-toc-backdrop,

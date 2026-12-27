@@ -103,8 +103,7 @@ html.reduce-motion {
   .tl-dot,
   .tl-cal-day,
   .tl-hm-cell,
-  .art-spine-item,
-  .art-main-shell {
+  .art-spine-item {
     transition: none;
   }
 

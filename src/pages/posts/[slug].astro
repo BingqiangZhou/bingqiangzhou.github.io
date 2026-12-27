@@ -40,12 +40,13 @@ const slug = post.data.abbrlink || post.id
 const primaryTag = post.data.tags?.[0]
 const description = getPostDescription(post, 'meta')
 const { Content, headings, remarkPluginFrontmatter } = await render(post)
-const hasToc = Boolean(post.data.toc) && headings.some(h => h.depth >= 2 && h.depth <= 4)
+const hasHeadings = Boolean(post.data.toc) && headings.some(h => h.depth >= 2 && h.depth <= 4)
 const [collectionContexts, timelineCtx] = await Promise.all([
   getPostCollectionContexts(post.id),
   getPostTimelineContext(post.id),
 ])
 const primaryCollection = collectionContexts[0] ?? null
+const hasToc = hasHeadings || Boolean(primaryCollection)
 const publishedIso = timelineCtx?.dateIso ?? post.data.published.toISOString().split('T')[0]
 const dateTimelineHref = withBase(`/?date=${publishedIso}`)
 const sameDayCount = timelineCtx?.sameDayCount ?? 1
@@ -69,12 +70,17 @@ const nextTimelineSlug = nextTimelinePost
   updated={post.data.updated}
   tags={post.data.tags}
 >
-  {/* Solid sticky reading bar + Focus Mode floating dock */}
+  {/* Solid sticky reading bar */}
   <ArticleBar
     slug={slug}
     postTitle={post.data.title}
     hasToc={hasToc}
+    primaryTag={primaryTag}
     collectionTitle={primaryCollection?.collection.title}
+    collectionIndex={primaryCollection
+      ? primaryCollection.index + 1
+      : undefined}
+    collectionTotal={primaryCollection?.collection.posts.length}
   />
 
   <article
@@ -94,37 +100,6 @@ const nextTimelineSlug = nextTimelinePost
         ? `category:${primaryTag}`
         : undefined}
     >
-      {/* Eyebrow: Primary Category + Collection Badge */}
-      {(primaryTag || primaryCollection) && (
-        <div
-          class="no-heti mb-3 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-3.25 c-secondary/65"
-          data-pagefind-ignore
-        >
-          {primaryTag && (
-            <a
-              href={withBase(`/tags/${encodeURIComponent(primaryTag)}/`)}
-              class="c-primary/90 font-medium transition-opacity hover:underline"
-            >
-              {primaryTag}
-            </a>
-          )}
-          {primaryTag && primaryCollection && (
-            <span class="select-none opacity-30" aria-hidden="true">/</span>
-          )}
-          {primaryCollection && (
-            <a
-              href="#collection-footer"
-              class="tl-count-badge inline-flex items-center gap-1.5 rounded-full px-2.25 py-0.5 text-3 leading-snug transition-opacity hover:opacity-80"
-            >
-              <span>{primaryCollection.collection.title}</span>
-              <span class="font-time opacity-75">
-                {primaryCollection.index + 1}/{primaryCollection.collection.posts.length}
-              </span>
-            </a>
-          )}
-        </div>
-      )}
-
       {/* Title */}
       <h1 id="post-title-top" class="post-title" data-pagefind-meta="title">
         <span
@@ -171,8 +146,8 @@ const nextTimelineSlug = nextTimelinePost
       </div>
     </header>
 
-    {/* TOC: Wide Right Rail (2xl) + Unified Popover/Drawer (< 2xl & Focus Mode) */}
-    {hasToc && <TOC headings={headings} collectionContexts={collectionContexts} />}
+    {/* TOC: Desktop Right Rail (xl+) + Unified Popover/Drawer (< xl) */}
+    {hasToc && <TOC headings={headings} collectionContexts={collectionContexts} showHeadings={hasHeadings} />}
 
     {/* Content */}
     <div id="post-content">

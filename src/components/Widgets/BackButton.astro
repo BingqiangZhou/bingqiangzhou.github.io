@@ -5,10 +5,11 @@ import { withBase } from '@/utils/page'
 interface Props {
   slug?: string
   iconOnly?: boolean
+  hideLabelOnMobile?: boolean
   class?: string
 }
 
-const { slug = '', iconOnly = false, class: className = '' } = Astro.props
+const { slug = '', iconOnly = false, hideLabelOnMobile = false, class: className = '' } = Astro.props
 ---
 
 <a
@@ -31,7 +32,14 @@ const { slug = '', iconOnly = false, class: className = '' } = Astro.props
     class="aspect-square w-3.5 transition-transform ease-out group-hover:-translate-x-0.5"
     fill="currentColor"
   />
-  {!iconOnly && <span data-back-label>返回首页</span>}
+  {!iconOnly && (
+    <span
+      data-back-label
+      class={hideLabelOnMobile ? 'hidden sm:inline' : undefined}
+    >
+      返回首页
+    </span>
+  )}
 </a>
 
 <script>

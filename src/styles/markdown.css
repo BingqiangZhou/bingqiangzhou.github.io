@@ -50,7 +50,6 @@
 
 /* Long-form Post Content Typography */
 #post-content {
-  font-size: var(--art-font-size, 1rem);
   line-height: 1.85;
 }
 #post-content :where(p:not(.no-heti):not(.no-heti *)) {

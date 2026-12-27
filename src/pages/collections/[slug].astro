@@ -411,7 +411,7 @@ function formatIsoDate(date: Date) {
 <script>
 const READ_POSTS_KEY = 'read-posts-v1'
 const MAX_READ_POSTS = 500
-const is2xlMedia = window.matchMedia('(min-width: 1536px)')
+const isXlMedia = window.matchMedia('(min-width: 1280px)')
 
 let isReversed = false
 let filterQuery = ''
@@ -726,7 +726,7 @@ function syncRailHighlight(targetId: string) {
     }
   })
 
-  if (activeEl && is2xlMedia.matches) {
+  if (activeEl && isXlMedia.matches) {
     const navRect = railNavEl.getBoundingClientRect()
     const elRect = (activeEl as HTMLElement).getBoundingClientRect()
     const pad = 26

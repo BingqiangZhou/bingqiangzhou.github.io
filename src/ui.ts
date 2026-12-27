@@ -67,8 +67,6 @@ export const ui = {
   tocArticleTab: '文章目录',
   tocCollectionTab: '合集目录',
   tocBackToTitle: '文首',
-  focusEnter: '专注',
-  focusExit: '退出专注',
   backToTop: '回到顶部',
   timelinePrevPost: '时间线前一篇',
   timelineNextPost: '时间线后一篇',

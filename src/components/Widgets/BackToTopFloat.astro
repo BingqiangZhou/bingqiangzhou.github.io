@@ -2,7 +2,7 @@
 import GoBackIcon from '@/assets/icons/go-back.svg'
 
 interface Props {
-  // When the desktop TOC (with its inline back-to-top link) is shown, hide the float on 2xl
+  // When the desktop TOC/rail (with its inline back-to-top link) is shown, hide the float on xl+
   hasToc?: boolean
   // Posts show reading progress on #article-bar; omit the duplicate progress ring there
   showProgress?: boolean
@@ -23,7 +23,7 @@ const { hasToc = false, showProgress = true } = Astro.props
     !showProgress
 ? 'border border-secondary/20'
 : '',
-    hasToc ? '2xl:hidden' : '',
+    hasToc ? 'xl:hidden' : '',
   ]}
   aria-label="返回顶部"
   tabindex="-1"

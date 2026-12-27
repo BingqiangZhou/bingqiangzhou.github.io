@@ -14,10 +14,10 @@ interface Props {
 const { collection, monthGroups, otherCollections } = Astro.props
 ---
 
-{/* Wide Desktop Right Rail (>= 2xl): top-12 & bottom border at 102.67px matching #collection-bar */}
+{/* Desktop Right Rail (>= xl / 1280px): top-12 & bottom border at 102.67px matching #collection-bar */}
 <aside
   id="collection-right-rail"
-  class="fixed bottom-12 right-[2rem] top-12 z-20 hidden w-[min(calc(50vw-33rem),23rem)] flex-col 2xl:flex"
+  class="side-rail-panel fixed bottom-12 right-[2rem] top-12 z-20 hidden flex-col xl:flex"
   aria-label="合集定位导航"
   data-pagefind-ignore
 >

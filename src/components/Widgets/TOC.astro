@@ -9,56 +9,156 @@ import { withBase } from '@/utils/page'
 interface Props {
   headings: MarkdownHeading[]
   collectionContexts?: PostCollectionContext[]
+  showHeadings?: boolean
 }
 
-const { headings = [], collectionContexts = [] } = Astro.props
-const filteredHeadings = headings.filter(heading => heading.depth >= 2 && heading.depth <= 4)
+const { headings = [], collectionContexts = [], showHeadings = true } = Astro.props
+const filteredHeadings = showHeadings
+  ? headings.filter(heading => heading.depth >= 2 && heading.depth <= 4)
+  : []
 const primaryCollection = collectionContexts[0] ?? null
+const hasHeadings = filteredHeadings.length > 0
+const hasAnyPanel = hasHeadings || Boolean(primaryCollection)
 ---
 
-{filteredHeadings.length > 0 && (
+{hasAnyPanel && (
   <>
-    {/* Wide Desktop Right Rail (>= 2xl): top-12 & bottom border at 102px matching #article-bar */}
+    {/* Desktop Right Rail (>= xl / 1280px): top-12 & bottom border at 102.67px matching #article-bar */}
     <aside
       id="article-right-toc"
-      class="art-right-toc fixed bottom-12 right-[2rem] top-12 z-20 hidden w-[min(calc(50vw-33rem),23rem)] flex-col 2xl:flex"
-      aria-label="文章目录"
+      class="art-right-toc side-rail-panel fixed bottom-12 right-[2rem] top-12 z-20 hidden flex-col xl:flex"
+      aria-label="文章目录与合集导航"
       data-pagefind-ignore
     >
       <div class="shrink-0 border-b border-secondary/10 pb-3.5">
-        <div class="h-10 flex items-center">
-          <span class="text-3.25 c-primary font-semibold tracking-wider">{ui.tocOutline}</span>
+        <div class="h-10 flex items-center gap-2 text-3.25">
+          {hasHeadings && primaryCollection
+            ? (
+                <>
+                  <button
+                    type="button"
+                    data-right-toc-tab="toc"
+                    aria-pressed="true"
+                    class="art-toc-tab is-active whitespace-nowrap"
+                  >
+                    {ui.tocArticleTab}
+                    <span class="ml-0.75 text-2.75 font-time opacity-55">{filteredHeadings.length}</span>
+                  </button>
+                  <span class="select-none opacity-25" aria-hidden="true">|</span>
+                  <button
+                    type="button"
+                    data-right-toc-tab="collection"
+                    aria-pressed="false"
+                    class="art-toc-tab whitespace-nowrap"
+                  >
+                    {ui.tocCollectionTab}
+                    <span class="ml-0.75 text-2.75 font-time opacity-55">{primaryCollection.collection.posts.length}</span>
+                  </button>
+                </>
+              )
+            : hasHeadings
+              ? (
+                  <span class="c-primary font-semibold tracking-wider">{ui.tocOutline}</span>
+                )
+              : (
+                  <span class="c-primary font-semibold tracking-wider">
+                    {ui.tocCollectionTab}
+                    {primaryCollection && (
+                      <span class="ml-1 text-2.75 font-normal font-time opacity-60">
+                        {primaryCollection.collection.posts.length}
+                      </span>
+                    )}
+                  </span>
+                )}
         </div>
       </div>
 
-      <nav
-        id="article-right-toc-nav"
-        aria-label="文章目录大纲"
-        class="art-toc-fade my-2 min-h-0 flex-1 overflow-y-auto py-2 scrollbar-hidden"
-      >
-        <div class="art-spine-toc">
-          <a
-            href="#post-title-top"
-            data-toc-target="post-title-top"
-            class="no-heti art-spine-item is-active"
-          >
-            {ui.tocBackToTitle}
-          </a>
-          {filteredHeadings.map(heading => (
+      {/* Right Rail Panel 1: Article Outline Spine */}
+      {hasHeadings && (
+        <nav
+          id="article-right-toc-nav"
+          aria-label="文章目录大纲"
+          class="art-toc-fade my-2 min-h-0 flex-1 overflow-y-auto py-2 scrollbar-hidden"
+        >
+          <div class="art-spine-toc">
             <a
-              href={`#${heading.slug}`}
-              data-toc-target={heading.slug}
-              class:list={[
-                'no-heti art-spine-item',
-                heading.depth === 3 && 'is-h3',
-                heading.depth === 4 && 'is-h4',
-              ]}
+              href="#post-title-top"
+              data-toc-target="post-title-top"
+              class="no-heti art-spine-item is-active"
             >
-              <span class="line-clamp-2">{heading.text}</span>
+              {ui.tocBackToTitle}
             </a>
-          ))}
+            {filteredHeadings.map(heading => (
+              <a
+                href={`#${heading.slug}`}
+                data-toc-target={heading.slug}
+                class:list={[
+                  'no-heti art-spine-item',
+                  heading.depth === 3 && 'is-h3',
+                  heading.depth === 4 && 'is-h4',
+                ]}
+              >
+                <span class="line-clamp-2">{heading.text}</span>
+              </a>
+            ))}
+          </div>
+        </nav>
+      )}
+
+      {/* Right Rail Panel 2: Collection Chapter List */}
+      {primaryCollection && (
+        <div
+          id="article-right-collection-nav"
+          aria-label={`${primaryCollection.collection.title} 合集目录`}
+          class:list={[
+            'my-2 min-h-0 flex-1 flex-col',
+            hasHeadings ? 'hidden' : 'flex',
+          ]}
+        >
+          <div class="mb-2 flex shrink-0 items-baseline justify-between gap-2 px-1 text-3 c-secondary/65">
+            <a
+              href={withBase(`/collections/${primaryCollection.collection.slug}/`)}
+              class="truncate c-primary/90 font-medium transition-colors hover:(c-primary underline underline-offset-4)"
+              title={primaryCollection.collection.title}
+            >
+              {primaryCollection.collection.title}
+            </a>
+            <span class="shrink-0 text-2.75 font-time opacity-65">
+              {primaryCollection.index + 1}/{primaryCollection.collection.posts.length}
+            </span>
+          </div>
+
+          <div class="art-toc-fade min-h-0 flex-1 overflow-y-auto py-1.5 scrollbar-hidden space-y-1">
+            {primaryCollection.collection.posts.map((chapter, chapterIdx) => {
+              const chapterSlug = chapter.data.abbrlink || chapter.id
+              const chapterLabel = primaryCollection.collection.numbered
+                ? formatChapterNumber(chapter, chapterIdx, primaryCollection.collection.startFromZero)
+                : chapter.data.published.toISOString().split('T')[0].slice(5)
+              const isCurrent = chapterIdx === primaryCollection.index
+
+              return isCurrent
+                ? (
+                    <div
+                      data-collection-current
+                      class="flex items-baseline gap-2 rounded bg-highlight/60 px-2 py-1.25 text-3 c-primary font-semibold"
+                    >
+                      <span class="shrink-0 text-2.75 font-time opacity-60">{chapterLabel}</span>
+                      <span class="line-clamp-2 leading-snug">{chapter.data.title}</span>
+                    </div>
+                  )
+                : (
+                    <a
+                      href={withBase(`/posts/${chapterSlug}/`)}
+                      class="flex items-baseline gap-2 rounded px-2 py-1.25 text-3 c-secondary/75 transition-colors hover:(bg-secondary/5 c-primary)"
+                    >
+                      <span class="shrink-0 text-2.75 font-time opacity-50">{chapterLabel}</span>
+                      <span class="line-clamp-2 leading-snug">{chapter.data.title}</span>
+                    </a>
+                  )
+            })}
+          </div>
         </div>
-      </nav>
+      )}
 
       {/* Fixed bottom back-to-top link (never scrolls away on long 40+ section posts) */}
       <div class="shrink-0 pt-3">
@@ -79,7 +179,7 @@ const primaryCollection = collectionContexts[0] ?? null
       </div>
     </aside>
 
-    {/* Unified TOC / Collection Popover (< 2xl & Focus Mode) + Mobile Bottom Sheet */}
+    {/* Unified TOC / Collection Popover (< xl / 1280px) + Mobile Bottom Sheet */}
     <div
       id="article-toc-backdrop"
       class="art-toc-backdrop fixed inset-0 z-60 hidden"
@@ -95,26 +195,31 @@ const primaryCollection = collectionContexts[0] ?? null
     >
       <div class="art-toc-pop-head">
         <div class="flex items-center gap-2 text-3.25">
-          <button
-            type="button"
-            data-toc-tab="toc"
-            class="art-toc-tab is-active"
-          >
-            {ui.tocArticleTab}
-            <span class="ml-1 text-2.75 font-time opacity-60">{filteredHeadings.length}</span>
-          </button>
+          {hasHeadings && (
+            <button
+              type="button"
+              data-toc-tab="toc"
+              class="art-toc-tab is-active"
+            >
+              {ui.tocArticleTab}
+              <span class="ml-1 text-2.75 font-time opacity-60">{filteredHeadings.length}</span>
+            </button>
+          )}
+          {hasHeadings && primaryCollection && (
+            <span class="select-none opacity-25" aria-hidden="true">|</span>
+          )}
           {primaryCollection && (
-            <>
-              <span class="select-none opacity-25" aria-hidden="true">|</span>
-              <button
-                type="button"
-                data-toc-tab="collection"
-                class="art-toc-tab"
-              >
-                {ui.tocCollectionTab}
-                <span class="ml-1 text-2.75 font-time opacity-60">{primaryCollection.collection.posts.length}</span>
-              </button>
-            </>
+            <button
+              type="button"
+              data-toc-tab="collection"
+              class:list={[
+                'art-toc-tab',
+                !hasHeadings && 'is-active',
+              ]}
+            >
+              {ui.tocCollectionTab}
+              <span class="ml-1 text-2.75 font-time opacity-60">{primaryCollection.collection.posts.length}</span>
+            </button>
           )}
         </div>
         <button
@@ -127,39 +232,44 @@ const primaryCollection = collectionContexts[0] ?? null
         </button>
       </div>
 
-      <nav
-        id="article-toc-panel-toc"
-        aria-label="文章目录导航"
-        class="art-toc-pop-body"
-      >
-        <div class="art-spine-toc">
-          <a
-            href="#post-title-top"
-            data-toc-target="post-title-top"
-            class="no-heti art-spine-item is-active"
-          >
-            {ui.tocBackToTitle}
-          </a>
-          {filteredHeadings.map(heading => (
+      {hasHeadings && (
+        <nav
+          id="article-toc-panel-toc"
+          aria-label="文章目录导航"
+          class="art-toc-pop-body"
+        >
+          <div class="art-spine-toc">
             <a
-              href={`#${heading.slug}`}
-              data-toc-target={heading.slug}
-              class:list={[
-                'no-heti art-spine-item',
-                heading.depth === 3 && 'is-h3',
-                heading.depth === 4 && 'is-h4',
-              ]}
+              href="#post-title-top"
+              data-toc-target="post-title-top"
+              class="no-heti art-spine-item is-active"
             >
-              <span class="line-clamp-2">{heading.text}</span>
+              {ui.tocBackToTitle}
             </a>
-          ))}
-        </div>
-      </nav>
+            {filteredHeadings.map(heading => (
+              <a
+                href={`#${heading.slug}`}
+                data-toc-target={heading.slug}
+                class:list={[
+                  'no-heti art-spine-item',
+                  heading.depth === 3 && 'is-h3',
+                  heading.depth === 4 && 'is-h4',
+                ]}
+              >
+                <span class="line-clamp-2">{heading.text}</span>
+              </a>
+            ))}
+          </div>
+        </nav>
+      )}
 
       {primaryCollection && (
         <div
           id="article-toc-panel-collection"
-          class="art-toc-pop-body hidden space-y-1"
+          class:list={[
+            'art-toc-pop-body space-y-1',
+            hasHeadings && 'hidden',
+          ]}
           aria-label={`${primaryCollection.collection.title} 合集目录`}
         >
           {primaryCollection.collection.posts.map((chapter, chapterIdx) => {
@@ -171,7 +281,10 @@ const primaryCollection = collectionContexts[0] ?? null
 
             return isCurrent
               ? (
-                  <div class="flex items-baseline gap-2 rounded bg-highlight/60 px-2 py-1.25 text-3.25 c-primary font-semibold">
+                  <div
+                    data-collection-current
+                    class="flex items-baseline gap-2 rounded bg-highlight/60 px-2 py-1.25 text-3.25 c-primary font-semibold"
+                  >
                     <span class="shrink-0 text-2.75 font-time opacity-60">{chapterLabel}</span>
                     <span class="line-clamp-2">{chapter.data.title}</span>
                   </div>

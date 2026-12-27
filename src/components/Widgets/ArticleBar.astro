@@ -1,7 +1,4 @@
 ---
-import FocusExitIcon from '@/assets/icons/focus-exit-icon.svg'
-import FocusIcon from '@/assets/icons/focus-icon.svg'
-import GoBackIcon from '@/assets/icons/go-back.svg'
 import TocIcon from '@/assets/icons/toc-icon.svg'
 import BackButton from '@/components/Widgets/BackButton.astro'
 import { ui } from '@/ui'
@@ -11,13 +8,22 @@ interface Props {
   slug: string
   postTitle: string
   hasToc: boolean
+  primaryTag?: string
   collectionTitle?: string
+  collectionIndex?: number
+  collectionTotal?: number
 }
 
-const { slug, postTitle, hasToc, collectionTitle = '' } = Astro.props
-const fallbackHref = slug
-  ? withBase(`/#post-${slug}`)
-  : withBase('/')
+const {
+  slug,
+  postTitle,
+  hasToc,
+  primaryTag = '',
+  collectionTitle = '',
+  collectionIndex,
+  collectionTotal,
+} = Astro.props
+const hasTopMeta = Boolean(primaryTag || collectionTitle)
 ---
 
 {/* Solid sticky top reading bar (desktop aligned with left site title & 2xl right TOC) */}
@@ -27,52 +33,64 @@ const fallbackHref = slug
   data-pagefind-ignore
 >
   <div class="flex items-center justify-between gap-3 lg:h-10">
-    {/* Permanent Back Arrow + Directional Rolling Slot */}
-    <div class="min-w-0 flex flex-1 items-center gap-1.5">
-      <BackButton slug={slug} iconOnly={true} class="shrink-0 -ml-1" />
-      <div
-        id="article-bar-slot"
-        class="art-slot-wrap min-w-0 flex-1"
-        data-slug={slug}
-        data-post-title={postTitle}
-        data-has-toc={hasToc ? 'true' : 'false'}
-        data-collection-title={collectionTitle}
-        data-fallback-href={fallbackHref}
-      >
-        <div class="art-slot-item" data-slot-key="top">
-          <div class="min-w-0 flex items-center text-3.5">
-            <a
-              href={fallbackHref}
-              data-back-button
-              class="shrink-0 c-primary font-medium transition-opacity hover:underline"
-              aria-label="返回首页"
-            >
-              <span data-back-label>返回首页</span>
-            </a>
-            {collectionTitle && (
-              <>
-                <span class="mx-1.5 select-none opacity-30" aria-hidden="true">/</span>
-                <a
-                  href="#collection-footer"
-                  class="truncate text-3.25 c-secondary/65 transition-colors hover:(c-primary underline)"
-                >
-                  {collectionTitle}
-                </a>
-              </>
+    {/* Left Directional Rolling Slot: Primary Category + Collection at top -> Current Section on scroll */}
+    <div
+      id="article-bar-slot"
+      class="art-slot-wrap min-w-0 flex-1"
+      data-slug={slug}
+      data-post-title={postTitle}
+      data-has-toc={hasToc ? 'true' : 'false'}
+    >
+      <div class="art-slot-item" data-slot-key="top">
+        {hasTopMeta
+          ? (
+              <div
+                id="article-bar-meta"
+                class="min-w-0 flex items-center gap-2 text-3.25 c-secondary/65 leading-[1.25]"
+              >
+                {primaryTag && (
+                  <a
+                    href={withBase(`/tags/${encodeURIComponent(primaryTag)}/`)}
+                    class="inline-flex shrink-0 items-center py-0.75 c-primary/90 font-medium leading-[1.25] transition-opacity hover:underline"
+                  >
+                    {primaryTag}
+                  </a>
+                )}
+                {primaryTag && collectionTitle && (
+                  <span class="inline-flex shrink-0 select-none items-center leading-[1.25] opacity-30" aria-hidden="true">/</span>
+                )}
+                {collectionTitle && (
+                  <a
+                    href="#collection-footer"
+                    title={collectionTitle}
+                    class="tl-count-badge min-w-0 inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.75 text-3.25 leading-[1.25] transition-opacity hover:opacity-80"
+                  >
+                    <span class="truncate">{collectionTitle}</span>
+                    {collectionIndex !== undefined && collectionTotal !== undefined && (
+                      <span class="shrink-0 text-3 leading-[1.25] font-time opacity-75">
+                        {collectionIndex}/{collectionTotal}
+                      </span>
+                    )}
+                  </a>
+                )}
+              </div>
+            )
+          : (
+              <div class="min-w-0 flex items-center text-3.25 c-secondary/70">
+                <span class="truncate">{postTitle}</span>
+              </div>
             )}
-          </div>
-        </div>
       </div>
     </div>
 
-    {/* Right Actions: TOC (< 2xl only, when headings exist) + Focus (desktop lg+) */}
-    <div class="flex shrink-0 items-center gap-2">
+    {/* Right Actions: TOC (< xl only) + Permanent Back Button */}
+    <div class="flex shrink-0 items-center gap-2.5 sm:gap-3">
       {hasToc && (
         <button
           id="article-toc-trigger"
           type="button"
           data-article-toc-toggle
-          class="inline-flex cursor-pointer items-center gap-1.5 border border-secondary/20 rounded-full px-2.75 py-1 text-3.25 c-primary leading-none transition-colors 2xl:hidden hover:(border-secondary/50 bg-highlight/60)"
+          class="inline-flex shrink-0 cursor-pointer items-center gap-1.5 border border-secondary/20 rounded-full px-2.75 py-1 text-3.25 c-primary leading-none transition-colors xl:hidden hover:(border-secondary/50 bg-highlight/60)"
           aria-label="打开文章目录"
           aria-controls="article-toc-popover"
           aria-expanded="false"
@@ -81,17 +99,12 @@ const fallbackHref = slug
           <span>{ui.toc}</span>
         </button>
       )}
-      <button
-        id="article-focus-enter"
-        type="button"
-        data-focus-toggle
-        class="hidden cursor-pointer items-center gap-1.25 border border-secondary/20 rounded-full px-2.75 py-1 text-3.25 c-primary leading-none transition-colors lg:inline-flex hover:(border-secondary/50 bg-highlight/60)"
-        aria-label="进入专注阅读模式"
-        aria-pressed="false"
-      >
-        <FocusIcon aria-hidden="true" class="aspect-square w-3.25 shrink-0" />
-        <span>{ui.focusEnter}</span>
-      </button>
+
+      <BackButton
+        slug={slug}
+        hideLabelOnMobile={true}
+        class="shrink-0 c-primary/85 font-medium hover:c-primary"
+      />
     </div>
   </div>
 
@@ -101,92 +114,10 @@ const fallbackHref = slug
   </div>
 </div>
 
-{/* Focus Mode Top 1.5px Reading Progress Hairline */}
-<div
-  id="article-focus-top-track"
-  class="art-focus-only-top pointer-events-none fixed inset-x-0 top-0 z-40 h-[1.5px]"
-  aria-hidden="true"
-  data-pagefind-ignore
->
-  <div id="article-focus-progress" class="h-full origin-left bg-primary/85" style="transform:scaleX(0)" />
-</div>
-
-{/* Focus Mode Bottom Floating Pill Dock (Scheme C style) */}
-<div
-  id="article-focus-dock-wrap"
-  class="art-focus-only-dock fixed bottom-6 left-1/2 z-40 max-w-[calc(100vw-2rem)] -translate-x-1/2"
-  data-pagefind-ignore
->
-  <div class="art-focus-dock flex items-center gap-2 rounded-full px-3.5 py-1.5 text-3.25 c-primary">
-    <BackButton slug={slug} iconOnly={true} />
-    <span class="select-none opacity-20" aria-hidden="true">|</span>
-    {hasToc && (
-      <>
-        <button
-          type="button"
-          data-article-toc-toggle
-          class="max-w-52 inline-flex cursor-pointer items-center gap-1.5 text-left transition-opacity hover:opacity-75"
-          aria-label="打开文章目录"
-          aria-controls="article-toc-popover"
-          aria-expanded="false"
-        >
-          <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-primary" aria-hidden="true" />
-          <span id="article-focus-section" class="truncate font-medium">{postTitle}</span>
-        </button>
-        <span class="select-none opacity-20" aria-hidden="true">|</span>
-      </>
-    )}
-    <div class="inline-flex items-center gap-0.5" role="group" aria-label="调整正文字号">
-      <button
-        type="button"
-        data-font-size="dec"
-        class="cursor-pointer rounded px-1.5 py-0.5 text-3 transition-opacity hover:opacity-70"
-        aria-label="减小正文字号"
-        title="减小字号"
-      >
-        A-
-      </button>
-      <button
-        type="button"
-        data-font-size="inc"
-        class="cursor-pointer rounded px-1.5 py-0.5 text-3.25 font-semibold transition-opacity hover:opacity-70"
-        aria-label="增大正文字号"
-        title="增大字号"
-      >
-        A+
-      </button>
-    </div>
-    <span class="select-none opacity-20" aria-hidden="true">|</span>
-    <button
-      type="button"
-      data-focus-toggle
-      class="inline-flex cursor-pointer items-center gap-1 rounded-full bg-highlight/80 px-2.25 py-0.75 text-3 c-primary leading-none transition-opacity hover:opacity-80"
-      aria-label="退出专注阅读模式"
-      title="退出专注模式 (Esc)"
-    >
-      <FocusExitIcon aria-hidden="true" class="aspect-square w-3.25 shrink-0" />
-      <span>{ui.focusExit}</span>
-    </button>
-    <span class="select-none opacity-20" aria-hidden="true">|</span>
-    <button
-      type="button"
-      data-back-to-top
-      class="inline-flex cursor-pointer items-center justify-center rounded-full p-1 transition-opacity hover:opacity-70"
-      aria-label={ui.backToTop}
-      title={ui.backToTop}
-    >
-      <GoBackIcon aria-hidden="true" class="aspect-square w-3.25 rotate-90" fill="currentColor" />
-    </button>
-  </div>
-</div>
-
 <script>
-const FONT_SIZES = [15, 16, 17.5] as const
-const FONT_SIZE_KEY = 'article-font-size'
 const READ_POSTS_KEY = 'read-posts-v1'
 const MAX_READ_POSTS = 500
-const isLgMedia = window.matchMedia('(min-width: 1024px)')
-const is2xlMedia = window.matchMedia('(min-width: 1536px)')
+const isXlMedia = window.matchMedia('(min-width: 1280px)')
 
 function recordReadPost(slug: string) {
   if (!slug) {
@@ -218,76 +149,19 @@ let headingEls: HTMLElement[] = []
 let barEl: HTMLElement | null = null
 let slotEl: HTMLElement | null = null
 let barProgressEl: HTMLElement | null = null
-let focusProgressEl: HTMLElement | null = null
-let focusSectionEl: HTMLElement | null = null
 let titleEl: HTMLElement | null = null
 let popoverEl: HTMLElement | null = null
 let backdropEl: HTMLElement | null = null
-
-function getStoredFontSize(): number {
-  try {
-    const raw = sessionStorage.getItem(FONT_SIZE_KEY)
-    const parsed = raw
-      ? Number(raw)
-      : Number.NaN
-    if (FONT_SIZES.includes(parsed as typeof FONT_SIZES[number])) {
-      return parsed
-    }
-  }
-  catch {}
-  return 16
-}
-
-function applyFontSize(size: number) {
-  const contentEl = document.getElementById('post-content')
-  if (contentEl) {
-    contentEl.style.setProperty('--art-font-size', `${size}px`)
-  }
-  try {
-    sessionStorage.setItem(FONT_SIZE_KEY, String(size))
-  }
-  catch {}
-}
-
-function getSyncedBackLabel(): string {
-  const backBtn = document.querySelector<HTMLElement>('[data-back-button]')
-  return backBtn?.getAttribute('aria-label') || '返回首页'
-}
+let topSlotTemplate: HTMLElement | null = null
 
 function buildTopSlotNode(): HTMLElement {
-  const wrap = document.createElement('div')
-  wrap.className = 'min-w-0 flex items-center text-3.5'
-
-  const fallbackHref = slotEl?.dataset.fallbackHref || '/'
-  const backLink = document.createElement('a')
-  backLink.href = fallbackHref
-  backLink.setAttribute('data-back-button', '')
-  const label = getSyncedBackLabel()
-  backLink.setAttribute('aria-label', label)
-  backLink.className = 'art-slot-back-link'
-
-  const labelSpan = document.createElement('span')
-  labelSpan.setAttribute('data-back-label', '')
-  labelSpan.textContent = label
-  backLink.appendChild(labelSpan)
-  wrap.appendChild(backLink)
-
-  const collectionTitle = slotEl?.dataset.collectionTitle || ''
-  if (collectionTitle) {
-    const sep = document.createElement('span')
-    sep.className = 'art-slot-sep'
-    sep.setAttribute('aria-hidden', 'true')
-    sep.textContent = '/'
-    wrap.appendChild(sep)
-
-    const colLink = document.createElement('a')
-    colLink.href = '#collection-footer'
-    colLink.className = 'art-slot-col-link'
-    colLink.textContent = collectionTitle
-    wrap.appendChild(colLink)
+  if (topSlotTemplate) {
+    return topSlotTemplate.cloneNode(true) as HTMLElement
   }
-
-  return wrap
+  const fallback = document.createElement('div')
+  fallback.className = 'min-w-0 flex items-center text-3.25 c-secondary/70'
+  fallback.textContent = slotEl?.dataset.postTitle || ''
+  return fallback
 }
 
 function buildSectionSlotNode(labelText: string, interactive: boolean): HTMLElement {
@@ -322,9 +196,13 @@ function rollSlot(nextKey: string, contentNode: HTMLElement, direction: 'down' |
   if (!slotEl) {
     return
   }
-  const current = slotEl.querySelector<HTMLElement>('.art-slot-item:last-of-type')
+  const existing = Array.from(slotEl.querySelectorAll<HTMLElement>('.art-slot-item'))
+  const current = existing.pop() ?? null
   if (current && current.dataset.slotKey === nextKey) {
     return
+  }
+  for (const stale of existing) {
+    stale.remove()
   }
 
   const reduce = document.documentElement.classList.contains('reduce-motion')
@@ -373,7 +251,7 @@ function syncActiveTocLinks(targetId: string) {
     })
 
     // Gently keep the active item visible inside the right-rail scroll container
-    if (sel === '#article-right-toc-nav' && activeEl && is2xlMedia.matches) {
+    if (sel === '#article-right-toc-nav' && activeEl && isXlMedia.matches) {
       const navRect = nav.getBoundingClientRect()
       const elRect = (activeEl as HTMLElement).getBoundingClientRect()
       const pad = 28
@@ -409,12 +287,8 @@ function updateScrollState() {
   const ratio = maxScroll > 0
     ? Math.min(Math.max(y / maxScroll, 0), 1)
     : 0
-  const scale = `scaleX(${ratio})`
   if (barProgressEl) {
-    barProgressEl.style.transform = scale
-  }
-  if (focusProgressEl) {
-    focusProgressEl.style.transform = scale
+    barProgressEl.style.transform = `scaleX(${ratio})`
   }
 
   const barRect = barEl.getBoundingClientRect()
@@ -446,15 +320,11 @@ function updateScrollState() {
     ? (activeHeading.textContent?.trim() || postTitle)
     : postTitle
 
-  if (focusSectionEl) {
-    focusSectionEl.textContent = passed ? activeLabel : postTitle
-  }
-
   if (!passed) {
     rollSlot('top', buildTopSlotNode(), dir)
   }
   else {
-    const canOpenToc = hasToc && !is2xlMedia.matches
+    const canOpenToc = hasToc && !isXlMedia.matches
     const secKey = `sec-${activeId}-${canOpenToc ? 'btn' : 'plain'}`
     rollSlot(secKey, buildSectionSlotNode(activeLabel, canOpenToc), dir)
   }
@@ -504,26 +374,52 @@ function switchTocTab(tab: 'toc' | 'collection') {
   }
   if (colPanel) {
     colPanel.classList.toggle('hidden', tab !== 'collection')
+    if (tab === 'collection') {
+      const current = colPanel.querySelector<HTMLElement>('[data-collection-current]')
+      if (current) {
+        current.scrollIntoView({ block: 'center', behavior: 'instant' })
+      }
+    }
   }
   popoverEl.querySelectorAll<HTMLElement>('[data-toc-tab]').forEach((btn) => {
     btn.classList.toggle('is-active', btn.dataset.tocTab === tab)
   })
 }
 
-function setFocusMode(active: boolean) {
-  if (active && !isLgMedia.matches) {
+function switchRightTocTab(tab: 'toc' | 'collection') {
+  const rightAside = document.getElementById('article-right-toc')
+  if (!rightAside) {
     return
   }
-  setTocPopoverOpen(false)
-  document.documentElement.classList.toggle('is-focus-reading', active)
-  document.querySelectorAll<HTMLElement>('[data-focus-toggle]').forEach((btn) => {
+  const tocNav = document.getElementById('article-right-toc-nav')
+  const colNav = document.getElementById('article-right-collection-nav')
+  if (tocNav) {
+    tocNav.classList.toggle('hidden', tab !== 'toc')
+  }
+  if (colNav) {
+    colNav.classList.toggle('hidden', tab !== 'collection')
+    colNav.classList.toggle('flex', tab === 'collection')
+    if (tab === 'collection') {
+      const current = colNav.querySelector<HTMLElement>('[data-collection-current]')
+      if (current) {
+        current.scrollIntoView({ block: 'center', behavior: 'instant' })
+      }
+    }
+  }
+  rightAside.querySelectorAll<HTMLElement>('[data-right-toc-tab]').forEach((btn) => {
+    const active = btn.dataset.rightTocTab === tab
+    btn.classList.toggle('is-active', active)
     btn.setAttribute('aria-pressed', active ? 'true' : 'false')
   })
-  requestScrollUpdate()
 }
 
 function handleDocumentClick(event: MouseEvent) {
   if (!(event.target instanceof Element)) {
+    return
+  }
+  const rightTabBtn = event.target.closest<HTMLElement>('[data-right-toc-tab]')
+  if (rightTabBtn && (rightTabBtn.dataset.rightTocTab === 'toc' || rightTabBtn.dataset.rightTocTab === 'collection')) {
+    switchRightTocTab(rightTabBtn.dataset.rightTocTab)
     return
   }
   const tocToggle = event.target.closest('[data-article-toc-toggle]')
@@ -542,46 +438,18 @@ function handleDocumentClick(event: MouseEvent) {
   }
   if (tocOpen && event.target.closest('#article-toc-popover a')) {
     setTocPopoverOpen(false)
-    return
-  }
-  if (event.target.closest('[data-focus-toggle]')) {
-    setFocusMode(!document.documentElement.classList.contains('is-focus-reading'))
-    return
-  }
-  const fontBtn = event.target.closest<HTMLElement>('[data-font-size]')
-  if (fontBtn) {
-    const current = getStoredFontSize()
-    const idx = FONT_SIZES.indexOf(current as typeof FONT_SIZES[number])
-    const baseIdx = idx >= 0
-      ? idx
-      : 1
-    const nextIdx = fontBtn.dataset.fontSize === 'inc'
-      ? Math.min(FONT_SIZES.length - 1, baseIdx + 1)
-      : Math.max(0, baseIdx - 1)
-    applyFontSize(FONT_SIZES[nextIdx])
   }
 }
 
 function handleKeydown(event: KeyboardEvent) {
-  if (event.key !== 'Escape') {
-    return
-  }
-  if (tocOpen) {
+  if (event.key === 'Escape' && tocOpen) {
     event.preventDefault()
     setTocPopoverOpen(false)
-    return
-  }
-  if (document.documentElement.classList.contains('is-focus-reading')) {
-    event.preventDefault()
-    setFocusMode(false)
   }
 }
 
 function handleViewportChange() {
-  if (!isLgMedia.matches && document.documentElement.classList.contains('is-focus-reading')) {
-    setFocusMode(false)
-  }
-  if (is2xlMedia.matches && !document.documentElement.classList.contains('is-focus-reading') && tocOpen) {
+  if (isXlMedia.matches && tocOpen) {
     setTocPopoverOpen(false)
   }
   requestScrollUpdate()
@@ -589,17 +457,15 @@ function handleViewportChange() {
 
 function cleanupArticleBar() {
   setTocPopoverOpen(false)
-  document.documentElement.classList.remove('is-focus-reading')
   window.removeEventListener('scroll', requestScrollUpdate)
   window.removeEventListener('resize', requestScrollUpdate)
   barEl = null
   slotEl = null
   barProgressEl = null
-  focusProgressEl = null
-  focusSectionEl = null
   titleEl = null
   popoverEl = null
   backdropEl = null
+  topSlotTemplate = null
   headingEls = []
   lastActiveId = ''
   ticking = false
@@ -614,9 +480,12 @@ function setupArticleBar() {
     return
   }
 
+  const initialTop = slotEl.querySelector<HTMLElement>('[data-slot-key="top"] > *')
+  topSlotTemplate = initialTop
+    ? (initialTop.cloneNode(true) as HTMLElement)
+    : null
+
   barProgressEl = document.getElementById('article-bar-progress')
-  focusProgressEl = document.getElementById('article-focus-progress')
-  focusSectionEl = document.getElementById('article-focus-section')
   titleEl = document.getElementById('post-title-top')
   popoverEl = document.getElementById('article-toc-popover')
   backdropEl = document.getElementById('article-toc-backdrop')
@@ -625,11 +494,6 @@ function setupArticleBar() {
   headingEls = contentEl
     ? Array.from(contentEl.querySelectorAll<HTMLElement>('h2[id], h3[id], h4[id]'))
     : []
-
-  const savedSize = getStoredFontSize()
-  if (savedSize !== 16) {
-    applyFontSize(savedSize)
-  }
 
   recordReadPost(slotEl.dataset.slug || '')
 
@@ -642,8 +506,7 @@ function setupArticleBar() {
 
 document.addEventListener('click', handleDocumentClick)
 document.addEventListener('keydown', handleKeydown)
-isLgMedia.addEventListener('change', handleViewportChange)
-is2xlMedia.addEventListener('change', handleViewportChange)
+isXlMedia.addEventListener('change', handleViewportChange)
 document.addEventListener('astro:page-load', setupArticleBar)
 document.addEventListener('astro:before-swap', cleanupArticleBar)
 </script>
