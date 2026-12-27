@@ -158,7 +158,9 @@ html.font-serif #timeline-cal-trigger,
 html.font-serif #article-bar-meta,
 html.font-serif #search-filter-trigger,
 html.font-serif #search-sort,
-html.font-serif #tag-bar a {
+html.font-serif #tag-bar a,
+html.font-serif #about-bar a,
+html.font-serif .abt-copy-btn {
   font-family: 'EarlySummer', 'STIX', ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif;
 }
 
@@ -989,6 +991,53 @@ html.reduce-motion .col-dot-pulse {
   font-weight: 500;
 }
 
+/* About Page (Editorial Colophon & Living Ledger) >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> */
+.abt-top-bar {
+  transition: border-color 0.18s ease;
+}
+.abt-top-bar.is-stuck {
+  border-bottom-color: oklch(var(--un-preset-theme-colors-secondary) / 0.2);
+}
+.abt-colophon-heading {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+.abt-colophon-heading::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background-color: oklch(var(--un-preset-theme-colors-primary) / 0.82);
+  flex-shrink: 0;
+}
+.abt-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 0.45rem;
+  padding: 0.08rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid oklch(var(--un-preset-theme-colors-secondary) / 0.2);
+  font-size: 0.75rem;
+  line-height: 1.35;
+  color: oklch(var(--un-preset-theme-colors-primary) / 0.85);
+  background-color: transparent;
+  cursor: pointer;
+  vertical-align: 0.05em;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+.abt-copy-btn:hover {
+  border-color: oklch(var(--un-preset-theme-colors-secondary) / 0.5);
+  background-color: oklch(var(--un-preset-theme-colors-highlight) / 0.6);
+  color: oklch(var(--un-preset-theme-colors-primary));
+}
+.abt-copy-btn.is-copied {
+  border-color: oklch(var(--un-preset-theme-colors-primary) / 0.35);
+  background-color: var(--tl-badge-bg);
+  color: oklch(var(--un-preset-theme-colors-primary));
+}
+
 /* Print Styles >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> */
 @media print {
   header,
@@ -1011,6 +1060,9 @@ html.reduce-motion .col-dot-pulse {
   #tag-bar,
   #tag-right-rail,
   #tag-narrow-strip,
+  #about-bar,
+  #about-right-rail,
+  .abt-copy-btn,
   [data-col-actions],
   #timeline-cal-panel,
   #timeline-cal-backdrop,

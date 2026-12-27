@@ -1,0 +1,163 @@
+---
+import GoBackIcon from '@/assets/icons/go-back.svg'
+import { themeConfig } from '@/config'
+import { ui } from '@/ui'
+import { withBase } from '@/utils/page'
+
+export interface AboutAnchorItem {
+  id: string
+  label: string
+}
+
+interface Props {
+  anchors: AboutAnchorItem[]
+  yearSpan: string
+}
+
+const { anchors, yearSpan } = Astro.props
+
+const EMAIL_RE = /^[\w.-]+@[\w.-]+\.[a-z]{2,}$/i
+const footerLinks = themeConfig.footer.links
+const primaryEmail = footerLinks.find(link => EMAIL_RE.test(link.url))?.url ?? ''
+const githubLink = footerLinks.find(link => link.name.toLowerCase() === 'github')?.url ?? ''
+const rssLink = footerLinks.find(link => link.name.toLowerCase() === 'rss')?.url ?? '/rss.xml'
+const rssHref = rssLink.startsWith('/') && !rssLink.startsWith('//')
+  ? withBase(rssLink)
+  : rssLink
+---
+
+{/* Desktop Right Rail (>= xl / 1280px): top-12 & bottom border at 102.67px matching #about-bar */}
+<aside
+  id="about-right-rail"
+  class="side-rail-panel fixed bottom-12 right-[2rem] top-12 z-20 hidden flex-col xl:flex"
+  aria-label={ui.aboutRailTitle}
+  data-pagefind-ignore
+>
+  <div class="shrink-0 border-b border-secondary/10 pb-3.5">
+    <div class="h-10 flex items-center justify-between gap-2">
+      <span class="text-3.25 c-primary font-semibold tracking-wider">{ui.aboutRailTitle}</span>
+      <span class="text-3 c-secondary/60 font-time">{yearSpan}</span>
+    </div>
+  </div>
+
+  <div class="my-1 min-h-0 flex-1 overflow-y-auto py-3 scrollbar-hidden">
+    {/* Ink-spine section anchor index */}
+    {anchors.length > 0 && (
+      <nav aria-label="本页章节目录">
+        <div class="art-spine-toc">
+          {anchors.map((item, idx) => (
+            <a
+              href={`#${item.id}`}
+              data-about-anchor={item.id}
+              class:list={[
+                'no-heti art-spine-item',
+                idx === 0 && 'is-active',
+              ]}
+            >
+              <span class="block truncate">{item.label}</span>
+            </a>
+          ))}
+        </div>
+      </nav>
+    )}
+
+    {/* Subtle Quick Contact & Subscribe Links (derived from themeConfig.footer.links) */}
+    {(primaryEmail || githubLink || rssHref) && (
+      <div class="mt-6 border-t border-secondary/10 border-dashed pt-4 text-3.25 c-secondary/75">
+        <div class="mb-2.5 text-3 c-secondary/60 tracking-wide">
+          {ui.aboutQuickLinks}
+        </div>
+        <div class="flex flex-col gap-2">
+          {primaryEmail && (
+            <button
+              type="button"
+              data-about-copy={primaryEmail}
+              data-copy-label={ui.aboutCopyEmail}
+              class="group flex cursor-pointer items-center justify-between gap-2 text-left c-primary/85 transition-colors hover:c-primary"
+              title={`点击复制：${primaryEmail}`}
+            >
+              <span class="truncate" data-copy-text>{ui.aboutCopyEmail}</span>
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="aspect-square w-3.25 shrink-0 opacity-60 transition-opacity group-hover:opacity-100"
+              >
+                <rect x="9" y="9" width="13" height="13" rx="2" />
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+              </svg>
+            </button>
+          )}
+          {githubLink && (
+            <a
+              href={githubLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="group flex items-center justify-between gap-2 transition-colors hover:c-primary"
+            >
+              <span class="truncate">GitHub 主页</span>
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="aspect-square w-3.25 shrink-0 opacity-55 transition-opacity group-hover:opacity-100"
+              >
+                <path d="M7 17 17 7" />
+                <path d="M8 7h9v9" />
+              </svg>
+            </a>
+          )}
+          {rssHref && (
+            <a
+              href={rssHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="group flex items-center justify-between gap-2 transition-colors hover:c-primary"
+            >
+              <span class="truncate">{ui.aboutRssFull}</span>
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="aspect-square w-3.25 shrink-0 opacity-55 transition-opacity group-hover:opacity-100"
+              >
+                <path d="M4 11a9 9 0 0 1 9 9" />
+                <path d="M4 4a16 16 0 0 1 16 16" />
+                <circle cx="5" cy="19" r="1.25" fill="currentColor" />
+              </svg>
+            </a>
+          )}
+        </div>
+      </div>
+    )}
+  </div>
+
+  {/* Fixed bottom back-to-top link */}
+  <div class="shrink-0 pt-3">
+    <button
+      type="button"
+      data-back-to-top
+      class="group inline-flex cursor-pointer items-center gap-1.5 text-3.25 c-secondary/65 transition-colors ease-out hover:c-primary active:scale-95!"
+      aria-label={ui.backToTop}
+    >
+      <GoBackIcon
+        aria-hidden="true"
+        class="aspect-square w-3.25 rotate-90 transition-transform ease-out group-hover:-translate-y-0.5"
+        fill="currentColor"
+      />
+      <span>{ui.backToTop}</span>
+    </button>
+  </div>
+</aside>

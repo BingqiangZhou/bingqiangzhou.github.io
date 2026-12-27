@@ -218,3 +218,62 @@ export async function getPostTimelineContext(postId: string): Promise<PostTimeli
   const map = await getPostTimelineContextMap()
   return map.get(postId.toLowerCase()) ?? null
 }
+
+export interface SitePostStats {
+  totalPosts: number
+  totalWords: number
+  activeDays: number
+  yearCounts: { year: string, count: number }[]
+  firstPost: { dateIso: string, slug: string, title: string } | null
+  latestPost: { dateIso: string, slug: string, title: string } | null
+}
+
+async function _getSitePostStats(): Promise<SitePostStats> {
+  const [posts, yearCounts] = await Promise.all([
+    getPosts(),
+    getYearCounts(),
+  ])
+
+  let totalWords = 0
+  const daySet = new Set<string>()
+  for (const post of posts) {
+    totalWords += post.remarkPluginFrontmatter.words ?? 0
+    daySet.add(post.data.published.toISOString().split('T')[0])
+  }
+
+  const latest = posts[0]
+  const first = posts[posts.length - 1]
+
+  return {
+    totalPosts: posts.length,
+    totalWords,
+    activeDays: daySet.size,
+    yearCounts,
+    firstPost: first
+      ? {
+          dateIso: first.data.published.toISOString().split('T')[0],
+          slug: first.data.abbrlink || first.id,
+          title: first.data.title,
+        }
+      : null,
+    latestPost: latest
+      ? {
+          dateIso: latest.data.published.toISOString().split('T')[0],
+          slug: latest.data.abbrlink || latest.id,
+          title: latest.data.title,
+        }
+      : null,
+  }
+}
+
+export const getSitePostStats = memoize(_getSitePostStats)
+
+export function formatSiteTotalWords(words: number): string {
+  if (words >= 100000) {
+    return `${Math.round(words / 10000)} 万`
+  }
+  if (words >= 10000) {
+    return `${(words / 10000).toFixed(1)} 万`
+  }
+  return words.toLocaleString('zh-CN')
+}

@@ -46,7 +46,10 @@ const collectionEntries = defineCollection({
 
 const about = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/about' }),
-  schema: z.object({}),
+  schema: z.object({
+    lead: z.string().optional(),
+    motto: z.string().optional(),
+  }),
 })
 
 export const collections = { posts, collections: collectionEntries, about }
