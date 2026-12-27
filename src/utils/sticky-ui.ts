@@ -3,14 +3,6 @@
 
 const READ_POSTS_KEY = 'read-posts-v1'
 const MAX_READ_POSTS = 500
-const FOCUSABLE_SELECTOR = [
-  'a[href]',
-  'button:not([disabled])',
-  'input:not([disabled])',
-  'select:not([disabled])',
-  'textarea:not([disabled])',
-  '[tabindex]:not([tabindex="-1"])',
-].join(', ')
 
 /**
  * Directional rolling text slot for sticky top bars.
@@ -179,16 +171,11 @@ export function recordReadPost(slug: string): void {
 }
 
 /**
- * Move keyboard focus into an opened modal dialog/drawer without jumping scroll.
+ * Move keyboard focus onto the opened dialog container without jumping scroll
+ * or painting a focus ring on the first inner button for pointer users.
  */
 export function focusDialogPanel(panel: HTMLElement | null): void {
   if (!panel) {
-    return
-  }
-  const firstFocusable = Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR))
-    .find(el => el.offsetParent !== null)
-  if (firstFocusable) {
-    firstFocusable.focus({ preventScroll: true })
     return
   }
   if (!panel.hasAttribute('tabindex')) {

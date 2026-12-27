@@ -669,8 +669,14 @@ html.font-serif .abt-copy-btn {
   text-underline-offset: 3px;
 }
 
-.side-rail-panel {
-  width: min(max(calc(25vw - 9.5rem), calc(50vw - 31.5rem)), 22rem);
+@media (min-width: 1280px) {
+  .side-rail-panel {
+    width: min(max(calc(25vw - 9.5rem), calc(50vw - 31.5rem)), 22rem);
+  }
+}
+
+[role="dialog"]:focus {
+  outline: none;
 }
 
 /* Spine TOC (shared monochrome ink spine aesthetic with homepage timeline) */
