@@ -24,6 +24,8 @@ interface Props {
   postTitle?: string
   postDescription?: string
   postSlug?: string
+  backSlug?: string
+  hasToc?: boolean
   hasMath?: boolean
   published?: Date
   updated?: Date
@@ -34,6 +36,8 @@ const {
   postTitle,
   postDescription,
   postSlug,
+  backSlug,
+  hasToc = false,
   hasMath = false,
   published,
   updated,
@@ -71,7 +75,7 @@ const fontStyle = themeConfig.global.fontStyle === 'serif'
       <Footer />
     </div>
     <Button />
-    <BackToTopFloat />
+    <BackToTopFloat isPost={isDetailPage} backSlug={backSlug} hasToc={hasToc} />
     <SoundEffect />
     <CodeCopyButton />
     <MediaEmbed />

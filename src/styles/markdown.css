@@ -49,6 +49,16 @@
 }
 
 /* Long-form Post & About Content Typography */
+#post-title-top,
+#post-content :where(h1, h2, h3, h4, h5, h6) {
+  scroll-margin-top: 2rem;
+}
+@media (min-width: 1024px) {
+  #post-title-top,
+  #post-content :where(h1, h2, h3, h4, h5, h6) {
+    scroll-margin-top: 3rem;
+  }
+}
 #post-content,
 #about-content {
   line-height: 1.85;

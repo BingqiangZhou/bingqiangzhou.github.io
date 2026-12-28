@@ -65,15 +65,16 @@ const nextTimelineSlug = nextTimelinePost
   postTitle={post.data.title}
   postDescription={description}
   postSlug={post.id}
+  backSlug={slug}
+  hasToc={hasToc}
   hasMath={Boolean(remarkPluginFrontmatter.hasMath)}
   published={post.data.published}
   updated={post.data.updated}
   tags={post.data.tags}
 >
-  {/* Solid sticky reading bar */}
+  {/* Static top bar (scrolls naturally with content) */}
   <ArticleBar
     slug={slug}
-    postTitle={post.data.title}
     hasToc={hasToc}
     primaryTag={primaryTag}
     collectionTitle={primaryCollection?.collection.title}
@@ -191,7 +192,7 @@ const nextTimelineSlug = nextTimelinePost
     {/* Collection Navigation OR Chronological Adjacent Timeline Navigation */}
     {collectionContexts.length > 0
       ? (
-          <div id="collection-footer" class="scroll-mt-24 lg:scroll-mt-32">
+          <div id="collection-footer" class="scroll-mt-8 lg:scroll-mt-12">
             <CollectionNav contexts={collectionContexts} />
           </div>
         )

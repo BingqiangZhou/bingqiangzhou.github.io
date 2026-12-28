@@ -1,8 +1,64 @@
 // Shared client-side UI helpers for sticky bars, ink-spine right rails,
-// local read tracking, and accessible drawer focus management.
+// local read tracking, list-back context, and accessible drawer focus management.
+import { getPageInfo, isPostPage } from '@/utils/page'
 
 const READ_POSTS_KEY = 'read-posts-v1'
 const MAX_READ_POSTS = 500
+const LIST_BACK_KEY = 'list-back-state'
+
+export interface ListBackState {
+  to: string
+  label: string
+}
+
+function getListBackLabel(pathname: string): string | null {
+  const { isHome, isCollection, isTag, isSearch } = getPageInfo(pathname)
+  if (isHome) {
+    return '返回首页'
+  }
+  if (isCollection) {
+    return '返回合集'
+  }
+  if (isTag) {
+    return '返回标签'
+  }
+  if (isSearch) {
+    return '返回搜索'
+  }
+  return null
+}
+
+export function readListBackState(): ListBackState | null {
+  try {
+    const raw = sessionStorage.getItem(LIST_BACK_KEY)
+    if (!raw) {
+      return null
+    }
+    return JSON.parse(raw) as ListBackState
+  }
+  catch {
+    return null
+  }
+}
+
+export function recordListBackNavigation(fromPathname: string, toPathname: string): void {
+  try {
+    const label = getListBackLabel(fromPathname)
+    if (label && isPostPage(toPathname)) {
+      sessionStorage.setItem(LIST_BACK_KEY, JSON.stringify({
+        to: toPathname,
+        label,
+      }))
+    }
+    else {
+      const existing = readListBackState()
+      if (existing?.to === toPathname) {
+        sessionStorage.removeItem(LIST_BACK_KEY)
+      }
+    }
+  }
+  catch {}
+}
 
 /**
  * Directional rolling text slot for sticky top bars.

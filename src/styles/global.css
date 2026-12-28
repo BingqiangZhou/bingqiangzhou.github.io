@@ -644,30 +644,6 @@ html.font-serif .abt-copy-btn {
   flex-shrink: 0;
   background-color: oklch(var(--un-preset-theme-colors-primary));
 }
-.art-slot-sec-text {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: oklch(var(--un-preset-theme-colors-primary));
-}
-.art-slot-toc-btn,
-.art-slot-sec-plain {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-width: 0;
-  max-width: 100%;
-  text-align: left;
-}
-.art-slot-toc-btn {
-  cursor: pointer;
-}
-.art-slot-toc-btn:hover .art-slot-sec-text {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
 
 @media (min-width: 1280px) {
   .side-rail-panel {
@@ -809,7 +785,8 @@ html.dark .art-toc-popover {
     left: auto;
     right: 2rem;
     top: 3rem;
-    bottom: 5rem;
+    /* Leave clearance above the 2-button floating action dock (bottom-6 + 82px height) */
+    bottom: 7.75rem;
     width: min(max(calc(25vw - 9.5rem), calc(50vw - 31.5rem)), 22rem);
     max-height: none;
     z-index: 20;
@@ -1088,6 +1065,7 @@ html.reduce-motion .col-dot-pulse {
   #timeline-cal-trigger-filter,
   .back-button,
   #theme-toggle-button,
+  #floating-actions,
   #back-to-top-float,
   .code-copy-button,
   .heading-anchor-link {
