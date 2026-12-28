@@ -88,6 +88,7 @@ const SYNCED_PKG_KEYS = [
 ] as const
 
 const PRIVACY_PATTERN = /bingqiang|惟愿此心|TO BE, TO UP|qq\.com|gmail\.com|DailyDigest/i
+const PUBLIC_THEME_REPO_URL_RE = /https:\/\/github\.com\/BingqiangZhou\/astro-retypeset-blog/gi
 const PRIVACY_EXCLUDED_DIRS = new Set(['node_modules', 'dist', '.astro', '.git'])
 const PRIVACY_EXCLUDED_FILES = new Set([
   '.git',
@@ -337,7 +338,8 @@ async function runCheck(targetDir: string): Promise<void> {
     const content = await fs.readFile(filePath, 'utf-8')
     const lines = content.split(/\r?\n/)
     lines.forEach((line, idx) => {
-      if (PRIVACY_PATTERN.test(line)) {
+      const sanitized = line.replace(PUBLIC_THEME_REPO_URL_RE, '')
+      if (PRIVACY_PATTERN.test(sanitized)) {
         violations.push(`${relPath}:${idx + 1}: ${line.trim()}`)
       }
     })
