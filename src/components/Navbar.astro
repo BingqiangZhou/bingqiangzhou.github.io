@@ -10,10 +10,12 @@ const isCollectionActive = isCollection
 const isSearchActive = isSearch || isTag
 const isAboutActive = isAbout
 
+const hasTopBar = isHome || isCollection || isSearch || isTag || isAbout
+
 function getNavItemClass(isActive: boolean) {
   return isActive
-    ? 'highlight-static c-primary font-bold after:bottom-0.7em'
-    : 'highlight-hover transition-[colors,font-weight] after:bottom-0.7em hover:(c-primary font-bold)'
+    ? 'highlight-static c-primary font-bold after:bottom-0.22em lg:after:bottom-0.7em'
+    : 'highlight-hover transition-[colors,font-weight] after:bottom-0.22em lg:after:bottom-0.7em hover:(c-primary font-bold)'
 }
 
 const navItems = [
@@ -43,8 +45,9 @@ const navItems = [
 <nav
   aria-label="主导航"
   class:list={[
-    'mb-10.5 text-3.6 font-semibold leading-2.45em font-navbar',
-    'lg:(uno-desktop-column text-4 bottom-[min(7.04rem+3.85vw,10.5rem)]) cjk:tracking-wide',
+    'text-3.6 font-semibold leading-normal font-navbar',
+    hasTopBar ? 'mb-2' : 'mb-6',
+    'lg:(uno-desktop-column mb-10.5 text-4 leading-2.45em bottom-[min(7.04rem+3.85vw,10.5rem)]) cjk:tracking-wide',
     isPost ? 'hidden lg:block' : '',
   ]}
 >
