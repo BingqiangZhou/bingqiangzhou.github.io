@@ -137,7 +137,7 @@ function getPreviewPost(col: ResolvedCollection) {
 
                 <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                   <div class="min-w-0 flex flex-wrap items-baseline gap-2">
-                    <h2 class="inline c-primary leading-snug lg:(text-4.5 font-medium) cjk:tracking-wide">
+                    <h2 class="inline c-primary font-medium leading-snug lg:text-4.5 cjk:tracking-wide">
                       <a
                         href={withBase(`/collections/${collection.slug}/`)}
                         class="transition-colors hover:c-primary/75"
@@ -177,7 +177,7 @@ function getPreviewPost(col: ResolvedCollection) {
                   )}
                 </div>
 
-                <p class="line-clamp-2 mt-1.5 text-pretty text-3.75 c-secondary/80 leading-relaxed cjk:tracking-wide">
+                <p class="mt-1.5 text-pretty text-3.5 c-secondary/80 leading-relaxed lg:text-3.75 cjk:tracking-wide">
                   {collection.description}
                 </p>
 
