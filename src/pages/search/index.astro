@@ -3,15 +3,32 @@ import SearchBar from '@/components/Widgets/SearchBar.astro'
 import SearchRail from '@/components/Widgets/SearchRail.astro'
 import Layout from '@/layouts/Layout.astro'
 import { ui } from '@/ui'
+import { getCollections } from '@/utils/collections'
 import { getAllTags, getPosts, getTagCounts, getYearCounts } from '@/utils/content'
+import { getPostDescription } from '@/utils/description'
+import { formatUtcIsoDate } from '@/utils/home-feed'
+import { withBase } from '@/utils/page'
+import { SEARCH_PAGE_SIZE } from '@/utils/search-index'
 
-const [posts, allTags, tagCounts, yearCounts] = await Promise.all([
+const [posts, allTags, tagCounts, yearCounts, collections] = await Promise.all([
   getPosts(),
   getAllTags(),
   getTagCounts(),
   getYearCounts(),
+  getCollections(),
 ])
+
+const postCollectionMap = new Map<string, { slug: string, title: string }>()
+for (const col of collections) {
+  for (const post of col.posts) {
+    if (!postCollectionMap.has(post.id)) {
+      postCollectionMap.set(post.id, { slug: col.slug, title: col.title })
+    }
+  }
+}
+
 const totalPosts = posts.length
+const initialPosts = posts.slice(0, SEARCH_PAGE_SIZE)
 ---
 
 <Layout
@@ -33,7 +50,9 @@ const totalPosts = posts.length
   <div
     id="search-root"
     class="mb-12"
+    data-pagefind-ignore
     data-total-posts={totalPosts}
+    data-search-index-url={withBase('/search-index.json')}
     data-msg-searching={ui.searchSearching}
     data-msg-no-results={ui.searchNoResults}
     data-msg-result-count={ui.searchResultCount}
@@ -52,8 +71,106 @@ const totalPosts = posts.length
     {/* Transient Status Message (searching / missing index) */}
     <div id="search-status" class="mb-4 hidden text-3.25 c-secondary/70 font-time" />
 
-    {/* Ink-Spine Result Stream */}
-    <ul id="search-results" class="col-spine pl-6" />
+    {/* Ink-Spine Result Stream (first page SSR-rendered for instant paint) */}
+    <ul
+      id="search-results"
+      class="col-spine pl-6"
+      data-ssr-default={initialPosts.length > 0
+        ? 'true'
+        : undefined}
+    >
+      {initialPosts.map((post) => {
+        const slug = post.data.abbrlink || post.id
+        const publishedIso = formatUtcIsoDate(post.data.published)
+        const primaryTag = post.data.tags?.[0] ?? ''
+        const secondaryTags = (post.data.tags ?? []).filter(t => t !== primaryTag)
+        const colInfo = postCollectionMap.get(post.id)
+        const summary = getPostDescription(post, 'list').trim()
+        const hasMeta = Boolean(publishedIso || primaryTag || secondaryTags.length > 0 || colInfo)
+
+        return (
+          <li
+            data-slug={slug}
+            class="col-row relative scroll-mt-32 pb-6 not-first:(border-t border-secondary/10 border-dashed pt-5)"
+          >
+            <span class="col-dot absolute top-[7px] -left-6" aria-hidden="true" />
+            <h3 class="text-4.25 c-primary font-medium leading-snug lg:text-4.5 cjk:tracking-wide">
+              <a
+                href={withBase(`/posts/${slug}/`)}
+                class="transition-colors hover:c-primary/75"
+                data-result-link
+                data-vt="title"
+              >
+                {post.data.title}
+              </a>
+            </h3>
+            {hasMeta && (
+              <div
+                class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-3.25 c-secondary/65 leading-snug"
+                data-result-meta
+              >
+                {publishedIso && (
+                  <span class="font-time" data-result-date data-vt="time">
+                    {publishedIso}
+                  </span>
+                )}
+                {publishedIso && (primaryTag || secondaryTags.length > 0 || colInfo) && (
+                  <span class="select-none opacity-35" aria-hidden="true" data-result-sep>·</span>
+                )}
+                {primaryTag && (
+                  <span class="c-secondary/90" data-result-category>
+                    {primaryTag}
+                  </span>
+                )}
+                {secondaryTags.length > 0 && (
+                  <span
+                    class="inline-flex flex-wrap items-center gap-x-2 gap-y-0.5 text-3 c-secondary/60"
+                    data-result-tags
+                  >
+                    {secondaryTags.map(tg => (
+                      <span>#{tg}</span>
+                    ))}
+                  </span>
+                )}
+                {colInfo && (
+                  <a
+                    href={withBase(`/collections/${encodeURIComponent(colInfo.slug)}/`)}
+                    class="tl-count-badge inline-flex items-center rounded-full px-2 py-0.5 text-2.75 leading-none transition-opacity hover:opacity-80"
+                    data-result-collection
+                  >
+                    {colInfo.title}
+                  </a>
+                )}
+              </div>
+            )}
+            {summary && (
+              <p
+                class="mt-2 text-pretty text-3.5 c-secondary/82 leading-[1.68] lg:text-3.75 cjk:tracking-wide"
+                data-result-excerpt
+              >
+                {summary}
+              </p>
+            )}
+          </li>
+        )
+      })}
+    </ul>
+
+    {/* Cold-load guard: hide SSR default rows synchronously before first paint when URL carries ?q=/?tag=/?year= */}
+    <script is:inline>
+      (() => {
+        if (!location.search)
+          return
+        const p = new URLSearchParams(location.search)
+        if ((p.get('q') || '').trim() || (p.get('tag') || '').trim() || (p.get('year') || '').trim()) {
+          const list = document.getElementById('search-results')
+          if (list && list.dataset.ssrDefault === 'true') {
+            list.replaceChildren()
+            delete list.dataset.ssrDefault
+          }
+        }
+      })()
+    </script>
 
     {/* Clean Empty State (no hot query suggestions) */}
     <div id="search-empty" class="hidden py-14 text-center">
@@ -111,7 +228,13 @@ const totalPosts = posts.length
 </Layout>
 
 <script>
+import type { SearchIndexPayload, SearchPostItem } from '@/utils/search-index'
 import { isSearchPage, withBase } from '@/utils/page'
+import {
+  decodeSearchIndex,
+  filterSearchPosts,
+  SEARCH_PAGE_SIZE,
+} from '@/utils/search-index'
 import { focusDialogPanel, restoreDialogFocus } from '@/utils/sticky-ui'
 
 interface PagefindSearchData {
@@ -158,19 +281,64 @@ interface SavedSearchState {
   y: number
 }
 
-const PAGE_SIZE = 12
+interface CardRenderData {
+  slug: string
+  href: string
+  title: string
+  date: string
+  category: string
+  secondaryTags: string[]
+  collectionTitle: string
+  collectionSlug: string
+  excerptText?: string
+  excerptHtml?: string
+}
+
 const DEBOUNCE_MS = 180
 const SEARCH_STATE_KEY = 'search-feed-state'
 const isXlMedia = window.matchMedia('(min-width: 1280px)')
 const pagefindUrl = withBase('/pagefind/pagefind.js')
 
+let searchIndexPromise: Promise<SearchPostItem[] | null> | null = null
 let pagefindPromise: Promise<PagefindModule | null> | null = null
 let searchToken = 0
 let debounceTimer: ReturnType<typeof setTimeout> | undefined
+let warmupTimer: ReturnType<typeof setTimeout> | undefined
+let warmupIdleId: number | undefined
 let activeObserver: IntersectionObserver | undefined
 let cleanupListeners: (() => void) | undefined
 let lastShownCount = 0
 let restoreSearchOnNextInit = false
+
+function hasSearchQueryParams(search: string): boolean {
+  if (!search) {
+    return false
+  }
+  const params = new URLSearchParams(search)
+  return Boolean(
+    params.get('q')?.trim()
+    || params.get('tag')?.trim()
+    || params.get('year')?.trim(),
+  )
+}
+
+function loadSearchIndex(indexUrl: string): Promise<SearchPostItem[] | null> {
+  if (!searchIndexPromise) {
+    searchIndexPromise = fetch(indexUrl)
+      .then(async (response) => {
+        if (!response.ok) {
+          throw new Error(String(response.status))
+        }
+        const payload = await response.json() as SearchIndexPayload
+        return decodeSearchIndex(payload)
+      })
+      .catch(() => {
+        searchIndexPromise = null
+        return null
+      })
+  }
+  return searchIndexPromise
+}
 
 function loadPagefind() {
   if (!pagefindPromise) {
@@ -200,6 +368,37 @@ function loadPagefind() {
   return pagefindPromise
 }
 
+function cancelPagefindWarmup() {
+  if (warmupTimer !== undefined) {
+    clearTimeout(warmupTimer)
+    warmupTimer = undefined
+  }
+  if (warmupIdleId !== undefined && 'cancelIdleCallback' in window) {
+    window.cancelIdleCallback(warmupIdleId)
+    warmupIdleId = undefined
+  }
+}
+
+function schedulePagefindWarmup() {
+  if (pagefindPromise) {
+    return
+  }
+  cancelPagefindWarmup()
+  const runWarmup = () => {
+    warmupTimer = undefined
+    warmupIdleId = undefined
+    if (document.getElementById('search-root')) {
+      void loadPagefind()
+    }
+  }
+  if ('requestIdleCallback' in window) {
+    warmupIdleId = window.requestIdleCallback(runWarmup, { timeout: 2500 })
+  }
+  else {
+    warmupTimer = setTimeout(runWarmup, 1200)
+  }
+}
+
 function extractPostSlug(url: string): string {
   const match = url.match(/\/posts\/([^/?#]+)\/?/)
   return match
@@ -210,6 +409,7 @@ function extractPostSlug(url: string): string {
 function cleanupSearch() {
   clearTimeout(debounceTimer)
   debounceTimer = undefined
+  cancelPagefindWarmup()
   activeObserver?.disconnect()
   activeObserver = undefined
   cleanupListeners?.()
@@ -255,6 +455,7 @@ function initSearch() {
 
   const {
     totalPosts = '0',
+    searchIndexUrl = withBase('/search-index.json'),
     msgSearching = '',
     msgNoResults = '',
     msgResultCount = '{n} 篇',
@@ -265,6 +466,7 @@ function initSearch() {
     labelClearFilters = '清除筛选',
   } = root.dataset
 
+  const totalPostsCount = Number.parseInt(totalPosts, 10) || 0
   const sortButtons = Array.from(sortRoot.querySelectorAll<HTMLButtonElement>('button[data-sort]'))
   const tagLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('a[data-search-tag]'))
   const yearButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-search-year]'))
@@ -294,10 +496,14 @@ function initSearch() {
   let activeYear = ''
   let sortMode: 'relevance' | 'date' = 'relevance'
   let drawerOpen = false
-  let currentResults: PagefindSearchResult[] = []
+  let activeEngine: 'local' | 'pagefind' = 'local'
+  let currentLocalPosts: SearchPostItem[] = []
+  let currentPagefindResults: PagefindSearchResult[] = []
+  let expectedTotal = 0
   let currentBrowse = true
   let shownCount = 0
   let loadingMore = false
+  let isComposing = false
 
   const moreObserver = 'IntersectionObserver' in window
     ? new IntersectionObserver((entries) => {
@@ -311,7 +517,7 @@ function initSearch() {
 
   const syncObserver = () => {
     moreObserver?.disconnect()
-    if (currentResults.length - shownCount > 0) {
+    if (expectedTotal - shownCount > 0) {
       moreObserver?.observe(sentinel)
     }
   }
@@ -501,7 +707,10 @@ function initSearch() {
   }
 
   const resetOutput = () => {
-    currentResults = []
+    delete listEl.dataset.ssrDefault
+    currentLocalPosts = []
+    currentPagefindResults = []
+    expectedTotal = 0
     shownCount = 0
     lastShownCount = 0
     listEl.replaceChildren()
@@ -521,17 +730,16 @@ function initSearch() {
     emptyActionsEl.classList.toggle('flex', hasAnyCondition)
   }
 
-  const renderResult = (data: PagefindSearchData) => {
+  const renderCard = (card: CardRenderData) => {
     const item = template.content.firstElementChild?.cloneNode(true) as HTMLLIElement
-    const slug = extractPostSlug(data.url)
-    if (slug) {
-      item.dataset.slug = slug
+    if (card.slug) {
+      item.dataset.slug = card.slug
     }
 
     const link = item.querySelector<HTMLAnchorElement>('[data-result-link]')
     if (link) {
-      link.href = data.url
-      link.textContent = data.meta.title || data.url
+      link.href = card.href
+      link.textContent = card.title || card.href
     }
 
     const metaEl = item.querySelector<HTMLElement>('[data-result-meta]')
@@ -541,29 +749,19 @@ function initSearch() {
     const tagsEl = item.querySelector<HTMLElement>('[data-result-tags]')
     const collectionEl = item.querySelector<HTMLAnchorElement>('[data-result-collection]')
 
-    const dateVal = data.meta.date ?? ''
-    const categoryVal = data.meta.category ?? ''
-    const allTagsList = (data.meta.tags ?? '')
-      .split(',')
-      .map(s => s.trim())
-      .filter(Boolean)
-    const secondaryTags = allTagsList.filter(t => t !== categoryVal)
-    const colTitle = data.meta.collection ?? ''
-    const colSlug = data.meta.collectionSlug ?? ''
-
-    if (dateEl && dateVal) {
-      dateEl.textContent = dateVal
+    if (dateEl && card.date) {
+      dateEl.textContent = card.date
       dateEl.classList.remove('hidden')
     }
-    if (categoryEl && categoryVal) {
-      categoryEl.textContent = categoryVal
+    if (categoryEl && card.category) {
+      categoryEl.textContent = card.category
       categoryEl.classList.remove('hidden')
     }
-    if (sepEl && dateVal && (categoryVal || secondaryTags.length > 0 || colTitle)) {
+    if (sepEl && card.date && (card.category || card.secondaryTags.length > 0 || card.collectionTitle)) {
       sepEl.classList.remove('hidden')
     }
-    if (tagsEl && secondaryTags.length > 0) {
-      for (const tg of secondaryTags) {
+    if (tagsEl && card.secondaryTags.length > 0) {
+      for (const tg of card.secondaryTags) {
         const sp = document.createElement('span')
         sp.textContent = `#${tg}`
         tagsEl.appendChild(sp)
@@ -571,35 +769,69 @@ function initSearch() {
       tagsEl.classList.remove('hidden')
       tagsEl.classList.add('inline-flex')
     }
-    if (collectionEl && colTitle) {
-      collectionEl.textContent = colTitle
-      collectionEl.href = colSlug
-        ? withBase(`/collections/${encodeURIComponent(colSlug)}/`)
+    if (collectionEl && card.collectionTitle) {
+      collectionEl.textContent = card.collectionTitle
+      collectionEl.href = card.collectionSlug
+        ? withBase(`/collections/${encodeURIComponent(card.collectionSlug)}/`)
         : withBase('/collections/')
       collectionEl.classList.remove('hidden')
       collectionEl.classList.add('inline-flex')
     }
-    if (metaEl && !dateVal && !categoryVal && secondaryTags.length === 0 && !colTitle) {
+    if (metaEl && !card.date && !card.category && card.secondaryTags.length === 0 && !card.collectionTitle) {
       metaEl.classList.add('hidden')
     }
 
     const excerptEl = item.querySelector<HTMLElement>('[data-result-excerpt]')
     if (excerptEl) {
-      if (currentBrowse) {
-        const desc = data.meta.description?.trim() ?? ''
-        if (desc) {
-          excerptEl.textContent = desc
-          excerptEl.classList.remove('hidden')
-        }
-      }
-      else if (data.excerpt) {
+      if (card.excerptHtml) {
         // Pagefind excerpts are sanitized and only contain <mark> tags
-        excerptEl.innerHTML = data.excerpt
+        excerptEl.innerHTML = card.excerptHtml
+        excerptEl.classList.remove('hidden')
+      }
+      else if (card.excerptText) {
+        excerptEl.textContent = card.excerptText
         excerptEl.classList.remove('hidden')
       }
     }
 
     return item
+  }
+
+  const renderLocalItem = (post: SearchPostItem) =>
+    renderCard({
+      slug: post.slug,
+      href: withBase(`/posts/${post.slug}/`),
+      title: post.title,
+      date: post.date,
+      category: post.category,
+      secondaryTags: post.tags.filter(t => t !== post.category),
+      collectionTitle: post.collectionTitle,
+      collectionSlug: post.collectionSlug,
+      excerptText: post.description.trim(),
+    })
+
+  const renderPagefindItem = (data: PagefindSearchData) => {
+    const categoryVal = data.meta.category ?? ''
+    const allTagsList = (data.meta.tags ?? '')
+      .split(',')
+      .map(s => s.trim())
+      .filter(Boolean)
+    return renderCard({
+      slug: extractPostSlug(data.url),
+      href: data.url,
+      title: data.meta.title || data.url,
+      date: data.meta.date ?? '',
+      category: categoryVal,
+      secondaryTags: allTagsList.filter(t => t !== categoryVal),
+      collectionTitle: data.meta.collection ?? '',
+      collectionSlug: data.meta.collectionSlug ?? '',
+      excerptText: currentBrowse
+        ? (data.meta.description?.trim() ?? '')
+        : undefined,
+      excerptHtml: currentBrowse
+        ? undefined
+        : data.excerpt,
+    })
   }
 
   // Keep ?q=, ?tag=, ?year=, and ?sort= in the address bar
@@ -624,6 +856,13 @@ function initSearch() {
       : ''}${location.hash}`)
   }
 
+  const restoreScrollPosition = (scrollY?: number) => {
+    if (scrollY && scrollY > 0) {
+      window.scrollTo({ top: scrollY, behavior: 'instant' })
+      updateScrollBorder()
+    }
+  }
+
   const runSearch = async (restoreOptions?: { initialLimit?: number, scrollY?: number }) => {
     const token = ++searchToken
     const query = input.value.trim()
@@ -631,6 +870,125 @@ function initSearch() {
     const isUnfilteredBrowse = browse && activeTags.length === 0 && !activeYear
 
     syncInputChrome()
+
+    // Browse & Tag/Year Filter Mode: powered by SSR + lightweight /search-index.json
+    // (0 Pagefind WASM / full-text .pf_fragment requests).
+    if (browse) {
+      // Fast path: unfiltered initial SSR rows are already painted in the DOM
+      if (isUnfilteredBrowse && listEl.dataset.ssrDefault === 'true') {
+        const ssrCount = listEl.children.length
+        const wantLimit = Math.max(SEARCH_PAGE_SIZE, restoreOptions?.initialLimit ?? SEARCH_PAGE_SIZE)
+
+        setStatus('')
+        renderFacetControls(undefined, undefined)
+        renderSortControls(false)
+        setCountDisplay(totalPostsCount)
+        showEmpty(totalPostsCount === 0)
+
+        activeEngine = 'local'
+        currentBrowse = true
+        currentPagefindResults = []
+        currentLocalPosts = []
+        expectedTotal = totalPostsCount
+        shownCount = ssrCount
+        lastShownCount = ssrCount
+
+        // Warm the compact browse index in the background so scroll & filter clicks are instant
+        const idxPromise = loadSearchIndex(searchIndexUrl)
+
+        if (wantLimit <= ssrCount) {
+          syncObserver()
+          restoreScrollPosition(restoreOptions?.scrollY)
+          void idxPromise.then((posts) => {
+            if (token === searchToken && posts) {
+              currentLocalPosts = posts
+              expectedTotal = posts.length
+              syncObserver()
+            }
+          })
+          return
+        }
+
+        // Back-navigation with deep scroll: preserve SSR items and append only the rest
+        const allPosts = await idxPromise
+        if (token !== searchToken) {
+          return
+        }
+        if (allPosts) {
+          currentLocalPosts = allPosts
+          expectedTotal = allPosts.length
+          const targetLimit = Math.min(wantLimit, allPosts.length)
+          if (targetLimit > ssrCount) {
+            const extra = allPosts.slice(ssrCount, targetLimit)
+            listEl.append(...extra.map(renderLocalItem))
+            shownCount = targetLimit
+            lastShownCount = shownCount
+          }
+          syncObserver()
+          restoreScrollPosition(restoreOptions?.scrollY)
+          return
+        }
+      }
+
+      delete listEl.dataset.ssrDefault
+      setStatus('')
+
+      const allPosts = await loadSearchIndex(searchIndexUrl)
+      if (token !== searchToken) {
+        return
+      }
+
+      if (allPosts) {
+        const {
+          posts: matched,
+          tagCounts: nextTagCounts,
+          yearCounts: nextYearCounts,
+        } = filterSearchPosts(allPosts, activeTags, activeYear)
+
+        if (isUnfilteredBrowse) {
+          renderFacetControls(undefined, undefined)
+        }
+        else {
+          renderFacetControls(nextTagCounts, nextYearCounts)
+        }
+
+        setCountDisplay(matched.length)
+
+        if (matched.length === 0) {
+          resetOutput()
+          renderSortControls(false)
+          showEmpty(true)
+          return
+        }
+
+        showEmpty(false)
+        renderSortControls(false)
+
+        activeEngine = 'local'
+        currentBrowse = true
+        currentLocalPosts = matched
+        currentPagefindResults = []
+        expectedTotal = matched.length
+
+        const batchLimit = Math.min(
+          Math.max(SEARCH_PAGE_SIZE, restoreOptions?.initialLimit ?? SEARCH_PAGE_SIZE),
+          matched.length,
+        )
+        const firstPage = matched.slice(0, batchLimit)
+        shownCount = firstPage.length
+        lastShownCount = shownCount
+        listEl.replaceChildren(...firstPage.map(renderLocalItem))
+        syncObserver()
+        restoreScrollPosition(restoreOptions?.scrollY)
+        return
+      }
+      // If /search-index.json failed to load, gracefully fall back to Pagefind below.
+    }
+
+    // Full-Text Keyword Search Mode (or fallback): powered by Pagefind
+    delete listEl.dataset.ssrDefault
+    cancelPagefindWarmup()
+    setStatus(browse ? '' : msgSearching)
 
     const pagefind = await loadPagefind()
     if (token !== searchToken) {
@@ -646,8 +1004,6 @@ function initSearch() {
       return
     }
 
-    setStatus(browse ? '' : msgSearching)
-
     const filters: Record<string, unknown> = {}
     if (activeTags.length === 1) {
       filters.tag = activeTags[0]
@@ -658,7 +1014,7 @@ function initSearch() {
     if (activeYear) {
       filters.year = activeYear
     }
-    if (browse && activeTags.length === 0 && !activeYear) {
+    if (isUnfilteredBrowse) {
       filters.type = 'post'
     }
 
@@ -721,17 +1077,20 @@ function initSearch() {
     showEmpty(false)
     renderSortControls(!browse)
 
-    currentResults = search.results
+    activeEngine = 'pagefind'
     currentBrowse = browse
+    currentLocalPosts = []
+    currentPagefindResults = search.results
+    expectedTotal = search.results.length
     shownCount = 0
     lastShownCount = 0
 
     const batchLimit = Math.min(
-      Math.max(PAGE_SIZE, restoreOptions?.initialLimit ?? PAGE_SIZE),
-      currentResults.length,
+      Math.max(SEARCH_PAGE_SIZE, restoreOptions?.initialLimit ?? SEARCH_PAGE_SIZE),
+      currentPagefindResults.length,
     )
     const firstPage = await Promise.all(
-      currentResults.slice(0, batchLimit).map(result => result.data()),
+      currentPagefindResults.slice(0, batchLimit).map(result => result.data()),
     )
     if (token !== searchToken) {
       return
@@ -739,29 +1098,48 @@ function initSearch() {
 
     shownCount = firstPage.length
     lastShownCount = shownCount
-    listEl.replaceChildren(...firstPage.map(renderResult))
+    listEl.replaceChildren(...firstPage.map(renderPagefindItem))
     syncObserver()
-
-    if (restoreOptions?.scrollY && restoreOptions.scrollY > 0) {
-      window.scrollTo({ top: restoreOptions.scrollY, behavior: 'instant' })
-      updateScrollBorder()
-    }
+    restoreScrollPosition(restoreOptions?.scrollY)
   }
 
   const loadMore = async () => {
-    if (loadingMore || shownCount >= currentResults.length) {
+    if (loadingMore || shownCount >= expectedTotal) {
       return
     }
     loadingMore = true
     const token = searchToken
     try {
+      if (activeEngine === 'local') {
+        if (currentLocalPosts.length === 0) {
+          const allPosts = await loadSearchIndex(searchIndexUrl)
+          if (token !== searchToken || !allPosts) {
+            return
+          }
+          const filtered = activeTags.length > 0 || activeYear
+            ? filterSearchPosts(allPosts, activeTags, activeYear).posts
+            : allPosts
+          currentLocalPosts = filtered
+          expectedTotal = filtered.length
+        }
+
+        const batch = currentLocalPosts.slice(shownCount, shownCount + SEARCH_PAGE_SIZE)
+        if (token === searchToken && batch.length > 0) {
+          shownCount += batch.length
+          lastShownCount = shownCount
+          listEl.append(...batch.map(renderLocalItem))
+          syncObserver()
+        }
+        return
+      }
+
       const batch = await Promise.all(
-        currentResults.slice(shownCount, shownCount + PAGE_SIZE).map(result => result.data()),
+        currentPagefindResults.slice(shownCount, shownCount + SEARCH_PAGE_SIZE).map(result => result.data()),
       )
       if (token === searchToken) {
         shownCount += batch.length
         lastShownCount = shownCount
-        listEl.append(...batch.map(renderResult))
+        listEl.append(...batch.map(renderPagefindItem))
         syncObserver()
       }
     }
@@ -815,11 +1193,28 @@ function initSearch() {
 
   const onInput = () => {
     syncInputChrome()
+    if (isComposing) {
+      return
+    }
     clearTimeout(debounceTimer)
     debounceTimer = setTimeout(() => {
       syncUrl()
       void runSearch()
     }, DEBOUNCE_MS)
+  }
+
+  const onCompositionStart = () => {
+    isComposing = true
+  }
+
+  const onCompositionEnd = () => {
+    isComposing = false
+    onInput()
+  }
+
+  const onInputWarmup = () => {
+    cancelPagefindWarmup()
+    void loadPagefind()
   }
 
   const onClearInput = () => {
@@ -920,6 +1315,10 @@ function initSearch() {
   }
 
   input.addEventListener('input', onInput)
+  input.addEventListener('compositionstart', onCompositionStart)
+  input.addEventListener('compositionend', onCompositionEnd)
+  input.addEventListener('focus', onInputWarmup)
+  input.addEventListener('pointerdown', onInputWarmup)
   clearInputBtn.addEventListener('click', onClearInput)
   document.addEventListener('click', onTagCaptureClick, true)
   document.addEventListener('click', onDocumentClick)
@@ -930,6 +1329,10 @@ function initSearch() {
   cleanupListeners = () => {
     setDrawerOpen(false)
     input.removeEventListener('input', onInput)
+    input.removeEventListener('compositionstart', onCompositionStart)
+    input.removeEventListener('compositionend', onCompositionEnd)
+    input.removeEventListener('focus', onInputWarmup)
+    input.removeEventListener('pointerdown', onInputWarmup)
     clearInputBtn.removeEventListener('click', onClearInput)
     document.removeEventListener('click', onTagCaptureClick, true)
     document.removeEventListener('click', onDocumentClick)
@@ -974,9 +1377,15 @@ function initSearch() {
   const hasInitialFilter = Boolean(input.value.trim() || activeTags.length > 0 || activeYear)
   setCountDisplay(hasInitialFilter
     ? null
-    : (Number.parseInt(totalPosts, 10) || 0))
+    : totalPostsCount)
   renderFacetControls(undefined, undefined)
   updateScrollBorder()
+
+  if (!input.value.trim()) {
+    // Pre-warm Pagefind lazily during browser idle so typing a keyword later feels instant
+    schedulePagefindWarmup()
+  }
+
   void runSearch(savedState
     ? { initialLimit: savedState.shown, scrollY: savedState.y }
     : undefined)
@@ -1003,6 +1412,17 @@ document.addEventListener('astro:before-preparation', (event) => {
   }
 })
 
-document.addEventListener('astro:before-swap', cleanupSearch)
+document.addEventListener('astro:before-swap', (event) => {
+  cleanupSearch()
+  // Prevent SSR default list from flashing during SPA navigation to filtered /search/?... URLs
+  if (isSearchPage(event.to.pathname) && hasSearchQueryParams(event.to.search)) {
+    const incomingList = event.newDocument.getElementById('search-results')
+    if (incomingList && incomingList.dataset.ssrDefault === 'true') {
+      incomingList.replaceChildren()
+      delete incomingList.dataset.ssrDefault
+    }
+  }
+})
+
 document.addEventListener('astro:page-load', initSearch)
 </script>

@@ -1,0 +1,64 @@
+import type { SearchIndexPayload, SearchPostTuple } from '@/utils/search-index'
+import { getCollections } from '@/utils/collections'
+import { getPosts } from '@/utils/content'
+import { getPostDescription } from '@/utils/description'
+import { formatUtcIsoDate } from '@/utils/home-feed'
+
+// Compact dictionary-encoded static index for /search/ browse, infinite scroll,
+// and dynamic tag/year facet filtering.
+export async function GET() {
+  const [allPosts, collections] = await Promise.all([
+    getPosts(),
+    getCollections(),
+  ])
+
+  const collectionList: [string, string][] = []
+  const postCollectionIndex = new Map<string, number>()
+
+  for (const col of collections) {
+    const colIdx = collectionList.length
+    collectionList.push([col.slug, col.title])
+    for (const post of col.posts) {
+      if (!postCollectionIndex.has(post.id)) {
+        postCollectionIndex.set(post.id, colIdx)
+      }
+    }
+  }
+
+  const tags: string[] = []
+  const tagIndexMap = new Map<string, number>()
+  const getTagIndex = (tag: string): number => {
+    const existing = tagIndexMap.get(tag)
+    if (existing !== undefined) {
+      return existing
+    }
+    const next = tags.length
+    tags.push(tag)
+    tagIndexMap.set(tag, next)
+    return next
+  }
+
+  const posts: SearchPostTuple[] = allPosts.map((post) => {
+    const slug = post.data.abbrlink || post.id
+    const date = formatUtcIsoDate(post.data.published)
+    const tagIndices = (post.data.tags ?? []).map(getTagIndex)
+    const collectionIndex = postCollectionIndex.get(post.id) ?? -1
+    const description = getPostDescription(post, 'list')
+    return [
+      slug,
+      post.data.title,
+      date,
+      tagIndices,
+      collectionIndex,
+      description,
+    ]
+  })
+
+  const payload: SearchIndexPayload = {
+    tags,
+    collections: collectionList,
+    posts,
+  }
+
+  return Response.json(payload)
+}
