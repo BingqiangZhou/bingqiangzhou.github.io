@@ -38,6 +38,7 @@ let observer: IntersectionObserver | null = null
 let loadedPages = 0
 let restoreOnNextInit = false
 let cachedIndexPromise: Promise<PreparedTimelineIndex> | null = null
+const cachedChunks = new Map<string, Promise<HomeFeedItem[]>>()
 let cleanupCurrentPage: (() => void) | null = null
 
 // Active page state mirrored at module scope so astro:before-preparation can save it
@@ -51,12 +52,24 @@ function isHome(url: URL | string) {
   return isHomePage(pathname)
 }
 
-async function fetchChunk(feedBase: string, page: number): Promise<HomeFeedItem[]> {
-  const response = await fetch(`${feedBase}/${page}.json`)
-  if (!response.ok) {
-    throw new Error(String(response.status))
+function fetchChunk(feedBase: string, page: number): Promise<HomeFeedItem[]> {
+  const url = `${feedBase}/${page}.json`
+  let pending = cachedChunks.get(url)
+  if (!pending) {
+    pending = fetch(url)
+      .then(async (response) => {
+        if (!response.ok) {
+          throw new Error(String(response.status))
+        }
+        return await response.json() as HomeFeedItem[]
+      })
+      .catch((error) => {
+        cachedChunks.delete(url)
+        throw error
+      })
+    cachedChunks.set(url, pending)
   }
-  return await response.json() as HomeFeedItem[]
+  return pending
 }
 
 function loadTimelineIndex(indexUrl: string): Promise<PreparedTimelineIndex> {

@@ -162,13 +162,12 @@ const searchInTagHref = withBase(`/search/?tag=${encodeURIComponent(tag)}`)
             <a
               href={withBase(`/posts/${slug}/`)}
               class="transition-colors hover:c-primary/75"
-              data-vt="title"
             >
               {post.data.title}
             </a>
           </h2>
           <div class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-3.25 c-secondary/65 leading-snug">
-            <span class="font-time" data-vt="time">{publishedIso}</span>
+            <span class="font-time">{publishedIso}</span>
             {(primaryTag || secondaryTags.length > 0 || colInfo) && (
               <span class="select-none opacity-35" aria-hidden="true">·</span>
             )}

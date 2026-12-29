@@ -189,8 +189,20 @@ function setupBackToTop() {
     ? configuredThreshold
     : DEFAULT_SHOW_AFTER
 
-  updateMetrics()
-  update()
+  // At scrollY === 0 (normal forward navigation), SSR already renders the button
+  // hidden with 0% progress — defer layout reads out of astro:page-load so we
+  // don't force synchronous layout before the View Transition snapshot.
+  if (window.scrollY > 0) {
+    updateMetrics()
+    update()
+  }
+  else {
+    ticking = true
+    rafId = window.requestAnimationFrame(() => {
+      updateMetrics()
+      update()
+    })
+  }
 
   window.addEventListener('scroll', requestUpdate, { passive: true })
   window.addEventListener('resize', handleResize, { passive: true })

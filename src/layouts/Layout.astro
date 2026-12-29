@@ -6,7 +6,6 @@ import Navbar from '@/components/Navbar.astro'
 import BackToTopFloat from '@/components/Widgets/BackToTopFloat.astro'
 import CodeCopyButton from '@/components/Widgets/CodeCopyButton.astro'
 import ImageZoom from '@/components/Widgets/ImageZoom.astro'
-import ListTransition from '@/components/Widgets/ListTransition.astro'
 import MediaEmbed from '@/components/Widgets/MediaEmbed.astro'
 import SearchShortcut from '@/components/Widgets/SearchShortcut.astro'
 import SoundEffect from '@/components/Widgets/SoundEffect.astro'
@@ -77,7 +76,29 @@ const fontStyle = themeConfig.global.fontStyle === 'serif'
     <CodeCopyButton />
     <MediaEmbed />
     <ImageZoom />
-    <ListTransition />
     <SearchShortcut />
   </body>
 </html>
+
+<script>
+import { prefetch } from 'astro:prefetch'
+
+// Complement Astro's 80ms hover prefetch so quick desktop clicks and touch taps
+// start fetching the target HTML on pointerdown (~80–150ms ahead of click).
+document.addEventListener('pointerdown', (event) => {
+  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+    return
+  }
+  const target = event.target instanceof Element
+    ? event.target
+    : null
+  const anchor = target?.closest<HTMLAnchorElement>('a[href]')
+  if (!anchor || anchor.dataset.astroPrefetch === 'false' || anchor.hasAttribute('download')) {
+    return
+  }
+  if (anchor.target && anchor.target !== '_self') {
+    return
+  }
+  prefetch(anchor.href, { ignoreSlowConnection: true })
+}, { passive: true })
+</script>

@@ -74,19 +74,17 @@ function handleThemeToggle(e: MouseEvent) {
     return
   }
 
-  // Add temporary markers before view transition
+  // Add temporary marker before view transition
   document.documentElement.style.setProperty('view-transition-name', 'theme-toggle-transition')
-  document.documentElement.setAttribute('data-theme-changing', '')
 
   // Use View Transitions API for theme toggle
   const transition = document.startViewTransition(toggleTheme)
 
-  // Remove temporary markers even if the transition is interrupted/aborted
+  // Remove temporary marker even if the transition is interrupted/aborted
   transition.finished
     .catch(() => {})
     .finally(() => {
       document.documentElement.style.removeProperty('view-transition-name')
-      document.documentElement.removeAttribute('data-theme-changing')
     })
 }
 

@@ -104,12 +104,7 @@ const nextTimelineSlug = nextTimelinePost
     >
       {/* Title */}
       <h1 id="post-title-top" class="post-title" data-pagefind-meta="title">
-        <span
-          transition:name={`post-${slug}`}
-          data-disable-theme-toggle-transition
-        >
-          {post.data.title}
-        </span>
+        {post.data.title}
       </h1>
 
       {/* Meta Row: Left = Published Date (-> Same-Day Timeline), Word Count, Reading Time | Right = #Tags + Collection Toggle */}
@@ -120,11 +115,7 @@ const nextTimelineSlug = nextTimelinePost
         data-pagefind-meta={`date:${publishedIso}`}
         data-pagefind-sort={`date:${publishedIso}`}
       >
-        <div
-          class="max-w-full shrink-0 text-3.25 c-secondary/70 font-time"
-          transition:name={`time-${slug}`}
-          data-disable-theme-toggle-transition
-        >
+        <div class="max-w-full shrink-0 text-3.25 c-secondary/70 font-time">
           <PostDate
             date={post.data.published}
             updatedDate={post.data.updated}

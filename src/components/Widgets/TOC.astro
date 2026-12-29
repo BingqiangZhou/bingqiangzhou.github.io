@@ -558,12 +558,24 @@ function setupArticleToc() {
   syncCollectionTriggerState()
 
   if (activeTab === 'collection' && colListEl && isXlMedia.matches) {
-    const current = colListEl.querySelector<HTMLElement>('[data-collection-current]')
-    centerElementInScrollContainer(colListEl, current)
+    const listEl = colListEl
+    window.requestAnimationFrame(() => {
+      if (!listEl.isConnected) {
+        return
+      }
+      const current = listEl.querySelector<HTMLElement>('[data-collection-current]')
+      centerElementInScrollContainer(listEl, current)
+    })
   }
 
   if (tocNavEl && headingEls.length > 0) {
-    updateActiveTocHeading()
+    if (window.scrollY > 0) {
+      updateActiveTocHeading()
+    }
+    else {
+      // SSR already marks #post-title-top as active; skip forced layout before VT snapshot
+      lastActiveId = 'post-title-top'
+    }
     window.addEventListener('scroll', requestScrollUpdate, { passive: true })
     window.addEventListener('resize', requestScrollUpdate, { passive: true })
   }

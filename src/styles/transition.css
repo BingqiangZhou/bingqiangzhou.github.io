@@ -1,4 +1,12 @@
-/* View Transition */
+/* Page Navigation View Transition (crisp editorial cross-fade) */
+::view-transition-group(root),
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 160ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Theme Toggle View Transition */
 @keyframes reveal {
   from {
     clip-path: inset(var(--from));
@@ -22,74 +30,13 @@ html:not(.dark) {
   --from: 100% 0 0 0;
 }
 
-/* Disable animations for special elements during theme switching */
-html[data-theme-changing] [data-disable-theme-toggle-transition] {
-  view-transition-name: none !important;
-}
-
-/* Content Progressive Animation >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> */
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(3rem);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@media (min-width: 1024px) {
-  #post-date {
-    opacity: 0;
-    animation: fadeInUp 0.5s cubic-bezier(0.165, 0.84, 0.44, 1) forwards;
-    animation-delay: 0.1s;
-  }
-}
-
-#post-content > * {
-  opacity: 0;
-  animation: fadeInUp 0.5s cubic-bezier(0.165, 0.84, 0.44, 1) forwards;
-}
-
-#post-content > *:nth-child(1) { animation-delay: 0.15s; }
-#post-content > *:nth-child(2) { animation-delay: 0.2s; }
-#post-content > *:nth-child(3) { animation-delay: 0.25s; }
-#post-content > *:nth-child(4) { animation-delay: 0.3s; }
-#post-content > *:nth-child(5) { animation-delay: 0.35s; }
-#post-content > *:nth-child(6) { animation-delay: 0.4s; }
-#post-content > *:nth-child(7) { animation-delay: 0.45s; }
-#post-content > *:nth-child(8) { animation-delay: 0.5s; }
-
-/* Only the first screen's worth of blocks is animated. Later blocks are visible
-   immediately, so #anchor jumps and long posts never land on invisible content. */
-#post-content > *:nth-child(n+9) {
-  opacity: 1;
-  transform: translateY(0);
-  animation: none;
-}
-
-/* Right Rail Gentle Entrance >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> */
-@keyframes fadeInRight {
-  from {
-    opacity: 0;
-    transform: translateX(-0.5rem);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-@media (min-width: 1280px) {
-  .side-rail-panel {
-    opacity: 0;
-    animation: fadeInRight 0.45s cubic-bezier(0.165, 0.84, 0.44, 1) forwards;
-    animation-delay: 0.12s;
-  }
-}
-
 /* Fallback Transition >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> */
+html.reduce-motion::view-transition-group(*),
+html.reduce-motion::view-transition-old(*),
+html.reduce-motion::view-transition-new(*) {
+  animation: none !important;
+}
+
 html.reduce-motion {
   --at-apply: 'transition-colors duration-300 ease-out';
 
@@ -116,14 +63,6 @@ html.reduce-motion {
   .tl-anim-out-up,
   .tl-anim-in-down,
   .tl-anim-out-down {
-    animation: none;
-  }
-
-  #post-date,
-  #post-content > *,
-  .side-rail-panel {
-    opacity: 1;
-    transform: translate(0);
     animation: none;
   }
 }

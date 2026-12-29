@@ -214,8 +214,7 @@ export function appendTimelineItems(feed: HTMLElement, items: HomeFeedItem[]): H
   return createdDayGroups
 }
 
-// Render filtered posts (by date or month) using safe DOM creation, mirroring TimelineSection + PostItem markup
-// so ListTransition.astro view transitions work identically on filtered rows.
+// Render filtered posts (by date or month) using safe DOM creation, mirroring TimelineSection + PostItem markup.
 export function renderFilteredTimeline(
   container: HTMLElement,
   entries: TimelinePostEntry[],
@@ -314,14 +313,13 @@ export function renderFilteredTimeline(
         const ul = document.createElement('ul')
         for (const post of dg.posts) {
           // Omit `id="post-<slug>"` here because `#home-feed` stays mounted (hidden)
-          // and already owns those IDs; `data-slug` alone drives ListTransition.astro.
+          // and already owns those IDs.
           const li = createEl('li', 'tl-dyn-post-li')
           li.dataset.slug = post.slug
 
           const h3 = createEl('h3', 'tl-dyn-post-title')
           const link = createEl('a', 'tl-dyn-post-link', post.title)
           link.href = `${postBase}/${post.slug}/`
-          link.dataset.vt = 'title'
           h3.append(link)
           if (post.pinned) {
             h3.append(
@@ -342,7 +340,6 @@ export function renderFilteredTimeline(
           }
 
           const timeWrap = createEl('div', 'font-time')
-          timeWrap.dataset.vt = 'time'
           timeWrap.append(createEl('span', undefined, `${post.minutes} 分钟`))
           meta.append(timeWrap)
 

@@ -5,11 +5,11 @@ import PostMeta from '@/components/PostMeta.astro'
 import { getPostDescription } from '@/utils/description'
 import { withBase } from '@/utils/page'
 
-// NOTE: no `transition:name` here. Astro inlines one <style> block (~2KB) per
-// named element, which bloated list pages by >1MB. ListTransition.astro tags
-// the clicked row at runtime instead. The infinite-scroll chunks on the home
-// page (src/pages/home-feed/[page].json.ts) render this same component, so
-// there is no second copy of the markup to keep in sync.
+// NOTE: no `transition:name` here — page navigation uses a single crisp root
+// View Transition, and avoiding per-row named elements prevents Astro from
+// inlining one ~2KB <style> block per row. The infinite-scroll chunks on the
+// home page (src/pages/home-feed/[page].json.ts) render this same component,
+// so there is no second copy of the markup to keep in sync.
 export interface Props {
   post: Post
   isHome: boolean
@@ -47,7 +47,6 @@ const primaryTag = post.data.tags?.[0]
         isHome ? 'hover:c-primary/75' : 'hover:c-primary',
       ]}
       href={withBase(`/posts/${slug}/`)}
-      data-vt="title"
     >
       {post.data.title}
       {/* pinned icon */}

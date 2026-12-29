@@ -1104,11 +1104,6 @@ html.reduce-motion .col-dot-pulse {
     padding: 0 !important;
     max-width: none !important;
   }
-  #post-content > * {
-    opacity: 1 !important;
-    transform: none !important;
-    animation: none !important;
-  }
   pre {
     white-space: pre-wrap !important;
     word-break: break-word !important;

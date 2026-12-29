@@ -62,18 +62,21 @@ Sitemap.
 - **rehype**: KaTeX, Mermaid, slug, heading anchors, image processing, external links, code-copy.
 - Syntax highlighting via Shiki (github-light/github-dark).
 
-### Home scroll loading & dynamic view transitions
+### Home scroll loading & view transitions
 
 - `src/pages/index.astro` server-renders only the first 30 regular posts (`HOME_INITIAL` in
   `src/utils/home-feed.ts`). Remaining posts are emitted as static JSON chunks at
   `/home-feed/[page].json` (`HOME_CHUNK = 30`) and appended on scroll by `HomeInfiniteList.astro`
-  (with chunk count & scroll position restored via `sessionStorage` on Back navigation).
-- **Do not add static `transition:name` to list items (`PostItem.astro` / `PostList.astro`)**:
-  Astro inlines one ~2 KB `<style>` block per named element, which previously bloated the home
-  HTML to 1.6 MB (601 `<style>` blocks). `ListTransition.astro` tags only the clicked /
-  navigated-back row dynamically at runtime instead.
+  (with chunk count & scroll position restored via `sessionStorage` and in-memory chunk cache on
+  Back navigation).
+- **Do not add `transition:name` to list items (`PostItem.astro` / `PostList.astro`) or post
+  titles/dates**: Astro inlines one ~2 KB `<style>` block per named element (which previously
+  bloated the home HTML to 1.6 MB), and bitmap morphing distorts multi-line CJK titles. Page
+  navigations use a single crisp `160ms` `root` View Transition (`src/styles/transition.css`) so
+  fixed desktop chrome stays motionless and article content renders immediately on frame 1.
 - `prefetch.defaultStrategy` is `'hover'` (not `'viewport'`) to avoid prefetching dozens of
-  posts while scrolling.
+  posts while scrolling, complemented by a lightweight `pointerdown` prefetch listener in
+  `src/layouts/Layout.astro` for quick clicks and touch taps.
 
 ### Single-language design
 
@@ -89,7 +92,7 @@ re-introduce locale plumbing.
 - `src/pages/` — all pages (home, `home-feed/[page].json.ts`, collections, posts, tags, about, search, feeds, OG)
 - `src/content/collections/` — collection (合集) Markdown files (`<slug>.md` with `title`, `description`, `status`, `sort`, `numbered`, `startFromZero`, `pin`, plus optional body intro)
 - `src/components/` — Astro components (`PostItem`, `PostList`, `Widgets`: TOC, CollectionNav, CodeCopyButton,
-  ImageZoom, MediaEmbed, SoundEffect, ListTransition, HomeInfiniteList)
+  ImageZoom, MediaEmbed, SoundEffect, HomeInfiniteList)
 - `src/plugins/` — custom remark/rehype plugins (container/text directives, reading time,
   KaTeX/Mermaid, slug, heading anchors, image processing, external links, code-copy)
 - `src/layouts/` — Head.astro (SEO/meta/OG), Layout.astro (main wrapper)

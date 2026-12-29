@@ -99,7 +99,6 @@ const initialPosts = posts.slice(0, SEARCH_PAGE_SIZE)
                 href={withBase(`/posts/${slug}/`)}
                 class="transition-colors hover:c-primary/75"
                 data-result-link
-                data-vt="title"
               >
                 {post.data.title}
               </a>
@@ -110,7 +109,7 @@ const initialPosts = posts.slice(0, SEARCH_PAGE_SIZE)
                 data-result-meta
               >
                 {publishedIso && (
-                  <span class="font-time" data-result-date data-vt="time">
+                  <span class="font-time" data-result-date>
                     {publishedIso}
                   </span>
                 )}
@@ -202,14 +201,13 @@ const initialPosts = posts.slice(0, SEARCH_PAGE_SIZE)
           <a
             class="transition-colors hover:c-primary/75"
             data-result-link
-            data-vt="title"
           />
         </h3>
         <div
           class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-3.25 c-secondary/65 leading-snug"
           data-result-meta
         >
-          <span class="hidden font-time" data-result-date data-vt="time" />
+          <span class="hidden font-time" data-result-date />
           <span class="hidden select-none opacity-35" aria-hidden="true" data-result-sep>·</span>
           <span class="hidden c-secondary/90" data-result-category />
           <span class="hidden flex-wrap items-center gap-x-2 gap-y-0.5 text-3 c-secondary/60" data-result-tags />

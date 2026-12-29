@@ -30,19 +30,12 @@ const SubtitleTag = hasOwnHeading ? 'div' : 'h2'
         : 'mb-1 w-75% lg:w-full',
     ]}
   >
-    <!-- Fix text cropping issues during view transition on iOS by adding a div tag -->
-    <div
-      class="box-content inline-block pr-1"
-      transition:name="site-title"
-      data-disable-theme-toggle-transition
+    <a
+      id="site-title-link"
+      href={withBase('/')}
     >
-      <a
-        id="site-title-link"
-        href={withBase('/')}
-      >
-        {headerTitle}
-      </a>
-    </div>
+      {headerTitle}
+    </a>
   </TitleTag>
 
   {headerSubtitle && (
