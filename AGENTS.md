@@ -21,7 +21,7 @@ typescript on 6.0.x (`@astrojs/check` peer is ^5 || ^6).
 
 ```bash
 pnpm dev            # astro check + dev server (dev runs typecheck first — type errors block it)
-pnpm build          # astro check + build + LQIP image optimization
+pnpm build          # astro check + build
 pnpm preview        # preview production build locally
 pnpm new-post <title-or-path>   # scaffold a post; arg is used as the filename
 pnpm format-posts   # fix CJK punctuation/spacing in all content files
@@ -94,7 +94,7 @@ re-introduce locale plumbing.
   KaTeX/Mermaid, slug, heading anchors, image processing, external links, code-copy)
 - `src/layouts/` — Head.astro (SEO/meta/OG), Layout.astro (main wrapper)
 - `src/utils/` — content querying (`content.ts`), collection aggregation & build-time validation (`collections.ts`), page helpers (`page.ts`)
-- `scripts/` — `new-post.ts`, `format-posts.ts`, `apply-lqip.ts`
+- `scripts/` — `new-post.ts`, `format-posts.ts`, `check-posts.ts`
 
 ## Content conventions
 

@@ -58,7 +58,6 @@ const OVERWRITE_FILES = [
   'public/.nojekyll',
   'public/icons/og-default.png',
   'public/icons/og-logo.png',
-  'scripts/apply-lqip.ts',
   'scripts/check-posts.ts',
   'scripts/format-posts.ts',
   'src/content.config.ts',
@@ -343,17 +342,6 @@ async function runCheck(targetDir: string): Promise<void> {
         violations.push(`${relPath}:${idx + 1}: ${line.trim()}`)
       }
     })
-  }
-
-  const lqipPath = path.join(resolved, 'src/assets/lqip-map.json')
-  if (existsSync(lqipPath)) {
-    const lqipMap = JSON.parse(await fs.readFile(lqipPath, 'utf-8')) as Record<string, string>
-    for (const webUrl of Object.keys(lqipMap)) {
-      const publicCandidate = path.join(resolved, 'public', webUrl.replace(/^\//, ''))
-      if (!existsSync(publicCandidate)) {
-        violations.push(`src/assets/lqip-map.json: orphan entry "${webUrl}" has no matching file in public/`)
-      }
-    }
   }
 
   if (existsSync(path.join(resolved, 'public/icons/favicon.png'))) {

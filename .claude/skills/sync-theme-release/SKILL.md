@@ -46,9 +46,9 @@ pnpm exec tsx .claude/skills/sync-theme-release/scripts/sync-theme.ts sync --ver
 
 脚本会自动完成：
 - 镜像同步 12 个主题目录（自动删除 `main` 中已删的旧文件）
-- 覆盖 16 个白名单核心配置与脚本文件
+- 覆盖 15 个白名单核心配置与脚本文件
 - 智能合并 `package.json`（同步依赖/脚本，保留 `name: "retypeset-zh"` 与新 `version`）
-- 自动执行隐私与洁净度扫描（0 个人隐私残留、无孤儿 LQIP、无 `favicon.png` / `.claude/`）
+- 自动执行隐私与洁净度扫描（0 个人隐私残留、无 `favicon.png` / `.claude/`）
 - 提示 `pnpm-lock.yaml` 是否发生变化（决定 Step 4 是否需要 `pnpm install`）
 
 ---
@@ -82,7 +82,7 @@ pnpm exec tsx .claude/skills/sync-theme-release/scripts/sync-theme.ts sync --ver
 # 仅在首次克隆或 Step 2 提示 pnpm-lock.yaml 变动时执行：
 pnpm --dir .cache/astro-retypeset-blog install --frozen-lockfile --prefer-offline --registry=https://registry.npmmirror.com
 
-# 完整类型检查 + 生产构建 + LQIP + ESLint（node_modules 常驻时仅需几秒）：
+# 完整类型检查 + 生产构建 + ESLint（node_modules 常驻时仅需几秒）：
 pnpm --dir .cache/astro-retypeset-blog build
 pnpm --dir .cache/astro-retypeset-blog lint
 ```

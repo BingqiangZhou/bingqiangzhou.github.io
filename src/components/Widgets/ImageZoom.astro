@@ -48,7 +48,7 @@ function zoomInImage(img: HTMLImageElement) {
   zoomedImg.className = 'zoom-img'
   zoomedImg.removeAttribute('id')
   zoomedImg.removeAttribute('loading')
-  // Strip inline style (e.g. --lqip) so placeholder gradients never bleed behind the zoomed view
+  // Strip inline styles so per-image styling never interferes with the zoomed view
   zoomedImg.removeAttribute('style')
 
   zoomedImg.style.top = `${rect.top}px`

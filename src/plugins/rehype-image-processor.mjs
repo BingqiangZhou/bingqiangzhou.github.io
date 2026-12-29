@@ -135,8 +135,8 @@ function getLocalImageSize(src, base) {
 }
 
 /**
- * Add `width`/`height` (prevents layout shift and lets the LQIP placeholder
- * render before the image loads), `decoding="async"`, `loading="lazy"` (for
+ * Add `width`/`height` (prevents layout shift while images load),
+ * `decoding="async"`, `loading="lazy"` (for
  * images after the first), `fetchpriority="high"` (for the first image, which
  * may be the LCP element), and `preload="none"` on `<video>`/`<audio>` tags
  * that don't specify a preload policy.
