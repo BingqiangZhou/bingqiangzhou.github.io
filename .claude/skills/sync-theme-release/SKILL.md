@@ -46,7 +46,7 @@ pnpm exec tsx .claude/skills/sync-theme-release/scripts/sync-theme.ts sync --ver
 
 脚本会自动完成：
 - 镜像同步 12 个主题目录（自动删除 `main` 中已删的旧文件）
-- 覆盖 15 个白名单核心配置与脚本文件
+- 覆盖 16 个白名单核心配置与脚本文件
 - 智能合并 `package.json`（同步依赖/脚本，保留 `name: "retypeset-zh"` 与新 `version`）
 - 自动执行隐私与洁净度扫描（0 个人隐私残留、无 `favicon.png` / `.claude/`）
 - 提示 `pnpm-lock.yaml` 是否发生变化（决定 Step 4 是否需要 `pnpm install`）
@@ -71,7 +71,7 @@ pnpm exec tsx .claude/skills/sync-theme-release/scripts/sync-theme.ts sync --ver
 - ...
 ```
 
-3. **`README.md` / `AGENTS.md`**（按需）：若本次新增了面向用户的特性、命令或配置项，同步更新模板仓库的文档，并把 `README.md` 中的示例版本号更新为 `vX.Y.Z`。
+3. **`README.md` / `AGENTS.md` / 示例内容**（按需）：若本次新增、变更或移除了面向用户的特性、命令或配置项，同步更新模板仓库的文档与示例文章（`src/content/posts/`、`src/content/about/about.md`），并把 `README.md` 中的示例版本号更新为 `vX.Y.Z`。若 `main` 删除了不在 `MIRROR_DIRS` 中的旧主题文件（如 `scripts/*`、`src/assets/*`），需在 `.cache/astro-retypeset-blog/` 中一并手动删除。
 4. 若手动改过 `src/config.ts` 或其他源码文件，可再跑一次 `sync-theme.ts check` 复核。
 
 ---

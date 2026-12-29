@@ -8,11 +8,11 @@
 
 ## 特性
 
-- **极简排版**：中文字体排印与亮/暗双色主题（oklch 色彩体系），聚焦阅读体验
-- **合集体系**：支持精选合集与文章内系列章节导航（`src/content/collections/`）
-- **全文检索**：基于 Pagefind 的静态站内搜索，整合标签筛选
-- **轻量性能**：首页分片无限滚动 + 动态 View Transitions、全站 WebP 图片与构建期 LQIP 模糊占位
-- **写作增强**：支持 Shiki 语法高亮、KaTeX 数学公式、Mermaid 图表、自定义提示框（`:::note/tip/important/warning/caution`）与阅读时长统计
+- **极简排版**：中文字体排印与亮/暗双色主题（oklch 暖调水墨体系），桌面 `xl+` 三栏齐平布局，首页配备竖向墨水脊线时间线与写作日历/热力图
+- **合集体系**：支持精选合集、状态/体裁筛选、本地已读追踪与文章内双标签目录及上下篇导航（`src/content/collections/`）
+- **全文检索**：首屏 SSR + 静态元数据索引（`/search-index.json`）即时多标签/年份分面筛选，按需加载 Pagefind 进行关键词全文检索
+- **轻量性能**：首页分片无限滚动 + 统一 `160ms` `root` View Transition 与 `pointerdown` 预加载、全站无损 WebP 图片与构建期固有宽高/懒加载
+- **写作增强**：支持 Shiki 语法高亮、KaTeX 数学公式、Mermaid 图表（点击放大）、独立横向滚动表格、自定义提示框（`:::note/tip/important/warning/caution`）与中英文阅读时长统计
 - **分发友好**：自动生成 OG 分享卡片（`astro-og-canvas`）、RSS / Atom 订阅与 Sitemap
 
 ## 使用同款主题（`astro-retypeset-blog`）
@@ -32,15 +32,15 @@
 ```text
 ├── src/
 │   ├── content/
-│   │   ├── posts/        # 博客文章（Markdown / MDX）
+│   │   ├── posts/        # 博客文章（Markdown）
 │   │   ├── collections/  # 合集配置与简介
 │   │   └── about/        # 关于页内容
-│   ├── pages/            # 页面路由、首页分片数据与 RSS/Atom/OG 端点
+│   ├── pages/            # 页面路由、首页分片/时间线/搜索索引与 RSS/Atom/OG 端点
 │   ├── components/       # 页面组件与交互小部件
 │   ├── plugins/          # 自定义 Remark / Rehype 插件
 │   ├── config.ts         # 站点信息与主题配置
 │   └── content.config.ts # 内容集合 Schema
-├── scripts/              # 新建文章、CJK 排版格式化、LQIP 构建脚本
+├── scripts/              # 新建文章、CJK 排版格式化与内容体检脚本
 └── public/assets/images/ # 静态图片资源（WebP）
 ```
 
@@ -56,10 +56,11 @@ pnpm dev
 | 命令 | 说明 |
 | --- | --- |
 | `pnpm dev` | 类型检查并启动本地开发服务器 |
-| `pnpm build` | 类型检查、生产构建并生成 LQIP 图片占位 |
+| `pnpm build` | 类型检查与生产构建（含 Pagefind 搜索索引与静态分片） |
 | `pnpm preview` | 本地预览生产构建结果 |
-| `pnpm new-post <文件名>` | 生成新文章模板 |
+| `pnpm new-post <文件名>` | 生成新文章模板（支持 `--collection` / `--tag`） |
 | `pnpm format-posts` | 格式化全部内容文件的中英文标点与空格 |
+| `pnpm check:posts` | 体检文章断链、图片完整/格式、CJK 加粗陷阱与孤立标签 |
 | `pnpm lint` / `pnpm lint:fix` | 运行 ESLint 代码检查 / 自动修复 |
 
 > 详细的文章命名、Frontmatter 字段与写作约定见 [AGENTS.md](./AGENTS.md)。

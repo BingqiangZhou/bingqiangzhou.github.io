@@ -23,8 +23,9 @@ typescript on 6.0.x (`@astrojs/check` peer is ^5 || ^6).
 pnpm dev            # astro check + dev server (dev runs typecheck first — type errors block it)
 pnpm build          # astro check + build
 pnpm preview        # preview production build locally
-pnpm new-post <title-or-path>   # scaffold a post; arg is used as the filename
+pnpm new-post <title-or-path>   # scaffold a post (supports --collection <slug> / --tag <tag>)
 pnpm format-posts   # fix CJK punctuation/spacing in all content files
+pnpm check:posts    # audit internal links, local images, CJK bold traps, and singleton tags (--strict)
 pnpm lint           # ESLint (antfu config with Astro + UnoCSS)
 pnpm lint:fix       # ESLint with auto-fix
 ```
@@ -59,7 +60,7 @@ Sitemap.
 ### Markdown pipeline
 
 - **remark**: math (`remark-math`), custom container (`:::note/tip/important/warning/caution`) and text-directive escape (`remark-text-directives`), reading time.
-- **rehype**: KaTeX, Mermaid, slug, heading anchors, image processing, external links, code-copy.
+- **rehype**: KaTeX (`rehype-katex` + `rehype-katex-cjk-warning`), Mermaid, slug, heading anchors, image processing, external links, table wrapper (`rehype-table-wrapper`), code-copy.
 - Syntax highlighting via Shiki (github-light/github-dark).
 
 ### Home scroll loading & view transitions
@@ -77,6 +78,13 @@ Sitemap.
 - `prefetch.defaultStrategy` is `'hover'` (not `'viewport'`) to avoid prefetching dozens of
   posts while scrolling, complemented by a lightweight `pointerdown` prefetch listener in
   `src/layouts/Layout.astro` for quick clicks and touch taps.
+- **Static timeline & search indexes**:
+  - `src/pages/timeline-index.json.ts` serves a compact lazy-loaded date/heatmap index for the
+    homepage vertical timeline calendar (`TimelineCalendar.astro` + `src/utils/timeline-calendar.ts`).
+  - `src/pages/search/index.astro` server-renders the first 12 posts (`SEARCH_PAGE_SIZE` in
+    `src/utils/search-index.ts`) for instant paint, while `src/pages/search-index.json.ts` powers
+    infinite scroll and multi-tag/year facet filtering without waiting on Pagefind WASM (Pagefind
+    loads on demand only when a keyword query is entered).
 
 ### Single-language design
 
@@ -89,14 +97,12 @@ re-introduce locale plumbing.
 
 ## Where things live (source map)
 
-- `src/pages/` — all pages (home, `home-feed/[page].json.ts`, collections, posts, tags, about, search, feeds, OG)
+- `src/pages/` — all pages (home, `home-feed/[page].json.ts`, `timeline-index.json.ts`, `search-index.json.ts`, collections, posts, tags, about, search, feeds, OG)
 - `src/content/collections/` — collection (合集) Markdown files (`<slug>.md` with `title`, `description`, `status`, `sort`, `numbered`, `startFromZero`, `pin`, plus optional body intro)
-- `src/components/` — Astro components (`PostItem`, `PostList`, `Widgets`: TOC, CollectionNav, CodeCopyButton,
-  ImageZoom, MediaEmbed, SoundEffect, HomeInfiniteList)
-- `src/plugins/` — custom remark/rehype plugins (container/text directives, reading time,
-  KaTeX/Mermaid, slug, heading anchors, image processing, external links, code-copy)
+- `src/components/` — Astro components (`PostItem`, `PostList`, `PostMeta`, `PostDate`, `TimelineSection`, `Widgets`: `TimelineBar`/`TimelineCalendar`, `CollectionsIndexBar`/`Rail`, `CollectionBar`/`Rail`, `SearchBar`/`Rail`, `AboutBar`/`Rail`, `TOC`, `CollectionNav`, `BackToTopFloat`, `CodeCopyButton`, `ImageZoom`, `MediaEmbed`, `SoundEffect`, `SearchShortcut`, `HomeInfiniteList`)
+- `src/plugins/` — custom remark/rehype plugins (`remark-container-directives`, `remark-text-directives`, `remark-reading-time`, `rehype-katex-cjk-warning`, `rehype-heading-anchor`, `rehype-image-processor`, `rehype-external-links`, `rehype-table-wrapper`, `rehype-code-copy-button`)
 - `src/layouts/` — Head.astro (SEO/meta/OG), Layout.astro (main wrapper)
-- `src/utils/` — content querying (`content.ts`), collection aggregation & build-time validation (`collections.ts`), page helpers (`page.ts`)
+- `src/utils/` — content querying (`content.ts`), collection aggregation & build-time validation (`collections.ts`), home feed (`home-feed.ts`), timeline calendar (`timeline-calendar.ts`), search static index (`search-index.ts`), shared sticky/scroll-spy UI helpers (`sticky-ui.ts`), page helpers (`page.ts`)
 - `scripts/` — `new-post.ts`, `format-posts.ts`, `check-posts.ts`
 
 ## Content conventions
@@ -118,9 +124,9 @@ Posts live in `src/content/posts/` as `.md` files. Schema is defined in `src/con
   alphanumeric + hyphens), `collection` (collection slug matching `src/content/collections/<slug>.md`, or
   collection title), `collectionOrder` (integer chapter order; omit to sort by `published` date). Dates
   use `YYYY-MM-DD`.
-- **Existing tags** (16, as of 2026-12): 学习笔记, 工具分享, AI前沿, 实践记录, 读书笔记,
-  Claude Code, Agent, 财商, Agent Skill, AI实测, 论文阅读笔记, 每日记录, 碎碎念, Apple,
-  优质转载, WWDC. Prefer reusing an existing tag over minting a new one.
+- **Existing tags** (17, as of 2026-12): 学习笔记, AI前沿, 工具分享, 实践记录, Agent,
+  每日记录, 读书笔记, Claude Code, 财商, Agent Skill, AI实测, 硬件, 论文阅读笔记, Apple,
+  碎碎念, 优质转载, WWDC. Prefer reusing an existing tag over minting a new one.
 - **Body**: No H1 (`# title`) in the body — frontmatter `title` renders as the page `<h1>`. Start
   the body directly with text, blockquotes, or H2+.
 - **URL**: post URLs use `abbrlink` if set, otherwise the file's `id` (filename without extension).
@@ -171,3 +177,6 @@ All skills' descriptions are in Chinese. Follow the relevant skill rather than i
 - Unused theme features were removed on 2026-12-01: comment systems (Giscus/Twikoo/Waline),
   analytics/Partytown/apiflash/folo, leaf-directive embeds (`::github/youtube/…` & `GithubCard`),
   typing sound effects, `astro-compress`, and `scripts/update-theme.ts`.
+- Build-time LQIP post-processing (`scripts/apply-lqip.ts`, `src/assets/lqip-map.json`,
+  `src/styles/lqip.css`) was removed on 2026-12-29; image layout stability relies on build-time
+  intrinsic `width`/`height` + lazy loading in `rehype-image-processor.mjs`.
