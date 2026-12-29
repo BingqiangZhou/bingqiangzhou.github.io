@@ -801,7 +801,8 @@ html.dark .art-toc-popover {
     box-shadow: none;
   }
   .art-toc-shell .art-toc-pop-head {
-    padding: 0 0 0.875rem;
+    padding: 0 0 0.5rem;
+    border-bottom: none;
   }
   .art-toc-shell .art-toc-pop-body {
     padding: 0.5rem 0;
