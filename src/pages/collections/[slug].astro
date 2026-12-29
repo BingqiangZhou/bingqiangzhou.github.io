@@ -430,7 +430,6 @@ let lastRailTarget = ''
 
 let barEl: HTMLElement | null = null
 let slotEl: HTMLElement | null = null
-let progressEl: HTMLElement | null = null
 let titleEl: HTMLElement | null = null
 let orderBtnEl: HTMLButtonElement | null = null
 let chaptersRootEl: HTMLElement | null = null
@@ -738,12 +737,6 @@ function updateScroll() {
   lastScrollY = y
 
   const maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 0)
-  const ratio = maxScroll > 0
-    ? Math.min(Math.max(y / maxScroll, 0), 1)
-    : 0
-  if (progressEl) {
-    progressEl.style.transform = `scaleX(${ratio})`
-  }
 
   barEl.classList.toggle('is-stuck', y > 12)
 
@@ -870,7 +863,6 @@ function cleanupCollectionDetail() {
   window.removeEventListener('resize', requestScrollUpdate)
   barEl = null
   slotEl = null
-  progressEl = null
   titleEl = null
   orderBtnEl = null
   chaptersRootEl = null
@@ -899,7 +891,6 @@ function setupCollectionDetail() {
     return
   }
 
-  progressEl = document.getElementById('collection-bar-progress')
   titleEl = document.getElementById('collection-title-top')
   orderBtnEl = document.getElementById('collection-order-btn') as HTMLButtonElement | null
   visibleCountEl = document.getElementById('collection-visible-count')
