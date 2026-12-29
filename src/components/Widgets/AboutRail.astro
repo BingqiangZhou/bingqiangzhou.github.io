@@ -32,7 +32,7 @@ const rssHref = rssLink.startsWith('/') && !rssLink.startsWith('//')
   aria-label={ui.aboutRailTitle}
   data-pagefind-ignore
 >
-  <div class="shrink-0 border-b border-secondary/10 pb-3.5">
+  <div class="shrink-0 pb-2">
     <div class="h-10 flex items-center justify-between gap-2">
       <span class="text-3.25 c-primary font-semibold tracking-wider">{ui.aboutRailTitle}</span>
       <span class="text-3 c-secondary/60 font-time">{yearSpan}</span>
@@ -62,7 +62,7 @@ const rssHref = rssLink.startsWith('/') && !rssLink.startsWith('//')
 
     {/* Subtle Quick Contact & Subscribe Links (derived from themeConfig.footer.links) */}
     {(primaryEmail || githubLink || rssHref) && (
-      <div class="mt-6 border-t border-secondary/10 border-dashed pt-4 text-3.25 c-secondary/75">
+      <div class="mt-7 text-3.25 c-secondary/75">
         <div class="mb-2.5 text-3 c-secondary/60 tracking-wide">
           {ui.aboutQuickLinks}
         </div>

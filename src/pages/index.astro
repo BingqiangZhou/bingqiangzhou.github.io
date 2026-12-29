@@ -46,7 +46,6 @@ const initialDayCount = regularCounts.dayCounts.get(initialDate) ?? (latestRegul
   {/* Pinned Posts (shown below top bar when present) */}
   {pinnedPosts.length > 0 && (
     <section id="pinned-posts" class="mb-7.5">
-      <div class="uno-decorative-line" />
       <PostList posts={pinnedPosts} pinned={true} />
     </section>
   )}

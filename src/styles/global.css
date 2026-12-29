@@ -152,7 +152,7 @@ html.dark {
   transition: border-color 0.18s ease;
 }
 .sticky-top-bar.is-stuck {
-  border-bottom-color: oklch(var(--un-preset-theme-colors-secondary) / 0.2);
+  border-bottom-color: oklch(var(--un-preset-theme-colors-secondary) / 0.14);
 }
 /* Use EarlySummer metrics first on CJK UI controls so STIX's Latin descender strut doesn't shift CJK text vertically */
 html.font-serif .ui-cjk-control,
@@ -563,9 +563,7 @@ html.font-serif .abt-copy-btn {
   margin-top: 0.625rem;
 }
 .tl-dyn-post-li:not(:first-child) {
-  margin-top: 1.25rem;
-  padding-top: 1rem;
-  border-top: 1px dashed oklch(var(--un-preset-theme-colors-secondary) / 0.1);
+  margin-top: 1.5rem;
 }
 .tl-dyn-post-title {
   font-weight: 500;

@@ -18,7 +18,7 @@ const { collections, seriesCount, columnCount } = Astro.props
   aria-label="合集卷帙索引"
   data-pagefind-ignore
 >
-  <div class="shrink-0 border-b border-secondary/10 pb-3.5">
+  <div class="shrink-0 pb-2">
     <div class="h-10 flex items-center justify-between">
       <span class="text-3.25 c-primary font-semibold tracking-wider">{ui.collectionIndexRail}</span>
       <span id="collections-rail-count" class="text-3 c-secondary/60 font-time">
@@ -28,7 +28,7 @@ const { collections, seriesCount, columnCount } = Astro.props
   </div>
 
   {/* Kind Quick Filters (orthogonal to top-bar status filters) */}
-  <div class="mb-1.5 mt-3.5 flex shrink-0 flex-wrap gap-1.5 text-2.75 font-time" role="group" aria-label="按合集体裁筛选">
+  <div class="mb-1.5 mt-1.5 flex shrink-0 flex-wrap gap-1.5 text-2.75 font-time" role="group" aria-label="按合集体裁筛选">
     <button
       type="button"
       data-col-kind="all"
