@@ -1,18 +1,15 @@
 ---
 import GoBackIcon from '@/assets/icons/go-back.svg'
 import TocIcon from '@/assets/icons/toc-icon.svg'
-import BackButton from '@/components/Widgets/BackButton.astro'
 import { ui } from '@/ui'
 
 interface Props {
   isPost?: boolean
-  backSlug?: string
   hasToc?: boolean
 }
 
 const {
   isPost = false,
-  backSlug = '',
   hasToc = false,
 } = Astro.props
 const showAfter = isPost
@@ -23,55 +20,19 @@ const showAfter = isPost
 <div
   id="floating-actions"
   data-show-after={showAfter}
-  aria-hidden="true"
-  class:list={[
-    'fixed bottom-6 right-5 z-50 flex flex-col items-center gap-2.5 xl:right-[2rem]',
-    'transition-opacity duration-300 ease-out',
-    'opacity-0 pointer-events-none',
-  ]}
+  class="pointer-events-none fixed bottom-6 right-5 z-50 flex flex-col items-center gap-2.5 xl:right-[2rem]"
   data-pagefind-ignore
 >
-  {isPost && hasToc && (
-    <button
-      id="article-toc-float"
-      type="button"
-      data-article-toc-toggle
-      class:list={[
-        'flex size-9 cursor-pointer items-center justify-center rounded-full xl:hidden',
-        'border-[1.5px] border-secondary/15 bg-background/85 c-secondary/80 shadow-sm backdrop-blur',
-        'transition-[color,border-color,transform] duration-200 ease-out',
-        'hover:(border-secondary/35 c-primary) active:scale-90',
-      ]}
-      aria-label="打开文章目录"
-      aria-controls="article-toc"
-      aria-expanded="false"
-      title={ui.toc}
-      tabindex="-1"
-    >
-      <TocIcon
-        aria-hidden="true"
-        class="aspect-square w-3.5"
-        fill="currentColor"
-      />
-    </button>
-  )}
-
-  {isPost && (
-    <BackButton
-      id="article-back-float"
-      variant="float"
-      slug={backSlug}
-      tabindex={-1}
-    />
-  )}
-
   <button
     id="back-to-top-float"
     type="button"
     data-back-to-top
+    aria-hidden="true"
     class:list={[
       'relative flex size-9 cursor-pointer items-center justify-center rounded-full',
-      'bg-background/85 c-secondary/80 shadow-sm backdrop-blur transition-[color,transform] duration-200 ease-out',
+      'bg-background/85 c-secondary/80 shadow-sm backdrop-blur',
+      'transition-[opacity,color,transform] duration-300 ease-out',
+      'opacity-0 pointer-events-none',
       'hover:c-primary active:scale-90',
     ]}
     aria-label={ui.backToTop}
@@ -104,11 +65,33 @@ const showAfter = isPost
       fill="currentColor"
     />
   </button>
+
+  {isPost && hasToc && (
+    <button
+      id="article-toc-float"
+      type="button"
+      data-article-toc-toggle
+      class:list={[
+        'pointer-events-auto flex size-9 cursor-pointer items-center justify-center rounded-full xl:hidden',
+        'border-[1.5px] border-secondary/15 bg-background/85 c-secondary/80 shadow-sm backdrop-blur',
+        'transition-[color,border-color,transform] duration-200 ease-out',
+        'hover:(border-secondary/35 c-primary) active:scale-90',
+      ]}
+      aria-label="打开文章目录"
+      aria-controls="article-toc"
+      aria-expanded="false"
+      title={ui.toc}
+    >
+      <TocIcon
+        aria-hidden="true"
+        class="aspect-square w-3.5"
+        fill="currentColor"
+      />
+    </button>
+  )}
 </div>
 
 <script>
-import { recordListBackNavigation } from '@/utils/sticky-ui'
-
 // Click handler is delegated once on document; scroll/resize listeners only stay
 // active on pages that render #floating-actions.
 const DEFAULT_SHOW_AFTER = 400
@@ -116,8 +99,7 @@ const CIRCUMFERENCE = 2 * Math.PI * 16.5
 
 let ticking = false
 let rafId: number | null = null
-let dockEl: HTMLElement | null = null
-let actionEls: HTMLElement[] = []
+let backToTopBtnEl: HTMLButtonElement | null = null
 let progressEl: SVGCircleElement | null = null
 let showAfter = DEFAULT_SHOW_AFTER
 let isVisible = false
@@ -131,7 +113,7 @@ function updateMetrics() {
 function update() {
   ticking = false
   rafId = null
-  if (!dockEl) {
+  if (!backToTopBtnEl) {
     return
   }
 
@@ -139,22 +121,21 @@ function update() {
   const visible = y > showAfter
   if (visible !== isVisible) {
     isVisible = visible
-    dockEl.classList.toggle('opacity-0', !visible)
-    dockEl.classList.toggle('pointer-events-none', !visible)
+    backToTopBtnEl.classList.toggle('opacity-0', !visible)
+    backToTopBtnEl.classList.toggle('pointer-events-none', !visible)
+    backToTopBtnEl.classList.toggle('pointer-events-auto', visible)
     if (visible) {
-      dockEl.removeAttribute('aria-hidden')
+      backToTopBtnEl.removeAttribute('aria-hidden')
     }
     else {
-      if (document.activeElement instanceof HTMLElement && dockEl.contains(document.activeElement)) {
-        document.activeElement.blur()
+      if (document.activeElement === backToTopBtnEl) {
+        backToTopBtnEl.blur()
       }
-      dockEl.setAttribute('aria-hidden', 'true')
+      backToTopBtnEl.setAttribute('aria-hidden', 'true')
     }
-    for (const el of actionEls) {
-      el.tabIndex = visible
-        ? 0
-        : -1
-    }
+    backToTopBtnEl.tabIndex = visible
+      ? 0
+      : -1
   }
 
   if (progressEl) {
@@ -186,8 +167,7 @@ function cleanupBackToTop() {
   window.removeEventListener('resize', handleResize)
   resizeObserver?.disconnect()
   resizeObserver = null
-  dockEl = null
-  actionEls = []
+  backToTopBtnEl = null
   progressEl = null
   isVisible = false
   ticking = false
@@ -197,12 +177,12 @@ function setupBackToTop() {
   cleanupBackToTop()
 
   const dock = document.getElementById('floating-actions')
-  if (!dock) {
+  const backToTopBtn = document.getElementById('back-to-top-float') as HTMLButtonElement | null
+  if (!dock || !backToTopBtn) {
     return
   }
 
-  dockEl = dock
-  actionEls = Array.from(dock.querySelectorAll<HTMLElement>('a, button'))
+  backToTopBtnEl = backToTopBtn
   progressEl = document.getElementById('back-to-top-progress') as SVGCircleElement | null
   const configuredThreshold = Number(dock.dataset.showAfter)
   showAfter = Number.isFinite(configuredThreshold) && configuredThreshold > 0
@@ -229,13 +209,6 @@ document.addEventListener('click', (e) => {
     top: 0,
     behavior: reduce ? 'instant' : 'smooth',
   })
-})
-
-document.addEventListener('astro:before-preparation', (event) => {
-  if (event.navigationType !== 'push') {
-    return
-  }
-  recordListBackNavigation(event.from.pathname, event.to.pathname)
 })
 
 document.addEventListener('astro:page-load', setupBackToTop)

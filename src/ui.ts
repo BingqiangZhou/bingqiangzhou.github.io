@@ -88,6 +88,7 @@ export const ui = {
   timelineLatestPost: '已是最新一篇',
   timelineBackHome: '返回首页时间线',
   timelineSameDay: '查看当日时间线',
+  timelineAllPosts: '全部文章',
   aboutRailTitle: '刊记索引',
   aboutIntroAnchor: '初衷与自述',
   aboutColophonTitle: '写作刊记',

@@ -24,7 +24,6 @@ interface Props {
   postTitle?: string
   postDescription?: string
   postSlug?: string
-  backSlug?: string
   hasToc?: boolean
   hasMath?: boolean
   published?: Date
@@ -36,7 +35,6 @@ const {
   postTitle,
   postDescription,
   postSlug,
-  backSlug,
   hasToc = false,
   hasMath = false,
   published,
@@ -62,7 +60,7 @@ const fontStyle = themeConfig.global.fontStyle === 'serif'
       class:list={[
         'mx-auto max-w-205.848 min-h-vh w-full px-[min(7.25vw,3.731rem)] pb-10 pt-7 min-h-dvh',
         'lg:(mb-12 ml-[max(20rem,calc(50vw-24rem))] mr-[2rem] max-w-[min(calc(75vw-16rem),50rem)] min-h-full p-0)',
-        (isHome || isDetailPage || isCollection || isSearch || isTag || isAbout)
+        (isHome || isCollection || isSearch || isTag || isAbout)
 ? 'lg:mt-0'
 : 'lg:mt-12',
       ]}
@@ -75,7 +73,7 @@ const fontStyle = themeConfig.global.fontStyle === 'serif'
       <Footer />
     </div>
     <Button />
-    <BackToTopFloat isPost={isDetailPage} backSlug={backSlug} hasToc={hasToc} />
+    <BackToTopFloat isPost={isDetailPage} hasToc={hasToc} />
     <SoundEffect />
     <CodeCopyButton />
     <MediaEmbed />

@@ -25,7 +25,6 @@ import {
 // 3. Lazy-loaded /timeline-index.json powering the calendar popover/drawer & ?date=/?month= filters
 // 4. Back navigation state restoration & View Transitions compatibility
 const STATE_KEY = 'home-feed-state'
-const BACK_PATH_KEY = 'home-back-path'
 const DESKTOP_MQ = window.matchMedia('(min-width: 1024px)')
 
 interface SavedHomeState {
@@ -921,18 +920,6 @@ document.addEventListener('astro:before-preparation', (event) => {
         filterValue: currentFilterValue,
       }
       sessionStorage.setItem(STATE_KEY, JSON.stringify(payload))
-      if (event.navigationType === 'push') {
-        sessionStorage.setItem(BACK_PATH_KEY, event.to.pathname)
-      }
-    }
-    catch {}
-  }
-  else if (event.navigationType === 'push') {
-    // Pushing to the same URL from a non-home page invalidates the direct-from-home marker
-    try {
-      if (sessionStorage.getItem(BACK_PATH_KEY) === event.to.pathname) {
-        sessionStorage.removeItem(BACK_PATH_KEY)
-      }
     }
     catch {}
   }
@@ -941,7 +928,6 @@ document.addEventListener('astro:before-preparation', (event) => {
   if (!restoreOnNextInit && isHome(event.to)) {
     try {
       sessionStorage.removeItem(STATE_KEY)
-      sessionStorage.removeItem(BACK_PATH_KEY)
     }
     catch {}
   }

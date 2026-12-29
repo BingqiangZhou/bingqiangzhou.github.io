@@ -786,8 +786,8 @@ html.dark .art-toc-popover {
     left: auto;
     right: 2rem;
     top: 3rem;
-    /* Leave clearance above the 2-button floating action dock (bottom-6 + 82px height) */
-    bottom: 7.75rem;
+    /* Leave clearance above the single desktop back-to-top button (bottom-6 + 36px height) */
+    bottom: 5.25rem;
     width: min(max(calc(25vw - 9.5rem), calc(50vw - 31.5rem)), 22rem);
     max-height: none;
     z-index: 20;
@@ -833,6 +833,31 @@ html.dark .art-toc-popover {
 }
 .art-toc-tab.is-active {
   font-weight: 600;
+}
+#article-collection-trigger.is-active {
+  border-color: oklch(var(--un-preset-theme-colors-secondary) / 0.45);
+  background-color: oklch(var(--un-preset-theme-colors-highlight) / 0.6);
+}
+#article-collection-trigger.is-active [data-collection-chevron] {
+  transform: translateX(1.5px);
+  color: oklch(var(--un-preset-theme-colors-primary));
+}
+@keyframes artCollectionCue {
+  0% {
+    box-shadow: 0 0 0 0 oklch(var(--un-preset-theme-colors-primary) / 0.28);
+  }
+  45% {
+    box-shadow: 0 0 0 3px oklch(var(--un-preset-theme-colors-primary) / 0.22);
+  }
+  100% {
+    box-shadow: 0 0 0 0 oklch(var(--un-preset-theme-colors-primary) / 0);
+  }
+}
+.art-collection-cue {
+  animation: artCollectionCue 650ms ease-out;
+}
+html.reduce-motion .art-collection-cue {
+  animation: none;
 }
 .art-toc-pop-body {
   overflow-y: auto;
@@ -1040,7 +1065,7 @@ html.reduce-motion .col-dot-pulse {
   header,
   nav,
   footer,
-  #article-bar,
+  #article-collection-trigger,
   #article-toc,
   #article-toc-backdrop,
   #collections-index-bar,
@@ -1064,7 +1089,6 @@ html.reduce-motion .col-dot-pulse {
   #timeline-cal-backdrop,
   #timeline-cal-trigger,
   #timeline-cal-trigger-filter,
-  .back-button,
   #theme-toggle-button,
   #floating-actions,
   #back-to-top-float,

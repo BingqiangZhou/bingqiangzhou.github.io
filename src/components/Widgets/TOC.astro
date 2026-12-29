@@ -31,8 +31,8 @@ const hasAnyPanel = hasHeadings || Boolean(primaryCollection)
     />
 
     {/* Unified Responsive TOC / Collection Panel:
-        - < xl (1280px): floating popover / mobile bottom sheet toggled via #article-toc-trigger
-        - xl+ (1280px+): fixed desktop right rail aligned at 102.67px with #article-bar */}
+        - < xl (1280px): floating popover / mobile bottom sheet toggled via #article-toc-float / #article-collection-trigger
+        - xl+ (1280px+): fixed desktop right rail aligned at top-12 with left title & article h1 */}
     <aside
       id="article-toc"
       class="art-toc-popover art-toc-shell side-rail-panel no-heti fixed z-61 flex-col"
@@ -136,10 +136,11 @@ const hasAnyPanel = hasHeadings || Boolean(primaryCollection)
           <div class="flex shrink-0 items-baseline justify-between gap-2 px-4 pt-3 text-3 c-secondary/65 xl:(mb-2 px-1 pt-0)">
             <a
               href={withBase(`/collections/${primaryCollection.collection.slug}/`)}
-              class="truncate c-primary/90 font-medium transition-colors hover:(c-primary underline underline-offset-4)"
-              title={primaryCollection.collection.title}
+              class="min-w-0 inline-flex items-center gap-1 c-primary/90 font-medium transition-colors hover:(c-primary underline underline-offset-4)"
+              title={`进入合集页：${primaryCollection.collection.title}`}
             >
-              {primaryCollection.collection.title}
+              <span class="truncate">{primaryCollection.collection.title}</span>
+              <span aria-hidden="true" class="shrink-0 text-2.75 opacity-55">↗</span>
             </a>
             <span class="shrink-0 text-2.75 font-time opacity-65">
               {primaryCollection.index + 1}/{primaryCollection.collection.posts.length}
@@ -183,3 +184,395 @@ const hasAnyPanel = hasHeadings || Boolean(primaryCollection)
     </aside>
   </>
 )}
+
+<script>
+import {
+  centerElementInScrollContainer,
+  findLastPassedIndex,
+  focusDialogPanel,
+  keepElementInScrollView,
+  restoreDialogFocus,
+} from '@/utils/sticky-ui'
+
+const isXlMedia = window.matchMedia('(min-width: 1280px)')
+const TOC_SCROLL_THRESHOLD = 96
+
+let ticking = false
+let rafId: number | null = null
+let cueTimerId: number | null = null
+let lastActiveId = ''
+let tocOpen = false
+let activeTab: 'toc' | 'collection' = 'toc'
+let headingEls: HTMLElement[] = []
+
+let tocShellEl: HTMLElement | null = null
+let tocNavEl: HTMLElement | null = null
+let colPanelEl: HTMLElement | null = null
+let colListEl: HTMLElement | null = null
+let backdropEl: HTMLElement | null = null
+let activeTocLinkEl: HTMLElement | null = null
+let tocLinkMap = new Map<string, HTMLElement>()
+let lastTriggerEl: HTMLElement | null = null
+let collectionTriggerEl: HTMLButtonElement | null = null
+
+function syncActiveTocLinks(targetId: string) {
+  if (targetId === lastActiveId) {
+    return
+  }
+  lastActiveId = targetId
+
+  const nextEl = tocLinkMap.get(targetId) ?? null
+  if (activeTocLinkEl && activeTocLinkEl !== nextEl) {
+    activeTocLinkEl.classList.remove('is-active')
+  }
+  if (nextEl) {
+    nextEl.classList.add('is-active')
+  }
+  activeTocLinkEl = nextEl
+
+  if (tocNavEl && nextEl && isXlMedia.matches) {
+    keepElementInScrollView(tocNavEl, nextEl, 28)
+  }
+}
+
+function updateActiveTocHeading() {
+  ticking = false
+  rafId = null
+  if (!tocNavEl || headingEls.length === 0) {
+    return
+  }
+
+  const y = window.scrollY
+  const maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 0)
+
+  // Determine current active heading in O(log N)
+  let activeIdx = findLastPassedIndex(headingEls, TOC_SCROLL_THRESHOLD)
+  if (y > 40 && maxScroll > 0 && y >= maxScroll - 16) {
+    activeIdx = headingEls.length - 1
+  }
+  const activeId = activeIdx >= 0
+    ? headingEls[activeIdx].id
+    : 'post-title-top'
+
+  syncActiveTocLinks(activeId)
+}
+
+function requestScrollUpdate() {
+  if (!ticking) {
+    ticking = true
+    rafId = window.requestAnimationFrame(updateActiveTocHeading)
+  }
+}
+
+function syncTocExpandedAttr(open: boolean) {
+  document.querySelectorAll<HTMLElement>('[data-article-toc-toggle]').forEach((el) => {
+    el.setAttribute('aria-expanded', open ? 'true' : 'false')
+  })
+}
+
+function syncCollectionTriggerState() {
+  if (!collectionTriggerEl) {
+    return
+  }
+  const isCollectionOpen = Boolean(
+    colPanelEl && (isXlMedia.matches
+      ? activeTab === 'collection'
+      : (tocOpen && activeTab === 'collection')),
+  )
+  collectionTriggerEl.classList.toggle('is-active', isCollectionOpen)
+  collectionTriggerEl.setAttribute('aria-expanded', isCollectionOpen ? 'true' : 'false')
+
+  const defaultTitle = collectionTriggerEl.dataset.defaultTitle || ''
+  if (isCollectionOpen && isXlMedia.matches && tocNavEl) {
+    collectionTriggerEl.title = '切回文章目录'
+  }
+  else if (isCollectionOpen && !isXlMedia.matches) {
+    collectionTriggerEl.title = '关闭合集目录'
+  }
+  else {
+    collectionTriggerEl.title = defaultTitle
+  }
+}
+
+function triggerCollectionCue() {
+  if (!colPanelEl || document.documentElement.classList.contains('reduce-motion')) {
+    return
+  }
+  const target = colListEl?.querySelector<HTMLElement>('[data-collection-current]') ?? colPanelEl
+  if (cueTimerId !== null) {
+    window.clearTimeout(cueTimerId)
+    cueTimerId = null
+  }
+  target.classList.remove('art-collection-cue')
+  // Restart animation cleanly on repeated clicks
+  void target.offsetWidth
+  target.classList.add('art-collection-cue')
+  cueTimerId = window.setTimeout(() => {
+    target.classList.remove('art-collection-cue')
+    cueTimerId = null
+  }, 700)
+}
+
+function setTocPopoverOpen(open: boolean, options: { trigger?: HTMLElement | null, restoreFocus?: boolean } = {}) {
+  if (!tocShellEl || !backdropEl) {
+    return
+  }
+  if (open && options.trigger) {
+    lastTriggerEl = options.trigger
+  }
+  tocOpen = open
+  tocShellEl.classList.toggle('is-open', open)
+  backdropEl.classList.toggle('hidden', !open)
+  syncTocExpandedAttr(open)
+  syncCollectionTriggerState()
+
+  if (open && !isXlMedia.matches) {
+    tocShellEl.setAttribute('role', 'dialog')
+    tocShellEl.setAttribute('aria-modal', 'true')
+    if (tocNavEl && activeTocLinkEl && !tocNavEl.classList.contains('hidden')) {
+      centerElementInScrollContainer(tocNavEl, activeTocLinkEl)
+    }
+    if (colPanelEl && colListEl && !colPanelEl.classList.contains('hidden')) {
+      const current = colListEl.querySelector<HTMLElement>('[data-collection-current]')
+      centerElementInScrollContainer(colListEl, current)
+    }
+    focusDialogPanel(tocShellEl)
+  }
+  else {
+    tocShellEl.removeAttribute('role')
+    tocShellEl.removeAttribute('aria-modal')
+    if (options.restoreFocus) {
+      restoreDialogFocus(lastTriggerEl)
+    }
+  }
+}
+
+function switchPanelTab(tab: 'toc' | 'collection', options: { cue?: boolean } = {}) {
+  if (!tocShellEl) {
+    return
+  }
+  if (tab === 'toc' && !tocNavEl) {
+    return
+  }
+  if (tab === 'collection' && !colPanelEl) {
+    return
+  }
+  activeTab = tab
+  if (tocNavEl) {
+    tocNavEl.classList.toggle('hidden', tab !== 'toc')
+  }
+  if (colPanelEl) {
+    colPanelEl.classList.toggle('hidden', tab !== 'collection')
+    colPanelEl.classList.toggle('flex', tab === 'collection')
+    if (tab === 'collection' && colListEl) {
+      const current = colListEl.querySelector<HTMLElement>('[data-collection-current]')
+      centerElementInScrollContainer(colListEl, current)
+    }
+  }
+  tocShellEl.querySelectorAll<HTMLElement>('[data-toc-tab]').forEach((btn) => {
+    const active = btn.dataset.tocTab === tab
+    btn.classList.toggle('is-active', active)
+    btn.setAttribute('aria-pressed', active ? 'true' : 'false')
+  })
+  syncCollectionTriggerState()
+  if (tab === 'collection' && options.cue) {
+    triggerCollectionCue()
+  }
+}
+
+function handleHashAnchorClick(event: MouseEvent) {
+  if (
+    event.defaultPrevented
+    || event.metaKey
+    || event.ctrlKey
+    || event.shiftKey
+    || event.altKey
+    || event.button !== 0
+    || !(event.target instanceof Element)
+  ) {
+    return
+  }
+  const hashAnchor = event.target.closest<HTMLAnchorElement>('#article-toc a[href^="#"]')
+  if (!hashAnchor) {
+    return
+  }
+  const hash = hashAnchor.getAttribute('href') || ''
+  let targetId = hash.slice(1)
+  try {
+    targetId = decodeURIComponent(targetId)
+  }
+  catch {}
+  const targetEl = targetId
+    ? document.getElementById(targetId)
+    : null
+  if (!targetEl) {
+    return
+  }
+  // Capture phase runs before Astro ClientRouter so in-page TOC jumps don't push
+  // extra history entries that interfere with browser back navigation.
+  event.preventDefault()
+  if (tocOpen) {
+    setTocPopoverOpen(false)
+  }
+  const reduce = document.documentElement.classList.contains('reduce-motion')
+  targetEl.scrollIntoView({
+    behavior: reduce
+      ? 'instant'
+      : 'smooth',
+    block: 'start',
+  })
+  window.history.replaceState(window.history.state, '', hash)
+}
+
+function handleDocumentClick(event: MouseEvent) {
+  if (!(event.target instanceof Element)) {
+    return
+  }
+  const collectionToggle = event.target.closest<HTMLElement>('[data-article-collection-toggle]')
+  if (collectionToggle) {
+    if (!tocShellEl || !colPanelEl) {
+      return
+    }
+    if (isXlMedia.matches) {
+      if (activeTab === 'collection' && tocNavEl) {
+        switchPanelTab('toc')
+      }
+      else {
+        switchPanelTab('collection', { cue: true })
+      }
+    }
+    else {
+      if (tocOpen && activeTab === 'collection') {
+        setTocPopoverOpen(false, { restoreFocus: true })
+      }
+      else {
+        switchPanelTab('collection')
+        setTocPopoverOpen(true, { trigger: collectionToggle })
+        triggerCollectionCue()
+      }
+    }
+    return
+  }
+  const tocToggle = event.target.closest<HTMLElement>('[data-article-toc-toggle]')
+  if (tocToggle) {
+    if (!tocOpen && tocNavEl) {
+      switchPanelTab('toc')
+    }
+    setTocPopoverOpen(!tocOpen, { trigger: tocToggle, restoreFocus: tocOpen })
+    return
+  }
+  if (event.target.closest('#article-toc-close') || event.target.closest('#article-toc-backdrop')) {
+    setTocPopoverOpen(false, { restoreFocus: true })
+    return
+  }
+  const tabBtn = event.target.closest<HTMLElement>('[data-toc-tab]')
+  if (tabBtn && (tabBtn.dataset.tocTab === 'toc' || tabBtn.dataset.tocTab === 'collection')) {
+    switchPanelTab(tabBtn.dataset.tocTab)
+    return
+  }
+  if (tocOpen && event.target.closest('#article-toc a')) {
+    setTocPopoverOpen(false)
+  }
+}
+
+function handleKeydown(event: KeyboardEvent) {
+  if (event.key === 'Escape' && tocOpen) {
+    event.preventDefault()
+    setTocPopoverOpen(false, { restoreFocus: true })
+  }
+}
+
+function handleViewportChange() {
+  if (isXlMedia.matches && tocOpen) {
+    setTocPopoverOpen(false)
+  }
+  syncCollectionTriggerState()
+  if (tocNavEl && headingEls.length > 0) {
+    requestScrollUpdate()
+  }
+}
+
+function cleanupArticleToc() {
+  if (rafId !== null) {
+    window.cancelAnimationFrame(rafId)
+    rafId = null
+  }
+  if (cueTimerId !== null) {
+    window.clearTimeout(cueTimerId)
+    cueTimerId = null
+  }
+  setTocPopoverOpen(false)
+  window.removeEventListener('scroll', requestScrollUpdate)
+  window.removeEventListener('resize', requestScrollUpdate)
+  tocShellEl = null
+  tocNavEl = null
+  colPanelEl = null
+  colListEl = null
+  backdropEl = null
+  activeTocLinkEl = null
+  tocLinkMap = new Map()
+  lastTriggerEl = null
+  collectionTriggerEl = null
+  headingEls = []
+  lastActiveId = ''
+  activeTab = 'toc'
+  ticking = false
+}
+
+function setupArticleToc() {
+  cleanupArticleToc()
+
+  tocShellEl = document.getElementById('article-toc')
+  if (!tocShellEl) {
+    return
+  }
+
+  tocNavEl = document.getElementById('article-toc-panel-toc')
+  colPanelEl = document.getElementById('article-toc-panel-collection')
+  colListEl = document.getElementById('article-toc-collection-list')
+  backdropEl = document.getElementById('article-toc-backdrop')
+  collectionTriggerEl = document.getElementById('article-collection-trigger') as HTMLButtonElement | null
+  activeTab = tocNavEl
+    ? 'toc'
+    : 'collection'
+
+  tocLinkMap = new Map()
+  if (tocNavEl) {
+    tocNavEl.querySelectorAll<HTMLElement>('[data-toc-target]').forEach((el) => {
+      const target = el.dataset.tocTarget
+      if (target) {
+        tocLinkMap.set(target, el)
+      }
+      if (el.classList.contains('is-active')) {
+        activeTocLinkEl = el
+      }
+    })
+  }
+
+  const contentEl = document.getElementById('post-content')
+  headingEls = contentEl
+    ? Array.from(contentEl.querySelectorAll<HTMLElement>('h2[id]:not(.sr-only), h3[id]:not(.sr-only), h4[id]:not(.sr-only)'))
+        .filter(el => !el.closest('section[data-footnotes]'))
+    : []
+
+  syncCollectionTriggerState()
+
+  if (activeTab === 'collection' && colListEl && isXlMedia.matches) {
+    const current = colListEl.querySelector<HTMLElement>('[data-collection-current]')
+    centerElementInScrollContainer(colListEl, current)
+  }
+
+  if (tocNavEl && headingEls.length > 0) {
+    updateActiveTocHeading()
+    window.addEventListener('scroll', requestScrollUpdate, { passive: true })
+    window.addEventListener('resize', requestScrollUpdate, { passive: true })
+  }
+}
+
+document.addEventListener('click', handleHashAnchorClick, true)
+document.addEventListener('click', handleDocumentClick)
+document.addEventListener('keydown', handleKeydown)
+isXlMedia.addEventListener('change', handleViewportChange)
+document.addEventListener('astro:page-load', setupArticleToc)
+document.addEventListener('astro:before-swap', cleanupArticleToc)
+</script>
