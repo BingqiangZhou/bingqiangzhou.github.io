@@ -3,7 +3,7 @@ title: OpenAI 工程博客整理：ChatGPT Intelligent UI 是怎么构建出来�
 published: 2026-12-19
 description: '整理 OpenAI 工程博客对 ChatGPT Intelligent UI 的官方拆解：Markdown、内联 HTML、预制卡片三种旧方案各卡在哪，新响应格式为什么是 MDX 风格的 Markdown + JSX + JavaScript，编译器、沙箱运行时、原生渲染器如何让界面边流式边可交互，以及红队与 CPU 成本两笔工程账；并和谷歌 Generative UI、Claude 的内联可视化做了对比，附第三方逆向分析、开源同类方案与资料索引。'
 category: 学习笔记
-tags: [开发与运维, AI前沿]
+tags: [开发与运维, AI前沿, OpenAI]
 abbrlink: chatgpt-intelligent-ui-how-it-was-built
 ---
 

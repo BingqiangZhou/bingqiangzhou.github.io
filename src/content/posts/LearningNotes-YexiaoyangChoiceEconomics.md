@@ -3,7 +3,7 @@ title: 越重要的事，为什么越容易选错？教育经济学家叶晓阳�
 published: 2026-12-17
 description: '《TIANYU2FM — 对谈未知领域》E146 整理，并补以公开资料：叶晓阳与天宇、天域聊「选择」——每天 226.7 个刻意选择与 over choice、降维与偏好排序、信息/偏好/策略三层难题、599 与 600 分志愿的断点、情绪与残差项、成本与终身收入、AI 时代为什么「学习」比技能更长期，以及他翻译的《匹配》与从贵州威宁到高考志愿实验的经历。文末附十个判断、金句清单与延伸资料。'
 category: 见闻纪要
-tags: [财商与商业, 个人成长]
+tags: [财商与商业, 个人成长, 播客, 认知与思维]
 toc: true
 abbrlink: yexiaoyang-choice-economics
 collection: podcast-notes

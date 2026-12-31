@@ -7,7 +7,7 @@ published: 2026-12-08
 description: CMU 11-768《AI Agents》2026 秋季 14 讲的完整总览：从 Agent 三要素、工具调用、长上下文、记忆与规划，到编码 Agent、Computer Use、SFT、RL 基础与进阶、RL 系统、深度研究、安全与 OpenHands；梳理六条跨讲主线、三种读者的学习路径、可复现的实践项目，以及长时程可靠性、评测、开放任务奖励、成本与安全五个开放问题。
 
 category: 学习笔记
-tags: [Agent]
+tags: [Agent, Agent架构, Agent记忆, 强化学习]
 
 abbrlink: cmu-agents-2026-overview
 

@@ -4,7 +4,7 @@ published: 2026-12-24
 updated: 2026-12-29
 description: 《十字路口》2026 年终复盘第五期整理：清华叉院助理教授、破壳机器人创始人许华哲从物理 AI 视角给出 10 个 Aha Moments，主线从 RoboAPI 零样本泛化、GPT-6 Astra 冲击、RL-100 与灵巧手弹钢琴，落到创业愿景与需求的碰撞、课堂与育儿里的「先验」、众生平等与人的心流。
 category: 见闻纪要
-tags: [AI前沿, 硬件与具身]
+tags: [AI前沿, 硬件与具身, OpenAI, 强化学习, 具身智能]
 abbrlink: crossing-2026-review-5-xu-huazhe
 collection: crossing-2026-review
 collectionOrder: 5

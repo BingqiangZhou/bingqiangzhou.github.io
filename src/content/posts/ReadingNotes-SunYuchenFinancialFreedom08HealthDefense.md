@@ -3,7 +3,7 @@ title: "孙宇晨·财务自由革命之路（8）：医疗·财富防御 I — 
 published: 2026-08-08
 description: 拆解第 107-117 集：为何医疗是"财富防御的第一阵地"——看病如破案、护城河理论、中医与安慰剂、商业医疗保险，以及 90 后游牧民族。
 category: 学习笔记
-tags: [财商与商业]
+tags: [财商与商业, 投资理财]
 collection: sun-yuchen-financial-freedom
 collectionOrder: 8
 ---

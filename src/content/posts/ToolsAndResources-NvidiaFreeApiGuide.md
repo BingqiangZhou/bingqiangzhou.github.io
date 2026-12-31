@@ -3,7 +3,7 @@ title: "Nvidia 免费 API 注册与使用指南"
 published: 2026-04-27
 description: "NVIDIA build.nvidia.com 免费 API 完整注册与使用指南，涵盖 80+ 前沿大模型的免费调用方法及代码示例。"
 category: 工具评测
-tags: [效率工具]
+tags: [效率工具, 芯片算力, API工具]
 ---
 
 > 最后更新：2026-04-27

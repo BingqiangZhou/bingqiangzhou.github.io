@@ -3,7 +3,7 @@ title: "孙宇晨·财务自由革命之路（7）：比特币与区块链 — �
 published: 2026-08-08
 description: 拆解第 101-106 集：从"财产完全属于自己"到去中心化账本、挖矿机制，以及孙宇晨如何把比特币包装成通往无政府资本主义的信仰之路。
 category: 学习笔记
-tags: [财商与商业]
+tags: [财商与商业, 加密货币]
 collection: sun-yuchen-financial-freedom
 collectionOrder: 7
 ---

@@ -3,7 +3,7 @@ title: "解析SSR订阅信息，将SSR信息保存到二维码中并保存到PDF
 published: 2020-07-19
 description: "今天放弃了收费的shadowsocks小火箭，转向了免费的potatso lite，这个过程是挺有意思的。"
 category: 实践记录
-tags: [开发与运维, 效率工具]
+tags: [开发与运维, 效率工具, 代理与网络, PDF]
 ---
 
 今天放弃了收费的`shadowsocks`小火箭，转向了免费的`potatso lite`，这个过程是挺有意思的。

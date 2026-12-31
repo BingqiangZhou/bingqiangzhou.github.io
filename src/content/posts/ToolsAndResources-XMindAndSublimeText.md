@@ -3,7 +3,7 @@ title: "XMind与Sublime Text等等其他工具"
 published: 2019-08-23
 description: "记录一下XMind与Sublime Text 3破解激活的步骤以及一些Sublime Text好用的插件！"
 category: 工具评测
-tags: [效率工具]
+tags: [效率工具, 编辑器]
 ---
 
 记录一下 XMind 与 Sublime Text 3 破解激活的步骤以及一些 Sublime Text 好用的插件！

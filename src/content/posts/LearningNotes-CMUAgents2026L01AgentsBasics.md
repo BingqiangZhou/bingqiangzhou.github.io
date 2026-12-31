@@ -7,7 +7,7 @@ published: 2026-12-08
 description: CMU 11-768《AI Agents》第一讲完整笔记：从十六个 Agent 两周写出能编译 Linux 内核的 C 编译器，到一次删光邮箱的失控事故，逐段拆解 Agent 的经典定义、工具接口与 ReAct 循环、六种核心能力与「训练 vs harness 工程」两条路径、五层系统组成，以及这门课的作业、评分与 AI 使用政策。
 
 category: 学习笔记
-tags: [Agent]
+tags: [Agent, Agent架构, Harness, Linux]
 
 abbrlink: cmu-agents-2026-01
 

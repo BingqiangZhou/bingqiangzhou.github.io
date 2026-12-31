@@ -3,7 +3,7 @@ title: "孙宇晨·财务自由革命之路（9）：家人边界·财富防御 
 published: 2026-08-08
 description: 拆解第 118-124 集：财富流失的第二大黑洞是家人——婚姻如并购、50/50 是大忌、选错伴侣毁三代，以及"用事实说服人而非用道理说服人"的和解哲学。
 category: 学习笔记
-tags: [财商与商业]
+tags: [财商与商业, 认知与思维]
 collection: sun-yuchen-financial-freedom
 collectionOrder: 9
 ---

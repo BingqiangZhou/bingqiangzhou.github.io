@@ -3,7 +3,7 @@ title: "解决 faster-whisper Windows+CUDA 转录完成后进程崩溃（0xC0000
 published: 2026-05-19
 description: "faster-whisper 在 Windows+CUDA 环境下转录完成后进程以 0xC0000409 (STATUS_STACK_BUFFER_OVERRUN) 退出。根因是 CTranslate2 的 CUDA async allocator 在模型清理时导致 C++ 层内存损坏。记录问题定位过程和三种解决方案。"
 category: 实践记录
-tags: [多模态AI, 开发与运维]
+tags: [多模态AI, 开发与运维, 语音AI, PyTorch, Windows]
 ---
 
 ## 问题现象

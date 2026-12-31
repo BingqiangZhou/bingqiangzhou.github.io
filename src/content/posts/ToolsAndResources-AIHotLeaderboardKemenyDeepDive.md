@@ -3,7 +3,7 @@ title: AIHOT 拆解（五）模型榜：把 22 路公开评测压成一个共识
 published: 2026-09-29
 description: 'AIHOT 拆解系列第五篇，专拆站内模型共识榜：22 路公开评测量表不同、覆盖不全，加权平均会系统性出错，AIHOT 改求「与已知成绩最不冲突的完整排名」——用各家自带的误差界算软支持度，再以加权不完全 Kemeny 排序建整数规划、HiGHS 精确求解，并从排名反构 0-100 指数。发布门槛同样是方法论的一部分：证据指纹不变不发布、解不到最优整轮作废，还内置踢机构与权重扰动的稳定性分析，把结论的敏感度算给读者看。'
 category: 学习笔记
-tags: [AI前沿, 效率工具]
+tags: [AI前沿, 效率工具, RSS与信息流]
 abbrlink: aihot-leaderboard-kemeny-deep-dive
 collection: aihot-deep-dive
 collectionOrder: 5

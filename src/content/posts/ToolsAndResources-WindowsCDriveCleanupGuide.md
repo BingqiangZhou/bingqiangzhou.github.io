@@ -3,7 +3,7 @@ title: Windows C 盘空间不足的清理与优化指南
 published: 2026-05-15
 description: 当 Windows 系统 C 盘空间不足时的系统性解决方案，从快速清理到深度优化的完整指南。
 category: 实践记录
-tags: [开发与运维]
+tags: [开发与运维, Windows]
 ---
 
 当 Windows 系统 C 盘空间不足时，会导致系统运行缓慢、软件无法更新、甚至无法开机等问题。本指南提供从快速清理到深度优化的系统性解决方案，帮助你释放 C 盘空间。

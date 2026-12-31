@@ -3,7 +3,7 @@ title: 七期「一人公司」播客连听：反卷的脑回路与超级个体�
 published: 2026-11-03
 description: '整理七期「一人公司/超级个体」主题播客的核心观点：从《来都来了》以《Company of One》等书提炼的六个反卷脑回路、古典的超级个体五能力模块与收入阶梯，到朱弟的 I 人技能销售实操、姜 Dora 观察的超级个体真实生态与 AI 用法、孟阳拆除大厂心态的三课、李静把焦虑变成行动的三十年经验，外加物理学家马兆远讲人机边界的 AI 番外，末尾附七期合并的行动清单。'
 category: 见闻纪要
-tags: [财商与商业, 个人成长]
+tags: [财商与商业, 个人成长, 播客, 创业与商业]
 abbrlink: company-of-one-podcast-roundup
 collection: podcast-notes
 ---

@@ -3,7 +3,7 @@ title: "孙宇晨·财务自由革命之路（1）：开篇世界观 — 财富�
 published: 2026-08-08
 description: 拆解《财务自由革命之路》第 1-21 集：从马东冯仑的推荐背书，到孙宇晨如何重新定义"财富自由"，再到 52 周课纲与"价值观站队"的战略地图。
 category: 学习笔记
-tags: [财商与商业]
+tags: [财商与商业, 认知与思维, 投资理财]
 collection: sun-yuchen-financial-freedom
 collectionOrder: 1
 ---

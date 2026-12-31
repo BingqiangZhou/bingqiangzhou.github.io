@@ -3,7 +3,7 @@ title: Sequoia AI Ascent 2026（十三）：Naveen Rao — 为什么大脑的计
 published: 2026-05-13
 description: Unconventional AI CEO Naveen Rao 在 Sequoia AI Ascent 2026 上探讨 AI 计算的能源瓶颈，提出利用非线性动力学和非冯·诺依曼架构突破效率极限的方案。
 category: 见闻纪要
-tags: [AI前沿, 硬件与具身]
+tags: [AI前沿, 硬件与具身, 芯片算力]
 collection: sequoia-ai-ascent-2026
 collectionOrder: 13
 ---

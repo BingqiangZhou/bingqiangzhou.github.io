@@ -3,7 +3,7 @@ title: "AI 编程订阅套餐对比网站盘点与套餐用量横评"
 published: 2026-12-04
 description: 盘点可以查询 AI 编程订阅套餐价格与用量的对比网站和官方数据源，科普各家额度口径，用统一口径复算 OpenCode Go、GLM、MiniMax、Kimi、DeepSeek 及云厂商、海外会员的真实可用量与每元单价，并给出按用量选档与省钱技巧。
 category: 工具评测
-tags: [效率工具, AI编程]
+tags: [效率工具, AI编程, OpenCode, DeepSeek, GLM]
 ---
 
 > 把「月费」换算成「每百万 token 多少钱」，才看得清 AI 编程套餐的真实性价比 | 2026 年 12 月

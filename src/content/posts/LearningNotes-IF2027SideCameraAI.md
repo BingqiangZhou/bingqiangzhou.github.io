@@ -3,7 +3,7 @@ title: 影像与 PA 的边界：刘靖康复盘影石千万台出货下的首次
 published: 2026-12-24
 description: 'IF 2027 小场深谈影像场笔记：刘靖康与孙洋对谈影像与 AI——千万台出货与首次季度亏损、全景无人机与教育市场反思、DRAM 与成本结构、端云分工与 ISP 重构、硬件创业门槛、订阅与本地化、AI 成像、眼动加肌电原型与隐私范式。'
 category: 见闻纪要
-tags: [硬件与具身, AI前沿, 财商与商业]
+tags: [硬件与具身, AI前沿, 财商与商业, 创业与商业]
 toc: true
 abbrlink: if2027-side-camera-ai
 collection: if-2027

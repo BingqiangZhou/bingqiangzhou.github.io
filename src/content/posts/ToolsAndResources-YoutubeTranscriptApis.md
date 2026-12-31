@@ -4,7 +4,7 @@ published: 2026-09-10
 updated: 2026-12-02
 description: 想拿一条 YouTube 视频的字幕喂给 AI，官方 Data API 只对视频主人开半扇门，自爬 timedtext 又撞上 PO token 与 IP 封禁。本文实测第三方工具的免登录内部接口——kome.ai 裸奔可用、NoteGPT 靠一次性匿名 UUID、tactiq 已上 Firebase App Check——并盘点 youtube-transcript-api、yt-dlp、Invidious / Piped 与商业 API 的定价和国内可达性。
 category: 工具评测
-tags: [多模态AI, 效率工具]
+tags: [多模态AI, 效率工具, 自媒体, API工具, 创业与商业]
 ---
 
 最近的需求和之前[免费拿推文数据](/posts/toolsandresources-tweetembedapis/)那篇是同一个套路：把一条 YouTube 视频的**字幕全文**拿下来，喂给 AI 做总结、翻译或者检索。按正路走当然会撞墙——YouTube Data API v3 根本不给你别人视频的字幕；于是各路野路子应运而生，其中最「香」的一类，是 kome.ai、NoteGPT、tactiq 这些在线转录工具网页版背后的**免登录内部接口**：人家网页工具不要登录就能用，接口自然多半也是裸的。

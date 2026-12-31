@@ -11,6 +11,7 @@ import {
   getPosts,
   getTagCounts,
   getYearCounts,
+  partitionTags,
 } from '@/utils/content'
 import { getPostDescription } from '@/utils/description'
 import { formatUtcIsoDate } from '@/utils/home-feed'
@@ -36,13 +37,14 @@ for (const col of collections) {
   }
 }
 
+const { coreTags, divergentTags } = partitionTags(allTags, tagCounts)
 const totalPosts = posts.length
 const initialPosts = posts.slice(0, SEARCH_PAGE_SIZE)
 ---
 
 <Layout
   postTitle={ui.search}
-  postDescription="按关键词、体裁、主题或年份检索站内文章"
+  postDescription="按关键词、体裁、标签或年份检索站内文章"
 >
   {/* Solid flush sticky search bar (102.67px aligned) */}
   <SearchBar totalPosts={totalPosts} />
@@ -51,7 +53,8 @@ const initialPosts = posts.slice(0, SEARCH_PAGE_SIZE)
   <SearchRail
     categories={allCategories}
     categoryCounts={categoryCounts}
-    tags={allTags}
+    coreTags={coreTags}
+    divergentTags={divergentTags}
     tagCounts={tagCounts}
     yearCounts={yearCounts}
     totalPosts={totalPosts}
@@ -482,6 +485,9 @@ function initSearch() {
   const tagLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('a[data-search-tag]'))
   const yearButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-search-year]'))
   const narrowAllBtn = document.querySelector<HTMLButtonElement>('[data-narrow-all]')
+  const tagFilterInputs = Array.from(document.querySelectorAll<HTMLInputElement>('input[data-tag-filter-input]'))
+  const tagFilterQuery: Record<'rail' | 'drawer', string> = { rail: '', drawer: '' }
+  const divergentExpanded: Record<'rail' | 'drawer', boolean> = { rail: false, drawer: false }
 
   // Snapshot initial SSR counts so unfiltered state restores cleanly
   const initialCategoryCounts = new Map<string, number>()
@@ -525,6 +531,81 @@ function initSearch() {
   let shownCount = 0
   let loadingMore = false
   let isComposing = false
+
+  const syncTagSurfaceVisibility = (surface: 'rail' | 'drawer') => {
+    const query = tagFilterQuery[surface].trim().toLowerCase()
+    const expanded = divergentExpanded[surface]
+    const clearBtn = document.querySelector<HTMLButtonElement>(`[data-tag-filter-clear="${surface}"]`)
+    if (clearBtn) {
+      clearBtn.classList.toggle('hidden', !query)
+    }
+
+    let coreVisible = 0
+    let divergentVisible = 0
+    let hiddenOverflowCount = 0
+
+    for (const el of tagLinks) {
+      if (el.dataset.tagSurface !== surface) {
+        continue
+      }
+      const tag = el.dataset.searchTag ?? ''
+      const kind = el.dataset.tagKind
+      const isOverflow = el.dataset.tagOverflow === 'true'
+      const isAct = activeTags.includes(tag)
+      const matchesQuery = !query || tag.toLowerCase().includes(query)
+
+      if (kind === 'divergent') {
+        const show = matchesQuery && (Boolean(query) || expanded || !isOverflow || isAct)
+        el.classList.toggle('hidden', !show)
+        if (show) {
+          divergentVisible++
+        }
+        else if (!query && isOverflow && !isAct) {
+          hiddenOverflowCount++
+        }
+      }
+      else {
+        el.classList.toggle('hidden', !matchesQuery)
+        if (matchesQuery) {
+          coreVisible++
+        }
+      }
+    }
+
+    const coreGroup = document.querySelector<HTMLElement>(`[data-tag-group="core"][data-tag-group-surface="${surface}"]`)
+    if (coreGroup) {
+      coreGroup.classList.toggle('hidden', coreVisible === 0)
+    }
+    const divergentGroup = document.querySelector<HTMLElement>(`[data-tag-group="divergent"][data-tag-group-surface="${surface}"]`)
+    if (divergentGroup) {
+      divergentGroup.classList.toggle('hidden', divergentVisible === 0)
+    }
+
+    const toggleBtn = document.querySelector<HTMLButtonElement>(`[data-toggle-more-tags="${surface}"]`)
+    if (toggleBtn) {
+      const labelExpand = toggleBtn.dataset.labelExpand ?? '展开其余 {n} 个'
+      const labelCollapse = toggleBtn.dataset.labelCollapse ?? '收起长尾'
+      if (query) {
+        toggleBtn.classList.add('hidden')
+      }
+      else if (expanded) {
+        toggleBtn.classList.remove('hidden')
+        toggleBtn.textContent = labelCollapse
+      }
+      else if (hiddenOverflowCount > 0) {
+        toggleBtn.classList.remove('hidden')
+        toggleBtn.textContent = labelExpand.replace('{n}', String(hiddenOverflowCount))
+      }
+      else {
+        toggleBtn.classList.add('hidden')
+      }
+    }
+
+    const emptyNotice = document.querySelector<HTMLElement>(`[data-tag-filter-empty="${surface}"]`)
+    if (emptyNotice) {
+      emptyNotice.classList.toggle('hidden', coreVisible + divergentVisible > 0)
+    }
+  }
 
   const moreObserver = 'IntersectionObserver' in window
     ? new IntersectionObserver((entries) => {
@@ -711,6 +792,9 @@ function initSearch() {
         el.classList.toggle('opacity-35', cnt === 0 && !isAct)
       }
     }
+
+    syncTagSurfaceVisibility('rail')
+    syncTagSurfaceVisibility('drawer')
 
     // Render Active Filter Chips bar above results
     activeFiltersEl.replaceChildren()
@@ -1380,6 +1464,31 @@ function initSearch() {
       return
     }
 
+    // Tag rail / drawer filter clear & expand-more toggles
+    const clearTagFilterBtn = event.target.closest<HTMLButtonElement>('[data-tag-filter-clear]')
+    if (clearTagFilterBtn) {
+      const surface = clearTagFilterBtn.dataset.tagFilterClear as 'rail' | 'drawer'
+      if (surface === 'rail' || surface === 'drawer') {
+        tagFilterQuery[surface] = ''
+        const filterInput = document.querySelector<HTMLInputElement>(`input[data-tag-filter-input="${surface}"]`)
+        if (filterInput) {
+          filterInput.value = ''
+          filterInput.focus()
+        }
+        syncTagSurfaceVisibility(surface)
+      }
+      return
+    }
+    const toggleMoreBtn = event.target.closest<HTMLButtonElement>('[data-toggle-more-tags]')
+    if (toggleMoreBtn) {
+      const surface = toggleMoreBtn.dataset.toggleMoreTags as 'rail' | 'drawer'
+      if (surface === 'rail' || surface === 'drawer') {
+        divergentExpanded[surface] = !divergentExpanded[surface]
+        syncTagSurfaceVisibility(surface)
+      }
+      return
+    }
+
     // Reset filters / clear all
     if (event.target.closest('[data-search-reset-filters]') || event.target.closest('[data-search-reset-all-filters]')) {
       resetFilters()
@@ -1417,6 +1526,22 @@ function initSearch() {
     }
   }
 
+  const onTagFilterInput = (event: Event) => {
+    const el = event.currentTarget
+    if (!(el instanceof HTMLInputElement)) {
+      return
+    }
+    const surface = el.dataset.tagFilterInput as 'rail' | 'drawer'
+    if (surface === 'rail' || surface === 'drawer') {
+      tagFilterQuery[surface] = el.value
+      syncTagSurfaceVisibility(surface)
+    }
+  }
+
+  for (const filterInput of tagFilterInputs) {
+    filterInput.addEventListener('input', onTagFilterInput)
+  }
+
   input.addEventListener('input', onInput)
   input.addEventListener('compositionstart', onCompositionStart)
   input.addEventListener('compositionend', onCompositionEnd)
@@ -1431,6 +1556,9 @@ function initSearch() {
 
   cleanupListeners = () => {
     setDrawerOpen(false)
+    for (const filterInput of tagFilterInputs) {
+      filterInput.removeEventListener('input', onTagFilterInput)
+    }
     input.removeEventListener('input', onInput)
     input.removeEventListener('compositionstart', onCompositionStart)
     input.removeEventListener('compositionend', onCompositionEnd)

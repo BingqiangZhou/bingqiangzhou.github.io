@@ -3,7 +3,7 @@ title: 从许愿式编程到许愿式造物：徐方达、任利锋谈桌面金�
 published: 2026-12-24
 description: 'IF 2027 小场深谈桌面制造场笔记：探雪科技徐方达与数美万物任利锋对谈许愿式造物——1 元成本戒指、3 微米直线模组自研、激光选区熔融与桌面级精度悖论、归一化建模、版房制版从三四天一款到一天三四款、小单快返、QDC 与 PCB 能力边界。'
 category: 见闻纪要
-tags: [硬件与具身, AI前沿]
+tags: [硬件与具身, AI前沿, AI硬件]
 toc: true
 abbrlink: if2027-side-desktop-making
 collection: if-2027

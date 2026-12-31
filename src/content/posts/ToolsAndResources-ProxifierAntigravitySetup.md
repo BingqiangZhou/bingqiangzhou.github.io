@@ -4,7 +4,7 @@ published: 2026-11-25
 updated: 2026-12-09
 description: Antigravity 用 TUN 模式副作用太大，改用 Proxifier 按进程分流，只给它自己和语言服务等进程单独挂 Socks5 代理；本文整理了 Windows 与 macOS 的配置步骤、进程清单和排查方法。注意：Antigravity 2.39.0 起已原生遵循系统代理，TUN 与 Proxifier 都不再需要，本文仅对旧版本有效。
 category: 实践记录
-tags: [效率工具, AI编程, 开发与运维]
+tags: [效率工具, AI编程, 开发与运维, Antigravity, macOS]
 abbrlink: proxifier-antigravity-setup
 toc: true
 ---

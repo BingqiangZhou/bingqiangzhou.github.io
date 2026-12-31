@@ -3,7 +3,7 @@ title: CMU 11-768 AI Agents（十四）：OpenHands——从开源 Agent 到软�
 published: 2026-12-08
 description: CMU 11-768 第十四讲完整笔记：从 Copilot、SWE-bench、Devin 到 OpenDevin 的两周诞生，OpenHands SDK 的 LLM/工具/Conversation/Workspace 抽象、自定义工具、持久化、上下文压缩、Docker 远程执行与动作确认，单 Agent 与多 Agent 的分工边界，本地/云端与 IDE/GUI/CLI/集成四种界面，20 人用户研究，以及 issue triage、PR review、软件工厂与 SkillRefiner 的反馈飞轮。
 category: 学习笔记
-tags: [Agent, AI编程]
+tags: [Agent, AI编程, OpenHands, Multi-Agent, Docker]
 abbrlink: cmu-agents-2026-14
 toc: true
 collection: cmu-agents-2026

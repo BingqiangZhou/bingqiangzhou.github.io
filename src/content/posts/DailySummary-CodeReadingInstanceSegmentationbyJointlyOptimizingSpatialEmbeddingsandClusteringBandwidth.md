@@ -3,7 +3,7 @@ title: "记录一下torch.backends.cudnn.benchmark=True以及copy、multiprocess
 published: 2020-07-04
 description: "今天晚上跑了一下《Instance Segmentation by Jointly Optimizing Spatial Embeddings and Clustering Bandwidth》论文中的验证的代码，这里记录一下一些之前不知道或者不熟练的点。"
 category: 学习笔记
-tags: [深度学习]
+tags: [深度学习, 计算机视觉, PyTorch]
 ---
 
 今天晚上跑了一下[《Instance Segmentation by Jointly Optimizing Spatial Embeddings and Clustering Bandwidth》](/posts/paperreading-instancesegmentationbyjointlyoptimizingspatialembeddingsandclusteringbandwidth/)论文中的验证的代码，这里记录一下一些之前不知道或者不熟练的点。

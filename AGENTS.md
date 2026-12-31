@@ -49,7 +49,7 @@ The flag leaves `pnpm-lock.yaml` clean (registry deps store only integrity hashe
 ### Core config chain
 
 - `src/config.ts` — master config: site metadata, theme colors, SEO verification, footer.
-- `src/taxonomy.ts` — single source of truth for controlled `category` (6 formats) and `tags` (14 pure topic tags), shared by schema, UI, `check-posts.ts`, and `new-post.ts`.
+- `src/taxonomy.ts` — single source of truth for controlled `category` (6 formats), recommended core topic anchors (`CORE_TAGS`, 14 broad topics with editorial descriptions), and anti-rot tag guardrails (`DISALLOWED_FORMAT_TAGS`, spelling hints), shared by schema, UI, `check-posts.ts`, and `new-post.ts`.
 - `src/content.config.ts` — Zod schemas for content collections (`description` enforced `min(1).max(300)`, `category` enum required, `tags` non-empty).
 - `astro.config.ts` — wires integrations + remark/rehype plugins.
 
@@ -120,14 +120,16 @@ Posts live in `src/content/posts/` as `.md` files. Schema is defined in `src/con
 - **Required frontmatter**: `title`, `published` (YYYY-MM-DD), `description`, `category`, `tags`.
   `description` is a one-line summary — target under 200 chars, schema-enforced hard cap 300 (chars,
   CJK or ASCII each count 1); plain text only, no Markdown links, no full chapter/episode listings.
-- **Two-layer orthogonal taxonomy** (canonical source: `src/taxonomy.ts`, enforced by `pnpm check:posts`):
-  - **`category`** (required, single-select format displayed in home/collection/search metadata — 6 values):
+- **Hybrid two-layer taxonomy** (canonical source: `src/taxonomy.ts`, audited by `pnpm check:posts`):
+  - **`category`** (required, strictly controlled single-select format displayed in home/collection/search metadata — 6 values):
     `学习笔记`, `见闻纪要`, `工具评测`, `实践记录`, `日志随笔`, `优质转载`.
-  - **`tags`** (required, 1–3 pure topic tags — 14 controlled values):
-    - AI 与智能体: `AI前沿`, `Agent`, `Agent Skill`, `AI编程`, `多模态AI`, `深度学习`
-    - 创作、硬件与工程: `内容创作`, `效率工具`, `开发与运维`, `硬件与具身`, `Apple生态`
-    - 商业、成长与语言: `财商与商业`, `个人成长`, `英语学习`
-  - Never put format labels into `tags`, and never create tags that duplicate collections (`daily-log`, `reposts`, `wwdc-2026`). Register any genuinely new topic in `src/taxonomy.ts` first.
+  - **`tags`** (required, open & divergent folksonomy — recommended **2–5 tags** per post, combining 1–2 core topic anchors with 1–3 concrete divergent tags):
+    - **14 recommended core topic anchors (`CORE_TAGS`, pinned in search/tag rails with editorial descriptions)**:
+      - AI 与智能体: `AI前沿`, `Agent`, `Agent Skill`, `AI编程`, `多模态AI`, `深度学习`
+      - 创作、硬件与工程: `内容创作`, `效率工具`, `开发与运维`, `硬件与具身`, `Apple生态`
+      - 商业、成长与语言: `财商与商业`, `个人成长`, `英语学习`
+    - **Open divergent tags (uncontrolled, no need to register in `src/taxonomy.ts`)**: freely tag concrete products, tools, models, protocols, techniques, or niche concepts (e.g., `Claude Code`, `MCP`, `HyperFrames`, `Harness`, `芯片算力`, `具身智能`, `投资理财`); 1-post long-tail tags are welcome.
+    - **Anti-rot guardrails**: never put content-format labels (`学习笔记`, `工具评测`, `读书笔记`, `工具分享`, `每日记录`, `优质转载`, etc.) into `tags` (`format-in-tags` error); prefer reusing existing site tag spellings before coining synonyms (`tag-case-conflict` / `tag-alias-hint` warn); favor concrete entities/tech terms when diverging and keep abstract broad concepts anchored to the 14 core topics.
 - **Optional**: `updated`, `draft`, `pin` (0-99), `toc`, `abbrlink` (URL slug: lowercase
   alphanumeric + hyphens), `collection` (collection slug matching `src/content/collections/<slug>.md`, or
   collection title), `collectionOrder` (integer chapter order; omit to sort by `published` date). Dates

@@ -3,7 +3,7 @@ title: Manus 联创张涛北大复盘：七个被误读的细节，和三条产�
 published: 2026-12-07
 description: 'Manus 联合创始人张涛在北京大学的两小时分享：为什么砍掉做了 7 个月的 AI 浏览器、从 Cursor 里看到的 agentic 拐点、十几美元的发布视频、邀请码背后的 50 万美元日耗，以及「面向六个月后的模型」「免费补贴是最大陷阱」「坚持 General」三条判断。'
 category: 见闻纪要
-tags: [Agent, AI前沿]
+tags: [Agent, AI前沿, Cursor, Manus]
 toc: true
 abbrlink: manus-zhangtao-pku-talk
 collection: video-notes

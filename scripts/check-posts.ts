@@ -10,7 +10,14 @@ import { readFile } from 'node:fs/promises'
 import { basename, extname, join } from 'node:path'
 import process from 'node:process'
 import fg from 'fast-glob'
-import { isValidCategory, isValidTag, POST_CATEGORIES } from '../src/taxonomy'
+import {
+  getTagAliasHint,
+  hasInvalidTagChars,
+  isDisallowedFormatTag,
+  isValidCategory,
+  normalizeTagKey,
+  POST_CATEGORIES,
+} from '../src/taxonomy'
 
 interface Issue {
   level: 'error' | 'warn'
@@ -206,7 +213,7 @@ async function main() {
 
   const issues: Issue[] = []
 
-  // 0. Controlled taxonomy checks (category + pure topic tags)
+  // 0. Hybrid taxonomy checks (strict category + open divergent tags with lightweight guardrails)
   for (const post of posts) {
     if (!post.category) {
       issues.push({
@@ -230,7 +237,7 @@ async function main() {
         level: 'error',
         file: post.file,
         rule: 'empty-tags',
-        message: 'Post has no topic tags — assign 1-3 controlled tags from src/taxonomy.ts',
+        message: 'Post has no tags — assign at least 1 tag (recommended: 1-2 core anchors + 1-3 specific tags)',
       })
     }
     else {
@@ -246,22 +253,41 @@ async function main() {
         }
         seen.add(tag)
 
-        if (!isValidTag(tag)) {
+        if (hasInvalidTagChars(tag)) {
           issues.push({
             level: 'error',
             file: post.file,
-            rule: 'unknown-tag',
-            message: `Tag "${tag}" is not in controlled vocabulary (src/taxonomy.ts)`,
+            rule: 'invalid-tag-chars',
+            message: `Tag "${tag}" contains URL/path-reserved characters (/ \\ ? #) that break /tags/[tag]/ routing`,
+          })
+        }
+
+        if (isDisallowedFormatTag(tag)) {
+          issues.push({
+            level: 'error',
+            file: post.file,
+            rule: 'format-in-tags',
+            message: `Tag "${tag}" is a content-format label — move it to "category" (or "collection") instead of "tags"`,
+          })
+        }
+
+        const aliasHint = getTagAliasHint(tag)
+        if (aliasHint) {
+          issues.push({
+            level: 'warn',
+            file: post.file,
+            rule: 'tag-alias-hint',
+            message: `Tag "${tag}" has a preferred canonical spelling "${aliasHint}"`,
           })
         }
       }
 
-      if (post.tags.length > 3) {
+      if (post.tags.length > 6) {
         issues.push({
           level: 'warn',
           file: post.file,
           rule: 'too-many-tags',
-          message: `Post has ${post.tags.length} tags (${post.tags.join(', ')}) — keep to 1-3 focused topic tags`,
+          message: `Post has ${post.tags.length} tags (${post.tags.join(', ')}) — aim for 2-5 focused tags`,
         })
       }
     }
@@ -411,15 +437,34 @@ async function main() {
     })
   }
 
-  // 4. Singleton tags (catch one-off typos or uncategorized tags early)
+  // 4. Cross-corpus case/spacing conflict detection (allows open divergent & 1-post tags,
+  // while catching accidental fragmentation like "Claude Code" vs "claude-code")
+  const normalizedGroups = new Map<string, { tag: string, count: number, files: string[] }[]>()
   for (const [tag, info] of tagCounts.entries()) {
-    if (info.count === 1) {
-      issues.push({
-        level: 'warn',
-        file: info.files[0],
-        rule: 'singleton-tag',
-        message: `Tag "${tag}" is only used on 1 post — consider reusing an existing tag`,
-      })
+    const key = normalizeTagKey(tag)
+    if (!key) {
+      continue
+    }
+    const group = normalizedGroups.get(key) ?? []
+    group.push({ tag, count: info.count, files: info.files })
+    normalizedGroups.set(key, group)
+  }
+
+  for (const variants of normalizedGroups.values()) {
+    if (variants.length < 2) {
+      continue
+    }
+    variants.sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag, 'zh-CN'))
+    const dominant = variants[0]
+    for (const minor of variants.slice(1)) {
+      for (const file of minor.files) {
+        issues.push({
+          level: 'warn',
+          file,
+          rule: 'tag-case-conflict',
+          message: `Tag "${minor.tag}" (${minor.count}) conflicts in casing/spacing with "${dominant.tag}" (${dominant.count})`,
+        })
+      }
     }
   }
 

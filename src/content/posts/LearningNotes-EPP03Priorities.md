@@ -3,7 +3,7 @@ title: "有效的个人生产力 EPP（3）：通过管理优先顺序提高生�
 published: 2026-12-06
 description: "EPP 第三讲拆解：紧要任务与重要任务的区别、每日紧要/重要清单的用法、人生六大领域的优先顺序，以及邮件 4D 法、电话与环境管理、不速之客、危机复盘和「学会说不」的具体操作。"
 category: 学习笔记
-tags: [个人成长]
+tags: [个人成长, 生产力]
 collection: effective-personal-productivity
 collectionOrder: 3
 ---

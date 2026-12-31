@@ -3,7 +3,7 @@ title: 刘靖康 × Tim：AI 时代，重新理解影像、记录与创造
 published: 2026-12-10
 description: '影石 Insta360 创始人刘靖康与影视飓风创始人 Tim 在 IF 2027 的对谈整理：画质不再稀缺、工具不再昂贵，「人感」正在成为新的竞争力。涵盖 4D 高斯与 3D 时光舱、AI 剪辑的商业化、个人数据资产，以及 AI 时代该做一个怎样的人。'
 category: 见闻纪要
-tags: [AI前沿, 内容创作, 硬件与具身]
+tags: [AI前沿, 内容创作, 硬件与具身, AI影视, AI硬件]
 toc: true
 abbrlink: if2027-liu-jingkang-tim
 collection: if-2027

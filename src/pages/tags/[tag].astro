@@ -1,10 +1,10 @@
 ---
 import SearchIcon from '@/assets/icons/search-icon.svg'
 import Layout from '@/layouts/Layout.astro'
-import { POST_CATEGORIES, TAG_META_MAP } from '@/taxonomy'
+import { isCoreTag, POST_CATEGORIES, TAG_META_MAP } from '@/taxonomy'
 import { ui } from '@/ui'
 import { getCollections } from '@/utils/collections'
-import { getAllTags, getPostsByTag, getRelatedTags, getTagCounts } from '@/utils/content'
+import { getAllTags, getPostsByTag, getRelatedTags, getTagCounts, partitionTags } from '@/utils/content'
 import { getPostDescription } from '@/utils/description'
 import { withBase } from '@/utils/page'
 
@@ -25,14 +25,42 @@ const [posts, allTags, tagCounts, relatedTags, collections] = await Promise.all(
   getPostsByTag(tag),
   getAllTags(),
   getTagCounts(),
-  getRelatedTags(tag, 5),
+  getRelatedTags(tag, 8),
   getCollections(),
 ])
 
+const { coreTags, divergentTags } = partitionTags(allTags, tagCounts)
 const tagMeta = TAG_META_MAP.get(tag)
 const tagDescription = tagMeta?.description ?? ''
 
-// Count categories within this topic so readers can quick-filter in-page
+const RAIL_DIVERGENT_LIMIT = 14
+const railOverflowCount = divergentTags.reduce((acc, itemTag, idx) => {
+  return idx >= RAIL_DIVERGENT_LIMIT && itemTag !== tag
+    ? acc + 1
+    : acc
+}, 0)
+
+// Narrow / Mobile strip: current tag (if divergent) + core topics + top 4 divergent co-occurring tags
+const stripTagSet = new Set<string>()
+if (!isCoreTag(tag)) {
+  stripTagSet.add(tag)
+}
+for (const coreTag of coreTags) {
+  stripTagSet.add(coreTag)
+}
+let addedRelatedDivergent = 0
+for (const rel of relatedTags) {
+  if (!stripTagSet.has(rel.tag) && !isCoreTag(rel.tag)) {
+    stripTagSet.add(rel.tag)
+    addedRelatedDivergent++
+    if (addedRelatedDivergent >= 4) {
+      break
+    }
+  }
+}
+const stripTags = Array.from(stripTagSet)
+
+// Count categories within this tag so readers can quick-filter in-page
 const categoryCountMap = new Map<string, number>()
 for (const post of posts) {
   const cat = post.data.category
@@ -55,12 +83,12 @@ for (const col of collections) {
 
 const searchInTagHref = withBase(`/search/?tag=${encodeURIComponent(tag)}`)
 const pageDescription = tagDescription
-  ? `「${tag}」主题全部文章（共 ${posts.length} 篇）：${tagDescription}`
-  : `包含「${tag}」主题的全部文章（共 ${posts.length} 篇）`
+  ? `「${tag}」标签全部文章（共 ${posts.length} 篇）：${tagDescription}`
+  : `包含「${tag}」标签的全部文章（共 ${posts.length} 篇）`
 ---
 
 <Layout
-  postTitle={`主题：${tag}`}
+  postTitle={`标签：${tag}`}
   postDescription={pageDescription}
 >
   {/* Solid flush sticky top bar (102.67px aligned with left site title & xl right rail) */}
@@ -94,14 +122,14 @@ const pageDescription = tagDescription
     </div>
   </div>
 
-  {/* Narrow / Mobile Horizontal Topic Strip (< xl / 1280px) */}
+  {/* Narrow / Mobile Horizontal Tag Strip (< xl / 1280px) */}
   <div
     id="tag-narrow-strip"
     class="relative mb-5 flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-hidden xl:hidden"
-    aria-label="切换其他主题"
+    aria-label="切换其他标签"
     data-pagefind-ignore
   >
-    {allTags.map((itemTag) => {
+    {stripTags.map((itemTag) => {
       const count = tagCounts.get(itemTag) ?? 0
       const isActive = itemTag === tag
       return (
@@ -122,7 +150,7 @@ const pageDescription = tagDescription
     })}
   </div>
 
-  {/* Topic Editorial Summary, Related Topics & In-Page Category Quick Filter */}
+  {/* Tag Editorial Summary, Co-occurring Tags & In-Page Category Quick Filter */}
   {(tagDescription || relatedTags.length > 0 || categoryFacets.length > 1) && (
     <section
       class="mb-6 border-b border-secondary/10 pb-5 space-y-3"
@@ -186,10 +214,10 @@ const pageDescription = tagDescription
   <aside
     id="tag-right-rail"
     class="side-rail-panel fixed bottom-20 right-[2rem] top-12 z-20 hidden flex-col xl:flex"
-    aria-label="全部主题索引"
+    aria-label="全部标签索引"
     data-pagefind-ignore
   >
-    <div class="shrink-0 pb-2">
+    <div class="shrink-0 pb-1.5">
       <div class="h-10 flex items-center justify-between gap-2">
         <span class="text-3.25 c-primary font-semibold tracking-wider">{ui.tagIndexHeading}</span>
         <span class="text-3 c-secondary/60 font-time">
@@ -198,32 +226,126 @@ const pageDescription = tagDescription
       </div>
     </div>
 
+    {/* Live Rail Filter */}
+    <div class="relative mb-1 shrink-0">
+      <input
+        id="tag-rail-filter"
+        type="text"
+        inputmode="search"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder={ui.searchTagFilterPlaceholder}
+        aria-label="筛选标签"
+        class="w-full border-b border-secondary/15 bg-transparent py-1 pr-5 text-2.75 c-primary outline-none transition-colors focus:border-secondary/45 placeholder:c-secondary/45"
+      />
+      <button
+        id="tag-rail-filter-clear"
+        type="button"
+        aria-label="清空标签过滤"
+        class="absolute right-0 top-1 hidden cursor-pointer px-1 text-2.5 c-secondary/55 transition-colors hover:c-primary"
+      >
+        ✕
+      </button>
+    </div>
+
     <nav
-      aria-label="按主题浏览"
-      class="art-toc-fade my-2 min-h-0 flex-1 overflow-y-auto py-2 scrollbar-hidden"
+      aria-label="按标签浏览"
+      class="art-toc-fade my-1 min-h-0 flex-1 overflow-y-auto py-1.5 scrollbar-hidden"
     >
-      <div class="art-spine-toc">
-        {allTags.map((itemTag) => {
-          const count = tagCounts.get(itemTag) ?? 0
-          const isActive = itemTag === tag
-          return (
-            <a
-              href={withBase(`/tags/${encodeURIComponent(itemTag)}/`)}
-              aria-current={isActive ? 'page' : undefined}
-              class:list={[
-                'no-heti art-spine-item',
-                isActive && 'is-active',
-              ]}
+      {coreTags.length > 0 && (
+        <div id="tag-rail-group-core" class="mb-3">
+          <div class="mb-1 flex items-center justify-between text-2.5 c-secondary/55 tracking-wider">
+            <span>{ui.searchCoreTopicsLabel}</span>
+            <span class="font-time opacity-70">{coreTags.length}</span>
+          </div>
+          <div class="art-spine-toc">
+            {coreTags.map((itemTag) => {
+              const count = tagCounts.get(itemTag) ?? 0
+              const isActive = itemTag === tag
+              return (
+                <a
+                  href={withBase(`/tags/${encodeURIComponent(itemTag)}/`)}
+                  aria-current={isActive ? 'page' : undefined}
+                  data-rail-tag={itemTag}
+                  data-rail-kind="core"
+                  class:list={[
+                    'no-heti art-spine-item',
+                    isActive && 'is-active',
+                  ]}
+                >
+                  <span class="flex items-baseline justify-between gap-2">
+                    <span class="truncate">{itemTag}</span>
+                    <span class="shrink-0 text-2.75 font-time opacity-60">{count}</span>
+                  </span>
+                </a>
+              )
+            })}
+          </div>
+        </div>
+      )}
+
+      {divergentTags.length > 0 && (
+        <div id="tag-rail-group-divergent">
+          <div class="mb-1 flex items-center justify-between text-2.5 c-secondary/55 tracking-wider">
+            <span>{ui.searchDivergentTagsLabel}</span>
+            <span class="font-time opacity-70">{divergentTags.length}</span>
+          </div>
+          <div class="art-spine-toc">
+            {divergentTags.map((itemTag, idx) => {
+              const count = tagCounts.get(itemTag) ?? 0
+              const isActive = itemTag === tag
+              const isOverflow = idx >= RAIL_DIVERGENT_LIMIT && !isActive
+              return (
+                <a
+                  href={withBase(`/tags/${encodeURIComponent(itemTag)}/`)}
+                  aria-current={isActive ? 'page' : undefined}
+                  data-rail-tag={itemTag}
+                  data-rail-kind="divergent"
+                  data-rail-overflow={isOverflow ? 'true' : undefined}
+                  class:list={[
+                    'no-heti art-spine-item',
+                    isActive && 'is-active',
+                    isOverflow && 'hidden',
+                  ]}
+                >
+                  <span class="flex items-baseline justify-between gap-2">
+                    <span class="truncate">{itemTag}</span>
+                    <span class="shrink-0 text-2.75 font-time opacity-60">{count}</span>
+                  </span>
+                </a>
+              )
+            })}
+          </div>
+          {railOverflowCount > 0 && (
+            <button
+              id="tag-rail-toggle-more"
+              type="button"
+              data-label-expand={ui.searchTagExpandMore}
+              data-label-collapse={ui.searchTagCollapse}
+              class="mt-1.5 cursor-pointer pl-3.5 text-2.75 c-secondary/65 transition-colors hover:(c-primary underline underline-offset-4)"
             >
-              <span class="flex items-baseline justify-between gap-2">
-                <span class="truncate">{itemTag}</span>
-                <span class="shrink-0 text-2.75 font-time opacity-60">{count}</span>
-              </span>
-            </a>
-          )
-        })}
-      </div>
+              {ui.searchTagExpandMore.replace('{n}', String(railOverflowCount))}
+            </button>
+          )}
+        </div>
+      )}
+
+      <p
+        id="tag-rail-empty"
+        class="hidden py-4 text-center text-2.75 c-secondary/55"
+      >
+        {ui.searchTagNoMatch}
+      </p>
     </nav>
+
+    <div class="shrink-0 border-t border-secondary/10 pt-2">
+      <a
+        href={withBase('/search/')}
+        class="block text-2.75 c-secondary/65 transition-colors hover:(c-primary underline underline-offset-4)"
+      >
+        {ui.tagBrowseAllInSearch.replace('{n}', String(allTags.length))} →
+      </a>
+    </div>
   </aside>
 
   {/* Ink-Spine Posts List */}
@@ -307,6 +429,89 @@ function initTagBar() {
     strip.scrollLeft = Math.max(0, targetLeft)
   }
 
+  // Desktop rail live filter & divergent tags expand/collapse
+  const railFilterInput = document.getElementById('tag-rail-filter') as HTMLInputElement | null
+  const railFilterClear = document.getElementById('tag-rail-filter-clear')
+  const railToggleMore = document.getElementById('tag-rail-toggle-more')
+  const railCoreGroup = document.getElementById('tag-rail-group-core')
+  const railDivergentGroup = document.getElementById('tag-rail-group-divergent')
+  const railEmpty = document.getElementById('tag-rail-empty')
+  const railLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('a[data-rail-tag]'))
+  let railExpanded = false
+
+  const syncRailVisibility = () => {
+    const query = (railFilterInput?.value ?? '').trim().toLowerCase()
+    railFilterClear?.classList.toggle('hidden', !query)
+
+    let coreVisible = 0
+    let divergentVisible = 0
+    let hiddenOverflowCount = 0
+
+    for (const el of railLinks) {
+      const itemTag = el.dataset.railTag ?? ''
+      const kind = el.dataset.railKind
+      const isOverflow = el.dataset.railOverflow === 'true'
+      const matches = !query || itemTag.toLowerCase().includes(query)
+
+      if (kind === 'divergent') {
+        const show = matches && (Boolean(query) || railExpanded || !isOverflow)
+        el.classList.toggle('hidden', !show)
+        if (show) {
+          divergentVisible++
+        }
+        else if (!query && isOverflow) {
+          hiddenOverflowCount++
+        }
+      }
+      else {
+        el.classList.toggle('hidden', !matches)
+        if (matches) {
+          coreVisible++
+        }
+      }
+    }
+
+    railCoreGroup?.classList.toggle('hidden', coreVisible === 0)
+    railDivergentGroup?.classList.toggle('hidden', divergentVisible === 0)
+    railEmpty?.classList.toggle('hidden', coreVisible + divergentVisible > 0)
+
+    if (railToggleMore) {
+      const labelExpand = railToggleMore.dataset.labelExpand ?? '展开其余 {n} 个'
+      const labelCollapse = railToggleMore.dataset.labelCollapse ?? '收起长尾'
+      if (query) {
+        railToggleMore.classList.add('hidden')
+      }
+      else if (railExpanded) {
+        railToggleMore.classList.remove('hidden')
+        railToggleMore.textContent = labelCollapse
+      }
+      else if (hiddenOverflowCount > 0) {
+        railToggleMore.classList.remove('hidden')
+        railToggleMore.textContent = labelExpand.replace('{n}', String(hiddenOverflowCount))
+      }
+      else {
+        railToggleMore.classList.add('hidden')
+      }
+    }
+  }
+
+  const onRailClear = () => {
+    if (railFilterInput) {
+      railFilterInput.value = ''
+      railFilterInput.focus()
+    }
+    syncRailVisibility()
+  }
+
+  const onRailToggleMore = () => {
+    railExpanded = !railExpanded
+    syncRailVisibility()
+  }
+
+  railFilterInput?.addEventListener('input', syncRailVisibility)
+  railFilterClear?.addEventListener('click', onRailClear)
+  railToggleMore?.addEventListener('click', onRailToggleMore)
+
   // In-page category quick filter
   const catFilterEl = document.getElementById('tag-category-filter')
   const listEl = document.getElementById('tag-post-list')
@@ -360,6 +565,9 @@ function initTagBar() {
   cleanupTagBar = () => {
     window.removeEventListener('scroll', update)
     catFilterEl?.removeEventListener('click', onCatClick)
+    railFilterInput?.removeEventListener('input', syncRailVisibility)
+    railFilterClear?.removeEventListener('click', onRailClear)
+    railToggleMore?.removeEventListener('click', onRailToggleMore)
   }
 }
 

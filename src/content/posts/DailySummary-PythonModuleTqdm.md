@@ -3,7 +3,7 @@ title: "python模块--tqdm"
 published: 2020-06-17
 description: "今天总结一下tqdm模块~~以及pytorch框架选择GPU运行程序遇到的一个小问题。~~"
 category: 学习笔记
-tags: [开发与运维]
+tags: [开发与运维, Python]
 ---
 
 今天总结一下 tqdm 模块~~以及 pytorch 框架选择 GPU 运行程序遇到的一个小问题。~~

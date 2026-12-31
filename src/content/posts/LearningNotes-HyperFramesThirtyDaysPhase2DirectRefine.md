@@ -3,7 +3,7 @@ title: HyperFrames 30 天拆解（三）Direct and refine：指挥代理的提�
 published: 2026-08-25
 description: 'HyperFrames 30 天系列第三篇，拆 Days 10-19「Direct and refine」阶段：代理首次交付几乎必然偏离意图，官方把「怎么问、怎么查、怎么改」做成体系——六段式提示词骨架（route、spec、beats、copy、technique、negatives）配每个节拍内部的五槽公式（元素、运动、布局、风格、时机），把控制权从工作流手里拿回来；再用规格旋钮决定钉死多少，用框架自有词汇表精确点名缓动、镜头、字幕等技法，辅以参考视频四步复刻法与 Studio 可视化评审。目标是读完本篇无需再翻官方文档。'
 category: 学习笔记
-tags: [内容创作, Agent Skill]
+tags: [内容创作, Agent Skill, HyperFrames, Prompt, 工作流]
 abbrlink: hyperframes-thirty-days-phase-2
 collection: hyperframes
 collectionOrder: 7

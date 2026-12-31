@@ -3,7 +3,7 @@ title: Claude Code 动态工作流（Dynamic Workflows）详解，并与 /goal �
 published: 2026-06-12
 description: 深入讲解 Claude Code 动态工作流的脚本编排模型、运行机制与使用方式，并与 /goal 命令做全面对比。
 category: 学习笔记
-tags: [AI编程]
+tags: [AI编程, Claude Code, 工作流]
 ---
 
 > 本篇记录 Claude Code 的**动态工作流（Dynamic Workflows）**，并把它与 `/goal` 命令放在一起对比。

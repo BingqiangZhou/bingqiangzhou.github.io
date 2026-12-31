@@ -3,7 +3,7 @@ title: "jupyter lab"
 published: 2019-09-23
 description: "jupyter lab用了一段时间了，感觉特别棒，Markdown渲染可以直接渲染Mathjax公式，还可以下载各种插件等等，总之，我觉得很好用，这里mark一下。"
 category: 工具评测
-tags: [效率工具]
+tags: [效率工具, Python]
 ---
 
 jupyter lab 用了一段时间了，感觉特别棒，Markdown 渲染可以直接渲染 Mathjax 公式，还可以下载各种插件等等，总之，我觉得很好用，这里 mark 一下。

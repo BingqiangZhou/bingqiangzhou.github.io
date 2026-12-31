@@ -3,7 +3,7 @@ title: Sequoia AI Ascent 2026（七）：StarCloud — 为什么最廉价的算�
 published: 2026-05-13
 description: 红杉资本 AI Ascent 活动中 StarCloud CEO Philip Johnston 的演讲笔记，论证太空数据中心的经济可行性，涵盖 88000 颗卫星星座规划、热耗散与辐射挑战、以及从推理到训练的太空计算路线图。
 category: 见闻纪要
-tags: [AI前沿, 硬件与具身]
+tags: [AI前沿, 硬件与具身, 芯片算力]
 collection: sequoia-ai-ascent-2026
 collectionOrder: 7
 ---

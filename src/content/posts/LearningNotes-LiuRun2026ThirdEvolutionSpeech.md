@@ -3,7 +3,7 @@ title: 刘润年度演讲 2026《第三次进化》：与 AI 共生的新人类�
 published: 2026-11-29
 description: 2026 年 11 月 28 日，第六届进化的力量·刘润年度演讲在上海举行，主题《第三次进化》。刘润提出人类正与 AI 共生进化成新人类，并沿 AI、出海、老龄化三条底层变量推演出八个模块：伟大的孤儿、小软件、意图经济、暖科技、幸福高地、100万亿的服务、Glocal、商业年轮。本文梳理全场脉络、关键案例与金句，并附个人观察。
 category: 见闻纪要
-tags: [AI前沿]
+tags: [AI前沿, 创业与商业]
 toc: true
 abbrlink: liu-run-2026-third-evolution
 collection: video-notes

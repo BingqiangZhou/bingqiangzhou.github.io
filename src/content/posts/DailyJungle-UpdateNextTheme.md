@@ -3,7 +3,7 @@ title: "更新NexT主题"
 published: 2019-09-01
 description: "今天NexT更新了7.4.0，准备从NexT 7.3.0更新到7.4.0，附上NexT发布文档"
 category: 实践记录
-tags: [开发与运维]
+tags: [开发与运维, 博客搭建]
 ---
 
 今天 NexT 更新了[7.4.0](https://theme-next.org/next-7-4-0-released/)，准备从 NexT 7.3.0 更新到 7.4.0，附上[NexT 发布文档](https://github.com/theme-next/hexo-theme-next/releases)

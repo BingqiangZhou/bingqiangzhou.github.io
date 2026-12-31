@@ -4,7 +4,7 @@ export interface CategoryMeta {
 }
 
 export interface TagMeta {
-  readonly name: PostTag
+  readonly name: CoreTag
   readonly group: TagGroup
   readonly description: string
 }
@@ -55,7 +55,12 @@ export const TAG_GROUPS = [
 
 export type TagGroup = (typeof TAG_GROUPS)[number]
 
-export const POST_TAGS = [
+/**
+ * Recommended high-level anchor topics ("核心主题").
+ * Posts may freely use any additional divergent tags (tools, models, protocols,
+ * specific concepts, etc.) without registering them here.
+ */
+export const CORE_TAGS = [
   'AI前沿',
   'Agent',
   'Agent Skill',
@@ -72,9 +77,9 @@ export const POST_TAGS = [
   '英语学习',
 ] as const
 
-export type PostTag = (typeof POST_TAGS)[number]
+export type CoreTag = (typeof CORE_TAGS)[number]
 
-export const POST_TAG_DEFS: readonly TagMeta[] = [
+export const CORE_TAG_DEFS: readonly TagMeta[] = [
   {
     name: 'AI前沿',
     group: 'AI 与智能体',
@@ -147,21 +152,91 @@ export const POST_TAG_DEFS: readonly TagMeta[] = [
   },
 ] as const
 
+/**
+ * Pure format labels & retired collection-duplicate labels that belong in
+ * `category` or `collection` rather than `tags`.
+ */
+export const DISALLOWED_FORMAT_TAGS = [
+  ...POST_CATEGORIES,
+  '读书笔记',
+  '工具分享',
+  '实用工具',
+  '资源分享',
+  '技术实践',
+  'AI实测',
+  '每日记录',
+  '随笔杂谈',
+  '好文转载',
+] as const
+
+/**
+ * Canonical spelling hints for common casing/spacing variants of technical terms.
+ * Used for gentle lint warnings only — never blocks new divergent tags.
+ */
+const TAG_ALIAS_HINTS: Record<string, string> = {
+  a2a: 'A2A',
+  agentskills: 'Agent Skill',
+  claudecode: 'Claude Code',
+  contextengineering: 'Context Engineering',
+  deepseek: 'DeepSeek',
+  hyperframes: 'HyperFrames',
+  ios: 'iOS',
+  macos: 'macOS',
+  mcp: 'MCP',
+  minimax: 'MiniMax',
+  multiagent: 'Multi-Agent',
+  nanobanana: 'Nano Banana',
+  notebooklm: 'NotebookLM',
+  ocr: 'OCR',
+  openai: 'OpenAI',
+  openclaw: 'OpenClaw',
+  opencode: 'OpenCode',
+  ppt: 'PPT',
+  pytorch: 'PyTorch',
+  rag: 'RAG',
+  vibecoding: 'Vibe Coding',
+  wsl2: 'WSL2',
+  wwdc: 'WWDC',
+  zcode: 'ZCode',
+}
+
 export const CATEGORY_META_MAP = new Map<string, CategoryMeta>(
   POST_CATEGORY_DEFS.map(item => [item.name, item]),
 )
 
 export const TAG_META_MAP = new Map<string, TagMeta>(
-  POST_TAG_DEFS.map(item => [item.name, item]),
+  CORE_TAG_DEFS.map(item => [item.name, item]),
 )
 
 const CATEGORY_SET = new Set<string>(POST_CATEGORIES)
-const TAG_SET = new Set<string>(POST_TAGS)
+const CORE_TAG_SET = new Set<string>(CORE_TAGS)
+const DISALLOWED_FORMAT_TAG_SET = new Set<string>(DISALLOWED_FORMAT_TAGS)
 
 export function isValidCategory(value: string): value is PostCategory {
   return CATEGORY_SET.has(value)
 }
 
-export function isValidTag(value: string): value is PostTag {
-  return TAG_SET.has(value)
+export function isCoreTag(value: string): value is CoreTag {
+  return CORE_TAG_SET.has(value)
+}
+
+export function isDisallowedFormatTag(value: string): boolean {
+  return DISALLOWED_FORMAT_TAG_SET.has(value)
+}
+
+const INVALID_TAG_CHAR_RE = /[/\\?#]/
+
+export function hasInvalidTagChars(value: string): boolean {
+  return INVALID_TAG_CHAR_RE.test(value)
+}
+
+export function normalizeTagKey(tag: string): string {
+  return tag.trim().toLowerCase().replace(/[\s\-_]+/g, '')
+}
+
+export function getTagAliasHint(tag: string): string | undefined {
+  const canonical = TAG_ALIAS_HINTS[normalizeTagKey(tag)]
+  return canonical && canonical !== tag
+    ? canonical
+    : undefined
 }

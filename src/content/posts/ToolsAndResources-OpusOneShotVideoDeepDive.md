@@ -3,7 +3,7 @@ title: Opus 5.5「一句话生成视频」深度拆解：它一帧都没「生�
 published: 2026-09-28
 description: '拆解 Claude Opus 5.5「一句话生成视频」热潮：官方公告核实它没有任何视频生成能力，实为「写一部电影程序」——HTML/Canvas/WebGL 逐帧绘制加虚拟时钟确定性渲染，ffmpeg 编码成片。168 例人工复核数据揭出七条生产路径的真实分布（约四分之一并非代码渲染）；「一句话」是从 45 字到 17,664 字符的谱系，参考图与预置 skill 都是隐形输入；缓存经济学（697M token 98% 命中、486 美元变 38.99 美元）是这门生意的底座，代理听不见音频则是公认硬伤。'
 category: 学习笔记
-tags: [AI编程, 内容创作, AI前沿]
+tags: [AI编程, 内容创作, AI前沿, Anthropic, 生视频]
 abbrlink: opus-55-one-shot-video-deep-dive
 ---
 

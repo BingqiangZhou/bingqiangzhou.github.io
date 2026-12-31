@@ -3,7 +3,7 @@ title: 李彦宏《下一幕，智能组织》：AI 时代的工作会收敛成 
 published: 2026-11-21
 description: 2026 年 11 月 12 日百度世界大会上，李彦宏发表主题演讲《下一幕，智能组织》：企业 Token 越花越多而收入利润不涨，是因为只换了电机、没重新设计工厂；AI 下一幕是组织革命，未来岗位收敛为 Builder 与 Seller 两类角色，并给出组织进化三原则与百度内部落地数据。本文梳理演讲全文脉络，附电气化历史类比、Builder/Seller 二分、隐性知识护城河等六点个人分析。
 category: 见闻纪要
-tags: [AI前沿]
+tags: [AI前沿, 企业AI]
 toc: true
 abbrlink: robin-li-intelligent-organization
 collection: video-notes

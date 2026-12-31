@@ -8,7 +8,14 @@ import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { basename, dirname, extname, join } from 'node:path'
 import process from 'node:process'
 import { themeConfig } from '../src/config'
-import { isValidCategory, isValidTag, POST_CATEGORIES, POST_TAGS } from '../src/taxonomy'
+import {
+  getTagAliasHint,
+  hasInvalidTagChars,
+  isCoreTag,
+  isDisallowedFormatTag,
+  isValidCategory,
+  POST_CATEGORIES,
+} from '../src/taxonomy'
 
 const PREFIX_DEFAULT_CATEGORY: Record<string, string> = {
   'LearningNotes-': '学习笔记',
@@ -62,9 +69,17 @@ const tags = rawTagArg
   : ['AI前沿']
 
 for (const tag of tags) {
-  if (!isValidTag(tag)) {
-    console.error(`❌ Unknown tag "${tag}". Allowed: ${POST_TAGS.join(', ')}`)
+  if (hasInvalidTagChars(tag)) {
+    console.error(`❌ Tag "${tag}" cannot contain URL/path-reserved characters (/ \\ ? #).`)
     process.exit(1)
+  }
+  if (isDisallowedFormatTag(tag)) {
+    console.error(`❌ "${tag}" is a content-format label — pass it via --category instead of --tag.`)
+    process.exit(1)
+  }
+  const aliasHint = getTagAliasHint(tag)
+  if (aliasHint) {
+    console.warn(`⚠️ Tag "${tag}" has preferred spelling "${aliasHint}".`)
   }
 }
 
@@ -91,10 +106,13 @@ abbrlink: ''
 ---
 `
 
+const coreCount = tags.filter(isCoreTag).length
+const divergentCount = tags.length - coreCount
+
 // Write to file
 try {
   writeFileSync(fullPath, content)
-  console.log(`✅ Post created: ${fullPath} (${category} | ${tags.join(', ')})`)
+  console.log(`✅ Post created: ${fullPath} (${category} | ${tags.join(', ')} [${coreCount} core, ${divergentCount} divergent])`)
 }
 catch (error) {
   console.error('❌ Failed to create post:', error)

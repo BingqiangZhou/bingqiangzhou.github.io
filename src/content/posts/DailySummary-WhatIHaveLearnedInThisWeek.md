@@ -3,7 +3,7 @@ title: "搭建github.io博客的总结（三）"
 published: 2019-08-18
 description: "> 不读则愚，不思则浅，不练则生，不用则钝！"
 category: 实践记录
-tags: [开发与运维]
+tags: [开发与运维, 博客搭建]
 ---
 
 > 不读则愚，不思则浅，不练则生，不用则钝！

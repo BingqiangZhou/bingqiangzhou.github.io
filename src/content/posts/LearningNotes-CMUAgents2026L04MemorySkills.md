@@ -3,7 +3,7 @@ title: CMU 11-768 AI Agents（四）：记忆与技能——让 Agent 越干越�
 published: 2026-12-08
 description: CMU 11-768 第四讲完整笔记：Agent 三种更新方式（上下文、外部产物、权重）的取舍，episode/fact/skill 三层经验粒度，SKILL.md 标准与渐进披露，SkillsBench 的增益与反例，MemGPT/Mem0/Reflexion 的记忆机制，AWM/ASI/SkillWeaver/PolySkill 的技能归纳路线，以及文本与代码技能的效率、泛化与生命周期管理。
 category: 学习笔记
-tags: [Agent, Agent Skill]
+tags: [Agent, Agent Skill, Agent记忆]
 abbrlink: cmu-agents-2026-04
 toc: true
 collection: cmu-agents-2026

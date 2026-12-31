@@ -3,7 +3,7 @@ title: PPT 管线能否替代 HyperFrames 日报视频线：逐能力对表与�
 published: 2026-09-05
 description: '「PPT 管线能否替代 hyperframes 承担 AI 日报视频线」的可行性判定：技术上可以替代，但不建议切换主产线——帧渲染只占全流程约 15-20%，切线总时长收益不足 15%，建议立项为月度演练保鲜的备份产线。文中逐能力对表找缺口：词级字幕可用 ASS 卡拉OK 逐词高亮补齐，出片前 QA 预览是最大盲区；并梳理 WPS 放映录屏、装 Office、frontend-slides 无头组合三条出片路线与死路清单，末附备份产线蓝图与明确不替代的范围。'
 category: 工具评测
-tags: [内容创作, 多模态AI]
+tags: [内容创作, 多模态AI, HyperFrames, PPT]
 abbrlink: ppt-pipeline-vs-hyperframes-feasibility
 collection: ai-content-pipeline
 collectionOrder: 6

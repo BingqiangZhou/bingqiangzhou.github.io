@@ -3,7 +3,7 @@ title: Claude Code 插件系统（五）：MCP 详解
 published: 2026-06-04
 description: 讲解 MCP（Model Context Protocol）集成的四种传输类型、.mcp.json 配置方式、插件中 MCP 的使用及环境变量展开。
 category: 学习笔记
-tags: [AI编程, Agent Skill, Agent]
+tags: [AI编程, Agent Skill, Agent, Claude Code, MCP]
 collection: claude-code-plugin-system
 collectionOrder: 5
 ---

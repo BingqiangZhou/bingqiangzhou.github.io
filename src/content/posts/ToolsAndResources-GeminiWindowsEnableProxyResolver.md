@@ -3,7 +3,7 @@ title: "解决 Gemini for Windows 必须开 TUN 才能登录：一行配置开�
 published: 2026-12-17
 description: "Gemini for Windows 桌面客户端只开系统代理时登录必卡：浏览器授权成功，客户端换取 Token 却直连失败，Task 里选择本地文件夹的功能也出不来。根因是底层原生 curl 模块默认绕过系统代理，在 sys_preferences.json 里加一行 EnableProxyResolver: true 即可让它重新遵循系统代理，不必长期挂 TUN。"
 category: 实践记录
-tags: [开发与运维, 效率工具, AI前沿]
+tags: [开发与运维, 效率工具, AI前沿, Gemini, 代理与网络]
 abbrlink: gemini-windows-enable-proxy-resolver
 ---
 

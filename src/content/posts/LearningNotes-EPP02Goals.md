@@ -3,7 +3,7 @@ title: "有效的个人生产力 EPP（2）：通过达成目标提升生产力 
 published: 2026-12-06
 description: "EPP 第二讲拆解：自我形象如何决定时间使用，个人目标怎么和组织目标对齐，目标设定的十步程序、书面目标的六种效益，以及为计划留出时间、跟踪反馈、自我肯定与具象化的具体做法。"
 category: 学习笔记
-tags: [个人成长]
+tags: [个人成长, 生产力]
 collection: effective-personal-productivity
 collectionOrder: 2
 ---

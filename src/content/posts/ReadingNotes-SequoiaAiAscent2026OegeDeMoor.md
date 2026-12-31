@@ -3,7 +3,7 @@ title: Sequoia AI Ascent 2026（九）：Oege de Moor — 自主AI黑客的崛�
 published: 2026-05-13
 description: Oege de Moor 在 Sequoia AI Ascent 2026 上关于自主AI黑客崛起的演讲笔记，介绍 XBOW 如何在 HackerOne 登顶全球第一，以及网络安全面临的紧迫挑战。
 category: 见闻纪要
-tags: [AI前沿, Agent, AI编程]
+tags: [AI前沿, Agent, AI编程, Agent安全]
 collection: sequoia-ai-ascent-2026
 collectionOrder: 9
 ---

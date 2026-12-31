@@ -1,7 +1,7 @@
 import type { CollectionEntry } from 'astro:content'
 import type { Post, PostTimelineContext } from '@/types'
 import { getCollection, render } from 'astro:content'
-import { POST_CATEGORIES } from '@/taxonomy'
+import { isCoreTag, POST_CATEGORIES } from '@/taxonomy'
 import { memoize } from '@/utils/cache'
 
 const metaCache = new Map<string, { minutes: number, words?: number }>()
@@ -248,9 +248,38 @@ async function _getPostsByTag(tag: string) {
 export const getPostsByTag = memoize(_getPostsByTag)
 
 /**
+ * Partition tags into recommended core topic anchors and open divergent tags,
+ * each sorted by post count descending (then zh-CN locale).
+ */
+export function partitionTags(
+  tags: string[],
+  tagCounts: Map<string, number>,
+): { coreTags: string[], divergentTags: string[] } {
+  const coreTags: string[] = []
+  const divergentTags: string[] = []
+
+  for (const tag of tags) {
+    if (isCoreTag(tag)) {
+      coreTags.push(tag)
+    }
+    else {
+      divergentTags.push(tag)
+    }
+  }
+
+  const byCountDesc = (a: string, b: string) =>
+    (tagCounts.get(b) ?? 0) - (tagCounts.get(a) ?? 0) || a.localeCompare(b, 'zh-CN')
+
+  coreTags.sort(byCountDesc)
+  divergentTags.sort(byCountDesc)
+
+  return { coreTags, divergentTags }
+}
+
+/**
  * Get top co-occurring tags for a given tag
  */
-export async function getRelatedTags(tag: string, limit = 5): Promise<{ tag: string, count: number }[]> {
+export async function getRelatedTags(tag: string, limit = 8): Promise<{ tag: string, count: number }[]> {
   const posts = await getPostsByTag(tag)
   const counts = new Map<string, number>()
 

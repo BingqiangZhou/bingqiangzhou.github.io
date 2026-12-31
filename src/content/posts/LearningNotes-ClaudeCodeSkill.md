@@ -3,7 +3,7 @@ title: Claude Code 插件系统（二）：Skill 详解
 published: 2026-06-04
 description: 深入讲解 SKILL.md 的写法、frontmatter 配置字段、参数系统、动态命令注入以及 Skill 的类型选型和最佳实践。
 category: 学习笔记
-tags: [AI编程, Agent Skill]
+tags: [AI编程, Agent Skill, Claude Code]
 collection: claude-code-plugin-system
 collectionOrder: 2
 ---

@@ -3,7 +3,7 @@ title: 不靠模型「生成」的视频：代码渲染/程序化视频（Video-
 published: 2026-06-30
 description: '系统梳理 2026 年「不靠模型生成」的视频生产工具——Video-as-Code 赛道全景：先厘清确定性渲染与生成式幻觉的分野，再横评 HyperFrames、Remotion、Motion Canvas、Manim 等五大框架的渲染范式、许可证与定价，并覆盖 Agent 驱动与模板数据驱动两条新路线。与姊妹篇《AI 视频生成全景》互为对照：要品牌一致、可复现、可进 CI 的系列成片，靠的不是更大的生成模型，而是代码渲染。'
 category: 学习笔记
-tags: [内容创作]
+tags: [内容创作, HyperFrames, 生视频, 创业与商业]
 abbrlink: code-to-video-survey
 ---
 

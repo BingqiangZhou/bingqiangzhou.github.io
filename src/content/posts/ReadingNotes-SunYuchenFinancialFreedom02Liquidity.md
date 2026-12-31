@@ -3,7 +3,7 @@ title: "孙宇晨·财务自由革命之路（2）：穷人思维与流动性过
 published: 2026-08-08
 description: 拆解第 22-38 集：从应试教育里的"单变量穷人思维"，到布雷顿森林体系崩塌、全球流动性过剩与"扩大可控负债"的激进财务策略。
 category: 学习笔记
-tags: [财商与商业]
+tags: [财商与商业, 投资理财]
 collection: sun-yuchen-financial-freedom
 collectionOrder: 2
 ---

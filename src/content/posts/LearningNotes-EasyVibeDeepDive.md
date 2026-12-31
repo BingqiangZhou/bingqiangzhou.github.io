@@ -3,7 +3,7 @@ title: 拆解 Datawhale Easy-Vibe：20k Star 的 Vibe Coding 课程在教什么�
 published: 2026-10-25
 description: '全量拆解 Datawhale 开源教程 Easy-Vibe：核心赌注是「三分靠工具、七分靠提需求」，主线是完整产品闭环而非工具链，三阶段推进，再用九大类附录补计算机地基。深读三篇样本——Spec Coding 五段式工作流、React Native 与 Flutter 双跨平台实战、用真实招聘 JD 论证产品工程师岗位的学习地图；末尾附五条批判性观察与「从教工具到教角色」的转向解读。'
 category: 学习笔记
-tags: [AI编程, AI前沿]
+tags: [AI编程, AI前沿, Vibe Coding, 工作流, 前端]
 abbrlink: easy-vibe-deep-dive
 ---
 

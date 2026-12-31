@@ -3,7 +3,7 @@ title: "孙宇晨·财务自由革命之路（12）：一周年复盘 — 我的
 published: 2026-08-08
 description: 拆解第 144-156 集（完结篇）：明治维新式的价值观革命、两位听众案例点评、比特币五年回顾，以及终章"我们就是这个时代的既得利益者"。
 category: 学习笔记
-tags: [财商与商业]
+tags: [财商与商业, 认知与思维, 加密货币]
 collection: sun-yuchen-financial-freedom
 collectionOrder: 12
 ---

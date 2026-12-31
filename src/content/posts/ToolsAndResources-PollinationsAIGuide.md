@@ -3,7 +3,7 @@ title: Pollinations.AI：一个 API 搞定文本、图像、音频、视频生�
 published: 2026-05-02
 description: 深入介绍开源 AI 平台 Pollinations.AI，涵盖图像生成、文本对话、语音合成、视频生成等功能的 API 使用方法、SDK 集成与 MCP 对接实践
 category: 工具评测
-tags: [多模态AI, 效率工具]
+tags: [多模态AI, 效率工具, MCP, 生图, 生视频]
 ---
 
 Pollinations.AI 是一个总部位于柏林的开源生成式 AI 平台（MIT 协议），提供文本、图像、音频、视频的一站式生成 API。截至 2026 年 4 月，已有 500+ 社区项目基于它构建，日均处理 150 万次请求。

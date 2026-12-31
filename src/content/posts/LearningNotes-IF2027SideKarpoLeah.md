@@ -3,7 +3,7 @@ title: Karpo Leah Wang × 卡兹克：AI 都会写代码了，能帮我过个好
 published: 2026-12-24
 description: 'IF 2027 小场深谈 Personal AI 专场，卡兹克对谈 Karpo 创始人 Leah Wang：当智力与完成任务都变成商品，Personal AI 的差距在于谁先拿到用户意图。为什么面向吃喝玩乐、模糊意图与信任阶梯，比做一个替你把活干完的助理更难也更重要。'
 category: 见闻纪要
-tags: [AI前沿, 个人成长]
+tags: [AI前沿, 个人成长, Personal Agent]
 toc: true
 abbrlink: if2027-side-leah-kazike
 collection: if-2027

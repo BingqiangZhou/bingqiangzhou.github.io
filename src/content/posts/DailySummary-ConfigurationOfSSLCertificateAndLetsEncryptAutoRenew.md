@@ -3,7 +3,7 @@ title: "SSL证书的配置与Let's Encrypt证书的自动颁发"
 published: 2019-08-23
 description: "记录一下SSL证书的配置与Let's Encrypt证书的自动颁发，这里Let's Encrypt证书（有效期90天）的自动颁发，还没有尝试，本质是使用自动部署程序部署，并设置定时任务定时更新它。"
 category: 实践记录
-tags: [开发与运维]
+tags: [开发与运维, 代理与网络]
 ---
 
 记录一下 SSL 证书的配置与 Let's Encrypt 证书的自动颁发，这里 Let's Encrypt 证书（有效期 90 天）的自动颁发，还没有尝试，本质是使用自动部署程序部署，并设置定时任务定时更新它。

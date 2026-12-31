@@ -3,7 +3,7 @@ title: 数耀量生杨慧：AI 的下一次提速，可能来自量子计算
 published: 2026-12-12
 description: '数耀量生创始人杨慧在 IF 2027 的演讲整理：从机器人「左手递到右手」的决策树讲起，解释 AI 变聪明为什么越来越难；Quantum for AI 把最吃算力的采样环节交给量子计算机，EG-QBM 算子如何像画地形图一样找最优解；8 张 H800 换成 1 张 RTX PRO 6000 的实验数据，以及量子计算像 API 一样被调用的三个前提。'
 category: 见闻纪要
-tags: [AI前沿, 硬件与具身]
+tags: [AI前沿, 硬件与具身, 量子计算]
 toc: true
 abbrlink: if2027-yang-hui
 collection: if-2027

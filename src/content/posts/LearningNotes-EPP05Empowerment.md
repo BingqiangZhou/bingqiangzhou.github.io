@@ -3,7 +3,7 @@ title: "有效的个人生产力 EPP（5）：授权团队以达成最佳成绩 
 published: 2026-12-06
 description: "EPP 第五讲拆解：授权的定义与收益，领导者不愿授权的三个心理原因，弹性、自信、聚焦结果、团队承诺四种授权态度，四级授权刻度，以及从非正式试探到检查点、逐步降低监督的完整委任流程。"
 category: 学习笔记
-tags: [个人成长]
+tags: [个人成长, 生产力]
 collection: effective-personal-productivity
 collectionOrder: 5
 ---

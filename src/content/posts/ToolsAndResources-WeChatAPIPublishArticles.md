@@ -3,7 +3,7 @@ title: "微信公众号 API 发布文章"
 published: 2026-04-26
 description: "使用微信公众号 API 发布文章的完整流程、Python 代码实现及注意事项。"
 category: 学习笔记
-tags: [内容创作, 效率工具]
+tags: [内容创作, 效率工具, 自媒体, Python]
 ---
 
 > 本笔记记录了使用微信公众号 API 发布文章的完整流程、代码实现及注意事项。

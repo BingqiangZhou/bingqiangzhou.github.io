@@ -3,7 +3,7 @@ title: "Hermes Agent 配置笔记"
 published: 2026-04-24
 description: "Hermes Agent 官方文档及社区实践笔记，涵盖安装、模型配置、终端后端、网关接入、技能、记忆、工具等核心内容。"
 category: 实践记录
-tags: [Agent]
+tags: [Agent, Hermes]
 ---
 
 > 本笔记整理自 Hermes Agent 官方文档及社区实践，涵盖安装、模型配置、终端后端、网关接入、技能、记忆、工具等核心内容。

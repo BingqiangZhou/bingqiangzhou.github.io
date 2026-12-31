@@ -3,7 +3,7 @@ title: Claude Code 插件系统（七）：Output Styles 详解
 published: 2026-06-04
 description: 讲解回答风格的定义方式、frontmatter 字段、内置风格、优先级机制及自定义风格的创建。
 category: 学习笔记
-tags: [AI编程, Agent Skill]
+tags: [AI编程, Agent Skill, Claude Code]
 collection: claude-code-plugin-system
 collectionOrder: 7
 ---

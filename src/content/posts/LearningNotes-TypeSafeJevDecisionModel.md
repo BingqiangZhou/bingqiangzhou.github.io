@@ -3,7 +3,7 @@ title: 深度调研 TypeSafe Jev：一个「不说话」的 System One 决策模
 published: 2026-09-23
 description: '深度调研 TypeSafe 的 Jev：前 OpenAI 研究员发布的「不说话」决策模型——不生成文本，state 进、类型化概率分布出。官方自称快 193 倍、便宜 444 倍，但自家 evals 准确率全输最强基线，第三方对账后优势约 3-9 倍。笔记另拆训练黑箱、「不会幻觉」话术与中文实测，结论：判断给模型、算术留代码，与 LLM 分层组合而非替代。'
 category: 学习笔记
-tags: [Agent, AI前沿]
+tags: [Agent, AI前沿, OpenAI]
 abbrlink: typesafe-jev-decision-model
 ---
 

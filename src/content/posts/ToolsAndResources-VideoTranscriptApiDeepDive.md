@@ -3,7 +3,7 @@ title: 拆解 VideoTranscriptAPI：从多平台下载矩阵到 38 组提示词�
 published: 2026-09-26
 description: '拆解开源转录服务 VideoTranscriptAPI：丢进 YouTube、B 站、抖音、小宇宙、Apple Podcast 等平台链接，自动完成下载、双引擎转写、LLM 校对、说话人推断、总结与企微飞书通知。最值得带走的三件事：按平台选最易攻破下载路径的「依赖阶梯」设计；「结构交给确定性代码、理解交给 LLM」的流水线纪律；给自己写一份千行 Agent Skill 当遥控器。项目本身更是 AI 委托式开发的活标本——需求提示词、30 条委托台账、AI 主审 CI 门禁全部留档，38 组提示词也逐一拆解。'
 category: 学习笔记
-tags: [多模态AI, 效率工具, 内容创作]
+tags: [多模态AI, 效率工具, 内容创作, Prompt, 播客]
 abbrlink: videotranscriptapi-deep-dive
 ---
 

@@ -3,7 +3,7 @@ title: 开源 AI PPT 工具全面对比分析
 published: 2026-06-02
 description: 对比分析 GordenPPTSkill、PPT Master、frontend-slides 等主流开源 AI PPT 工具的技术路线、架构设计、功能特性和适用场景，涵盖 8 大技术路线和 15 款工具的综合评测。
 category: 工具评测
-tags: [内容创作, 效率工具]
+tags: [内容创作, 效率工具, PPT]
 ---
 
 > 对比对象：GordenPPTSkill 与主流开源 PPT Skill/MCP 工具

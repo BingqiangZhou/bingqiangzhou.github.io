@@ -3,7 +3,7 @@ title: Sequoia AI Ascent 2026（十）：Mati Staniszewski — 语音如何成�
 published: 2026-05-13
 description: ElevenLabs 联合创始人 Mati Staniszewski 在 Sequoia AI Ascent 2026 上分享语音 AI 的演进，从情感智能到音频通用人工智能，以及语音代理的应用前景。
 category: 见闻纪要
-tags: [AI前沿, 多模态AI]
+tags: [AI前沿, 多模态AI, 语音AI]
 collection: sequoia-ai-ascent-2026
 collectionOrder: 10
 ---

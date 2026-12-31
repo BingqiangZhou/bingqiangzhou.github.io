@@ -3,7 +3,7 @@ title: 影视飓风「剪映剪辑全能必修课」笔记（一）：导学与�
 published: 2026-06-19
 description: 影视飓风剪辑全能必修课系列笔记第一篇。导学课：剪映安装登录、素材包获取管理、四大界面区域、Final Cut Pro 快捷键预设、素材断连/格式/性能等常见问题排查、剪映云多设备同步。
 category: 学习笔记
-tags: [内容创作]
+tags: [内容创作, 剪映]
 abbrlink: jianying-course-notes-1-prep
 toc: true
 collection: jianying-course

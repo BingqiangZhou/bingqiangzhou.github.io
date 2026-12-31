@@ -3,7 +3,7 @@ title: Claude Code 插件系统（三）：Agents 详解
 published: 2026-06-04
 description: 讲解自定义 subagent 的定义方式、frontmatter 字段、内置 subagent 类型、安全限制和最佳实践。
 category: 学习笔记
-tags: [AI编程, Agent Skill, Agent]
+tags: [AI编程, Agent Skill, Agent, Claude Code]
 collection: claude-code-plugin-system
 collectionOrder: 3
 ---

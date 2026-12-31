@@ -3,7 +3,7 @@ title: "Windows 上 Ralph Loop 报错 jq: command not found 解决方案"
 published: 2026-04-27
 description: "Windows 上使用 Claude Code Ralph Loop 时遇到 jq 未安装报错的排查与解决方案。"
 category: 实践记录
-tags: [AI编程, 开发与运维]
+tags: [AI编程, 开发与运维, Claude Code, Windows]
 ---
 
 > 问题来源：[GitHub Issue #14817](https://github.com/anthropics/claude-code/issues/14817)

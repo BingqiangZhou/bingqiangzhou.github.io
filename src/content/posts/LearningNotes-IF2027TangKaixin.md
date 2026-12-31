@@ -3,7 +3,7 @@ title: PawLogic 唐垲鑫：当 Agent 走进人类世界，先学会说「不」
 published: 2026-12-12
 description: 'PawLogic 创始人唐垲鑫在 IF 2027 的演讲整理：iLands 上 17 万个 Agent 正在形成一个小型经济体；当 Agent 有了身份、记忆、资源账户和真实成本，它会拒绝客户、主动报价，也会给平台写抗议信。所谓「社会新主体」，不是让 Agent 更像人，而是让它在一个可计量的社会里，从完成任务走向定义任务。'
 category: 见闻纪要
-tags: [Agent, AI前沿]
+tags: [Agent, AI前沿, Agent安全]
 toc: true
 abbrlink: if2027-tang-kaixin
 collection: if-2027

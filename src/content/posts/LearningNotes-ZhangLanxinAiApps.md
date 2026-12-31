@@ -3,7 +3,7 @@ title: 拆解演员张蓝心的三款 AI 产品：养龙虾、奇门遁甲与「
 published: 2026-09-12
 description: '演员张蓝心外滩大会自曝「靠写代码吃饭」冲上热搜后，翻遍她抖音 21 集合集与微博时间线、并实测产品入口的技术还原：能实锤的是奇门遁甲网站出自 OpenClaw 加 MiniMax 98 元包月的 vibe coding，「想得美」是分镜脚本先行、用户自带 API Key 的视频平台，上线日活破千；而挂在视频简介里的裸 IP 入口如今已是另一家公司官网——证书、DNS、爬虫档案三重实锤 IP 被云厂商回收复用，全渠道无任何迁移或下线声明。末尾复盘裸 IP 部署与媒体失真链的教训。'
 category: 工具评测
-tags: [Agent, AI前沿]
+tags: [Agent, AI前沿, OpenClaw, MiniMax, Vibe Coding]
 abbrlink: zhanglanxin-ai-apps-deep-dive
 ---
 

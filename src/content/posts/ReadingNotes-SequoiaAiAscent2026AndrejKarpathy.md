@@ -3,7 +3,7 @@ title: Sequoia AI Ascent 2026（六）：Andrej Karpathy — 从氛围编程到�
 published: 2026-05-13
 description: 红杉资本 AI Ascent 活动中 Andrej Karpathy 的访谈笔记，探讨软件 3.0 范式、参差不齐的智能、氛围编程与智能体工程的区别，以及人类在 AI 时代的不可替代性。
 category: 见闻纪要
-tags: [AI前沿, Agent, AI编程]
+tags: [AI前沿, Agent, AI编程, Vibe Coding]
 collection: sequoia-ai-ascent-2026
 collectionOrder: 6
 ---

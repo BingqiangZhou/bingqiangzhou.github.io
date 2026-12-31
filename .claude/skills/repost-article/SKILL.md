@@ -16,7 +16,7 @@ description: "把一篇外部网页文章完整、忠实、署名地转载（rep
 
 ## 前置准备
 
-复用 `add-blog-post` skill 已确立的博客规范（frontmatter schema、`src/taxonomy.ts` 双层分类/主题词表、命名、标题格式、正文无 H1、`---` 只放在 H2 前 等）。本 skill 只补充"从 URL 到成稿"的转载专属流程：固定设置 `category: 优质转载`、`collection: reposts`，并为转载文章补充 1–3 个真实对应的受控主题 `tags`（如 `[AI前沿, 财商与商业]`）。
+复用 `add-blog-post` skill 已确立的博客规范（frontmatter schema、`src/taxonomy.ts` 强体裁 + 开放发散标签规范、命名、标题格式、正文无 H1、`---` 只放在 H2 前 等）。本 skill 只补充"从 URL 到成稿"的转载专属流程：固定设置 `category: 优质转载`、`collection: reposts`，并为转载文章补充 2–5 个贴合原文领域的标签（核心主题锚点 + 具体实体/概念，如 `[AI前沿, 财商与商业, 投资理财]`）。
 
 ---
 
@@ -102,7 +102,7 @@ title: <原标题或精简版原标题>
 published: <今天 YYYY-MM-DD>
 description: 转载自 <来源>：<一句话概括原文主旨>
 category: 优质转载
-tags: [<1-3 个来自 src/taxonomy.ts 的受控主题标签>]
+tags: [<2-5 个标签：1-2 个核心主题锚点 + 1-3 个具体发散标签>]
 collection: reposts
 abbrlink: <kebab-case-slug>      # 必须唯一，先 grep 确认未被占用
 toc: true
@@ -110,7 +110,7 @@ toc: true
 ```
 
 - `title` 不加 `【...】` 前缀，直接使用原标题（过长可精简，但别改义）。
-- `category` 固定写 `优质转载`（首页、合集与搜索页自动展示体裁标识），`collection` 固定写 `reposts`（自动归入「优质转载」合集），`tags` 必须从 `src/taxonomy.ts` 受控主题词表中选 1–3 个贴合原文领域的主题标签（不要把 `优质转载` 放进 `tags`）。
+- `category` 固定写 `优质转载`（首页、合集与搜索页自动展示体裁标识），`collection` 固定写 `reposts`（自动归入「优质转载」合集），`tags` 推荐 2–5 个（1–2 个核心主题锚点 + 1–3 个具体实体/概念词，优先复用站内已有标签；不要把 `优质转载` 放进 `tags`）。
 - `abbrlink` 只能小写字母/数字/连字符；创建前 `grep -rl "<slug>" src/content/posts/` 确认没冲突。
 - `description`：`转载自 <来源>：` 前缀加一句话概括，合计建议 ≤200 字，**硬上限 300 字**（按字符数计，汉字/字母/数字均算 1 个）；纯文本，不放 Markdown 链接或任何 Markdown 语法。
 
@@ -190,7 +190,7 @@ curl -s -o /dev/null -w "%{http_code}\n" "http://localhost:4321/posts/<abbrlink>
 
 | 项 | 默认 |
 |---|---|
-| `category` / `tags` | `category: 优质转载`，`tags` 为 1–3 个受控主题标签（来自 `src/taxonomy.ts`） |
+| `category` / `tags` | `category: 优质转载`，`tags` 为 2–5 个开放标签（核心锚点 + 具体发散词，优先复用既有标签） |
 | `published` 日期 | 转载当天 |
 | 图片目录日期 | 与 `published` 一致（当天 `YYYYMMDD`） |
 | commit message | 英文 |

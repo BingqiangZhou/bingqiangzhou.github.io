@@ -3,7 +3,7 @@ title: "frp实现内网穿透以及配置Jupyter Notebook远程连接"
 published: 2020-06-18
 description: "最近我们用到了另一款基于ngrok内网穿透应用natapp，将校内实验室主机映射到外网来使用，我出于好奇搜了一下natapp，也是第一次知道内网穿透这个词，再去搜ngrok，又发现了几款内网穿透的工具。比如frp，pagekite，localtunnel。"
 category: 实践记录
-tags: [开发与运维, 效率工具]
+tags: [开发与运维, 效率工具, 代理与网络, Python]
 ---
 
 最近我们用到了另一款基于`ngrok`内网穿透应用`natapp`，将校内实验室主机映射到外网来使用，我出于好奇搜了一下`natapp`，也是第一次知道内网穿透这个词，再去搜`ngrok`，又发现了几款内网穿透的工具。比如`frp`，`pagekite`，`localtunnel`。

@@ -3,7 +3,7 @@ title: AIHOT 拆解（四）聚簇与热度：article→fact→story 三层建�
 published: 2026-09-29
 description: 'AIHOT 拆解系列第四篇，拆全仓库算法含金量最高的两块。事件聚簇以「文章→事实→事件」三层建模，主流程按人工优先、历史不建档、同 URL 直达、向量召回、批量判定的顺序收束出 13 种结局；判定用四关系三路问答替代是非题（370 对实测：是非题会拒掉一半真合并），低置信合并再换一家模型反向复核。热度则是一条 SQL：48 小时窗口按参与者去重、24 小时半衰期衰减，并带落后信源补偿与快照修复。'
 category: 学习笔记
-tags: [AI前沿, 效率工具, 开发与运维]
+tags: [AI前沿, 效率工具, 开发与运维, RSS与信息流]
 abbrlink: aihot-clustering-hotrank-deep-dive
 collection: aihot-deep-dive
 collectionOrder: 4

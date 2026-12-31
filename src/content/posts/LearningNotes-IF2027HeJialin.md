@@ -3,7 +3,7 @@ title: 本惟无界何佳霖：让电脑拥有「第二位使用者」
 published: 2026-12-12
 description: '本惟无界创始人何佳霖在 IF 2027 的演讲整理：Violoop 不是又一个聊天框，而是一台放在电脑旁边的端侧终端——它看得见你的屏幕，能替你点鼠标、敲键盘，还在本地训练一个只为你负责的 Personal Model。电脑第一次有了「第二位使用者」，而 AI 的下一阶段，是从问答、委托，走到真实的工作环境。'
 category: 见闻纪要
-tags: [Agent, AI前沿]
+tags: [Agent, AI前沿, Computer Use]
 toc: true
 abbrlink: if2027-he-jialin
 collection: if-2027

@@ -4,7 +4,7 @@ published: 2026-10-14
 updated: 2026-10-25
 description: 把网上散落的 Agent 教程系统整理成一张学习地图：Anthropic 与 OpenAI 的官方方法论长文、HuggingFace 与 DeepLearning.AI 的免费认证课程、Datawhale hello-agents 等中文开源系统教程、框架上手与 2026 选型对比、Claude Code 与 Agent Skills、MCP 专题、B 站视频，共 40 余个资源，按七类组织并附一条从概念到落地的学习路径。2026-10-25 增补：据王吉伟频道万字盘点整理的 20 个 Agentic AI 框架速览表与场景选型速查。所有链接于 2026-10-14 检索验证。
 category: 工具评测
-tags: [Agent]
+tags: [Agent, Claude Code, OpenAI, Anthropic]
 ---
 
 博客里陆陆续续写过一些 Agent 相关的笔记——[设计模式](/posts/learningnotes-aiagentdesignpatterns/)、[十框架选型](/posts/open-source-agent-frameworks-survey/)、[Claude Code 插件系统](/posts/learningnotes-claudecodeskill/)——但一直缺一张「从零学 Agent」的全景地图。这篇把搜到的教程按七类整理：**方法论、免费课程、中文系统教程、框架实战、Claude Code 与 Skills、MCP、视频**，每条附一句话定位和适合人群。所有链接于 2026-10-14 检索验证；语言和费用均已标注，好消息是这份清单里几乎没有要花钱的东西。2026-10-25 增补：框架选型一节加入 20 框架中文盘点速览。

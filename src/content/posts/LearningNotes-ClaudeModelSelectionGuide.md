@@ -3,7 +3,7 @@ title: Anthropic 指南整理：Claude 开发该选 Haiku 5.5、Sonnet 5.5、Opu
 published: 2026-11-10
 description: '整理自 Anthropic 开发者博客的官方选型指南：多数工作从 Opus 5.5 的 medium 档起步，明确范围的日常任务降级 Sonnet 5.5，简单大批量交给 Haiku 5.5，最难的技术项目和无人值守长跑才上 Fable 5.2；换模型前先调 effort 档位，它才是更细的成本旋钮。附价格表、按任务算钱的基准数据、模型编排与迁移兼容清单。'
 category: 学习笔记
-tags: [AI编程, AI前沿]
+tags: [AI编程, AI前沿, Anthropic]
 abbrlink: claude-model-selection-guide
 ---
 

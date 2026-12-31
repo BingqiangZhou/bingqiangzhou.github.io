@@ -3,7 +3,7 @@ title: Tavily 深度调研与 Agent 搜索 API 全景实测：Exa、Brave、Serp
 published: 2026-09-12
 description: '给 Agent 接联网搜索的选型与实测：先按官方文档拆解头号选手 Tavily 的五个端点、credit 计费与 37 项集成生态，再横向对比 Exa、Brave、Serper、Perplexity、Firecrawl 等同类 API 的定价与特长。附国内家宽直连实测矩阵——Tavily、Exa、Serper 等六家全部可达，Brave、Perplexity、Jina、Google 全部超时，而 Firecrawl 的搜索端点甚至无需 API key 就能返回真实结果。'
 category: 工具评测
-tags: [Agent, 效率工具]
+tags: [Agent, 效率工具, RSS与信息流, API工具, 创业与商业]
 ---
 
 这是「给 AI 找免费/便宜数据源」系列的第三篇：前有[免费拿推文数据](/posts/toolsandresources-tweetembedapis/)和 [YouTube 转录 API 全景实测](/posts/toolsandresources-youtubetranscriptapis/)，这次轮到更底层的需求——**给 Agent 接一个联网搜索**。无论做聊天机器人、深度研究还是工作流自动化，「让模型能搜网」几乎成了标配第一步；而 2025 年 8 月 Bing Search API 正式退役、Perplexity 把 Sonar 全家转进 Legacy、Tavily 和 Exa 相继拿下大额融资，这个赛道在过去一年彻底重新洗了一次牌。

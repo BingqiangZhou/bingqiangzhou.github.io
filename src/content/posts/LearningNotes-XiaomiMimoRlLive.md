@@ -4,7 +4,7 @@ published: 2026-09-17
 updated: 2026-09-21
 description: '2026-09-16 起，小米把 MiMo-V2.6 Pro/Flash 两条大规模强化学习训练 run 挂上 mimo.xiaomi.com/rl 实时直播：每秒跳动的烧钱计数器、原样贴出的显存故障与重启记录、2067 个内部训练指标与 25 个数据源的采样明细全部公开。本文用浏览器一手拆解这间「把墙拆掉的机房」，结合罗福莉官宣推文梳理「三维度 Scaling」方法论，并跟踪复访至收官：计数器定格 347 万美元，DeepSWE 终值与 DeepSeek 参照系的差距缩到 1.6 分。'
 category: 学习笔记
-tags: [AI前沿, 深度学习]
+tags: [AI前沿, 深度学习, DeepSeek, 强化学习]
 abbrlink: xiaomi-mimo-rl-live
 ---
 

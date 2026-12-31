@@ -3,7 +3,7 @@ title: "python模块--argparse"
 published: 2020-06-16
 description: "今天总结一下python的argparse模块，这是python自带的命令行解析模块。"
 category: 学习笔记
-tags: [开发与运维]
+tags: [开发与运维, Python]
 ---
 
 今天总结一下 python 的 argparse 模块，这是 python 自带的命令行解析模块。

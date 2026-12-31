@@ -4,7 +4,7 @@ published: 2026-12-24
 updated: 2026-12-30
 description: 'IF 2027 小场深谈硬件 PMF 场官方实录整理笔记：Plaud 高雪、MossCode 倪若阳与小红书冬宝、艾之 Ashley 对谈 AI 硬件的 013 法则——零短板、一个期望属性、三个魅力属性，Plaud One 与原始转写需求、MossCode Phi 模块化运动手表、小红书 Build in Public、18 个月研发时差与细分小而美生意。'
 category: 见闻纪要
-tags: [硬件与具身, AI前沿, 财商与商业]
+tags: [硬件与具身, AI前沿, 财商与商业, AI硬件, 自媒体]
 toc: true
 abbrlink: if2027-side-hardware-pmf
 collection: if-2027

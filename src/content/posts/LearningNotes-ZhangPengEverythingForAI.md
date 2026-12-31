@@ -3,7 +3,7 @@ title: 张鹏 IF 2027 开场演讲：不是「用 AI 改造一切」，而是「
 published: 2026-12-09
 description: '极客公园创始人张鹏在 IF 2027 的开场演讲：移动互联网是「连接扩散」，AI 是「智能扩散」；技术不再是常量而是第二个变量；AI for Everything 反转为 Everything for AI；AI 时代的工业能力是模型能力，智能来自模型、模型来自数据、数据来自场景和进程；以及为什么创业要谨慎 Rush、持续 Build。'
 category: 见闻纪要
-tags: [AI前沿, 财商与商业]
+tags: [AI前沿, 财商与商业, 创业与商业]
 toc: true
 abbrlink: zhangpeng-everything-for-ai
 collection: if-2027

@@ -3,7 +3,7 @@ title: 基元律动王云鹤：给大模型当裁判，Token 越便宜，判断�
 published: 2026-12-12
 description: '基元律动创始人 & CEO 王云鹤在 IF 2027 的演讲整理（据官方直播回放转录）：路由分四个粒度——供应商级、任务级、Query 级、Token 级；Auto 模式为什么搞不定「第一句是你好」的真实用户；Token 商品化之后，每个 AI 从业者都会变成工人；后训练如果只是为了把价格打下来就没有价值，以及 Agent 的下一个词「主动」。'
 category: 见闻纪要
-tags: [Agent, AI前沿]
+tags: [Agent, AI前沿, 强化学习]
 toc: true
 abbrlink: if2027-jiyuan-wang-yunhe
 collection: if-2027

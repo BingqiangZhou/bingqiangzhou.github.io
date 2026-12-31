@@ -3,7 +3,7 @@ title: "孙宇晨·财务自由革命之路（5）：不确定性 — 稳定就�
 published: 2026-08-08
 description: 拆解第 75-87 集：从量子力学的不确定性原理，到 MVP 快速迭代、正收益系统叠加，以及孙宇晨为何把公务员和国企称为"温水里的青蛙"。
 category: 学习笔记
-tags: [财商与商业]
+tags: [财商与商业, 认知与思维]
 collection: sun-yuchen-financial-freedom
 collectionOrder: 5
 ---

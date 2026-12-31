@@ -3,7 +3,7 @@ title: "孙宇晨·财务自由革命之路（4）：原始积累 — 复利、�
 published: 2026-08-08
 description: 拆解第 63-74 集：复利定律、一万小时定律、巧用杠杆三大原始积累法则，以及孙宇晨为何要为"个人奋斗与赚钱"建立道德合法性。
 category: 学习笔记
-tags: [财商与商业]
+tags: [财商与商业, 认知与思维]
 collection: sun-yuchen-financial-freedom
 collectionOrder: 4
 ---

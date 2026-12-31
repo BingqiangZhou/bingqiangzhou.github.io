@@ -3,7 +3,7 @@ title: 影眸 Hyper3D 吴迪：3D 生成的下半场，从 Production Ready 到 
 published: 2026-12-12
 description: '影眸 Hyper3D 创始人 & CEO 吴迪在 IF 2027 的演讲整理（据官方直播回放转录）：Rodin 模型用 4 秒到 80 秒的「思考深度」在手游低模和千万面高模之间切换；「后期可用」为什么比「像不像」更重要——3D ControlNet、物理合理拆分、局部编辑、法线烘焙级一致的低模；3D 原生框架的两篇 SIGGRAPH 论文；以及当使用 3D 生成的主体从人变成 Agent。'
 category: 见闻纪要
-tags: [Agent, AI前沿, 内容创作]
+tags: [Agent, AI前沿, 内容创作, 3D生成]
 toc: true
 abbrlink: if2027-hyper3d-wu-di
 collection: if-2027
