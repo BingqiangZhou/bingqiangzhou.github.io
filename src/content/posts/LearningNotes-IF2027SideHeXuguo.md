@@ -2,7 +2,8 @@
 title: 机器人为什么「假装干活」？何旭国复盘 10 万小时数据叫停与胸前全景相机
 published: 2026-12-24
 description: 'IF 2027 小场深谈具身智能专场，脑放电波 Nixon、托马斯白对谈深度机智联合创始人何旭国：从遥操、UMI 到 Ego 第一视角，为什么采到的多是「假装干活」的切片数据；10 万小时后为何叫停头环、改用胸前全景相机，以及 GPT-6 冲击下的三类公司分工。'
-tags: [学习笔记, AI前沿, 硬件]
+category: 见闻纪要
+tags: [硬件与具身, AI前沿]
 toc: true
 abbrlink: if2027-side-he-xuguo
 collection: if-2027

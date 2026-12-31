@@ -2,7 +2,8 @@
 title: Alloop 吴昊：从记录身体，到帮一个人真正变好
 published: 2026-12-12
 description: 'Alloop AI 创始人吴昊在 IF 2027 的演讲整理：把健康监测模块做到全世界最小，装进戒指、手环、耳环、胸带，让人无感地连续记录；但数据多不等于会变好，真正的产品是从「数据看板」变成「主动驱动的健康 Agent」——先理解生活上下文，再陪一个人把改变发生。'
-tags: [学习笔记, AI前沿, 硬件]
+category: 见闻纪要
+tags: [硬件与具身, AI前沿]
 toc: true
 abbrlink: if2027-wu-hao
 collection: if-2027

@@ -3,7 +3,8 @@ title: 极客公园创新大会 2027 全记录：价值，另有答案
 published: 2026-12-09
 updated: 2026-12-30
 description: '两天、四十余位创新者、四个半场，外加平行的小场深谈（FOCUSED TALK）。一份覆盖 IF 2027 主舞台 27 场分享（第 1—27 篇）与已收录 14 组小场对谈（第 28—41 篇）的完整路线图与索引。'
-tags: [学习笔记, AI前沿, Agent]
+category: 见闻纪要
+tags: [Agent, AI前沿]
 toc: true
 abbrlink: if2027-overview
 collection: if-2027

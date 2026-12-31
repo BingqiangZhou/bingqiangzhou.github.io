@@ -2,7 +2,8 @@
 title: 出海一叮易宛尧：用 AI 提升一个人的效率很容易，提升组织很难
 published: 2026-12-12
 description: '出海一叮（GOC）创始人 & CEO 易宛尧在 IF 2027 的演讲整理（据官方直播回放转录）：一家二十亿体量的出海服务公司做 AI 转型踩过的三个坑——太相信模型、产品经理当传声筒、太想转 AI Native；像律师事务所一样把能力分成执行、经验、策略、经营四层；把 Skill 当员工分成 L0–L5 来管理，以及为什么 API 和数据只是「入场券」。'
-tags: [学习笔记, AI前沿]
+category: 见闻纪要
+tags: [AI前沿, 财商与商业]
 toc: true
 abbrlink: if2027-yi-wanyao
 collection: if-2027

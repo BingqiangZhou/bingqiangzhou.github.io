@@ -328,11 +328,11 @@ export function renderFilteredTimeline(
           }
 
           const meta = createEl('div', 'mt-1.25 flex flex-wrap items-center text-3.25 c-secondary/70 leading-snug')
-          if (post.primaryTag) {
+          if (post.category) {
             const tagWrap = createEl('span', 'inline-flex items-center gap-1.5 tracking-wide')
             const tagDot = createEl('span', 'h-1.25 w-1.25 shrink-0 rounded-full bg-current')
             tagDot.setAttribute('aria-hidden', 'true')
-            tagWrap.append(tagDot, createEl('span', undefined, post.primaryTag))
+            tagWrap.append(tagDot, createEl('span', undefined, post.category))
 
             const sep = createEl('span', 'mx-2 select-none opacity-50', '/')
             sep.setAttribute('aria-hidden', 'true')

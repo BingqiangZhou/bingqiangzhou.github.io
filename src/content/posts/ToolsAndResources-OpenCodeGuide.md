@@ -2,7 +2,8 @@
 title: "OpenCode 完全指南"
 published: 2026-04-28
 description: 从安装配置到高级使用技巧，全面介绍开源 AI 编码智能体 OpenCode 的使用方法，包括 Skills 技能系统。
-tags: ["工具分享", "学习笔记"]
+category: 工具评测
+tags: [AI编程]
 ---
 
 > 从安装配置到高级使用技巧 | 2026 年 4 月

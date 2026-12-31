@@ -2,7 +2,8 @@
 title: "FEELVOS: Fast End-to-End Embedding Learning for Video Object Segmentation"
 published: 2019-09-20
 description: "视频对象分割快速端对端嵌入学习方法（FEELVOS: Fast End-to-End Embedding Learning for Video Object Segmentation）"
-tags: ["论文阅读笔记"]
+category: 学习笔记
+tags: [深度学习]
 ---
 
 视频对象分割快速端对端嵌入学习方法（FEELVOS: Fast End-to-End Embedding Learning for Video Object Segmentation）

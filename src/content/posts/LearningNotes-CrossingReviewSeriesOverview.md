@@ -3,7 +3,8 @@ title: 十字路口 2026 年终复盘系列导读：不同 AI 从业者的 Aha M
 published: 2026-11-18
 updated: 2026-12-29
 description: 《十字路口 Crossing》2026 年终 AI 复盘系列五期总览：节目不做大而全的新闻盘点，而是请身处 AI 一线的创业者、研究员、投资人、创作者和物理 AI 科学家各分享 10 个真正触动自己的 Aha Moments，本文概括每期看点并附导航链接。
-tags: [学习笔记, AI前沿]
+category: 见闻纪要
+tags: [AI前沿, 财商与商业]
 abbrlink: crossing-2026-review-series
 collection: crossing-2026-review
 collectionOrder: 0

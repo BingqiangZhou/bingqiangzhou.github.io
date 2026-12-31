@@ -2,7 +2,8 @@
 title: 圆桌：AI 时代的硬件创新，先学会「敬畏硬件」
 published: 2026-12-12
 description: 'IF 2027 闭幕圆桌整理：张鹏与何佳霖、张宇诺聊 AI 硬件创业。硬件是妥协的艺术，也是没有回头路的生意；新品类不能靠自我感动，要靠 200 台样机、5,000 份问卷和真实付费验证；AI 供应链可以用，但最核心的体验必须握在自己手里；订阅不是目的，交付价值才是。'
-tags: [学习笔记, AI前沿, 硬件]
+category: 见闻纪要
+tags: [硬件与具身, AI前沿, 财商与商业]
 toc: true
 abbrlink: if2027-hardware-roundtable
 collection: if-2027

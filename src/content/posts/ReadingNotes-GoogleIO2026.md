@@ -2,7 +2,8 @@
 title: 谷歌 I/O 2026 大会总结
 published: 2026-05-20
 description: 谷歌 I/O 2026 开发者大会全部值得关注的发布内容梳理
-tags: [学习笔记]
+category: 见闻纪要
+tags: [AI前沿]
 ---
 
 **全部值得关注的发布内容**

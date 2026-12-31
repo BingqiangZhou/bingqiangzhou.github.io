@@ -23,9 +23,9 @@ typescript on 6.0.x (`@astrojs/check` peer is ^5 || ^6).
 pnpm dev            # astro check + dev server (dev runs typecheck first — type errors block it)
 pnpm build          # astro check + build
 pnpm preview        # preview production build locally
-pnpm new-post <title-or-path>   # scaffold a post (supports --collection <slug> / --tag <tag>)
+pnpm new-post <title-or-path>   # scaffold a post (supports --category / --tag / --collection)
 pnpm format-posts   # fix CJK punctuation/spacing in all content files
-pnpm check:posts    # audit internal links, local images, CJK bold traps, and singleton tags (--strict)
+pnpm check:posts    # audit controlled category/tags, internal links, local images, CJK bold traps (--strict)
 pnpm lint           # ESLint (antfu config with Astro + UnoCSS)
 pnpm lint:fix       # ESLint with auto-fix
 ```
@@ -49,7 +49,8 @@ The flag leaves `pnpm-lock.yaml` clean (registry deps store only integrity hashe
 ### Core config chain
 
 - `src/config.ts` — master config: site metadata, theme colors, SEO verification, footer.
-- `src/content.config.ts` — Zod schemas for content collections (`description` enforced `min(1).max(300)`).
+- `src/taxonomy.ts` — single source of truth for controlled `category` (6 formats) and `tags` (14 pure topic tags), shared by schema, UI, `check-posts.ts`, and `new-post.ts`.
+- `src/content.config.ts` — Zod schemas for content collections (`description` enforced `min(1).max(300)`, `category` enum required, `tags` non-empty).
 - `astro.config.ts` — wires integrations + remark/rehype plugins.
 
 ### Key integrations
@@ -115,18 +116,22 @@ Posts live in `src/content/posts/` as `.md` files. Schema is defined in `src/con
   prefixes: `LearningNotes-`, `ToolsAndResources-`, `ReadingNotes-`, `DailySummary-`,
   `DailyJungle-`, `PaperReading-`, `AIRealTest-`, `DailyLog-`, `Repost-`, `Narration-`.
 - **`title`**: plain article title without any `【...】` category prefix (e.g.,
-  `搭建github.io博客的总结（一）`). The first entry in `tags` serves as the primary category
-  rendered in list/collection/search metadata.
-- **Required frontmatter**: `title`, `published` (YYYY-MM-DD), `description`, `tags`. `description`
-  is a one-line summary — target under 200 chars, schema-enforced hard cap 300 (chars, CJK or
-  ASCII each count 1); plain text only, no Markdown links, no full chapter/episode listings.
+  `搭建github.io博客的总结（一）`).
+- **Required frontmatter**: `title`, `published` (YYYY-MM-DD), `description`, `category`, `tags`.
+  `description` is a one-line summary — target under 200 chars, schema-enforced hard cap 300 (chars,
+  CJK or ASCII each count 1); plain text only, no Markdown links, no full chapter/episode listings.
+- **Two-layer orthogonal taxonomy** (canonical source: `src/taxonomy.ts`, enforced by `pnpm check:posts`):
+  - **`category`** (required, single-select format displayed in home/collection/search metadata — 6 values):
+    `学习笔记`, `见闻纪要`, `工具评测`, `实践记录`, `日志随笔`, `优质转载`.
+  - **`tags`** (required, 1–3 pure topic tags — 14 controlled values):
+    - AI 与智能体: `AI前沿`, `Agent`, `Agent Skill`, `AI编程`, `多模态AI`, `深度学习`
+    - 创作、硬件与工程: `内容创作`, `效率工具`, `开发与运维`, `硬件与具身`, `Apple生态`
+    - 商业、成长与语言: `财商与商业`, `个人成长`, `英语学习`
+  - Never put format labels into `tags`, and never create tags that duplicate collections (`daily-log`, `reposts`, `wwdc-2026`). Register any genuinely new topic in `src/taxonomy.ts` first.
 - **Optional**: `updated`, `draft`, `pin` (0-99), `toc`, `abbrlink` (URL slug: lowercase
   alphanumeric + hyphens), `collection` (collection slug matching `src/content/collections/<slug>.md`, or
   collection title), `collectionOrder` (integer chapter order; omit to sort by `published` date). Dates
   use `YYYY-MM-DD`.
-- **Existing tags** (17, as of 2026-12): 学习笔记, AI前沿, 工具分享, 实践记录, Agent,
-  每日记录, 读书笔记, Claude Code, 财商, Agent Skill, AI实测, 硬件, 论文阅读笔记, Apple,
-  碎碎念, 优质转载, WWDC. Prefer reusing an existing tag over minting a new one.
 - **Body**: No H1 (`# title`) in the body — frontmatter `title` renders as the page `<h1>`. Start
   the body directly with text, blockquotes, or H2+.
 - **URL**: post URLs use `abbrlink` if set, otherwise the file's `id` (filename without extension).

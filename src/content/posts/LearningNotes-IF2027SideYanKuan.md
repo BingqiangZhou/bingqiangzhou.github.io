@@ -2,7 +2,8 @@
 title: 为什么有人把 AI 助理卸载了？陈茜对谈严宽、吴承霖：Personal Agent 的入口、成本与新操作系统之争
 published: 2026-12-25
 description: 'IF 2027 小场深谈 Personal AI 专场，硅谷101 陈茜对谈 Monolith 严宽与 DeepWisdom 吴承霖：从 Muse 迁到 Dots 的理由、「PA 离模型厂太近」之辩、三种上下文与 Agent.org、20 倍沙盒价差与成本交汇点、亚马逊为何封 Muse、99% 正确率背后的安全黑洞，以及现场观众为什么卸载了 AI 助理。'
-tags: [学习笔记, AI前沿]
+category: 见闻纪要
+tags: [Agent, AI前沿]
 toc: true
 abbrlink: if2027-side-yan-kuan
 collection: if-2027

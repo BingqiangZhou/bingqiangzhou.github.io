@@ -1,9 +1,10 @@
 ---
 import SearchIcon from '@/assets/icons/search-icon.svg'
 import Layout from '@/layouts/Layout.astro'
+import { POST_CATEGORIES, TAG_META_MAP } from '@/taxonomy'
 import { ui } from '@/ui'
 import { getCollections } from '@/utils/collections'
-import { getAllTags, getPostsByTag, getTagCounts } from '@/utils/content'
+import { getAllTags, getPostsByTag, getRelatedTags, getTagCounts } from '@/utils/content'
 import { getPostDescription } from '@/utils/description'
 import { withBase } from '@/utils/page'
 
@@ -20,12 +21,28 @@ interface Props {
 }
 
 const { tag } = Astro.props
-const [posts, allTags, tagCounts, collections] = await Promise.all([
+const [posts, allTags, tagCounts, relatedTags, collections] = await Promise.all([
   getPostsByTag(tag),
   getAllTags(),
   getTagCounts(),
+  getRelatedTags(tag, 5),
   getCollections(),
 ])
+
+const tagMeta = TAG_META_MAP.get(tag)
+const tagDescription = tagMeta?.description ?? ''
+
+// Count categories within this topic so readers can quick-filter in-page
+const categoryCountMap = new Map<string, number>()
+for (const post of posts) {
+  const cat = post.data.category
+  if (cat) {
+    categoryCountMap.set(cat, (categoryCountMap.get(cat) ?? 0) + 1)
+  }
+}
+const categoryFacets = POST_CATEGORIES
+  .filter(cat => categoryCountMap.has(cat))
+  .map(cat => ({ name: cat, count: categoryCountMap.get(cat) ?? 0 }))
 
 const postCollectionMap = new Map<string, { slug: string, title: string }>()
 for (const col of collections) {
@@ -37,11 +54,14 @@ for (const col of collections) {
 }
 
 const searchInTagHref = withBase(`/search/?tag=${encodeURIComponent(tag)}`)
+const pageDescription = tagDescription
+  ? `「${tag}」主题全部文章（共 ${posts.length} 篇）：${tagDescription}`
+  : `包含「${tag}」主题的全部文章（共 ${posts.length} 篇）`
 ---
 
 <Layout
-  postTitle={`标签：${tag}`}
-  postDescription={`包含「${tag}」标签的全部文章（共 ${posts.length} 篇）`}
+  postTitle={`主题：${tag}`}
+  postDescription={pageDescription}
 >
   {/* Solid flush sticky top bar (102.67px aligned with left site title & xl right rail) */}
   <div
@@ -55,7 +75,11 @@ const searchInTagHref = withBase(`/search/?tag=${encodeURIComponent(tag)}`)
         <h1 class="truncate text-3.75 c-primary font-semibold tracking-wide">
           #{tag}
         </h1>
-        <span class="shrink-0 text-3.25 c-secondary/65 font-time">
+        <span
+          id="tag-visible-count"
+          class="shrink-0 text-3.25 c-secondary/65 font-time"
+          data-total-count={posts.length}
+        >
           {ui.searchResultCount.replace('{n}', String(posts.length))}
         </span>
       </div>
@@ -70,11 +94,11 @@ const searchInTagHref = withBase(`/search/?tag=${encodeURIComponent(tag)}`)
     </div>
   </div>
 
-  {/* Narrow / Mobile Horizontal Tag Strip (< xl / 1280px) */}
+  {/* Narrow / Mobile Horizontal Topic Strip (< xl / 1280px) */}
   <div
     id="tag-narrow-strip"
     class="relative mb-5 flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-hidden xl:hidden"
-    aria-label="切换其他标签"
+    aria-label="切换其他主题"
     data-pagefind-ignore
   >
     {allTags.map((itemTag) => {
@@ -98,16 +122,76 @@ const searchInTagHref = withBase(`/search/?tag=${encodeURIComponent(tag)}`)
     })}
   </div>
 
+  {/* Topic Editorial Summary, Related Topics & In-Page Category Quick Filter */}
+  {(tagDescription || relatedTags.length > 0 || categoryFacets.length > 1) && (
+    <section
+      class="mb-6 border-b border-secondary/10 pb-5 space-y-3"
+      data-pagefind-ignore
+    >
+      {tagDescription && (
+        <p class="text-pretty text-3.5 c-secondary/82 leading-relaxed cjk:tracking-wide">
+          {tagDescription}
+        </p>
+      )}
+
+      {relatedTags.length > 0 && (
+        <div class="flex flex-wrap items-center gap-1.5 text-3">
+          <span class="mr-0.5 text-2.75 c-secondary/60">{ui.tagRelatedTopics}</span>
+          {relatedTags.map(rel => (
+            <a
+              href={withBase(`/search/?tag=${encodeURIComponent(`${tag},${rel.tag}`)}`)}
+              class="inline-flex items-center gap-1 border border-secondary/15 rounded-full px-2.25 py-0.5 text-2.75 c-secondary/85 transition-colors hover:(border-secondary/45 bg-highlight/50 c-primary)"
+              title={`在搜索页查看「${tag}」与「${rel.tag}」的交集文章`}
+            >
+              <span>#{rel.tag}</span>
+              <span class="font-time opacity-55">{rel.count}</span>
+            </a>
+          ))}
+        </div>
+      )}
+
+      {categoryFacets.length > 1 && (
+        <div
+          id="tag-category-filter"
+          class="flex flex-wrap items-center gap-1.5 pt-0.5 text-3"
+          role="group"
+          aria-label="按体裁快速筛选"
+        >
+          <button
+            type="button"
+            data-tag-cat=""
+            aria-pressed="true"
+            class="col-filter-pill is-active border border-transparent text-2.75"
+          >
+            <span>{ui.tagAllCategories}</span>
+            <span class="ml-1 font-time opacity-65">{posts.length}</span>
+          </button>
+          {categoryFacets.map(cat => (
+            <button
+              type="button"
+              data-tag-cat={cat.name}
+              aria-pressed="false"
+              class="col-filter-pill border border-secondary/15 text-2.75"
+            >
+              <span>{cat.name}</span>
+              <span class="ml-1 font-time opacity-60">{cat.count}</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </section>
+  )}
+
   {/* Desktop Right Rail (>= xl / 1280px): 102.67px hairline aligned */}
   <aside
     id="tag-right-rail"
     class="side-rail-panel fixed bottom-20 right-[2rem] top-12 z-20 hidden flex-col xl:flex"
-    aria-label="全部标签索引"
+    aria-label="全部主题索引"
     data-pagefind-ignore
   >
     <div class="shrink-0 pb-2">
       <div class="h-10 flex items-center justify-between gap-2">
-        <span class="text-3.25 c-primary font-semibold tracking-wider">{ui.searchTagIndex}</span>
+        <span class="text-3.25 c-primary font-semibold tracking-wider">{ui.tagIndexHeading}</span>
         <span class="text-3 c-secondary/60 font-time">
           {ui.searchTagCountUnit.replace('{n}', String(allTags.length))}
         </span>
@@ -115,7 +199,7 @@ const searchInTagHref = withBase(`/search/?tag=${encodeURIComponent(tag)}`)
     </div>
 
     <nav
-      aria-label="按标签浏览"
+      aria-label="按主题浏览"
       class="art-toc-fade my-2 min-h-0 flex-1 overflow-y-auto py-2 scrollbar-hidden"
     >
       <div class="art-spine-toc">
@@ -143,18 +227,19 @@ const searchInTagHref = withBase(`/search/?tag=${encodeURIComponent(tag)}`)
   </aside>
 
   {/* Ink-Spine Posts List */}
-  <ul class="col-spine mb-12 pl-6">
+  <ul id="tag-post-list" class="col-spine mb-12 pl-6">
     {posts.map((post) => {
       const slug = post.data.abbrlink || post.id
       const publishedIso = post.data.published.toISOString().split('T')[0]
-      const primaryTag = post.data.tags?.[0] ?? ''
-      const secondaryTags = (post.data.tags ?? []).filter(t => t !== primaryTag)
+      const category = post.data.category ?? ''
+      const otherTags = (post.data.tags ?? []).filter(t => t !== tag)
       const colInfo = postCollectionMap.get(post.id)
       const summary = getPostDescription(post, 'list')
 
       return (
         <li
           data-slug={slug}
+          data-category={category}
           class="col-row relative scroll-mt-32 pb-7 lg:pb-8"
         >
           <span class="col-dot absolute top-[7px] -left-6" aria-hidden="true" />
@@ -168,14 +253,19 @@ const searchInTagHref = withBase(`/search/?tag=${encodeURIComponent(tag)}`)
           </h2>
           <div class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-3.25 c-secondary/65 leading-snug">
             <span class="font-time">{publishedIso}</span>
-            {(primaryTag || secondaryTags.length > 0 || colInfo) && (
+            {(category || otherTags.length > 0 || colInfo) && (
               <span class="select-none opacity-35" aria-hidden="true">·</span>
             )}
-            {primaryTag && <span class="c-secondary/90">{primaryTag}</span>}
-            {secondaryTags.length > 0 && (
+            {category && <span class="c-secondary/90">{category}</span>}
+            {otherTags.length > 0 && (
               <span class="inline-flex flex-wrap items-center gap-x-2 gap-y-0.5 text-3 c-secondary/60">
-                {secondaryTags.map(tg => (
-                  <span>#{tg}</span>
+                {otherTags.map(tg => (
+                  <a
+                    href={withBase(`/tags/${encodeURIComponent(tg)}/`)}
+                    class="transition-colors hover:(c-primary underline underline-offset-4)"
+                  >
+                    #{tg}
+                  </a>
                 ))}
               </span>
             )}
@@ -217,12 +307,60 @@ function initTagBar() {
     strip.scrollLeft = Math.max(0, targetLeft)
   }
 
+  // In-page category quick filter
+  const catFilterEl = document.getElementById('tag-category-filter')
+  const listEl = document.getElementById('tag-post-list')
+  const countEl = document.getElementById('tag-visible-count')
+  const catButtons = catFilterEl
+    ? Array.from(catFilterEl.querySelectorAll<HTMLButtonElement>('button[data-tag-cat]'))
+    : []
+  const postItems = listEl
+    ? Array.from(listEl.querySelectorAll<HTMLLIElement>('li[data-category]'))
+    : []
+
+  const applyCategoryFilter = (selectedCat: string) => {
+    let visible = 0
+    for (const li of postItems) {
+      const match = !selectedCat || li.dataset.category === selectedCat
+      li.classList.toggle('hidden', !match)
+      if (match) {
+        visible++
+      }
+    }
+    for (const btn of catButtons) {
+      const isAct = (btn.dataset.tagCat ?? '') === selectedCat
+      btn.classList.toggle('is-active', isAct)
+      btn.classList.toggle('border-transparent', isAct)
+      btn.classList.toggle('border-secondary/15', !isAct)
+      btn.setAttribute('aria-pressed', String(isAct))
+    }
+    if (countEl) {
+      countEl.textContent = `${visible} 篇`
+    }
+  }
+
+  const onCatClick = (event: MouseEvent) => {
+    if (!(event.target instanceof Element)) {
+      return
+    }
+    const btn = event.target.closest<HTMLButtonElement>('button[data-tag-cat]')
+    if (!btn) {
+      return
+    }
+    applyCategoryFilter(btn.dataset.tagCat ?? '')
+  }
+
+  catFilterEl?.addEventListener('click', onCatClick)
+
   const update = () => {
     barEl.classList.toggle('is-stuck', window.scrollY > 12)
   }
   update()
   window.addEventListener('scroll', update, { passive: true })
-  cleanupTagBar = () => window.removeEventListener('scroll', update)
+  cleanupTagBar = () => {
+    window.removeEventListener('scroll', update)
+    catFilterEl?.removeEventListener('click', onCatClick)
+  }
 }
 
 document.addEventListener('astro:before-swap', () => cleanupTagBar?.())

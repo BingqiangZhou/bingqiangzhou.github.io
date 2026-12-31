@@ -2,6 +2,7 @@ import { glob } from 'astro/loaders'
 import { z } from 'astro/zod'
 import { defineCollection } from 'astro:content'
 import { themeConfig } from '@/config'
+import { POST_CATEGORIES } from '@/taxonomy'
 
 const posts = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/posts' }),
@@ -10,6 +11,8 @@ const posts = defineCollection({
     title: z.string(),
     published: z.date(),
     description: z.string().min(1).max(300),
+    category: z.enum(POST_CATEGORIES),
+    tags: z.array(z.string().min(1)).min(1),
     // optional
     updated: z.preprocess(
       val => val === ''
@@ -17,7 +20,6 @@ const posts = defineCollection({
         : val,
       z.date().optional(),
     ),
-    tags: z.array(z.string()).optional().default([]),
     collection: z.string().optional(),
     collectionOrder: z.number().int().optional(),
     // Advanced

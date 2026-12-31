@@ -8,7 +8,7 @@ export async function GET() {
   const allPosts = await getPosts()
   const posts: TimelinePostEntry[] = allPosts.map((post) => {
     const slug = post.data.abbrlink || post.id
-    const primaryTag = post.data.tags?.[0]
+    const category = post.data.category
     const entry: TimelinePostEntry = {
       slug,
       title: post.data.title,
@@ -16,8 +16,8 @@ export async function GET() {
       minutes: post.remarkPluginFrontmatter.minutes,
       description: getPostDescription(post, 'list'),
     }
-    if (primaryTag) {
-      entry.primaryTag = primaryTag
+    if (category) {
+      entry.category = category
     }
     if (post.data.pin && post.data.pin > 0) {
       entry.pinned = true

@@ -2,7 +2,8 @@
 title: Ollama 开源模型分类汇总与选型指南
 published: 2026-05-20
 description: Ollama 支持的各类开源大模型分类汇总与使用推荐
-tags: [工具分享]
+category: 工具评测
+tags: [效率工具]
 ---
 
 > Ollama 支持的各类开源大模型分类汇总与使用推荐

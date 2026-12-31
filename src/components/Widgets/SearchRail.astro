@@ -8,21 +8,22 @@ interface YearCount {
 }
 
 interface Props {
+  categories: string[]
+  categoryCounts: Map<string, number>
   tags: string[]
   tagCounts: Map<string, number>
   yearCounts: YearCount[]
   totalPosts: number
 }
 
-const { tags, tagCounts, yearCounts, totalPosts } = Astro.props
-const quickTags = tags.slice(0, 10)
+const { categories, categoryCounts, tags, tagCounts, yearCounts, totalPosts } = Astro.props
 ---
 
-{/* Narrow / Mobile Horizontal Quick Tag Strip (< xl / 1280px) */}
+{/* Narrow / Mobile Horizontal Quick Topic Strip (< xl / 1280px) */}
 <div
   id="search-narrow-strip"
   class="mb-4 flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-hidden xl:hidden"
-  aria-label="快捷标签筛选"
+  aria-label="快捷主题筛选"
   data-pagefind-ignore
 >
   <button
@@ -34,7 +35,7 @@ const quickTags = tags.slice(0, 10)
     {ui.searchAll}
     <span class="ml-1 text-2.75 font-time opacity-60">{totalPosts}</span>
   </button>
-  {quickTags.map((tag) => {
+  {tags.map((tag) => {
     const count = tagCounts.get(tag) ?? 0
     return (
       <a
@@ -54,7 +55,7 @@ const quickTags = tags.slice(0, 10)
 <aside
   id="search-right-rail"
   class="side-rail-panel fixed bottom-20 right-[2rem] top-12 z-20 hidden flex-col xl:flex"
-  aria-label="标签与年份索引"
+  aria-label="年份、体裁与主题索引"
   data-pagefind-ignore
 >
   <div class="shrink-0 pb-2">
@@ -101,11 +102,43 @@ const quickTags = tags.slice(0, 10)
     ))}
   </div>
 
-  {/* Scrollable Ink-Spine Tag Index (with live Pagefind dynamic counts) */}
+  {/* Category Filter Pills (Single-select content format) */}
+  {categories.length > 0 && (
+    <div class="mb-2.5 shrink-0 border-t border-secondary/10 pt-2.5">
+      <div class="mb-1.5 text-2.75 c-secondary/60 tracking-wider">
+        {ui.searchCategoryLabel}
+      </div>
+      <div
+        class="flex flex-wrap items-center gap-1 text-2.75"
+        role="group"
+        aria-label="按体裁筛选"
+      >
+        {categories.map((category) => {
+          const count = categoryCounts.get(category) ?? 0
+          return (
+            <button
+              type="button"
+              data-search-category={category}
+              aria-pressed="false"
+              class="col-filter-pill border border-secondary/15 px-2 py-0.5"
+            >
+              <span>{category}</span>
+              <span class="ml-0.75 font-time opacity-60" data-category-count>{count}</span>
+            </button>
+          )
+        })}
+      </div>
+    </div>
+  )}
+
+  {/* Scrollable Ink-Spine Pure Topic Index (Multi-select AND intersection) */}
+  <div class="shrink-0 border-t border-secondary/10 pt-2 text-2.75 c-secondary/60 tracking-wider">
+    {ui.searchTopicLabel}
+  </div>
   <nav
     id="search-rail-nav"
-    aria-label="按标签筛选"
-    class="art-toc-fade my-1 min-h-0 flex-1 overflow-y-auto py-2 scrollbar-hidden"
+    aria-label="按主题筛选"
+    class="art-toc-fade my-1 min-h-0 flex-1 overflow-y-auto py-1.5 scrollbar-hidden"
   >
     <div class="art-spine-toc">
       {tags.map((tag) => {
@@ -189,6 +222,36 @@ const quickTags = tags.slice(0, 10)
         ))}
       </div>
     </div>
+
+    {categories.length > 0 && (
+      <div>
+        <div class="mb-2 text-3 c-secondary/65">{ui.searchCategoryLabel}</div>
+        <div class="flex flex-wrap gap-1.5 text-3" role="group" aria-label="按体裁筛选">
+          <button
+            type="button"
+            data-search-category=""
+            aria-pressed="true"
+            class="col-filter-pill is-active border border-transparent"
+          >
+            {ui.searchAll}
+          </button>
+          {categories.map((category) => {
+            const count = categoryCounts.get(category) ?? 0
+            return (
+              <button
+                type="button"
+                data-search-category={category}
+                aria-pressed="false"
+                class="col-filter-pill border border-secondary/15"
+              >
+                <span>{category}</span>
+                <span class="ml-1 text-2.75 font-time opacity-60" data-category-count>{count}</span>
+              </button>
+            )
+          })}
+        </div>
+      </div>
+    )}
 
     <div>
       <div class="mb-2 text-3 c-secondary/65">{ui.searchTagMultiHint}</div>

@@ -2,7 +2,8 @@
 title: 用 CC Switch 把新版 Codex 接入国产模型（GLM-5.2 / DeepSeek / 小米 MiMo）
 published: 2026-06-18
 description: 新版 Codex 砍掉了 wire_api = "chat"，直连 GLM/DeepSeek/MiMo 已不可行。用 CC Switch 起本地代理做 Responses↔Chat 协议翻译，三步把 Codex 接入国产模型。
-tags: [学习笔记]
+category: 实践记录
+tags: [AI编程, AI前沿]
 ---
 
 > 想在 Codex CLI 里用 GLM-5.2、DeepSeek、小米 MiMo 这些国产模型，**现在已经不能靠手改 `~/.codex/config.toml` 直连了**——新版 Codex 把 `wire_api = "chat"` 整个移除了，只说 Responses API，而国产模型只会 Chat Completions，两边对不上。

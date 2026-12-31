@@ -2,7 +2,8 @@
 title: AI 都能帮你做判断了，绩效还怎么评？马翀与谭少卿谈 AI 转型、Token 买单与组织重构
 published: 2026-12-24
 description: 'IF 2027 小场深谈 AI 实践场笔记：锦秋基金石亚琼对谈字节 TRAE 马翀与 Floatboat 谭少卿——TRAE 团队 Q3 后一行代码不写、判断决策占绩效 50% 与周报改法、Token 谁买单与限额争议、四层 Context 反驳个人蒸馏、以代码为唯一真源、跳过 Figma 与代码库 Harness、五千万自研打水漂。'
-tags: [学习笔记, AI前沿]
+category: 见闻纪要
+tags: [AI前沿, 财商与商业]
 toc: true
 abbrlink: if2027-side-performance-ai
 collection: if-2027

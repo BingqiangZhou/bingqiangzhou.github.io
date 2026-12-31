@@ -2,7 +2,8 @@
 title: Sequoia AI Ascent 2026（十一）：Boris Cherny — 为什么编程已被解决，以及接下来的发展
 published: 2026-05-13
 description: Anthropic 的 Boris Cherny（Claude Code 创造者）在 Sequoia AI Ascent 2026 上分享 AI 编程的现状与未来，从 100% AI 代码接收到多智能体工作流的演进。
-tags: [读书笔记, AI前沿]
+category: 见闻纪要
+tags: [AI前沿, Agent, AI编程]
 collection: sequoia-ai-ascent-2026
 collectionOrder: 11
 ---

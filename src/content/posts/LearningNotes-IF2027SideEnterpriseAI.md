@@ -2,7 +2,8 @@
 title: AI 模型够强了，为什么客户不会用？吴显昆与 Ethan 谈数字员工、AI 工作表演者与两种定价路线
 published: 2026-12-24
 description: 'IF 2027 小场深谈 AI 实践场笔记：吴显昆与 Ethan 对谈企业 AI 落地——AI 员工 Junior 的 2000 美金高价筛选与送 token 逻辑、Ethan 的 Agent CMO 与面向 AI 营销、AI 工作表演者与 200 页架构文档、credits 计费、本地推理盒子 ROI 及「AI 会不会替代所有人」的两种答案。'
-tags: [学习笔记, AI前沿]
+category: 见闻纪要
+tags: [AI前沿, Agent]
 toc: true
 abbrlink: if2027-side-enterprise-ai
 collection: if-2027

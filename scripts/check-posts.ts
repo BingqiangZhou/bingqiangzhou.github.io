@@ -10,6 +10,7 @@ import { readFile } from 'node:fs/promises'
 import { basename, extname, join } from 'node:path'
 import process from 'node:process'
 import fg from 'fast-glob'
+import { isValidCategory, isValidTag, POST_CATEGORIES } from '../src/taxonomy'
 
 interface Issue {
   level: 'error' | 'warn'
@@ -23,6 +24,7 @@ interface ParsedPost {
   file: string
   id: string
   abbrlink: string
+  category: string
   tags: string[]
   body: string
   bodyStartLine: number
@@ -180,6 +182,7 @@ async function main() {
     const { frontmatter, body, bodyStartLine } = splitFrontmatter(raw)
     const id = basename(file, '.md').toLowerCase()
     const abbrlink = parseScalar(frontmatter, 'abbrlink')
+    const category = parseScalar(frontmatter, 'category')
     const tags = parseTags(frontmatter)
 
     validPostSlugs.add(abbrlink || id)
@@ -194,6 +197,7 @@ async function main() {
       file,
       id,
       abbrlink,
+      category,
       tags,
       body,
       bodyStartLine,
@@ -201,6 +205,67 @@ async function main() {
   }
 
   const issues: Issue[] = []
+
+  // 0. Controlled taxonomy checks (category + pure topic tags)
+  for (const post of posts) {
+    if (!post.category) {
+      issues.push({
+        level: 'error',
+        file: post.file,
+        rule: 'missing-category',
+        message: `Missing required frontmatter "category" (expected one of: ${POST_CATEGORIES.join(', ')})`,
+      })
+    }
+    else if (!isValidCategory(post.category)) {
+      issues.push({
+        level: 'error',
+        file: post.file,
+        rule: 'invalid-category',
+        message: `Invalid category "${post.category}" (expected one of: ${POST_CATEGORIES.join(', ')})`,
+      })
+    }
+
+    if (post.tags.length === 0) {
+      issues.push({
+        level: 'error',
+        file: post.file,
+        rule: 'empty-tags',
+        message: 'Post has no topic tags — assign 1-3 controlled tags from src/taxonomy.ts',
+      })
+    }
+    else {
+      const seen = new Set<string>()
+      for (const tag of post.tags) {
+        if (seen.has(tag)) {
+          issues.push({
+            level: 'warn',
+            file: post.file,
+            rule: 'duplicate-tag',
+            message: `Duplicate tag "${tag}" in frontmatter`,
+          })
+        }
+        seen.add(tag)
+
+        if (!isValidTag(tag)) {
+          issues.push({
+            level: 'error',
+            file: post.file,
+            rule: 'unknown-tag',
+            message: `Tag "${tag}" is not in controlled vocabulary (src/taxonomy.ts)`,
+          })
+        }
+      }
+
+      if (post.tags.length > 3) {
+        issues.push({
+          level: 'warn',
+          file: post.file,
+          rule: 'too-many-tags',
+          message: `Post has ${post.tags.length} tags (${post.tags.join(', ')}) — keep to 1-3 focused topic tags`,
+        })
+      }
+    }
+  }
 
   // Check posts & collections bodies
   const docsToScan: { file: string, body: string, bodyStartLine: number }[] = [...posts]

@@ -2,7 +2,8 @@
 title: "孙宇晨·财务自由革命之路（10）：财富天问 — 中国人为什么富不起来"
 published: 2026-08-08
 description: 拆解第 125-131 集：从湖畔大学的"两个天问"出发，孙宇晨如何用"抢劫文化""割韭菜""财产权即神权"解释中国人勤劳却难富、富不过三代的制度与文化根源。
-tags: [读书笔记, 财商]
+category: 学习笔记
+tags: [财商与商业]
 collection: sun-yuchen-financial-freedom
 collectionOrder: 10
 ---

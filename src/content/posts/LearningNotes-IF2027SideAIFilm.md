@@ -2,7 +2,8 @@
 title: AI 影像这一年：《持械入宋》180 亿播放背后，6 个没见过面的人与两套算法
 published: 2026-12-24
 description: 'IF 2027 小场深谈 AI 创作专场，郑道森对谈李朝华与李振杰：《持械入宋》180 亿播放背后，是 6 名没见过面、不发工资、自掏算力成本的合伙人主创；对照 OST 传媒 3 人到 12 人的投流与 SOP 体系，看 AI 影像如何同时重构生产工具与生产组织。'
-tags: [学习笔记, AI前沿]
+category: 见闻纪要
+tags: [AI前沿, 多模态AI, 内容创作]
 toc: true
 abbrlink: if2027-side-ai-film
 collection: if-2027

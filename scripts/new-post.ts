@@ -1,25 +1,26 @@
 /**
  * Create a new post with frontmatter aligned to repo conventions.
  * Usage:
- *   pnpm new-post <CategoryPrefix-TopicPascalCase> [--collection <slug>] [--tag <tag>]
+ *   pnpm new-post <CategoryPrefix-TopicPascalCase> [--category <category>] [--tag <tag1,tag2>] [--collection <slug>]
  */
 
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { basename, dirname, extname, join } from 'node:path'
 import process from 'node:process'
 import { themeConfig } from '../src/config'
+import { isValidCategory, isValidTag, POST_CATEGORIES, POST_TAGS } from '../src/taxonomy'
 
-const PREFIX_DEFAULT_TAG: Record<string, string> = {
+const PREFIX_DEFAULT_CATEGORY: Record<string, string> = {
   'LearningNotes-': '学习笔记',
-  'ToolsAndResources-': '工具分享',
-  'ReadingNotes-': '读书笔记',
+  'ToolsAndResources-': '工具评测',
+  'ReadingNotes-': '学习笔记',
   'DailySummary-': '实践记录',
   'DailyJungle-': '实践记录',
-  'PaperReading-': '论文阅读笔记',
-  'AIRealTest-': 'AI实测',
-  'DailyLog-': '每日记录',
+  'PaperReading-': '学习笔记',
+  'AIRealTest-': '工具评测',
+  'DailyLog-': '日志随笔',
   'Repost-': '优质转载',
-  'Narration-': '碎碎念',
+  'Narration-': '日志随笔',
 }
 
 function getArgValue(flag: string): string {
@@ -45,9 +46,28 @@ if (existsSync(fullPath)) {
   process.exit(1)
 }
 
-// Infer default primary tag from filename prefix
-const matchedPrefix = Object.keys(PREFIX_DEFAULT_TAG).find(prefix => baseName.startsWith(prefix))
-const defaultTag = getArgValue('--tag') || (matchedPrefix ? PREFIX_DEFAULT_TAG[matchedPrefix] : '学习笔记')
+// Infer default category from filename prefix
+const matchedPrefix = Object.keys(PREFIX_DEFAULT_CATEGORY).find(prefix => baseName.startsWith(prefix))
+const categoryArg = getArgValue('--category')
+const category = categoryArg || (matchedPrefix ? PREFIX_DEFAULT_CATEGORY[matchedPrefix] : '学习笔记')
+
+if (!isValidCategory(category)) {
+  console.error(`❌ Invalid category "${category}". Allowed: ${POST_CATEGORIES.join(', ')}`)
+  process.exit(1)
+}
+
+const rawTagArg = getArgValue('--tag')
+const tags = rawTagArg
+  ? rawTagArg.split(',').map(s => s.trim()).filter(Boolean)
+  : ['AI前沿']
+
+for (const tag of tags) {
+  if (!isValidTag(tag)) {
+    console.error(`❌ Unknown tag "${tag}". Allowed: ${POST_TAGS.join(', ')}`)
+    process.exit(1)
+  }
+}
+
 const collection = getArgValue('--collection')
 
 // Create directory structure
@@ -64,7 +84,8 @@ const content = `---
 title: ${JSON.stringify(baseName)}
 published: ${localDate}
 description: ''
-tags: [${defaultTag}]
+category: ${category}
+tags: [${tags.join(', ')}]
 ${collectionLines}toc: ${themeConfig.global.toc}
 abbrlink: ''
 ---
@@ -73,7 +94,7 @@ abbrlink: ''
 // Write to file
 try {
   writeFileSync(fullPath, content)
-  console.log(`✅ Post created: ${fullPath}`)
+  console.log(`✅ Post created: ${fullPath} (${category} | ${tags.join(', ')})`)
 }
 catch (error) {
   console.error('❌ Failed to create post:', error)

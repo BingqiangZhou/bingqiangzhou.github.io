@@ -2,7 +2,8 @@
 title: Qwen3-TTS 本地部署完全指南
 published: 2026-05-20
 description: 在 Windows (RTX 4050) 和 MacBook Pro M5 上本地部署 Qwen3-TTS 语音合成模型
-tags: [实践记录]
+category: 实践记录
+tags: [多模态AI]
 ---
 
 > 在 Windows (RTX 4050) 和 MacBook Pro M5 上本地部署 Qwen3-TTS 语音合成模型

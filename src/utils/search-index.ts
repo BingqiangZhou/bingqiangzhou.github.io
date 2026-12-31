@@ -1,7 +1,7 @@
 // Lightweight static browse/filter metadata index for /search/.
 // First SEARCH_PAGE_SIZE posts are SSR-rendered in /search/index.astro;
 // full metadata streams in one compact JSON request from /search-index.json
-// to power instant infinite scroll and tag/year facet filtering without
+// to power instant infinite scroll and category/tag/year facet filtering without
 // waiting on Pagefind WASM or full-text .pf_fragment downloads.
 export const SEARCH_PAGE_SIZE = 12
 
@@ -9,12 +9,14 @@ export type SearchPostTuple = [
   slug: string,
   title: string,
   date: string, // YYYY-MM-DD (UTC)
-  tagIndices: number[], // index into SearchIndexPayload.tags (0 = primary category)
+  categoryIndex: number, // index into SearchIndexPayload.categories, or -1
+  tagIndices: number[], // index into SearchIndexPayload.tags (pure topic tags)
   collectionIndex: number, // index into SearchIndexPayload.collections, or -1
   description: string,
 ]
 
 export interface SearchIndexPayload {
+  categories: string[]
   tags: string[]
   collections: [slug: string, title: string][]
   posts: SearchPostTuple[]
@@ -25,8 +27,8 @@ export interface SearchPostItem {
   title: string
   date: string
   year: string
-  tags: string[]
   category: string
+  tags: string[]
   collectionSlug: string
   collectionTitle: string
   description: string
@@ -34,13 +36,14 @@ export interface SearchPostItem {
 
 export interface LocalSearchFilterResult {
   posts: SearchPostItem[]
+  categoryCounts: Record<string, number>
   tagCounts: Record<string, number>
   yearCounts: Record<string, number>
 }
 
 export function decodeSearchIndex(payload: SearchIndexPayload): SearchPostItem[] {
-  const { tags, collections, posts } = payload
-  return posts.map(([slug, title, date, tagIndices, collectionIndex, description]) => {
+  const { categories, tags, collections, posts } = payload
+  return posts.map(([slug, title, date, categoryIndex, tagIndices, collectionIndex, description]) => {
     const resolvedTags: string[] = []
     for (const idx of tagIndices) {
       const tag = tags[idx]
@@ -56,8 +59,10 @@ export function decodeSearchIndex(payload: SearchIndexPayload): SearchPostItem[]
       title,
       date,
       year: date.slice(0, 4),
+      category: categoryIndex >= 0
+        ? (categories[categoryIndex] ?? '')
+        : '',
       tags: resolvedTags,
-      category: resolvedTags[0] ?? '',
       collectionSlug: col?.[0] ?? '',
       collectionTitle: col?.[1] ?? '',
       description,
@@ -67,16 +72,18 @@ export function decodeSearchIndex(payload: SearchIndexPayload): SearchPostItem[]
 
 export function filterSearchPosts(
   posts: SearchPostItem[],
+  activeCategory: string,
   activeTags: string[],
   activeYear: string,
 ): LocalSearchFilterResult {
   const matched: SearchPostItem[] = []
+  const categoryCounts: Record<string, number> = {}
   const tagCounts: Record<string, number> = {}
   const yearCounts: Record<string, number> = {}
 
   for (const post of posts) {
-    // Check tag intersection (AND) first so we can also compute accurate
-    // sibling year counts when both activeYear and activeTags are set.
+    // 1. Check tag intersection (AND) first so sibling category & year counts
+    // stay accurate when switching single-select facets.
     let matchesTags = true
     for (const reqTag of activeTags) {
       if (!post.tags.includes(reqTag)) {
@@ -88,11 +95,17 @@ export function filterSearchPosts(
       continue
     }
 
-    if (post.year) {
+    const matchesCategory = !activeCategory || post.category === activeCategory
+    const matchesYear = !activeYear || post.year === activeYear
+
+    if (matchesYear && post.category) {
+      categoryCounts[post.category] = (categoryCounts[post.category] ?? 0) + 1
+    }
+    if (matchesCategory && post.year) {
       yearCounts[post.year] = (yearCounts[post.year] ?? 0) + 1
     }
 
-    if (activeYear && post.year !== activeYear) {
+    if (!matchesCategory || !matchesYear) {
       continue
     }
 
@@ -104,6 +117,7 @@ export function filterSearchPosts(
 
   return {
     posts: matched,
+    categoryCounts,
     tagCounts,
     yearCounts,
   }

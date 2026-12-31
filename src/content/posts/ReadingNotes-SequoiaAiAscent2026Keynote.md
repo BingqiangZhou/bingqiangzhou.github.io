@@ -2,7 +2,8 @@
 title: "Sequoia AI Ascent 2026（一）：Keynote — 这是 AGI 时代"
 published: 2026-05-13
 description: 红杉资本 AI Ascent 2026 大会主题演讲深度笔记，涵盖技术浪潮演进、Agent 爆发、认知革命与未来展望
-tags: [学习笔记, AI前沿]
+category: 见闻纪要
+tags: [AI前沿, Agent]
 collection: sequoia-ai-ascent-2026
 collectionOrder: 1
 ---

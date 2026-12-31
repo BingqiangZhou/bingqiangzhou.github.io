@@ -154,7 +154,12 @@ async function _generateFeed() {
       ],
       published: publishDate,
       date: updateDate,
-      category: (post.data.tags ?? []).map(name => ({ name })),
+      category: [
+        ...(post.data.category
+          ? [post.data.category]
+          : []),
+        ...(post.data.tags ?? []),
+      ].map(name => ({ name })),
     })
   }
 

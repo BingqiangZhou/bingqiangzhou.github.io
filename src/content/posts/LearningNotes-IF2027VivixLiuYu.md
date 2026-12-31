@@ -2,7 +2,8 @@
 title: Vivix 刘宇：今天的视频模型，还在给上一个时代做工具
 published: 2026-12-10
 description: 'Vivix 创始人刘宇在 IF 2027 的首次公开亮相：从 CNN 到 Transformer 的算子变化、in-domain 与 cross-domain scaling、生成加速比与 TTFR、纯 FP4 推理，以及一个尴尬的现实——做了革命的工具，大家还是拿去给现有平台做供给。'
-tags: [学习笔记, AI前沿]
+category: 见闻纪要
+tags: [AI前沿, 多模态AI, 内容创作]
 toc: true
 abbrlink: if2027-vivix-liu-yu
 collection: if-2027

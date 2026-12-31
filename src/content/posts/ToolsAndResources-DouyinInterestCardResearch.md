@@ -2,7 +2,8 @@
 title: 抖音兴趣卡调研：长在推荐流里的 AI 互动内容，和一个包里塞了 9 份 Skill 的官方 CLI
 published: 2026-12-19
 description: '抖音兴趣卡是 AI 生成的互动内容体裁：卡面加落地页一体交付，卡面只能点击，直接进推荐流并标注 AI 生成，9 月内测、12 月 2 日全面开放。本文整理产品规则与审核红线，静态拆解官方 interest-card-cli：代码跑在平台沙箱，本地只是编辑器，包内 9 份写给 Agent 的 skill 约 8.9 万行；并横向对比小红书小工具与 B 站 Toy 的分发方式与创作者收入。'
-tags: [工具分享, AI前沿, Agent]
+category: 工具评测
+tags: [AI前沿, Agent Skill, 内容创作]
 toc: true
 abbrlink: douyin-interest-card-research
 ---

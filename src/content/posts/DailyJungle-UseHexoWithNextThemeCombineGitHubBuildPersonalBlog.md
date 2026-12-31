@@ -2,7 +2,8 @@
 title: "使用Hexo+NexT结合GitHub搭建个人博客"
 published: 2019-08-11
 description: "今天使用Hexo+NexT结合GitHub搭建了个人博客bingqiangzhou.github.io，在这里总结一下建站过程。"
-tags: ["实践记录"]
+category: 实践记录
+tags: [开发与运维]
 ---
 
 今天使用 Hexo+NexT 结合 GitHub 搭建了个人博客[bingqiangzhou.github.io](https://bingqiangzhou.github.io)，在这里总结一下建站过程。

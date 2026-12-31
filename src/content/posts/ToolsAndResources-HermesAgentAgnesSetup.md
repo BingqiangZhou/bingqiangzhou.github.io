@@ -2,7 +2,8 @@
 title: Hermes Agent 接入 Agnes AI：API Key、上下文压缩与免费限额
 published: 2026-11-25
 description: 把 Agnes AI 配成 Hermes Agent 的模型后端：国内站与国际站地址对照、API Key 与 Base URL 的三种写法、512K 上下文长度和压缩阈值调优，以及免费档 RPM 限额与 429 应对。
-tags: [工具分享, Agent, AI实测]
+category: 工具评测
+tags: [多模态AI, Agent, 效率工具]
 toc: true
 abbrlink: hermes-agent-agnes-setup
 ---

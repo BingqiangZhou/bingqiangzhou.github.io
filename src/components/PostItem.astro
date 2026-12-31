@@ -19,7 +19,7 @@ export interface Props {
 
 const { post, isHome, pinned = false, inTimelineDay = false } = Astro.props
 const slug = post.data.abbrlink || post.id
-const primaryTag = post.data.tags?.[0]
+const category = post.data.category
 ---
 
 <li
@@ -60,9 +60,9 @@ const primaryTag = post.data.tags?.[0]
     </a>
   </h3>
 
-  {/* meta row: primary tag + date & reading time */}
+  {/* meta row: category + date & reading time */}
   <PostMeta
-    primaryTag={primaryTag}
+    category={category}
     date={post.data.published}
     minutes={post.remarkPluginFrontmatter.minutes}
     hideDate={inTimelineDay}

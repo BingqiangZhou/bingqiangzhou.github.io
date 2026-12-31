@@ -2,7 +2,8 @@
 title: OpenAI Skydive 原理拆解：从截屏循环到实时音视频流
 published: 2026-12-16
 description: OpenAI Skydive 把 Computer Use 从「截屏—思考—点击」的回合制循环改成桌面实时视频流加原生音频 token 输入，同一模型下反应速度提升 17–26 倍。本文拆解它为什么快（含增量预填充与流式 KV Cache）、17×/26×/5× 分别测了什么、两级同步安全栈与提示注入风险、用量成本、开源平替，以及几份一手实测。
-tags: [学习笔记, AI前沿]
+category: 学习笔记
+tags: [AI前沿]
 abbrlink: skydive-principles
 toc: true
 ---

@@ -2,7 +2,8 @@
 title: 股票热力图怎么看？A股、港股、美股、日股和加密市场的查看入口
 published: 2026-11-27
 description: 一个新手的记录：股票热力图（treemap）的面积和颜色分别代表什么、为什么红绿配色会反过来，以及 A 股、港股、美股、日股和加密市场分别在哪儿能看
-tags: [工具分享, 财商]
+category: 工具评测
+tags: [财商与商业, 效率工具]
 abbrlink: stock-heatmap-guide
 ---
 

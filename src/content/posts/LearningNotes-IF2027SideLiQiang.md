@@ -2,7 +2,8 @@
 title: 前菜鸟 CTO 李强：一个包裹两秒钟，具身智能如何跨过物流仓库的 POC「死亡之谷」
 published: 2026-12-24
 description: 'IF 2027 小场深谈具身智能专场，前菜鸟 CTO、昆腾动力创始人李强谈物流机器人落地：供包一小时 1800 件的节拍与一次成功率、关节 BOM 账与灵巧手寿命、POC 死亡之谷与加挡板的微改造哲学。'
-tags: [学习笔记, AI前沿, 硬件]
+category: 见闻纪要
+tags: [硬件与具身, AI前沿]
 toc: true
 abbrlink: if2027-side-li-qiang
 collection: if-2027

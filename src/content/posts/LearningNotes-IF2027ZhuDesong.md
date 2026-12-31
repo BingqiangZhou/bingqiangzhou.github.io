@@ -2,7 +2,8 @@
 title: Adyen 朱德松：用量不等于收入，最后收进来的才是价值
 published: 2026-12-12
 description: 'Adyen 大中华区技术交付负责人朱德松在 IF 2027 的演讲整理：AI 把传统收银台「价格固定」的规矩改掉了；一个 AI 视频平台的拒付案例拆出计费与支付的四个漏点；「上层要灵活，下层要稳」的计费原则，为什么账单最高的方案收回的钱不一定最多，以及 Agent 接管购物后「订单成功了，顾客却丢了」的新问题。'
-tags: [学习笔记, AI前沿]
+category: 见闻纪要
+tags: [AI前沿, 财商与商业]
 toc: true
 abbrlink: if2027-zhu-desong
 collection: if-2027

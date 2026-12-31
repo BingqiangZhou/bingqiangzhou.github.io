@@ -2,7 +2,8 @@
 title: "Markdown 转 HTML 方案"
 published: 2026-04-26
 description: "Python 中将 Markdown 转换为 HTML 的主流方案对比、代码实现及微信公众号内联样式适配实战。"
-tags: ["学习笔记", "工具分享"]
+category: 学习笔记
+tags: [开发与运维]
 ---
 
 > 本笔记记录了 Python 中将 Markdown 转换为 HTML 的主流方案、代码实现及微信公众号适配实战。

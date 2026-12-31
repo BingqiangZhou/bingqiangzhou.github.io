@@ -2,7 +2,8 @@
 title: "Windows 安装 WSL2 完整指南"
 published: 2026-04-24
 description: "Windows 10/11 安装 WSL2 的完整指南，包含一键安装、手动安装、离线安装及常用配置。"
-tags: ["实践记录", "学习笔记"]
+category: 实践记录
+tags: [开发与运维]
 ---
 
 > **适用系统**：Windows 10 版本 2004（内部版本 19041）及以上，或 Windows 11

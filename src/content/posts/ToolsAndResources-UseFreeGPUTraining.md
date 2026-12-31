@@ -2,7 +2,8 @@
 title: "ai studio、colab、kaggle免费的算力"
 published: 2019-09-17
 description: "薅羊毛，在Baidu AI Studio训练模型，框架不限于PaddlePaddle，TensorFlow，Pytorch都可以。"
-tags: ["工具分享"]
+category: 工具评测
+tags: [深度学习, 效率工具]
 ---
 
 薅羊毛，在 Baidu AI Studio 训练模型，框架不限于 PaddlePaddle，TensorFlow，Pytorch 都可以。

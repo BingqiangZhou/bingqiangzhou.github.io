@@ -3,7 +3,8 @@ title: Table-VideoSOP 深度拆解：一个人带一群 Agent 做视频的「生
 published: 2026-09-28
 updated: 2026-11-20
 description: '全仓库精读 UP 主「一只桌子」开源的 Table-VideoSOP：不含制作代码，而是把「人与一群 Agent 协作做视频」协议化的资料包——AGENTS.md 路由、九步流程与模板提示词，用「总控管中央状态、分段只写专属目录」支撑并行制作。最有含金量的是「未验证」文化与 1× 审看审听、同类型对标新类型才做样片、机器可读的 DESIGN.md；README 更自曝只验证过一段 18 秒测试片。'
-tags: [学习笔记, 工具分享, Agent]
+category: 学习笔记
+tags: [Agent, 内容创作]
 abbrlink: table-video-sop-deep-dive
 ---
 

@@ -2,7 +2,8 @@
 title: "《ai-collab-playbook》——把 AI 当同事而不是工具"
 published: 2026-05-06
 description: "阅读 linux.do 上睡小觉分享的 AI 协作手册公开版，梳理其核心方法论与实践建议，以及评论区有价值讨论的笔记。"
-tags: ["读书笔记", "学习笔记"]
+category: 学习笔记
+tags: [个人成长, 效率工具]
 ---
 
 原文链接：[ai-collab-playbook 公开版](https://linux.do/t/topic/2059718)，作者：睡小觉（cnfjlhj），AI 方向在读博士生，发布日期 2026-04-26。

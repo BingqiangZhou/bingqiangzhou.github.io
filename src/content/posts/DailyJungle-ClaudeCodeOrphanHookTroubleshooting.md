@@ -2,7 +2,8 @@
 title: 谁往我的 settings.json 里塞了 hook？——一次 Claude Code "HTTP undefined" 报错的全程排查
 published: 2026-11-11
 description: 记录一次 Claude Code 每次工具调用都报 HTTP undefined 的完整排查：从读懂 hooks 报错语义、勘验 settings.json 与死端口，到 grep 二进制归因 CC Mate、开关实验验证孤儿 hook 的生命周期，最后备份清理并复盘全局配置的所有权问题。
-tags: [实践记录, Claude Code]
+category: 实践记录
+tags: [AI编程]
 ---
 
 在使用 Claude Code 时，发现每次工具调用前都会刷出几行报错：

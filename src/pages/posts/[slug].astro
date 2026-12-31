@@ -36,7 +36,7 @@ interface Props {
 
 const { post } = Astro.props
 const slug = post.data.abbrlink || post.id
-const primaryTag = post.data.tags?.[0]
+const category = post.data.category
 const description = getPostDescription(post, 'meta')
 const listDescription = getPostDescription(post, 'list')
 const { Content, headings, remarkPluginFrontmatter } = await render(post)
@@ -68,6 +68,7 @@ const nextTimelineSlug = nextTimelinePost
   hasMath={Boolean(remarkPluginFrontmatter.hasMath)}
   published={post.data.published}
   updated={post.data.updated}
+  category={category}
   tags={post.data.tags}
 >
   <article
@@ -79,6 +80,9 @@ const nextTimelineSlug = nextTimelinePost
     {/* Pagefind filters & metadata powering /search/ dynamic facets and rich cards */}
     <meta data-pagefind-filter="type[content]" content="post" />
     <meta data-pagefind-filter="year[content]" content={publishedIso.slice(0, 4)} />
+    {category && (
+      <meta data-pagefind-filter="category[content]" content={category} />
+    )}
     {post.data.tags?.map(tag => (
       <meta data-pagefind-filter="tag[content]" content={tag} />
     ))}
@@ -98,8 +102,8 @@ const nextTimelineSlug = nextTimelinePost
     {/* Article Header */}
     <header
       class="mb-9"
-      data-pagefind-meta={primaryTag
-        ? `category:${primaryTag}`
+      data-pagefind-meta={category
+        ? `category:${category}`
         : undefined}
     >
       {/* Title */}
@@ -124,11 +128,20 @@ const nextTimelineSlug = nextTimelinePost
             dateHref={dateTimelineHref}
           />
         </div>
-        {(post.data.tags?.length > 0 || primaryCollection) && (
+        {(category || post.data.tags?.length > 0 || primaryCollection) && (
           <div class="no-heti ml-auto max-w-full min-w-0 flex flex-wrap items-center justify-end gap-x-3 gap-y-1.5">
-            {post.data.tags?.length > 0 && (
+            {(category || post.data.tags?.length > 0) && (
               <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-3 c-secondary/60">
-                {post.data.tags.map(tag => (
+                {category && (
+                  <a
+                    href={withBase(`/search/?category=${encodeURIComponent(category)}`)}
+                    class="inline-flex items-center gap-1.5 c-secondary/85 transition-colors hover:(c-primary underline underline-offset-4)"
+                  >
+                    <span class="h-1.25 w-1.25 shrink-0 rounded-full bg-current" aria-hidden="true" />
+                    <span>{category}</span>
+                  </a>
+                )}
+                {post.data.tags?.map(tag => (
                   <a
                     href={withBase(`/tags/${encodeURIComponent(tag)}/`)}
                     class="transition-colors hover:(c-primary underline underline-offset-4)"

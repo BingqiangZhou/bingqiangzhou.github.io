@@ -20,7 +20,7 @@ export interface TimelinePostEntry {
   slug: string
   title: string
   date: string // YYYY-MM-DD (UTC)
-  primaryTag?: string
+  category?: string
   minutes: number
   description: string
   pinned?: boolean

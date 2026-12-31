@@ -2,7 +2,8 @@
 title: Ulupia 张宇诺：一只会飞、会委屈的 Orbi，如何重新定义陪伴
 published: 2026-12-12
 description: 'Ulupia 创始人张宇诺在 IF 2027 的演讲整理：陪伴机器人不缺功能，缺的是「存在感」和「需要」；一只没有螺旋桨、靠翅膀飞的 Orbi，500 美元，会委屈、会跟着你走、会自己回家睡觉。它不替你干活，也不说人话，但它让你觉得「被需要」。'
-tags: [学习笔记, AI前沿, 硬件]
+category: 见闻纪要
+tags: [硬件与具身, AI前沿]
 toc: true
 abbrlink: if2027-zhang-yunuo
 collection: if-2027

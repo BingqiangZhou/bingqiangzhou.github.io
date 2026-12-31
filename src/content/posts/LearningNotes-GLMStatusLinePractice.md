@@ -2,7 +2,8 @@
 title: Claude Code 插件系统（十一）：GLM StatusLine 插件开发实战
 published: 2026-06-04
 description: 以 GLM StatusLine 插件为完整案例，展示从需求分析、能力选型、插件结构设计到核心脚本实现的完整开发过程。
-tags: [实践记录, Claude Code]
+category: 实践记录
+tags: [AI编程, Agent Skill]
 collection: claude-code-plugin-system
 collectionOrder: 11
 ---

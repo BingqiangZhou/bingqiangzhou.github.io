@@ -2,7 +2,8 @@
 title: 矽递科技潘昊：造物者的大航海时代，深圳是硬件的大模型
 published: 2026-12-12
 description: '矽递科技（Seeed Studio）创始人潘昊在 IF 2027 的演讲整理：从 1975 年 Homebrew 电脑俱乐部到 2026 年的 AI 硬件，创客运动走了五十年；深圳用一万多个模块、几十公里供应链，把硬件创业的门槛降到「三个半人、六个月、399 美元」。AI 硬件的 PMF，不是把 AI 塞进硬件，而是先做出一个有人愿意买的东西。'
-tags: [学习笔记, AI前沿, 硬件]
+category: 见闻纪要
+tags: [硬件与具身, AI前沿, 财商与商业]
 toc: true
 abbrlink: if2027-pan-hao
 collection: if-2027

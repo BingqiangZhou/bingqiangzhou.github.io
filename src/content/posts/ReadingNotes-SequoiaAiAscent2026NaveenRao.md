@@ -2,7 +2,8 @@
 title: Sequoia AI Ascent 2026（十三）：Naveen Rao — 为什么大脑的计算效率比 GPU 高出一百万倍
 published: 2026-05-13
 description: Unconventional AI CEO Naveen Rao 在 Sequoia AI Ascent 2026 上探讨 AI 计算的能源瓶颈，提出利用非线性动力学和非冯·诺依曼架构突破效率极限的方案。
-tags: [读书笔记, AI前沿]
+category: 见闻纪要
+tags: [AI前沿, 硬件与具身]
 collection: sequoia-ai-ascent-2026
 collectionOrder: 13
 ---

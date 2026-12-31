@@ -2,7 +2,8 @@
 title: "有效的个人生产力 EPP（6）：提高团队的生产力 — 把个人效率变成组织习惯"
 published: 2026-12-06
 description: "EPP 第六讲拆解：如何把个人目标接上组织目标，学习型环境的三个自由，自主工作团队的组建与边界，员工培养中「能力还是意愿」的诊断，高效流程四步法，会议成本计算，以及正向期望与庆祝的作用。"
-tags: [学习笔记]
+category: 学习笔记
+tags: [个人成长]
 collection: effective-personal-productivity
 collectionOrder: 6
 ---

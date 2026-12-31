@@ -2,7 +2,8 @@
 title: 张宏江 × 苏煜：AI 学会自己改进之后，人站在哪里？
 published: 2026-12-11
 description: 'IF 2027 开场「硅谷连线」全场整理：苏煜与张宏江从计算机智能体的跃升、预训练重新加速，聊到 RSI 的三种含义、为什么评测是自进化最大瓶颈、多智能体的自发涌现、持续学习为何远未解决（最强模型只做对 10%），以及 AI 安全从训练数据到运行时护栏的全流程——20% 与 95% 的差距。'
-tags: [学习笔记, AI前沿, Agent]
+category: 见闻纪要
+tags: [Agent, AI前沿]
 toc: true
 abbrlink: if2027-zhanghongjiang-su-yu
 collection: if-2027

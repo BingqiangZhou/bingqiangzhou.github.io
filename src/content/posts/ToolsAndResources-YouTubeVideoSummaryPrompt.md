@@ -2,7 +2,8 @@
 title: 一个实用的 YouTube 视频总结 Prompt
 published: 2026-05-13
 description: 记录一个来自 Reddit 的 YouTube 视频总结提示词，支持时间戳、层级大纲、术语解释、关键引用和摘要，适合配合 Gemini 等 LLM 使用
-tags: [工具分享]
+category: 工具评测
+tags: [效率工具]
 ---
 
 在 Reddit 的 r/PromptEngineering 社区看到一个[实用帖子](https://www.reddit.com/r/PromptEngineering/comments/1mqqvip/prompt_for_summary_of_the_youtube_video/)（61 upvotes），作者 u/Plus_Top_4243 分享了一个用于总结 YouTube 视频的 Prompt，可以直接丢给 LLM 生成结构化的视频笔记。

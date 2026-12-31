@@ -2,7 +2,8 @@
 title: Hermes Agent 官方手机端：从下载到配置的完整流程
 published: 2026-12-17
 description: Hermes Mobile 是 Hermes Agent 的官方手机端，2026 年 12 月 16 日上架 iOS 和 Android。从下载、系统要求，到 Hermes Cloud 与自建网关两条配置路线：更新、后台网关、Tailscale Serve / Cloudflare Tunnel 隧道、Nous Portal OAuth、SSH 模式、手机连接、推送配对与排错。
-tags: [工具分享, Agent]
+category: 实践记录
+tags: [Agent]
 toc: true
 abbrlink: hermes-agent-mobile-setup
 ---

@@ -239,7 +239,7 @@ function formatIsoDate(date: Date) {
               const chapterNo = formatChapterNumber(post, index, collection.startFromZero)
               const publishedIso = formatIsoDate(post.data.published)
               const desc = getPostDescription(post, 'list')
-              const primaryTag = post.data.tags?.[0]
+              const category = post.data.category
 
               return (
                 <li
@@ -281,9 +281,9 @@ function formatIsoDate(date: Date) {
                       </h2>
 
                       <div class="mt-1 flex flex-wrap items-center gap-x-1.75 gap-y-0.5 text-3 c-secondary/65 leading-snug font-time">
-                        {primaryTag && (
+                        {category && (
                           <>
-                            <span>{primaryTag}</span>
+                            <span>{category}</span>
                             <span class="select-none opacity-45" aria-hidden="true">/</span>
                           </>
                         )}

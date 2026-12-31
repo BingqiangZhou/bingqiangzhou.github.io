@@ -2,7 +2,8 @@
 title: Eight Sleep 凌璐：睡眠不是意志力问题，是温度问题
 published: 2026-12-12
 description: 'Eight Sleep 中国区市场负责人凌璐在 IF 2027 的演讲整理：23 万个夜晚的数据拆掉了三个睡眠常识；温度是最被低估、也最难管理的因子；一张会调温的床套，如何变成一个在你睡着后工作 8 小时的 Sleep Agent，以及睡眠科技从「少数人的狂欢」走向「超级共识」要跨过的价格与认知门槛。'
-tags: [学习笔记, AI前沿, 硬件]
+category: 见闻纪要
+tags: [硬件与具身, AI前沿]
 toc: true
 abbrlink: if2027-ling-lu
 collection: if-2027

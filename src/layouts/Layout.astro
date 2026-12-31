@@ -26,6 +26,7 @@ interface Props {
   hasMath?: boolean
   published?: Date
   updated?: Date
+  category?: string
   tags?: string[]
 }
 
@@ -37,6 +38,7 @@ const {
   hasMath = false,
   published,
   updated,
+  category,
   tags,
 } = Astro.props
 const { isHome, isPost: isDetailPage, isCollection, isSearch, isTag, isAbout } = getPageInfo(Astro.url.pathname)
@@ -52,7 +54,7 @@ const fontStyle = themeConfig.global.fontStyle === 'serif'
     isDetailPage ? 'scroll-smooth' : '',
   ]}
 >
-  <Head {postTitle} {postDescription} {postSlug} {hasMath} {published} {updated} {tags} />
+  <Head {postTitle} {postDescription} {postSlug} {hasMath} {published} {updated} {category} {tags} />
   <body>
     <div
       class:list={[

@@ -2,7 +2,8 @@
 title: Manus 张涛最新对话：做 AI 产品要学会放手，放手越多，智能越强
 published: 2026-12-07
 description: '在极客公园创新大会 2027 上，Manus 联合创始人张涛与张鹏对话：Manus 2.0 为何专注 business、Cue 为何在发布前两周独立、一家被 Agent 改造的公司长什么样、为什么「蒸馏员工」毫无意义，以及砍掉 7 个月浏览器、坚持 Less Structure 背后的「放手」哲学。'
-tags: [学习笔记, AI前沿, Agent]
+category: 见闻纪要
+tags: [Agent, AI前沿]
 toc: true
 abbrlink: manus-zhangtao-let-go
 collection: if-2027

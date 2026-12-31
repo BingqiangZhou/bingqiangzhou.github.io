@@ -11,6 +11,7 @@ interface Props {
   hasMath?: boolean
   published?: Date
   updated?: Date
+  category?: string
   tags?: string[]
 }
 
@@ -22,6 +23,7 @@ const {
   hasMath = false,
   published,
   updated,
+  category,
   tags = [],
 } = Astro.props
 
@@ -74,11 +76,16 @@ const jsonLd = postSlug && published
         '@type': 'WebPage',
         '@id': Astro.url.href,
       },
+      ...(category
+        ? {
+            articleSection: category,
+          }
+        : {}),
       ...(tags.length > 0
-? {
-keywords: tags.join(', '),
-}
-: {}),
+        ? {
+            keywords: tags.join(', '),
+          }
+        : {}),
     }
   : isHome
     ? {

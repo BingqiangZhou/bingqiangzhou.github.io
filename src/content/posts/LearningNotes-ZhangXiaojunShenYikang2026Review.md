@@ -2,7 +2,8 @@
 title: 张小珺对话沈驿康：2026 年 AI 复盘，xAI 为何掉队，RSI 走到哪一步
 published: 2026-12-07
 description: '前 xAI 预训练团队成员沈驿康的 2026 年度复盘：黄仁勋风波后的硅谷情绪、xAI 有资源有人才却掉队的真正原因、coding 与 agent 的跃迁、RSI 只完成了一半、持续学习与 Personal Agent 的去中心化路线，以及预训练为什么像芯片制造。'
-tags: [学习笔记, AI前沿, Agent]
+category: 见闻纪要
+tags: [Agent, AI前沿]
 toc: true
 abbrlink: zhangxiaojun-shen-yikang-2026-review
 collection: podcast-notes

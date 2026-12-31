@@ -2,7 +2,8 @@
 title: "Claude Code Skills 管理：上下文影响与禁用方法"
 published: 2026-05-10
 description: 介绍 Claude Code Skills 对上下文窗口的影响，以及五种禁用和优化 Skills 配置的方法。
-tags: [工具分享]
+category: 工具评测
+tags: [Agent Skill, AI编程]
 ---
 
 随着 Claude Code 项目中安装的 Skills 越来越多，一个很自然的问题出现了：**这么多 Skills 会不会影响上下文窗口？能不能暂时关掉不用的 Skill 而不删除文件？**

@@ -2,7 +2,8 @@
 title: AIHOT 拆解（二）信源与抓取层：每分钟调度、六种读取器、判重时间线与出站防护的源码级拆解
 published: 2026-09-29
 description: 'AIHOT 拆解系列第二篇，专拆信源与抓取层：worker 每分钟调度到期信源，RSS、网页、JSON、X、公众号、推送六种读取器各带针对性设计——从 ETag 条件请求、JS chunk 逆向适配到 X 的水位线增量。最有迁移价值的是判重与时间线引擎的五条规则（身份键三级回退、跨源不改写、历史版本记忆、丢字符等价比较、48 小时陈旧裁决），加上出站 HTTP 的 SSRF 防护与单一超时预算；几乎每条规则背后都是一个真实翻车故事。'
-tags: [学习笔记, 工具分享, AI前沿]
+category: 学习笔记
+tags: [AI前沿, 效率工具, 开发与运维]
 abbrlink: aihot-sources-fetch-deep-dive
 collection: aihot-deep-dive
 collectionOrder: 2
