@@ -6,6 +6,8 @@ category: 工具评测
 tags: [深度学习, 效率工具, PyTorch, 芯片算力]
 ---
 
+> **2027 更新说明**：本文是 2019 年的旧记录，文中平台规则与安装命令已过时（如 Kaggle 的 P100、早期 AI Studio 使用方式等），仅作历史存档保留。最新的 ModelScope Notebook、Colab、Kaggle 及其他平台免费算力整理见[《免费 GPU 算力去哪找：ModelScope Notebook、Colab、Kaggle 与其他平台盘点（2027 核验）》](/posts/free-gpu-notebook-resources/)。
+
 薅羊毛，在 Baidu AI Studio 训练模型，框架不限于 PaddlePaddle，TensorFlow，Pytorch 都可以。
 
 之前在暑假的时候，可以直接在 Notebook 中下载包，然后运行 TensorFlow，Pytorch，百度升级了两次平台，现在已经不可以了，但是我们可以通过终端下载包，上传代码，然后运行，训练就好了。
