@@ -23,10 +23,6 @@ abbrlink: hermes-amd-token-factory-setup
 - 非生产服务：官方定位为试用与开发，无 SLA，模型会随时上下线，禁止转售。
 - 别搜混名字：Hermes 内置的 `nebius-token-factory`（`NEBIUS_API_KEY`）是海外 Nebius 的同名产品，跟 AMD 无关；AMD 的 Token Factory 在 Hermes 里**没有内置 provider，要走 `custom`**。它也不等于限时活动的「Token Lab」或实例上按小时扣费的模型服务。
 
-![AMD 官方文档中的 Token Factory 控制台演示](/assets/images/2027/20270101/amd-token-factory-console-demo.webp)
-
-*图：官方「操作演示：Token Factory」页动图（密钥已脱敏）。顶部「您的 API 密钥」卡片给 Base URL 与 Key，下方为模型卡片；卡片标题不一定是可调用的模型 ID。*
-
 ## 二、获取 API Key：注册进页面就能直接复制
 
 先按我的真实体验纠正一些旧教程和新教程容易带偏的节奏：**我实测注册完之后，进入 Token Factory 页面就直接显示了接口地址和 API 密钥，全程没有遇到「先兑换一次积分」的要求，也没开任何 GPU 实例。** 官方《Token Factory》指南写的「复制 API Key 就能发请求」就是默认流程。
@@ -35,7 +31,11 @@ abbrlink: hermes-amd-token-factory-setup
 
 1. 打开 <https://developer.amd.com.cn/> 注册/登录（手机或邮箱验证码，或魔搭、CSDN、GitHub 授权）。新成员默认会送 100 ADP 开发者积分，但这笔积分放着不用也不影响你拿 Key。
 2. 直接打开 Token Factory 页面 <https://developer.amd.com.cn/radeon/tokenfactory>：如果还没登录 Radeon Cloud 控制台，按页面提示点「使用 AMDAI 登录」完成授权即可（登录后开发者账号会自动关联到 Radeon Cloud，头像菜单「设置 → AMDAI 账号」里能看到绑定状态）。
-3. 看页面顶部的「您的 API 密钥」卡片：上面直接写着**接口地址**（`https://developer.amd.com.cn/radeon/api/v1`）和 **API 密钥**。密钥默认掩码隐藏，点「显示密钥」查看，或者直接点「复制」——Key 以 `rc-` 开头（`rc-` 加 48 位十六进制），一把 Key 就能调 Token Factory 里的所有模型。
+3. 往下滚动找到「您的 API 密钥」卡片（在「积分兑换」说明卡下方）：上面直接写着**接口地址**（`https://developer.amd.com.cn/radeon/api/v1`）和 **API 密钥**。密钥默认掩码隐藏，点「显示密钥」查看，或者直接点「复制」——Key 以 `rc-` 开头（`rc-` 加 48 位十六进制），一把 Key 就能调 Token Factory 里的所有模型。
+
+![我实测看到的 Token Factory 页面：上方积分兑换卡与下方 API 密钥卡](/assets/images/2027/20270101/amd-token-factory-page-overview.webp)
+
+*图：我实测登录后的 Token Factory 页面（右上角头像已打码，密钥为默认掩码显示）。从上往下依次是：12-21 限速调整公告横幅（对应 3.2 节）、积分兑换与新用户活动期卡片（绿色条显示活动截止时间，右下角 `0.08 / 5` 是当日已用 pts 与额度上限，对应 3.2、3.3 节）、底部的「您的 API 密钥」卡片（直接给出接口地址和密钥，不用先兑换积分）。*
 
 这把 `rc-` Key 只能调 Token Factory 的推理与用量接口，不能用它去开 GPU 实例或登录 JupyterLab（凭证分类见 3.1）。万一以后泄露要换 Key，按官方《认证》页说明：新版界面暂无重生成按钮，需进「设置 → 界面 → 使用经典版」→ `Profile` → `Regenerate Key` 重新生成，旧 Key 随即（约 1 分钟内）失效。
 
@@ -59,12 +59,6 @@ abbrlink: hermes-amd-token-factory-setup
 4. 刷新 Token Factory 页面：兑换记录被识别后，`keyRedeemRequired` 限制解除，顶部卡片就会正常显示你的 `rc-` API Key（格式为 `rc-` 加 48 位十六进制），点「复制」即可。
 
 有效期记两个数：**优惠码自兑换起 30 天有效**，**入账后的云积分 90 天有效**——拿到码尽快兑进账户，别囤着。
-
-![Radeon Cloud 积分与用量页](/assets/images/2027/20270101/amd-token-factory-credits-usage.webp)
-
-![兑换积分弹窗](/assets/images/2027/20270101/amd-token-factory-redeem-dialog.webp)
-
-*图：官方「积分」指南页截图（仅遇到积分兑换需求时参考）。注意「积分与用量」页上半部分的开实例积分余额与下半部分的 Token Factory 每日模型用量是两套账，分开展示。*
 
 ## 三、额度、限速与凭证：一次把账算清
 
@@ -105,7 +99,7 @@ abbrlink: hermes-amd-token-factory-setup
 注意事项：
 
 - 按自然时间流逝、不对齐 0 点：注册/开通后不用也在倒数，精确到秒。哪怕一直没调模型，到期照样结束，别注册完搁置太久。
-- 活动期内额度更高：公开样本为 60 RPM + 每日 5 pts（高于积分兑换档），页面会提示无需打开积分兑换，期间保持开关关闭即可。
+- 活动期内额度更高：公开样本为 60 RPM + 每日 5 pts（高于积分兑换档），页面会提示无需打开积分兑换（即 2.1 截图里的绿色提示条），期间保持开关关闭即可。
 - 截止时间自己查最准：看 `/v1/usage` 返回的 `new_user_campaign_until`（即控制台页面显示的截止时间），到期前最后 3 天页面也会弹倒计时提醒。
 - 到期后落到哪：默认掉回基础档（4 RPM + 基础 pts，这是「两周后突然变卡」最常见的原因）；如果到期时已打开积分兑换且云积分充足，则继续按兑换档（30 RPM + 2 倍基础额度）走。
 
