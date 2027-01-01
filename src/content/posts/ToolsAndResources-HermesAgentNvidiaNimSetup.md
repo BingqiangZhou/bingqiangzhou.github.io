@@ -298,3 +298,4 @@ Hermes 会按「显式配置 → 探测 `/models` → 内置模型表与缓存 �
 - Hermes 模型配置：<https://hermes-agent.nousresearch.com/docs/user-guide/configuring-models>
 - Hermes fallback providers 降级链：<https://hermes-agent.nousresearch.com/docs/user-guide/features/fallback-providers>
 - 同系列文章：[Hermes Agent 配置笔记](/posts/toolsandresources-hermesagentconfiguration/)、[Hermes Agent 接入 Agnes AI](/posts/hermes-agent-agnes-setup/)、[让 Hermes Agent 自己升级自己](/posts/hermes-agent-upgrade-guide/)
+- 同系列后续：[AMD Token Factory 接入 Hermes：获取 API Key 与避坑配置](/posts/hermes-amd-token-factory-setup/)（免费算力接力第三棒：免费调用 DeepSeek-V4.1-Flash，与 NIM、Agnes 互相兜底）

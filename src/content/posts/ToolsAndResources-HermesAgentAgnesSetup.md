@@ -262,3 +262,4 @@ Agnes 的文本模型对免费用户是无限期开放的——不绑卡、没�
 - Agnes 订阅计划：<https://wiki.agnes-ai.com/en/docs/tokenplan>
 - Agnes 3.0 Flash 模型页：<https://wiki.agnes-ai.com/en/docs/agnes-30-flash>
 - Agnes 模型定价：<https://wiki.agnes-ai.com/en/docs/pricing>
+- 同系列后续：[AMD Token Factory 接入 Hermes：获取 API Key 与避坑配置](/posts/hermes-amd-token-factory-setup/)（免费算力接力第三棒：免费调用 DeepSeek-V4.1-Flash 与模型能力优先的降级排法）
