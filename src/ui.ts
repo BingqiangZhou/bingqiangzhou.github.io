@@ -60,8 +60,6 @@ export const ui = {
   collectionIntroExpand: '展开完整说明',
   collectionIntroCollapse: '收起说明',
   collectionFilterPlaceholder: '筛选标题或关键词…',
-  collectionContinue: '继续阅读',
-  collectionReadMark: '已读',
   collectionLatestBadge: '最新',
   collectionFirstBadge: '首篇',
   collectionHasIntro: '含收录说明',

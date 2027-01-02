@@ -375,7 +375,6 @@ import {
   clearReadingPosition,
   findLastPassedIndex,
   loadReadingPosition,
-  recordReadPost,
   saveReadingPosition,
 } from '@/utils/sticky-ui'
 
@@ -391,8 +390,6 @@ function setupPostReadingState() {
   if (!articleEl || !postSlug) {
     return
   }
-
-  recordReadPost(postSlug)
 
   const minutes = Number.parseInt(articleEl.dataset.postMinutes ?? '0', 10) || 0
   if (minutes < MIN_RESUME_MINUTES) {

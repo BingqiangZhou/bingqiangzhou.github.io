@@ -1,7 +1,5 @@
 // Shared client-side UI helpers for sticky bars, ink-spine right rails,
-// local read tracking, and accessible drawer focus management.
-const READ_POSTS_KEY = 'read-posts-v1'
-const MAX_READ_POSTS = 500
+// reading position persistence, and accessible drawer focus management.
 
 /**
  * Directional rolling text slot for sticky top bars.
@@ -132,41 +130,6 @@ export function centerElementInScrollContainer(
   const offsetTop = targetRect.top - containerRect.top + container.scrollTop
   const nextTop = offsetTop - (container.clientHeight - targetRect.height) / 2
   container.scrollTop = Math.max(0, nextTop)
-}
-
-export function loadReadPostSet(): Set<string> {
-  try {
-    const raw = localStorage.getItem(READ_POSTS_KEY)
-    const parsed = raw
-      ? JSON.parse(raw)
-      : []
-    if (Array.isArray(parsed)) {
-      return new Set(parsed.filter((item): item is string => typeof item === 'string'))
-    }
-  }
-  catch {}
-  return new Set()
-}
-
-export function saveReadPostSet(set: Set<string>): void {
-  try {
-    const arr = Array.from(set)
-    if (arr.length > MAX_READ_POSTS) {
-      arr.splice(0, arr.length - MAX_READ_POSTS)
-    }
-    localStorage.setItem(READ_POSTS_KEY, JSON.stringify(arr))
-  }
-  catch {}
-}
-
-export function recordReadPost(slug: string): void {
-  if (!slug) {
-    return
-  }
-  const set = loadReadPostSet()
-  set.delete(slug)
-  set.add(slug)
-  saveReadPostSet(set)
 }
 
 // Long-form reading position persistence (LRU-capped to keep localStorage tiny)

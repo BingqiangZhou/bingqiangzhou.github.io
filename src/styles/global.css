@@ -901,7 +901,6 @@ html.reduce-motion .art-collection-cue {
   transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
 }
 .col-row:hover .col-dot,
-.col-dot.is-read,
 .col-dot.is-active {
   background-color: oklch(var(--un-preset-theme-colors-primary));
   border-color: oklch(var(--un-preset-theme-colors-primary));
@@ -909,18 +908,6 @@ html.reduce-motion .art-collection-cue {
 .col-dot.is-ongoing {
   border-color: oklch(var(--un-preset-theme-colors-primary));
   box-shadow: 0 0 0 3px oklch(var(--un-preset-theme-colors-secondary) / 0.1);
-}
-.col-dot-btn {
-  padding: 0;
-  cursor: pointer;
-}
-.col-dot-btn::after {
-  content: '';
-  position: absolute;
-  inset: -10px;
-}
-.col-dot-btn:hover {
-  transform: scale(1.18);
 }
 
 @keyframes colSubtlePulse {
@@ -1085,7 +1072,6 @@ html.reduce-motion .col-dot-pulse {
   #tag-right-rail,
   #tag-narrow-strip,
   .zoom-caption,
-  [data-col-actions],
   #timeline-cal-panel,
   #timeline-cal-backdrop,
   #timeline-cal-trigger,
