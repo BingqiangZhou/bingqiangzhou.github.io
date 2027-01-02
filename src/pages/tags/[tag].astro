@@ -1,20 +1,24 @@
 ---
 import SearchIcon from '@/assets/icons/search-icon.svg'
 import Layout from '@/layouts/Layout.astro'
-import { isCoreTag, MIN_INDEXED_TAG_POSTS, POST_CATEGORIES, TAG_META_MAP } from '@/taxonomy'
+import { isCoreTag, POST_CATEGORIES, TAG_META_MAP } from '@/taxonomy'
 import { ui } from '@/ui'
 import { getCollections } from '@/utils/collections'
 import { getAllTags, getPostsByTag, getRelatedTags, getTagCounts, partitionTags } from '@/utils/content'
 import { getPostDescription } from '@/utils/description'
-import { withBase } from '@/utils/page'
+import { getTagHref, withBase } from '@/utils/page'
 import { TAG_PAGE_SIZE } from '@/utils/search-index'
 
+// Build dedicated SEO topic hub pages strictly for the 14 CORE_TAGS that have posts;
+// open divergent tags route straight into /search/?tag=<tag>.
 export async function getStaticPaths() {
-  const tags = await getAllTags()
-  return tags.map(tag => ({
-    params: { tag },
-    props: { tag },
-  }))
+  const allTags = await getAllTags()
+  return allTags
+    .filter(isCoreTag)
+    .map(tag => ({
+      params: { tag },
+      props: { tag },
+    }))
 }
 
 interface Props {
@@ -30,35 +34,9 @@ const [posts, allTags, tagCounts, relatedTags, collections] = await Promise.all(
   getCollections(),
 ])
 
-const { coreTags, divergentTags } = partitionTags(allTags, tagCounts)
+const { coreTags } = partitionTags(allTags, tagCounts)
 const tagMeta = TAG_META_MAP.get(tag)
 const tagDescription = tagMeta?.description ?? ''
-
-// SSR only top divergent tags (+ current tag) in the right rail; long-tail tags
-// hydrate lazily from the shared /search-index.json on expand or search.
-const RAIL_DIVERGENT_LIMIT = 14
-const ssrDivergentTags = divergentTags.filter((itemTag, idx) => idx < RAIL_DIVERGENT_LIMIT || itemTag === tag)
-const railOverflowCount = Math.max(0, divergentTags.length - ssrDivergentTags.length)
-
-// Narrow / Mobile strip: current tag (if divergent) + core topics + top 4 divergent co-occurring tags
-const stripTagSet = new Set<string>()
-if (!isCoreTag(tag)) {
-  stripTagSet.add(tag)
-}
-for (const coreTag of coreTags) {
-  stripTagSet.add(coreTag)
-}
-let addedRelatedDivergent = 0
-for (const rel of relatedTags) {
-  if (!stripTagSet.has(rel.tag) && !isCoreTag(rel.tag)) {
-    stripTagSet.add(rel.tag)
-    addedRelatedDivergent++
-    if (addedRelatedDivergent >= 4) {
-      break
-    }
-  }
-}
-const stripTags = Array.from(stripTagSet)
 
 // Count categories within this tag so readers can quick-filter in-page
 const categoryCountMap = new Map<string, number>()
@@ -84,29 +62,27 @@ for (const col of collections) {
 const initialPosts = posts.slice(0, TAG_PAGE_SIZE)
 const searchInTagHref = withBase(`/search/?tag=${encodeURIComponent(tag)}`)
 const pageDescription = tagDescription
-  ? `「${tag}」标签全部文章（共 ${posts.length} 篇）：${tagDescription}`
+  ? `「${tag}」核心主题全部文章（共 ${posts.length} 篇）：${tagDescription}`
   : `包含「${tag}」标签的全部文章（共 ${posts.length} 篇）`
-const isThinTagPage = !isCoreTag(tag) && posts.length < MIN_INDEXED_TAG_POSTS
 ---
 
 <Layout
-  postTitle={`标签：${tag}`}
+  postTitle={`主题：${tag}`}
   postDescription={pageDescription}
-  noindex={isThinTagPage}
   pageSchemaType="CollectionPage"
   breadcrumbs={[
     {
-name: '首页',
-url: withBase('/'),
-},
+      name: '首页',
+      url: withBase('/'),
+    },
     {
-name: ui.search,
-url: withBase('/search/'),
-},
+      name: ui.search,
+      url: withBase('/search/'),
+    },
     {
-name: `#${tag}`,
-url: withBase(`/tags/${encodeURIComponent(tag)}/`),
-},
+      name: `#${tag}`,
+      url: withBase(`/tags/${encodeURIComponent(tag)}/`),
+    },
   ]}
 >
   {/* Solid flush sticky top bar (102.67px aligned with left site title & xl right rail) */}
@@ -140,19 +116,19 @@ url: withBase(`/tags/${encodeURIComponent(tag)}/`),
     </div>
   </div>
 
-  {/* Narrow / Mobile Horizontal Tag Strip (< xl / 1280px) */}
+  {/* Narrow / Mobile Horizontal Core Topic Strip (< xl / 1280px) */}
   <div
     id="tag-narrow-strip"
     class="relative mb-5 flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-hidden xl:hidden"
-    aria-label="切换其他标签"
+    aria-label="切换其他核心主题"
     data-pagefind-ignore
   >
-    {stripTags.map((itemTag) => {
+    {coreTags.map((itemTag) => {
       const count = tagCounts.get(itemTag) ?? 0
       const isActive = itemTag === tag
       return (
         <a
-          href={withBase(`/tags/${encodeURIComponent(itemTag)}/`)}
+          href={getTagHref(itemTag)}
           aria-current={isActive ? 'page' : undefined}
           class:list={[
             'col-filter-pill shrink-0 border text-3 leading-snug',
@@ -168,7 +144,7 @@ url: withBase(`/tags/${encodeURIComponent(tag)}/`),
     })}
   </div>
 
-  {/* Tag Editorial Summary, Co-occurring Tags & In-Page Category Quick Filter */}
+  {/* Topic Editorial Summary, Co-occurring Tags & In-Page Category Quick Filter */}
   {(tagDescription || relatedTags.length > 0 || categoryFacets.length > 1) && (
     <section
       class="mb-6 border-b border-secondary/10 pb-5 space-y-3"
@@ -228,130 +204,47 @@ url: withBase(`/tags/${encodeURIComponent(tag)}/`),
     </section>
   )}
 
-  {/* Desktop Right Rail (>= xl / 1280px): 102.67px hairline aligned */}
+  {/* Desktop Right Rail (>= xl / 1280px): 14 Core Topic Anchors */}
   <aside
     id="tag-right-rail"
     class="side-rail-panel fixed bottom-20 right-[2rem] top-12 z-20 hidden flex-col xl:flex"
-    aria-label="全部标签索引"
+    aria-label="核心主题索引"
     data-pagefind-ignore
   >
     <div class="shrink-0 pb-1.5">
       <div class="h-10 flex items-center justify-between gap-2">
         <span class="text-3.25 c-primary font-semibold tracking-wider">{ui.tagIndexHeading}</span>
         <span class="text-3 c-secondary/60 font-time">
-          {ui.searchTagCountUnit.replace('{n}', String(allTags.length))}
+          {coreTags.length} 主题
         </span>
       </div>
     </div>
 
-    {/* Live Rail Filter */}
-    <div class="relative mb-1 shrink-0">
-      <input
-        id="tag-rail-filter"
-        type="text"
-        inputmode="search"
-        autocomplete="off"
-        spellcheck="false"
-        placeholder={ui.searchTagFilterPlaceholder}
-        aria-label="筛选标签"
-        class="w-full border-b border-secondary/15 bg-transparent py-1 pr-5 text-2.75 c-primary outline-none transition-colors focus:border-secondary/45 placeholder:c-secondary/45"
-      />
-      <button
-        id="tag-rail-filter-clear"
-        type="button"
-        aria-label="清空标签过滤"
-        class="absolute right-0 top-1 hidden cursor-pointer px-1 text-2.5 c-secondary/55 transition-colors hover:c-primary"
-      >
-        ✕
-      </button>
-    </div>
-
     <nav
-      aria-label="按标签浏览"
+      aria-label="按核心主题浏览"
       class="art-toc-fade my-1 min-h-0 flex-1 overflow-y-auto py-1.5 scrollbar-hidden"
     >
-      {coreTags.length > 0 && (
-        <div id="tag-rail-group-core" class="mb-3">
-          <div class="mb-1 flex items-center justify-between text-2.5 c-secondary/55 tracking-wider">
-            <span>{ui.searchCoreTopicsLabel}</span>
-            <span class="font-time opacity-70">{coreTags.length}</span>
-          </div>
-          <div class="art-spine-toc">
-            {coreTags.map((itemTag) => {
-              const count = tagCounts.get(itemTag) ?? 0
-              const isActive = itemTag === tag
-              return (
-                <a
-                  href={withBase(`/tags/${encodeURIComponent(itemTag)}/`)}
-                  aria-current={isActive ? 'page' : undefined}
-                  data-rail-tag={itemTag}
-                  data-rail-kind="core"
-                  class:list={[
-                    'no-heti art-spine-item',
-                    isActive && 'is-active',
-                  ]}
-                >
-                  <span class="flex items-baseline justify-between gap-2">
-                    <span class="truncate">{itemTag}</span>
-                    <span class="shrink-0 text-2.75 font-time opacity-60">{count}</span>
-                  </span>
-                </a>
-              )
-            })}
-          </div>
-        </div>
-      )}
-
-      {divergentTags.length > 0 && (
-        <div id="tag-rail-group-divergent">
-          <div class="mb-1 flex items-center justify-between text-2.5 c-secondary/55 tracking-wider">
-            <span>{ui.searchDivergentTagsLabel}</span>
-            <span class="font-time opacity-70">{divergentTags.length}</span>
-          </div>
-          <div id="tag-rail-divergent-list" class="art-spine-toc">
-            {ssrDivergentTags.map((itemTag) => {
-              const count = tagCounts.get(itemTag) ?? 0
-              const isActive = itemTag === tag
-              return (
-                <a
-                  href={withBase(`/tags/${encodeURIComponent(itemTag)}/`)}
-                  aria-current={isActive ? 'page' : undefined}
-                  data-rail-tag={itemTag}
-                  data-rail-kind="divergent"
-                  class:list={[
-                    'no-heti art-spine-item',
-                    isActive && 'is-active',
-                  ]}
-                >
-                  <span class="flex items-baseline justify-between gap-2">
-                    <span class="truncate">{itemTag}</span>
-                    <span class="shrink-0 text-2.75 font-time opacity-60">{count}</span>
-                  </span>
-                </a>
-              )
-            })}
-          </div>
-          {railOverflowCount > 0 && (
-            <button
-              id="tag-rail-toggle-more"
-              type="button"
-              data-overflow-count={railOverflowCount}
-              data-label-expand={ui.searchTagExpandMore}
-              data-label-collapse={ui.searchTagCollapse}
-              class="mt-1.5 cursor-pointer pl-3.5 text-2.75 c-secondary/65 transition-colors hover:(c-primary underline underline-offset-4)"
+      <div class="art-spine-toc">
+        {coreTags.map((itemTag) => {
+          const count = tagCounts.get(itemTag) ?? 0
+          const isActive = itemTag === tag
+          return (
+            <a
+              href={getTagHref(itemTag)}
+              aria-current={isActive ? 'page' : undefined}
+              class:list={[
+                'no-heti art-spine-item',
+                isActive && 'is-active',
+              ]}
             >
-              {ui.searchTagExpandMore.replace('{n}', String(railOverflowCount))}
-            </button>
-          )}
-        </div>
-      )}
-
-      <p
-        id="tag-rail-empty"
-        class="hidden py-4 text-center text-2.75 c-secondary/55"
-      >
-        {ui.searchTagNoMatch}
-      </p>
+              <span class="flex items-baseline justify-between gap-2">
+                <span class="truncate">{itemTag}</span>
+                <span class="shrink-0 text-2.75 font-time opacity-60">{count}</span>
+              </span>
+            </a>
+          )
+        })}
+      </div>
     </nav>
 
     <div class="shrink-0 border-t border-secondary/10 pt-2">
@@ -373,6 +266,7 @@ url: withBase(`/tags/${encodeURIComponent(tag)}/`),
     data-index-url={withBase('/search-index.json')}
     data-post-base={withBase('/posts')}
     data-tag-base={withBase('/tags')}
+    data-search-base={withBase('/search')}
     data-collection-base={withBase('/collections')}
   >
     {initialPosts.map((post) => {
@@ -408,7 +302,7 @@ url: withBase(`/tags/${encodeURIComponent(tag)}/`),
               <span class="inline-flex flex-wrap items-center gap-x-2 gap-y-0.5 text-3 c-secondary/60">
                 {otherTags.map(tg => (
                   <a
-                    href={withBase(`/tags/${encodeURIComponent(tg)}/`)}
+                    href={getTagHref(tg)}
                     class="transition-colors hover:(c-primary underline underline-offset-4)"
                   >
                     #{tg}

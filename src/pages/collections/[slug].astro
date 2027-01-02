@@ -64,7 +64,9 @@ function formatIsoDate(date: Date) {
 <Layout
   postTitle={collection.title}
   postDescription={collection.description}
+  hasProse={collection.hasBody}
   hasMath={Boolean(remarkPluginFrontmatter?.hasMath)}
+  hasMermaid={Boolean(remarkPluginFrontmatter?.hasMermaid)}
   pageSchemaType="CollectionPage"
   breadcrumbs={[
     {

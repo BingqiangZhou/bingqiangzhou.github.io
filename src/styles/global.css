@@ -95,6 +95,9 @@ h4:hover .heading-anchor-link svg:hover {
 .zoom-close-btn {
   --at-apply: 'fixed right-5 top-5 z-1001 flex size-9 cursor-pointer items-center justify-center rounded-full border border-secondary/25 bg-background/90 text-4 c-primary shadow-sm backdrop-blur transition-colors hover:(border-secondary/50 bg-highlight/60)';
 }
+.zoom-caption {
+  --at-apply: 'pointer-events-none fixed bottom-5 left-1/2 z-1001 max-w-[min(90vw,42rem)] -translate-x-1/2 rounded-full border border-secondary/15 bg-background/92 px-4 py-1.5 text-center text-3.25 c-primary/90 leading-snug shadow-sm backdrop-blur op-0 transition-opacity duration-200';
+}
 
 /* Code Copy Button >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> */
 .code-lang {
@@ -1085,22 +1088,22 @@ html.reduce-motion .col-dot-pulse {
   #article-collection-trigger,
   #article-toc,
   #article-toc-backdrop,
+  #post-resume-banner,
   #collections-index-bar,
   #collections-index-rail,
   #collection-bar,
   #collection-right-rail,
   #collection-filter-wrap,
   #search-bar,
-  #search-right-rail,
   #search-filter-popover,
   #search-filter-backdrop,
   #search-narrow-strip,
   #tag-bar,
   #tag-right-rail,
   #tag-narrow-strip,
-  #about-bar,
-  #about-right-rail,
   .abt-copy-btn,
+  .zoom-caption,
+  [data-copy-markdown-url],
   [data-col-actions],
   #timeline-cal-panel,
   #timeline-cal-backdrop,

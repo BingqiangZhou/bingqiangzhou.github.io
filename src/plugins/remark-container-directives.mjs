@@ -60,15 +60,6 @@ function createFoldSection(node, title) {
   })
 }
 
-// Gallery Containers
-function createGallery(node) {
-  node.data ??= {}
-  node.data.hName = 'div'
-  node.data.hProperties = {
-    className: ['gallery-container'],
-  }
-}
-
 export function remarkContainerDirectives() {
   const githubAdmonitionRegex = new RegExp(
     `^\\s*\\[!(${Object.values(admonitionTypes).join('|')})\\]\\s*`,
@@ -109,17 +100,6 @@ export function remarkContainerDirectives() {
 
         node.children.shift()
         createFoldSection(node, title)
-        return
-      }
-
-      // Gallery Containers
-      if (type === 'gallery') {
-        // Remove label if exists
-        if (labelNode?.data?.directiveLabel) {
-          node.children.shift()
-        }
-
-        createGallery(node)
       }
     })
 

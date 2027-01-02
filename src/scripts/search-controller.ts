@@ -1,5 +1,7 @@
 import type { SearchPostItem } from '@/utils/search-index'
-import { isSearchPage, withBase } from '@/utils/page'
+import { isCoreTag, TAG_META_MAP } from '@/taxonomy'
+import { getTagHref, isSearchPage, withBase } from '@/utils/page'
+import { createInkSpinePostCard } from '@/utils/post-card'
 import {
   filterSearchPosts,
   loadSharedSearchIndex,
@@ -51,19 +53,6 @@ interface SavedSearchState {
   y: number
 }
 
-interface CardRenderData {
-  slug: string
-  href: string
-  title: string
-  date: string
-  category: string
-  tags: string[]
-  collectionTitle: string
-  collectionSlug: string
-  excerptText?: string
-  excerptHtml?: string
-}
-
 const DEBOUNCE_MS = 180
 const SEARCH_STATE_KEY = 'search-feed-state'
 const isXlMedia = window.matchMedia('(min-width: 1280px)')
@@ -99,17 +88,11 @@ function loadPagefind() {
         try {
           await pagefind.options?.({ excerptLength: 28 })
         }
-        catch {
-          // excerptLength tuning is optional
-        }
+        catch {}
         try {
-          // Preload all tiny filter index chunks (~2.7 KB) once so every query
-          // returns accurate dynamic tag & year facet counts in search.filters.
           await pagefind.filters?.()
         }
-        catch {
-          // filter preloading is optional
-        }
+        catch {}
         return pagefind
       })
       .catch(() => {
@@ -158,6 +141,33 @@ function extractPostSlug(url: string): string {
     : ''
 }
 
+function createRailTagAnchor(tag: string, count: number, isOverflow: boolean): HTMLAnchorElement {
+  const a = document.createElement('a')
+  a.href = getTagHref(tag)
+  a.dataset.searchTag = tag
+  a.dataset.tagSurface = 'rail'
+  a.dataset.tagKind = 'divergent'
+  if (isOverflow) {
+    a.dataset.tagOverflow = 'true'
+  }
+  a.className = isOverflow
+    ? 'no-heti art-spine-item hidden'
+    : 'no-heti art-spine-item'
+
+  const row = document.createElement('span')
+  row.className = 'flex items-baseline justify-between gap-2'
+  const label = document.createElement('span')
+  label.className = 'truncate'
+  label.textContent = tag
+  const num = document.createElement('span')
+  num.className = 'shrink-0 text-2.75 font-time opacity-60'
+  num.dataset.tagCount = ''
+  num.textContent = String(count)
+  row.append(label, num)
+  a.appendChild(row)
+  return a
+}
+
 function cleanupSearch() {
   clearTimeout(debounceTimer)
   debounceTimer = undefined
@@ -181,12 +191,12 @@ function initSearch() {
   const mobileCountEl = document.getElementById('search-mobile-count')
   const sortRoot = document.getElementById('search-sort')
   const activeFiltersEl = document.getElementById('search-active-filters')
+  const tagContextEl = document.getElementById('search-tag-context')
   const statusEl = document.getElementById('search-status')
   const listEl = document.getElementById('search-results')
   const emptyEl = document.getElementById('search-empty')
   const emptyTitleEl = document.getElementById('search-empty-title')
   const emptyActionsEl = document.getElementById('search-empty-actions')
-  const template = document.getElementById('search-result-template') as HTMLTemplateElement | null
   const sentinel = document.getElementById('search-sentinel')
 
   const filterTrigger = document.getElementById('search-filter-trigger')
@@ -195,12 +205,19 @@ function initSearch() {
   const backdropEl = document.getElementById('search-filter-backdrop')
   const railSummaryEl = document.getElementById('search-rail-summary')
   const railResetBtn = document.getElementById('search-rail-reset')
-  const drawerResetBtn = document.getElementById('search-drawer-reset')
+
+  const tagFilterInput = document.getElementById('search-tag-filter') as HTMLInputElement | null
+  const tagFilterClear = document.getElementById('search-tag-filter-clear')
+  const tagCoreGroup = document.getElementById('search-tag-group-core')
+  const tagDivergentGroup = document.getElementById('search-tag-group-divergent')
+  const divergentListEl = document.getElementById('search-divergent-list')
+  const toggleMoreBtn = document.getElementById('search-tag-toggle-more')
+  const tagFilterEmptyEl = document.getElementById('search-tag-filter-empty')
 
   if (
     !root || !barEl || !input || !clearInputBtn || !countEl || !mobileCountEl
     || !sortRoot || !activeFiltersEl || !statusEl || !listEl || !emptyEl
-    || !emptyTitleEl || !emptyActionsEl || !template || !sentinel
+    || !emptyTitleEl || !emptyActionsEl || !sentinel
   ) {
     return
   }
@@ -208,6 +225,10 @@ function initSearch() {
   const {
     totalPosts = '0',
     searchIndexUrl = withBase('/search-index.json'),
+    postBase = withBase('/posts'),
+    tagBase = withBase('/tags'),
+    searchBase = withBase('/search'),
+    collectionBase = withBase('/collections'),
     msgSearching = '',
     msgNoResults = '',
     msgResultCount = '{n} 篇',
@@ -216,19 +237,17 @@ function initSearch() {
     labelReset = '重置',
     labelActive = '已筛选',
     labelClearFilters = '清除筛选',
+    labelRelated = '相关标签',
   } = root.dataset
 
   const totalPostsCount = Number.parseInt(totalPosts, 10) || 0
   const sortButtons = Array.from(sortRoot.querySelectorAll<HTMLButtonElement>('button[data-sort]'))
   const categoryButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-search-category]'))
-  const tagLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('a[data-search-tag]'))
   const yearButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-search-year]'))
   const narrowAllBtn = document.querySelector<HTMLButtonElement>('[data-narrow-all]')
-  const tagFilterInputs = Array.from(document.querySelectorAll<HTMLInputElement>('input[data-tag-filter-input]'))
-  const tagFilterQuery: Record<'rail' | 'drawer', string> = { rail: '', drawer: '' }
-  const divergentExpanded: Record<'rail' | 'drawer', boolean> = { rail: false, drawer: false }
+  let tagLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('a[data-search-tag]'))
 
-  // Snapshot initial SSR counts so unfiltered state restores cleanly
+  // Snapshot initial SSR counts
   const initialCategoryCounts = new Map<string, number>()
   for (const btn of categoryButtons) {
     const cat = btn.dataset.searchCategory
@@ -254,8 +273,14 @@ function initSearch() {
     }
   }
   const validCategorySet = new Set(initialCategoryCounts.keys())
-  const validTagSet = new Set(initialTagCounts.keys())
   const validYearSet = new Set(initialYearCounts.keys())
+
+  const railOverflowInitial = Number.parseInt(toggleMoreBtn?.dataset.overflowCount ?? '0', 10) || 0
+  let railHydrated = railOverflowInitial === 0
+  let railHydrating: Promise<void> | null = null
+  let divergentExpanded = false
+  let tagFilterQuery = ''
+  let lastTagCountsMap: Record<string, number> | undefined
 
   let activeCategory = ''
   let activeTags: string[] = []
@@ -271,20 +296,18 @@ function initSearch() {
   let loadingMore = false
   let isComposing = false
 
-  const syncTagSurfaceVisibility = (surface: 'rail' | 'drawer') => {
-    const query = tagFilterQuery[surface].trim().toLowerCase()
-    const expanded = divergentExpanded[surface]
-    const clearBtn = document.querySelector<HTMLButtonElement>(`[data-tag-filter-clear="${surface}"]`)
-    if (clearBtn) {
-      clearBtn.classList.toggle('hidden', !query)
-    }
+  const syncRailVisibility = () => {
+    const query = tagFilterQuery.trim().toLowerCase()
+    tagFilterClear?.classList.toggle('hidden', !query)
 
     let coreVisible = 0
     let divergentVisible = 0
-    let hiddenOverflowCount = 0
+    let hiddenOverflowCount = railHydrated
+      ? 0
+      : railOverflowInitial
 
     for (const el of tagLinks) {
-      if (el.dataset.tagSurface !== surface) {
+      if (el.dataset.tagSurface !== 'rail') {
         continue
       }
       const tag = el.dataset.searchTag ?? ''
@@ -294,12 +317,12 @@ function initSearch() {
       const matchesQuery = !query || tag.toLowerCase().includes(query)
 
       if (kind === 'divergent') {
-        const show = matchesQuery && (Boolean(query) || expanded || !isOverflow || isAct)
+        const show = matchesQuery && (Boolean(query) || divergentExpanded || !isOverflow || isAct)
         el.classList.toggle('hidden', !show)
         if (show) {
           divergentVisible++
         }
-        else if (!query && isOverflow && !isAct) {
+        else if (!query && isOverflow && railHydrated && !isAct) {
           hiddenOverflowCount++
         }
       }
@@ -311,39 +334,172 @@ function initSearch() {
       }
     }
 
-    const coreGroup = document.querySelector<HTMLElement>(`[data-tag-group="core"][data-tag-group-surface="${surface}"]`)
-    if (coreGroup) {
-      coreGroup.classList.toggle('hidden', coreVisible === 0)
-    }
-    const divergentGroup = document.querySelector<HTMLElement>(`[data-tag-group="divergent"][data-tag-group-surface="${surface}"]`)
-    if (divergentGroup) {
-      divergentGroup.classList.toggle('hidden', divergentVisible === 0)
-    }
+    tagCoreGroup?.classList.toggle('hidden', coreVisible === 0)
+    tagDivergentGroup?.classList.toggle('hidden', divergentVisible === 0)
+    tagFilterEmptyEl?.classList.toggle('hidden', coreVisible + divergentVisible > 0)
 
-    const toggleBtn = document.querySelector<HTMLButtonElement>(`[data-toggle-more-tags="${surface}"]`)
-    if (toggleBtn) {
-      const labelExpand = toggleBtn.dataset.labelExpand ?? '展开其余 {n} 个'
-      const labelCollapse = toggleBtn.dataset.labelCollapse ?? '收起长尾'
+    if (toggleMoreBtn) {
+      const labelExpand = toggleMoreBtn.dataset.labelExpand ?? '展开其余 {n} 个'
+      const labelCollapse = toggleMoreBtn.dataset.labelCollapse ?? '收起长尾'
       if (query) {
-        toggleBtn.classList.add('hidden')
+        toggleMoreBtn.classList.add('hidden')
       }
-      else if (expanded) {
-        toggleBtn.classList.remove('hidden')
-        toggleBtn.textContent = labelCollapse
+      else if (divergentExpanded) {
+        toggleMoreBtn.classList.remove('hidden')
+        toggleMoreBtn.textContent = labelCollapse
       }
       else if (hiddenOverflowCount > 0) {
-        toggleBtn.classList.remove('hidden')
-        toggleBtn.textContent = labelExpand.replace('{n}', String(hiddenOverflowCount))
+        toggleMoreBtn.classList.remove('hidden')
+        toggleMoreBtn.textContent = labelExpand.replace('{n}', String(hiddenOverflowCount))
       }
       else {
-        toggleBtn.classList.add('hidden')
+        toggleMoreBtn.classList.add('hidden')
       }
     }
+  }
 
-    const emptyNotice = document.querySelector<HTMLElement>(`[data-tag-filter-empty="${surface}"]`)
-    if (emptyNotice) {
-      emptyNotice.classList.toggle('hidden', coreVisible + divergentVisible > 0)
+  const applyTagLinkStates = (tagCountsMap?: Record<string, number>) => {
+    for (const el of tagLinks) {
+      const tag = el.dataset.searchTag ?? ''
+      const isAct = activeTags.includes(tag)
+      const surface = el.dataset.tagSurface
+      const countNode = el.querySelector<HTMLElement>('[data-tag-count]')
+      const cnt = tagCountsMap
+        ? (tagCountsMap[tag] ?? 0)
+        : (initialTagCounts.get(tag) ?? 0)
+
+      if (countNode) {
+        countNode.textContent = String(cnt)
+      }
+
+      el.classList.toggle('is-active', isAct)
+      if (isAct) {
+        el.setAttribute('aria-current', 'true')
+      }
+      else {
+        el.removeAttribute('aria-current')
+      }
+
+      if (surface === 'rail') {
+        el.classList.toggle('is-zero', cnt === 0 && !isAct)
+      }
+      else {
+        el.classList.toggle('border-transparent', isAct)
+        el.classList.toggle('border-secondary/15', !isAct)
+        el.classList.toggle('opacity-35', cnt === 0 && !isAct)
+      }
     }
+  }
+
+  // Hydrate long-tail divergent tags once from shared /search-index.json on expand, filter, or deep-link
+  const hydrateDivergentTags = async (preloadedPosts?: SearchPostItem[]) => {
+    if (railHydrated || !divergentListEl) {
+      return
+    }
+    if (!railHydrating) {
+      railHydrating = (async () => {
+        const allPosts = preloadedPosts ?? await loadSharedSearchIndex(searchIndexUrl)
+        if (!allPosts || !divergentListEl.isConnected) {
+          return
+        }
+        const counts = new Map<string, number>()
+        for (const post of allPosts) {
+          for (const tg of post.tags) {
+            counts.set(tg, (counts.get(tg) ?? 0) + 1)
+          }
+        }
+        const existingRailTags = new Set(
+          tagLinks
+            .filter(el => el.dataset.tagSurface === 'rail')
+            .map(el => el.dataset.searchTag ?? ''),
+        )
+        const remaining = Array.from(counts.entries())
+          .filter(([tg]) => !isCoreTag(tg) && !existingRailTags.has(tg))
+          .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'zh-CN'))
+
+        const frag = document.createDocumentFragment()
+        for (const [tg, cnt] of remaining) {
+          initialTagCounts.set(tg, cnt)
+          frag.appendChild(createRailTagAnchor(tg, cnt, true))
+        }
+        divergentListEl.appendChild(frag)
+        tagLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('a[data-search-tag]'))
+        railHydrated = true
+        applyTagLinkStates(lastTagCountsMap)
+        syncRailVisibility()
+      })().finally(() => {
+        railHydrating = null
+      })
+    }
+    await railHydrating
+  }
+
+  // Single-tag editorial summary + top co-occurring tags (gives /search/?tag=<divergent> rich hub context)
+  const renderTagContext = (matchedPosts: SearchPostItem[] | null, query: string) => {
+    if (!tagContextEl) {
+      return
+    }
+    if (query || activeTags.length !== 1 || !matchedPosts || matchedPosts.length === 0) {
+      tagContextEl.replaceChildren()
+      tagContextEl.classList.add('hidden')
+      return
+    }
+
+    const soloTag = activeTags[0]
+    const desc = TAG_META_MAP.get(soloTag)?.description ?? ''
+    const coCounts = new Map<string, number>()
+    for (const post of matchedPosts) {
+      for (const tg of post.tags) {
+        if (tg !== soloTag) {
+          coCounts.set(tg, (coCounts.get(tg) ?? 0) + 1)
+        }
+      }
+    }
+    const related = Array.from(coCounts.entries())
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'zh-CN'))
+      .slice(0, 6)
+
+    if (!desc && related.length === 0) {
+      tagContextEl.replaceChildren()
+      tagContextEl.classList.add('hidden')
+      return
+    }
+
+    const frag = document.createDocumentFragment()
+    if (desc) {
+      const p = document.createElement('p')
+      p.className = 'text-pretty text-3.5 c-secondary/82 leading-relaxed cjk:tracking-wide'
+      p.textContent = desc
+      frag.appendChild(p)
+    }
+
+    if (related.length > 0) {
+      const row = document.createElement('div')
+      row.className = 'flex flex-wrap items-center gap-1.5 text-3'
+      const lbl = document.createElement('span')
+      lbl.className = 'mr-0.5 text-2.75 c-secondary/60'
+      lbl.textContent = labelRelated
+      row.appendChild(lbl)
+
+      for (const [relTag, cnt] of related) {
+        const btn = document.createElement('button')
+        btn.type = 'button'
+        btn.dataset.addTag = relTag
+        btn.className = 'inline-flex cursor-pointer items-center gap-1 border border-secondary/15 rounded-full px-2.25 py-0.5 text-2.75 c-secondary/85 transition-colors hover:(border-secondary/45 bg-highlight/50 c-primary)'
+        btn.title = `叠加筛选「${soloTag}」+「${relTag}」`
+        const nameSpan = document.createElement('span')
+        nameSpan.textContent = `#${relTag}`
+        const countSpan = document.createElement('span')
+        countSpan.className = 'font-time opacity-55'
+        countSpan.textContent = String(cnt)
+        btn.append(nameSpan, countSpan)
+        row.appendChild(btn)
+      }
+      frag.appendChild(row)
+    }
+
+    tagContextEl.replaceChildren(frag)
+    tagContextEl.classList.remove('hidden')
   }
 
   const moreObserver = 'IntersectionObserver' in window
@@ -372,15 +528,20 @@ function initSearch() {
       return
     }
     drawerOpen = open
-    popoverEl.classList.toggle('hidden', !open)
-    popoverEl.classList.toggle('flex', open)
+    popoverEl.classList.toggle('is-open', open)
     backdropEl.classList.toggle('hidden', !open)
     filterTrigger?.setAttribute('aria-expanded', open ? 'true' : 'false')
-    if (open) {
+    if (open && !isXlMedia.matches) {
+      popoverEl.setAttribute('role', 'dialog')
+      popoverEl.setAttribute('aria-modal', 'true')
       focusDialogPanel(popoverEl)
     }
-    else if (restoreFocus) {
-      restoreDialogFocus(filterTrigger)
+    else {
+      popoverEl.removeAttribute('role')
+      popoverEl.removeAttribute('aria-modal')
+      if (restoreFocus) {
+        restoreDialogFocus(filterTrigger)
+      }
     }
   }
 
@@ -431,16 +592,13 @@ function initSearch() {
     tagCountsMap?: Record<string, number>,
     yearCountsMap?: Record<string, number>,
   ) => {
+    lastTagCountsMap = tagCountsMap
     const activeCount = (activeCategory ? 1 : 0) + activeTags.length + (activeYear ? 1 : 0)
 
-    // Update rail / drawer reset buttons & narrow trigger badge
     if (railSummaryEl && railResetBtn) {
-      railSummaryEl.classList.toggle('hidden', activeCount > 0)
+      railSummaryEl.classList.toggle('xl:inline', activeCount === 0)
       railResetBtn.classList.toggle('hidden', activeCount === 0)
       railResetBtn.textContent = `${labelReset} (${activeCount})`
-    }
-    if (drawerResetBtn) {
-      drawerResetBtn.classList.toggle('hidden', activeCount === 0)
     }
     if (filterLabel && filterTrigger) {
       filterLabel.textContent = activeCount > 0
@@ -458,7 +616,6 @@ function initSearch() {
       narrowAllBtn.classList.toggle('border-secondary/15', !noneSelected)
     }
 
-    // Update year buttons
     for (const btn of yearButtons) {
       const yr = btn.dataset.searchYear ?? ''
       const isAct = yr === activeYear
@@ -479,7 +636,6 @@ function initSearch() {
       }
     }
 
-    // Update category buttons
     for (const btn of categoryButtons) {
       const cat = btn.dataset.searchCategory ?? ''
       const isAct = cat === activeCategory
@@ -500,42 +656,9 @@ function initSearch() {
       }
     }
 
-    // Update all tag links across rail, drawer, and narrow strip
-    for (const el of tagLinks) {
-      const tag = el.dataset.searchTag ?? ''
-      const isAct = activeTags.includes(tag)
-      const surface = el.dataset.tagSurface
-      const countNode = el.querySelector<HTMLElement>('[data-tag-count]')
-      const cnt = tagCountsMap
-        ? (tagCountsMap[tag] ?? 0)
-        : (initialTagCounts.get(tag) ?? 0)
+    applyTagLinkStates(tagCountsMap)
+    syncRailVisibility()
 
-      if (countNode) {
-        countNode.textContent = String(cnt)
-      }
-
-      el.classList.toggle('is-active', isAct)
-      if (isAct) {
-        el.setAttribute('aria-current', 'true')
-      }
-      else {
-        el.removeAttribute('aria-current')
-      }
-
-      if (surface === 'rail') {
-        el.classList.toggle('is-zero', cnt === 0 && !isAct)
-      }
-      else {
-        el.classList.toggle('border-transparent', isAct)
-        el.classList.toggle('border-secondary/15', !isAct)
-        el.classList.toggle('opacity-35', cnt === 0 && !isAct)
-      }
-    }
-
-    syncTagSurfaceVisibility('rail')
-    syncTagSurfaceVisibility('drawer')
-
-    // Render Active Filter Chips bar above results
     activeFiltersEl.replaceChildren()
     if (activeCount === 0) {
       activeFiltersEl.classList.add('hidden')
@@ -610,77 +733,17 @@ function initSearch() {
     emptyActionsEl.classList.toggle('flex', hasAnyCondition)
   }
 
-  const renderCard = (card: CardRenderData) => {
-    const item = template.content.firstElementChild?.cloneNode(true) as HTMLLIElement
-    if (card.slug) {
-      item.dataset.slug = card.slug
-    }
-
-    const link = item.querySelector<HTMLAnchorElement>('[data-result-link]')
-    if (link) {
-      link.href = card.href
-      link.textContent = card.title || card.href
-    }
-
-    const metaEl = item.querySelector<HTMLElement>('[data-result-meta]')
-    const dateEl = item.querySelector<HTMLElement>('[data-result-date]')
-    const sepEl = item.querySelector<HTMLElement>('[data-result-sep]')
-    const categoryEl = item.querySelector<HTMLElement>('[data-result-category]')
-    const tagsEl = item.querySelector<HTMLElement>('[data-result-tags]')
-    const collectionEl = item.querySelector<HTMLAnchorElement>('[data-result-collection]')
-
-    if (dateEl && card.date) {
-      dateEl.textContent = card.date
-      dateEl.classList.remove('hidden')
-    }
-    if (categoryEl && card.category) {
-      categoryEl.textContent = card.category
-      categoryEl.classList.remove('hidden')
-    }
-    if (sepEl && card.date && (card.category || card.tags.length > 0 || card.collectionTitle)) {
-      sepEl.classList.remove('hidden')
-    }
-    if (tagsEl && card.tags.length > 0) {
-      for (const tg of card.tags) {
-        const sp = document.createElement('span')
-        sp.textContent = `#${tg}`
-        tagsEl.appendChild(sp)
-      }
-      tagsEl.classList.remove('hidden')
-      tagsEl.classList.add('inline-flex')
-    }
-    if (collectionEl && card.collectionTitle) {
-      collectionEl.textContent = card.collectionTitle
-      collectionEl.href = card.collectionSlug
-        ? withBase(`/collections/${encodeURIComponent(card.collectionSlug)}/`)
-        : withBase('/collections/')
-      collectionEl.classList.remove('hidden')
-      collectionEl.classList.add('inline-flex')
-    }
-    if (metaEl && !card.date && !card.category && card.tags.length === 0 && !card.collectionTitle) {
-      metaEl.classList.add('hidden')
-    }
-
-    const excerptEl = item.querySelector<HTMLElement>('[data-result-excerpt]')
-    if (excerptEl) {
-      if (card.excerptHtml) {
-        // Pagefind excerpts are sanitized and only contain <mark> tags
-        excerptEl.innerHTML = card.excerptHtml
-        excerptEl.classList.remove('hidden')
-      }
-      else if (card.excerptText) {
-        excerptEl.textContent = card.excerptText
-        excerptEl.classList.remove('hidden')
-      }
-    }
-
-    return item
+  const cardOptions = {
+    collectionBase,
+    tagBase,
+    searchBase,
+    linkTags: false,
   }
 
   const renderLocalItem = (post: SearchPostItem) =>
-    renderCard({
+    createInkSpinePostCard({
       slug: post.slug,
-      href: withBase(`/posts/${post.slug}/`),
+      href: `${postBase}/${post.slug}/`,
       title: post.title,
       date: post.date,
       category: post.category,
@@ -688,20 +751,19 @@ function initSearch() {
       collectionTitle: post.collectionTitle,
       collectionSlug: post.collectionSlug,
       excerptText: post.description.trim(),
-    })
+    }, cardOptions)
 
   const renderPagefindItem = (data: PagefindSearchData) => {
-    const categoryVal = data.meta.category ?? ''
     const allTagsList = (data.meta.tags ?? '')
       .split(',')
       .map(s => s.trim())
       .filter(Boolean)
-    return renderCard({
+    return createInkSpinePostCard({
       slug: extractPostSlug(data.url),
       href: data.url,
       title: data.meta.title || data.url,
       date: data.meta.date ?? '',
-      category: categoryVal,
+      category: data.meta.category ?? '',
       tags: allTagsList,
       collectionTitle: data.meta.collection ?? '',
       collectionSlug: data.meta.collectionSlug ?? '',
@@ -711,10 +773,9 @@ function initSearch() {
       excerptHtml: currentBrowse
         ? undefined
         : data.excerpt,
-    })
+    }, cardOptions)
   }
 
-  // Keep ?q=, ?category=, ?tag=, ?year=, and ?sort= in the address bar
   const syncUrl = () => {
     const params = new URLSearchParams()
     const query = input.value.trim()
@@ -754,16 +815,14 @@ function initSearch() {
 
     syncInputChrome()
 
-    // Browse & Category/Tag/Year Filter Mode: powered by SSR + lightweight /search-index.json
-    // (0 Pagefind WASM / full-text .pf_fragment requests).
     if (browse) {
-      // Fast path: unfiltered initial SSR rows are already painted in the DOM
       if (isUnfilteredBrowse && listEl.dataset.ssrDefault === 'true') {
         const ssrCount = listEl.children.length
         const wantLimit = Math.max(SEARCH_PAGE_SIZE, restoreOptions?.initialLimit ?? SEARCH_PAGE_SIZE)
 
         setStatus('')
         renderFacetControls(undefined, undefined, undefined)
+        renderTagContext(null, '')
         renderSortControls(false)
         setCountDisplay(totalPostsCount)
         showEmpty(totalPostsCount === 0)
@@ -776,9 +835,7 @@ function initSearch() {
         shownCount = ssrCount
         lastShownCount = ssrCount
 
-        // Warm the compact browse index in the background so scroll & filter clicks are instant
         const idxPromise = loadSharedSearchIndex(searchIndexUrl)
-
         if (wantLimit <= ssrCount) {
           syncObserver()
           restoreScrollPosition(restoreOptions?.scrollY)
@@ -792,7 +849,6 @@ function initSearch() {
           return
         }
 
-        // Back-navigation with deep scroll: preserve SSR items and append only the rest
         const allPosts = await idxPromise
         if (token !== searchToken) {
           return
@@ -822,6 +878,11 @@ function initSearch() {
       }
 
       if (allPosts) {
+        // Hydrate long-tail rail entries if an active URL tag isn't in initial SSR set
+        if (!railHydrated && activeTags.some(t => !initialTagCounts.has(t))) {
+          await hydrateDivergentTags(allPosts)
+        }
+
         const {
           posts: matched,
           categoryCounts: nextCategoryCounts,
@@ -835,7 +896,7 @@ function initSearch() {
         else {
           renderFacetControls(nextCategoryCounts, nextTagCounts, nextYearCounts)
         }
-
+        renderTagContext(matched, '')
         setCountDisplay(matched.length)
 
         if (matched.length === 0) {
@@ -866,12 +927,12 @@ function initSearch() {
         restoreScrollPosition(restoreOptions?.scrollY)
         return
       }
-      // If /search-index.json failed to load, gracefully fall back to Pagefind below.
     }
 
     // Full-Text Keyword Search Mode (or fallback): powered by Pagefind
     delete listEl.dataset.ssrDefault
     cancelPagefindWarmup()
+    renderTagContext(null, query)
     setStatus(browse ? '' : msgSearching)
 
     const pagefind = await loadPagefind()
@@ -918,8 +979,6 @@ function initSearch() {
       searchOptions.sort = { date: 'desc' }
     }
 
-    // Parallel lightweight count probes when single-select facets are active so
-    // sibling category / year pills always display accurate switchable counts.
     const categoryProbeFilters = buildPagefindFilters({ includeCategory: false, includeYear: true })
     const categoryCountPromise = activeCategory
       ? pagefind.search(browse ? null : query, Object.keys(categoryProbeFilters).length > 0
@@ -950,7 +1009,6 @@ function initSearch() {
 
     setStatus('')
 
-    // Update dynamic facet counts from Pagefind
     if (isUnfilteredBrowse) {
       renderFacetControls(undefined, undefined, undefined)
     }
@@ -1061,7 +1119,7 @@ function initSearch() {
   }
 
   const toggleTag = (tag: string) => {
-    if (!validTagSet.has(tag)) {
+    if (!tag) {
       return
     }
     activeTags = activeTags.includes(tag)
@@ -1139,8 +1197,6 @@ function initSearch() {
     input.focus()
   }
 
-  // Capture-phase interceptor for tag links so we run strictly BEFORE Astro's
-  // ClientRouter bubbling click listener on `document` and filter in-page.
   const onTagCaptureClick = (event: MouseEvent) => {
     if (!(event.target instanceof Element)) {
       return
@@ -1149,7 +1205,6 @@ function initSearch() {
     if (!tagAnchor) {
       return
     }
-    // Let modified / middle clicks open the static /tags/<tag>/ page in a new tab
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
       return
     }
@@ -1162,7 +1217,6 @@ function initSearch() {
       return
     }
 
-    // Drawer toggle & close
     if (event.target.closest('[data-search-filter-toggle]')) {
       setDrawerOpen(!drawerOpen, drawerOpen)
       return
@@ -1172,21 +1226,24 @@ function initSearch() {
       return
     }
 
-    // Category buttons
     const categoryBtn = event.target.closest<HTMLButtonElement>('button[data-search-category]')
     if (categoryBtn) {
       toggleCategory(categoryBtn.dataset.searchCategory ?? '')
       return
     }
 
-    // Year buttons
     const yearBtn = event.target.closest<HTMLButtonElement>('button[data-search-year]')
     if (yearBtn) {
       toggleYear(yearBtn.dataset.searchYear ?? '')
       return
     }
 
-    // Active chip removal
+    const addTagBtn = event.target.closest<HTMLButtonElement>('button[data-add-tag]')
+    if (addTagBtn?.dataset.addTag) {
+      toggleTag(addTagBtn.dataset.addTag)
+      return
+    }
+
     const removeCategoryBtn = event.target.closest<HTMLButtonElement>('button[data-remove-category]')
     if (removeCategoryBtn) {
       toggleCategory('')
@@ -1203,32 +1260,26 @@ function initSearch() {
       return
     }
 
-    // Tag rail / drawer filter clear & expand-more toggles
-    const clearTagFilterBtn = event.target.closest<HTMLButtonElement>('[data-tag-filter-clear]')
-    if (clearTagFilterBtn) {
-      const surface = clearTagFilterBtn.dataset.tagFilterClear as 'rail' | 'drawer'
-      if (surface === 'rail' || surface === 'drawer') {
-        tagFilterQuery[surface] = ''
-        const filterInput = document.querySelector<HTMLInputElement>(`input[data-tag-filter-input="${surface}"]`)
-        if (filterInput) {
-          filterInput.value = ''
-          filterInput.focus()
-        }
-        syncTagSurfaceVisibility(surface)
+    if (event.target.closest('#search-tag-filter-clear')) {
+      tagFilterQuery = ''
+      if (tagFilterInput) {
+        tagFilterInput.value = ''
+        tagFilterInput.focus()
       }
-      return
-    }
-    const toggleMoreBtn = event.target.closest<HTMLButtonElement>('[data-toggle-more-tags]')
-    if (toggleMoreBtn) {
-      const surface = toggleMoreBtn.dataset.toggleMoreTags as 'rail' | 'drawer'
-      if (surface === 'rail' || surface === 'drawer') {
-        divergentExpanded[surface] = !divergentExpanded[surface]
-        syncTagSurfaceVisibility(surface)
-      }
+      syncRailVisibility()
       return
     }
 
-    // Reset filters / clear all
+    if (event.target.closest('#search-tag-toggle-more')) {
+      divergentExpanded = !divergentExpanded
+      if (divergentExpanded && !railHydrated) {
+        void hydrateDivergentTags()
+        return
+      }
+      syncRailVisibility()
+      return
+    }
+
     if (event.target.closest('[data-search-reset-filters]') || event.target.closest('[data-search-reset-all-filters]')) {
       resetFilters()
       return
@@ -1238,7 +1289,6 @@ function initSearch() {
       return
     }
 
-    // Sort buttons
     const sortBtn = event.target.closest<HTMLButtonElement>('#search-sort button[data-sort]')
     if (sortBtn) {
       const nextSort = sortBtn.dataset.sort === 'date'
@@ -1265,22 +1315,15 @@ function initSearch() {
     }
   }
 
-  const onTagFilterInput = (event: Event) => {
-    const el = event.currentTarget
-    if (!(el instanceof HTMLInputElement)) {
-      return
+  const onTagFilterInput = () => {
+    tagFilterQuery = tagFilterInput?.value ?? ''
+    if (tagFilterQuery.trim() && !railHydrated) {
+      void hydrateDivergentTags()
     }
-    const surface = el.dataset.tagFilterInput as 'rail' | 'drawer'
-    if (surface === 'rail' || surface === 'drawer') {
-      tagFilterQuery[surface] = el.value
-      syncTagSurfaceVisibility(surface)
-    }
+    syncRailVisibility()
   }
 
-  for (const filterInput of tagFilterInputs) {
-    filterInput.addEventListener('input', onTagFilterInput)
-  }
-
+  tagFilterInput?.addEventListener('input', onTagFilterInput)
   input.addEventListener('input', onInput)
   input.addEventListener('compositionstart', onCompositionStart)
   input.addEventListener('compositionend', onCompositionEnd)
@@ -1295,9 +1338,7 @@ function initSearch() {
 
   cleanupListeners = () => {
     setDrawerOpen(false)
-    for (const filterInput of tagFilterInputs) {
-      filterInput.removeEventListener('input', onTagFilterInput)
-    }
+    tagFilterInput?.removeEventListener('input', onTagFilterInput)
     input.removeEventListener('input', onInput)
     input.removeEventListener('compositionstart', onCompositionStart)
     input.removeEventListener('compositionend', onCompositionEnd)
@@ -1311,7 +1352,6 @@ function initSearch() {
     isXlMedia.removeEventListener('change', onViewportChange)
   }
 
-  // Restore Back-navigation loaded count & scroll position if traversing back to same query
   let savedState: SavedSearchState | null = null
   if (restoreSearchOnNextInit) {
     restoreSearchOnNextInit = false
@@ -1324,7 +1364,6 @@ function initSearch() {
     catch {}
   }
 
-  // Restore initial state from URL (?q=, ?category=, ?tag=a,b, ?year=, ?sort=)
   const params = new URLSearchParams(location.search)
   input.value = params.get('q') ?? ''
 
@@ -1337,7 +1376,7 @@ function initSearch() {
   activeTags = rawTagParam
     .split(',')
     .map(s => s.trim())
-    .filter((t, i, arr) => t && validTagSet.has(t) && arr.indexOf(t) === i)
+    .filter((t, i, arr) => Boolean(t) && arr.indexOf(t) === i)
 
   const yearParam = params.get('year') ?? ''
   activeYear = validYearSet.has(yearParam)
@@ -1348,7 +1387,6 @@ function initSearch() {
     ? 'date'
     : 'relevance'
 
-  // Only show full-corpus count upfront when unfiltered; avoid flashing total on filtered URLs
   const hasInitialFilter = Boolean(input.value.trim() || activeCategory || activeTags.length > 0 || activeYear)
   setCountDisplay(hasInitialFilter
     ? null
@@ -1357,7 +1395,6 @@ function initSearch() {
   updateScrollBorder()
 
   if (!input.value.trim()) {
-    // Pre-warm Pagefind lazily during browser idle so typing a keyword later feels instant
     schedulePagefindWarmup()
   }
 
@@ -1397,7 +1434,6 @@ export function registerSearchController() {
 
   document.addEventListener('astro:before-swap', (event) => {
     cleanupSearch()
-    // Prevent SSR default list from flashing during SPA navigation to filtered /search/?... URLs
     if (isSearchPage(event.to.pathname) && hasSearchQueryParams(event.to.search)) {
       const incomingList = event.newDocument.getElementById('search-results')
       if (incomingList && incomingList.dataset.ssrDefault === 'true') {

@@ -4,13 +4,15 @@ import { getCollection, render } from 'astro:content'
 import CalendarIcon from '@/assets/icons/calendar-icon.svg'
 import PostDate from '@/components/PostDate.astro'
 import CollectionNav from '@/components/Widgets/CollectionNav.astro'
+import RelatedAndBacklinks from '@/components/Widgets/RelatedAndBacklinks.astro'
 import TOC from '@/components/Widgets/TOC.astro'
 import Layout from '@/layouts/Layout.astro'
 import { ui } from '@/ui'
 import { getPostCollectionContexts } from '@/utils/collections'
 import { checkPostSlugDuplication, getPostTimelineContext } from '@/utils/content'
 import { getPostDescription } from '@/utils/description'
-import { withBase } from '@/utils/page'
+import { getPostBacklinks, getRelatedPosts } from '@/utils/knowledge-graph'
+import { getTagHref, withBase } from '@/utils/page'
 
 export async function getStaticPaths() {
   const posts: CollectionEntry<'posts'>[] = await getCollection('posts')
@@ -39,6 +41,7 @@ const slug = post.data.abbrlink || post.id
 const category = post.data.category
 const description = getPostDescription(post, 'meta')
 const listDescription = getPostDescription(post, 'list')
+const markdownUrl = withBase(`/posts/${slug}.md`)
 const { Content, headings, remarkPluginFrontmatter } = await render(post)
 const hasHeadings = Boolean(post.data.toc) && headings.some(h => h.depth >= 2 && h.depth <= 4)
 const [collectionContexts, timelineCtx] = await Promise.all([
@@ -59,30 +62,55 @@ const nextTimelineSlug = nextTimelinePost
   ? (nextTimelinePost.data.abbrlink || nextTimelinePost.id)
   : ''
 
+// Avoid duplicating immediate collection prev/next links inside Related Posts
+const collectionAdjacentSlugs = new Set<string>()
+for (const ctx of collectionContexts) {
+  if (ctx.prev) {
+    collectionAdjacentSlugs.add(ctx.prev.data.abbrlink || ctx.prev.id)
+  }
+  if (ctx.next) {
+    collectionAdjacentSlugs.add(ctx.next.data.abbrlink || ctx.next.id)
+  }
+}
+
+const [backlinks, relatedPosts] = await Promise.all([
+  getPostBacklinks(slug),
+  getRelatedPosts(post.id, { limit: 4, excludeSlugs: collectionAdjacentSlugs }),
+])
+
+// Quiet staleness notice for fast-moving technical/tool posts older than 365 days
+const STALE_CATEGORIES = new Set(['工具评测', '实践记录'])
+const refDate = post.data.updated ?? post.data.published
+const refIso = refDate.toISOString().split('T')[0]
+const isStaleTechPost = STALE_CATEGORIES.has(category)
+  && (Date.now() - refDate.valueOf() > 365 * 86_400_000)
+
+const readingMinutes = Number(remarkPluginFrontmatter.minutes ?? 1)
+
 const postBreadcrumbs = [
   {
-name: '首页',
-url: withBase('/'),
-},
+    name: '首页',
+    url: withBase('/'),
+  },
   ...(primaryCollection
     ? [
-{
-name: primaryCollection.collection.title,
-url: withBase(`/collections/${primaryCollection.collection.slug}/`),
-},
-]
+        {
+          name: primaryCollection.collection.title,
+          url: withBase(`/collections/${primaryCollection.collection.slug}/`),
+        },
+      ]
     : category
       ? [
-{
-name: category,
-url: withBase(`/search/?category=${encodeURIComponent(category)}`),
-},
-]
+          {
+            name: category,
+            url: withBase(`/search/?category=${encodeURIComponent(category)}`),
+          },
+        ]
       : []),
   {
-name: post.data.title,
-url: withBase(`/posts/${slug}/`),
-},
+    name: post.data.title,
+    url: withBase(`/posts/${slug}/`),
+  },
 ]
 ---
 
@@ -90,19 +118,23 @@ url: withBase(`/posts/${slug}/`),
   postTitle={post.data.title}
   postDescription={description}
   postSlug={post.id}
+  markdownUrl={markdownUrl}
   hasToc={hasToc}
+  hasProse={true}
   hasMath={Boolean(remarkPluginFrontmatter.hasMath)}
+  hasMermaid={Boolean(remarkPluginFrontmatter.hasMermaid)}
   published={post.data.published}
   updated={post.data.updated}
   category={category}
   tags={post.data.tags}
   words={remarkPluginFrontmatter.words}
-  minutes={remarkPluginFrontmatter.minutes}
+  minutes={readingMinutes}
   breadcrumbs={postBreadcrumbs}
 >
   <article
     id="post-article"
     data-post-slug={slug}
+    data-post-minutes={readingMinutes}
     class="heti"
     data-pagefind-body
   >
@@ -152,7 +184,7 @@ url: withBase(`/posts/${slug}/`),
           <PostDate
             date={post.data.published}
             updatedDate={post.data.updated}
-            minutes={remarkPluginFrontmatter.minutes}
+            minutes={readingMinutes}
             words={remarkPluginFrontmatter.words}
             dateHref={dateTimelineHref}
           />
@@ -172,7 +204,7 @@ url: withBase(`/posts/${slug}/`),
                 )}
                 {post.data.tags?.map(tag => (
                   <a
-                    href={withBase(`/tags/${encodeURIComponent(tag)}/`)}
+                    href={getTagHref(tag)}
                     class="transition-colors hover:(c-primary underline underline-offset-4)"
                   >
                     #{tag}
@@ -207,17 +239,63 @@ url: withBase(`/posts/${slug}/`),
           </div>
         )}
       </div>
+
+      {/* Non-intrusive Reading Position Resume Pill (shown on >= 8 min posts with saved progress) */}
+      {readingMinutes >= 8 && (
+        <div
+          id="post-resume-banner"
+          class="no-heti mt-4 hidden flex-wrap items-center justify-between gap-2 border border-secondary/15 rounded-lg bg-secondary/4 px-3.5 py-2 text-3 c-secondary/85"
+          data-pagefind-ignore
+          data-msg-prompt={ui.postResumePrompt}
+          data-msg-fallback={ui.postResumePromptFallback}
+        >
+          <span id="post-resume-text" class="min-w-0 truncate" />
+          <div class="flex shrink-0 items-center gap-2.5">
+            <button
+              id="post-resume-jump"
+              type="button"
+              class="cursor-pointer c-primary font-medium transition-opacity hover:(underline underline-offset-4)"
+            >
+              {ui.postResumeJump} →
+            </button>
+            <button
+              id="post-resume-dismiss"
+              type="button"
+              class="cursor-pointer c-secondary/60 transition-colors hover:c-primary"
+            >
+              {ui.postResumeDismiss}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Quiet Staleness Notice for Fast-Moving Technical Posts Older Than 1 Year */}
+      {isStaleTechPost && (
+        <p
+          class="no-heti mt-4 border-l-2 border-secondary/25 rounded-r bg-secondary/4 px-3.5 py-2 text-3.25 c-secondary/75 leading-relaxed"
+          data-pagefind-ignore
+        >
+          {ui.postStaleNotice.replace('{date}', refIso)}
+        </p>
+      )}
     </header>
 
     {/* TOC: Desktop Right Rail (xl+) + Unified Popover/Drawer (< xl) */}
-    {hasToc && <TOC headings={headings} collectionContexts={collectionContexts} showHeadings={hasHeadings} />}
+    {hasToc && (
+      <TOC
+        headings={headings}
+        collectionContexts={collectionContexts}
+        showHeadings={hasHeadings}
+        minutes={readingMinutes}
+      />
+    )}
 
     {/* Content */}
     <div id="post-content">
       <Content />
     </div>
 
-    {/* End-of-Article Colophon & Same-Day Timeline Backlink */}
+    {/* End-of-Article Colophon, Same-Day Timeline Backlink & Agent-Native Markdown Actions */}
     <div
       class="no-heti mt-14 flex flex-col items-center gap-3 text-center"
       data-pagefind-ignore
@@ -243,78 +321,252 @@ url: withBase(`/posts/${slug}/`),
           <span>{ui.timelineAllPosts} →</span>
         </a>
       </div>
+      <div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-3 c-secondary/60">
+        <button
+          type="button"
+          data-copy-markdown-url={markdownUrl}
+          data-default-label={ui.postCopyMarkdown}
+          data-copied-label={ui.postMarkdownCopied}
+          class="cursor-pointer transition-colors hover:(c-primary underline underline-offset-4)"
+        >
+          <span data-md-copy-label>{ui.postCopyMarkdown}</span>
+        </button>
+        <span class="select-none opacity-35" aria-hidden="true">·</span>
+        <a
+          href={markdownUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="transition-colors hover:(c-primary underline underline-offset-4)"
+        >
+          {ui.postViewMarkdown} ↗
+        </a>
+      </div>
     </div>
 
-    {/* Collection Navigation OR Chronological Adjacent Timeline Navigation */}
+    {/* Collection Navigation OR Semantic Knowledge Graph + Chronological Adjacent Navigation */}
     {collectionContexts.length > 0
       ? (
-          <div id="collection-footer" class="scroll-mt-8 lg:scroll-mt-12">
-            <CollectionNav contexts={collectionContexts} />
-          </div>
-        )
-      : (prevTimelinePost || nextTimelinePost) && (
-          <nav
-            aria-label="时间线上下篇导航"
-            class="no-heti grid grid-cols-1 mt-10 gap-3 sm:grid-cols-2"
-            data-pagefind-ignore
-          >
-            <div>
-              {prevTimelinePost && (
-                <a
-                  href={withBase(`/posts/${prevTimelineSlug}/`)}
-                  class="group block border border-secondary/12 rounded-lg bg-secondary/2.5 p-3.5 text-left transition-colors hover:(border-secondary/30 bg-secondary/4)"
-                >
-                  <span class="block text-3 c-secondary/55 font-time">
-                    ← {ui.timelinePrevPost} · {prevTimelinePost.data.published.toISOString().split('T')[0]}
-                  </span>
-                  <span class="mt-1 block text-3.5 c-primary/90 leading-snug transition-colors group-hover:(c-primary underline underline-offset-4)">
-                    {prevTimelinePost.data.title}
-                  </span>
-                </a>
-              )}
+          <>
+            <div id="collection-footer" class="scroll-mt-8 lg:scroll-mt-12">
+              <CollectionNav contexts={collectionContexts} />
             </div>
-            <div class="sm:text-right">
-              {nextTimelinePost
-                ? (
+            <RelatedAndBacklinks backlinks={backlinks} relatedPosts={relatedPosts} />
+          </>
+        )
+      : (
+          <>
+            <RelatedAndBacklinks backlinks={backlinks} relatedPosts={relatedPosts} />
+            {(prevTimelinePost || nextTimelinePost) && (
+              <nav
+                aria-label="时间线上下篇导航"
+                class="no-heti grid grid-cols-1 mt-8 gap-3 sm:grid-cols-2"
+                data-pagefind-ignore
+              >
+                <div>
+                  {prevTimelinePost && (
                     <a
-                      href={withBase(`/posts/${nextTimelineSlug}/`)}
-                      class="group block border border-secondary/12 rounded-lg bg-secondary/2.5 p-3.5 transition-colors hover:(border-secondary/30 bg-secondary/4) sm:text-right"
+                      href={withBase(`/posts/${prevTimelineSlug}/`)}
+                      class="group block border border-secondary/12 rounded-lg bg-secondary/2.5 p-3.5 text-left transition-colors hover:(border-secondary/30 bg-secondary/4)"
                     >
                       <span class="block text-3 c-secondary/55 font-time">
-                        {ui.timelineNextPost} · {nextTimelinePost.data.published.toISOString().split('T')[0]} →
+                        ← {ui.timelinePrevPost} · {prevTimelinePost.data.published.toISOString().split('T')[0]}
                       </span>
                       <span class="mt-1 block text-3.5 c-primary/90 leading-snug transition-colors group-hover:(c-primary underline underline-offset-4)">
-                        {nextTimelinePost.data.title}
-                      </span>
-                    </a>
-                  )
-                : (
-                    <a
-                      href={withBase('/')}
-                      class="group block border border-secondary/12 rounded-lg bg-secondary/2.5 p-3.5 transition-colors hover:(border-secondary/30 bg-secondary/4) sm:text-right"
-                    >
-                      <span class="block text-3 c-secondary/55 font-time">{ui.timelineLatestPost}</span>
-                      <span class="mt-1 block text-3.5 c-primary/90 leading-snug transition-colors group-hover:(c-primary underline underline-offset-4)">
-                        {ui.timelineBackHome} →
+                        {prevTimelinePost.data.title}
                       </span>
                     </a>
                   )}
-            </div>
-          </nav>
+                </div>
+                <div class="sm:text-right">
+                  {nextTimelinePost
+                    ? (
+                        <a
+                          href={withBase(`/posts/${nextTimelineSlug}/`)}
+                          class="group block border border-secondary/12 rounded-lg bg-secondary/2.5 p-3.5 transition-colors hover:(border-secondary/30 bg-secondary/4) sm:text-right"
+                        >
+                          <span class="block text-3 c-secondary/55 font-time">
+                            {ui.timelineNextPost} · {nextTimelinePost.data.published.toISOString().split('T')[0]} →
+                          </span>
+                          <span class="mt-1 block text-3.5 c-primary/90 leading-snug transition-colors group-hover:(c-primary underline underline-offset-4)">
+                            {nextTimelinePost.data.title}
+                          </span>
+                        </a>
+                      )
+                    : (
+                        <a
+                          href={withBase('/')}
+                          class="group block border border-secondary/12 rounded-lg bg-secondary/2.5 p-3.5 transition-colors hover:(border-secondary/30 bg-secondary/4) sm:text-right"
+                        >
+                          <span class="block text-3 c-secondary/55 font-time">{ui.timelineLatestPost}</span>
+                          <span class="mt-1 block text-3.5 c-primary/90 leading-snug transition-colors group-hover:(c-primary underline underline-offset-4)">
+                            {ui.timelineBackHome} →
+                          </span>
+                        </a>
+                      )}
+                </div>
+              </nav>
+            )}
+          </>
         )}
   </article>
 </Layout>
 
 <script>
-import { recordReadPost } from '@/utils/sticky-ui'
+import {
+  clearReadingPosition,
+  findLastPassedIndex,
+  loadReadingPosition,
+  recordReadPost,
+  saveReadingPosition,
+} from '@/utils/sticky-ui'
 
-function trackPostRead() {
+const MIN_RESUME_MINUTES = 8
+let cleanupReadingTracker: (() => void) | undefined
+
+function setupPostReadingState() {
+  cleanupReadingTracker?.()
+  cleanupReadingTracker = undefined
+
   const articleEl = document.getElementById('post-article')
   const postSlug = articleEl?.dataset.postSlug
-  if (postSlug) {
-    recordReadPost(postSlug)
+  if (!articleEl || !postSlug) {
+    return
+  }
+
+  recordReadPost(postSlug)
+
+  const minutes = Number.parseInt(articleEl.dataset.postMinutes ?? '0', 10) || 0
+  if (minutes < MIN_RESUME_MINUTES) {
+    return
+  }
+
+  const contentEl = document.getElementById('post-content')
+  const headingEls = contentEl
+    ? Array.from(contentEl.querySelectorAll<HTMLElement>('h2[id]:not(.sr-only), h3[id]:not(.sr-only)'))
+        .filter(el => !el.closest('section[data-footnotes]'))
+    : []
+
+  const bannerEl = document.getElementById('post-resume-banner')
+  const textEl = document.getElementById('post-resume-text')
+  const jumpBtn = document.getElementById('post-resume-jump')
+  const dismissBtn = document.getElementById('post-resume-dismiss')
+
+  const hideBanner = () => {
+    bannerEl?.classList.add('hidden')
+    bannerEl?.classList.remove('flex')
+  }
+
+  // Show non-intrusive resume prompt when returning to a long post mid-way without a URL hash
+  const saved = !location.hash
+    ? loadReadingPosition(postSlug)
+    : null
+  if (saved && saved.ratio >= 0.12 && saved.ratio <= 0.92 && bannerEl && textEl) {
+    const pct = Math.round(saved.ratio * 100)
+    const msgPrompt = bannerEl.dataset.msgPrompt ?? '上次读到「{heading}」（{pct}%）'
+    const msgFallback = bannerEl.dataset.msgFallback ?? '上次读到本文 {pct}% 处'
+    textEl.textContent = saved.headingText
+      ? msgPrompt.replace('{heading}', saved.headingText).replace('{pct}', String(pct))
+      : msgFallback.replace('{pct}', String(pct))
+    bannerEl.classList.remove('hidden')
+    bannerEl.classList.add('flex')
+
+    const onJump = () => {
+      hideBanner()
+      const reduce = document.documentElement.classList.contains('reduce-motion')
+      const targetHeading = saved.headingId
+        ? document.getElementById(saved.headingId)
+        : null
+      if (targetHeading) {
+        targetHeading.scrollIntoView({
+          behavior: reduce ? 'instant' : 'smooth',
+          block: 'start',
+        })
+      }
+      else {
+        const maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 0)
+        window.scrollTo({
+          top: Math.round(maxScroll * saved.ratio),
+          behavior: reduce ? 'instant' : 'smooth',
+        })
+      }
+    }
+
+    const onDismiss = () => {
+      clearReadingPosition(postSlug)
+      hideBanner()
+    }
+
+    jumpBtn?.addEventListener('click', onJump, { once: true })
+    dismissBtn?.addEventListener('click', onDismiss, { once: true })
+  }
+
+  let saveTimer: number | null = null
+  let hasScrolled = false
+
+  const persistCurrentPosition = () => {
+    const maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 0)
+    if (maxScroll <= 0) {
+      return
+    }
+    const y = window.scrollY
+    const ratio = Math.min(Math.max(y / maxScroll, 0), 1)
+    if (ratio >= 0.12) {
+      hideBanner()
+    }
+    if (ratio < 0.08 || ratio > 0.93) {
+      clearReadingPosition(postSlug)
+      return
+    }
+    const idx = findLastPassedIndex(headingEls, 120)
+    const activeHeading = idx >= 0
+      ? headingEls[idx]
+      : null
+    const headingText = activeHeading?.textContent?.trim().replace(/\s+/g, ' ')
+    saveReadingPosition(postSlug, {
+      ratio: Math.round(ratio * 1000) / 1000,
+      headingId: activeHeading?.id,
+      headingText: headingText && headingText.length <= 42
+        ? headingText
+        : headingText?.slice(0, 40),
+    })
+  }
+
+  const onScroll = () => {
+    hasScrolled = true
+    if (saveTimer !== null) {
+      return
+    }
+    saveTimer = window.setTimeout(() => {
+      saveTimer = null
+      persistCurrentPosition()
+    }, 1000)
+  }
+
+  const onPageHide = () => {
+    if (hasScrolled) {
+      persistCurrentPosition()
+    }
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true })
+  window.addEventListener('pagehide', onPageHide)
+
+  cleanupReadingTracker = () => {
+    if (saveTimer !== null) {
+      window.clearTimeout(saveTimer)
+      saveTimer = null
+    }
+    if (hasScrolled) {
+      persistCurrentPosition()
+    }
+    window.removeEventListener('scroll', onScroll)
+    window.removeEventListener('pagehide', onPageHide)
   }
 }
 
-document.addEventListener('astro:page-load', trackPostRead)
+document.addEventListener('astro:before-swap', () => {
+  cleanupReadingTracker?.()
+  cleanupReadingTracker = undefined
+})
+document.addEventListener('astro:page-load', setupPostReadingState)
 </script>

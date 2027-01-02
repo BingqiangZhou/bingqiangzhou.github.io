@@ -1,10 +1,11 @@
 <script>
-import type { HomeFeedItem } from '@/utils/home-feed'
+import type { TimelinePostEntry } from '@/utils/home-feed'
 import type {
   CalendarLabels,
   CalendarView,
   FilterType,
   PreparedTimelineIndex,
+  TimelineCountMaps,
 } from '@/utils/timeline-calendar'
 import { isHomePage } from '@/utils/page'
 import { loadSharedSearchIndex } from '@/utils/search-index'
@@ -14,32 +15,32 @@ import {
   restoreDialogFocus,
 } from '@/utils/sticky-ui'
 import {
-  appendTimelineItems,
+  appendTimelineEntries,
+  buildTimelineCounts,
   prepareTimelineIndex,
   renderCalendarContent,
   renderFilteredTimeline,
 } from '@/utils/timeline-calendar'
 
 // Unified home page controller:
-// 1. Infinite scroll for /home-feed/N.json (merging same-day rows across chunk boundaries)
+// 1. Infinite scroll backed by the single shared /search-index.json (merging same-day rows across batches)
 // 2. Live scroll-push date tracking for the solid sticky top horizontal bar
-// 3. Shared lazy-loaded /search-index.json powering the calendar popover/drawer & ?date=/?month= filters
+// 3. Calendar popover/drawer & ?date=/?month= filters sharing the same index
 // 4. Back navigation state restoration & View Transitions compatibility
 const STATE_KEY = 'home-feed-state'
 const DESKTOP_MQ = window.matchMedia('(min-width: 1024px)')
 
 interface SavedHomeState {
-  loaded: number
+  shown: number
   y: number
   filterType?: FilterType
   filterValue?: string | null
 }
 
 let observer: IntersectionObserver | null = null
-let loadedPages = 0
+let shownRegularCount = 0
 let restoreOnNextInit = false
 let cachedIndexPromise: Promise<PreparedTimelineIndex> | null = null
-const cachedChunks = new Map<string, Promise<HomeFeedItem[]>>()
 let cleanupCurrentPage: (() => void) | null = null
 
 // Active page state mirrored at module scope so astro:before-preparation can save it
@@ -51,26 +52,6 @@ function isHome(url: URL | string) {
     ? url
     : url.pathname
   return isHomePage(pathname)
-}
-
-function fetchChunk(feedBase: string, page: number): Promise<HomeFeedItem[]> {
-  const url = `${feedBase}/${page}.json`
-  let pending = cachedChunks.get(url)
-  if (!pending) {
-    pending = fetch(url)
-      .then(async (response) => {
-        if (!response.ok) {
-          throw new Error(String(response.status))
-        }
-        return await response.json() as HomeFeedItem[]
-      })
-      .catch((error) => {
-        cachedChunks.delete(url)
-        throw error
-      })
-    cachedChunks.set(url, pending)
-  }
-  return pending
 }
 
 function loadTimelineIndex(indexUrl: string): Promise<PreparedTimelineIndex> {
@@ -201,12 +182,14 @@ async function initHomeFeed() {
   const nextDayBtn = document.getElementById('timeline-next-day') as HTMLButtonElement | null
   const dayCountBadge = document.getElementById('bar-day-count')
 
-  const totalPages = Number(feed.dataset.pages ?? 0)
-  const feedBase = feed.dataset.base ?? '/home-feed'
+  const initialCount = Number(feed.dataset.initialCount ?? 0)
+  const totalRegular = Number(feed.dataset.totalRegular ?? 0)
+  const chunkSize = Number(feed.dataset.chunkSize ?? 30)
   const indexUrl = feed.dataset.indexUrl ?? '/search-index.json'
   const postBase = feed.dataset.postBase ?? '/posts'
+  const searchBase = feed.dataset.searchBase ?? '/search'
 
-  loadedPages = 0
+  shownRegularCount = initialCount
   currentFilterType = null
   currentFilterValue = null
 
@@ -218,6 +201,8 @@ async function initHomeFeed() {
   let calOpen = false
   let loadingChunk = false
   let loadedIndex: PreparedTimelineIndex | null = null
+  let regularEntries: TimelinePostEntry[] | null = null
+  let regularCounts: TimelineCountMaps | null = null
   let preFilterScrollY = 0
   let scrollRaf = false
   let scrollRafId: number | null = null
@@ -231,24 +216,48 @@ async function initHomeFeed() {
   const ac = new AbortController()
   const { signal } = ac
 
-  // ---- Infinite scroll chunk loader ----
-  async function loadNext(): Promise<boolean> {
-    if (loadingChunk || loadedPages >= totalPages || currentFilterType !== null) {
+  // ---- Infinite scroll batch loader (backed by shared /search-index.json) ----
+  async function ensureRegularData(): Promise<{ entries: TimelinePostEntry[], counts: TimelineCountMaps } | null> {
+    if (regularEntries && regularCounts) {
+      return { entries: regularEntries, counts: regularCounts }
+    }
+    const idx = await ensureIndexLoaded()
+    if (!idx) {
+      return null
+    }
+    regularEntries = idx.posts.filter(p => !p.pinned)
+    regularCounts = buildTimelineCounts(regularEntries)
+    return { entries: regularEntries, counts: regularCounts }
+  }
+
+  async function loadNext(targetCount?: number): Promise<boolean> {
+    if (loadingChunk || shownRegularCount >= totalRegular || currentFilterType !== null) {
       return false
     }
     loadingChunk = true
     status?.classList.add('hidden')
     try {
-      const items = await fetchChunk(feedBase, loadedPages + 1)
-      if (!feed!.isConnected) {
+      const data = await ensureRegularData()
+      if (!data || !feed!.isConnected) {
+        if (status?.isConnected) {
+          status.textContent = '加载失败，点击重试'
+          status.classList.remove('hidden')
+        }
         return false
       }
-      const addedGroups = appendTimelineItems(feed!, items)
-      if (addedGroups.length > 0) {
-        dayGroups.push(...addedGroups)
+      const nextEnd = Math.min(
+        targetCount ?? (shownRegularCount + chunkSize),
+        data.entries.length,
+      )
+      const batch = data.entries.slice(shownRegularCount, nextEnd)
+      if (batch.length > 0) {
+        const addedGroups = appendTimelineEntries(feed!, batch, postBase, searchBase, data.counts)
+        if (addedGroups.length > 0) {
+          dayGroups.push(...addedGroups)
+        }
+        shownRegularCount = nextEnd
       }
-      loadedPages++
-      if (loadedPages >= totalPages) {
+      if (shownRegularCount >= data.entries.length) {
         observer?.disconnect()
         observer = null
       }
@@ -269,7 +278,7 @@ async function initHomeFeed() {
   function armInfiniteObserver() {
     observer?.disconnect()
     observer = null
-    if (!sentinel || loadedPages >= totalPages || currentFilterType !== null) {
+    if (!sentinel || shownRegularCount >= totalRegular || currentFilterType !== null) {
       return
     }
     observer = new IntersectionObserver((entries) => {
@@ -600,6 +609,7 @@ async function initHomeFeed() {
       filteredFeed!,
       entries,
       postBase,
+      searchBase,
       idx,
       type === 'date'
         ? value
@@ -879,24 +889,12 @@ async function initHomeFeed() {
     return
   }
 
-  // Restore previously loaded infinite-scroll chunks & scroll position on Back navigation
+  // Restore previously loaded infinite-scroll items & scroll position on Back navigation
   if (saved) {
     try {
-      const target = Math.min(saved.loaded, totalPages)
-      if (target > 0) {
-        const chunks = await Promise.all(
-          Array.from({ length: target }, (_, i) => fetchChunk(feedBase, i + 1)),
-        )
-        if (!feed.isConnected) {
-          return
-        }
-        for (const items of chunks) {
-          const addedGroups = appendTimelineItems(feed, items)
-          if (addedGroups.length > 0) {
-            dayGroups.push(...addedGroups)
-          }
-        }
-        loadedPages = target
+      const target = Math.min(saved.shown, totalRegular)
+      if (target > shownRegularCount) {
+        await loadNext(target)
       }
       if (feed.isConnected) {
         window.scrollTo({ top: saved.y, behavior: 'instant' })
@@ -905,9 +903,9 @@ async function initHomeFeed() {
     catch {}
   }
 
-  // Direct/fallback #post-<slug> jump: center the row (loading chunks if needed) and strip the hash
+  // Direct/fallback #post-<slug> jump: center the row (loading batches if needed) and strip the hash
   if (location.hash.startsWith('#post-') && !centerPostHash()) {
-    while (loadedPages < totalPages) {
+    while (shownRegularCount < totalRegular) {
       const ok = await loadNext()
       if (!ok || !feed.isConnected) {
         break
@@ -923,11 +921,11 @@ async function initHomeFeed() {
 }
 
 document.addEventListener('astro:before-preparation', (event) => {
-  // Leaving home: remember loaded chunks, scroll position, and active filter
+  // Leaving home: remember loaded count, scroll position, and active filter
   if (isHome(event.from)) {
     try {
       const payload: SavedHomeState = {
-        loaded: loadedPages,
+        shown: shownRegularCount,
         y: window.scrollY,
         filterType: currentFilterType,
         filterValue: currentFilterValue,

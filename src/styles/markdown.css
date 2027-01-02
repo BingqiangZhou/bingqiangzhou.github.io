@@ -194,6 +194,22 @@ html.dark .heti pre span {
   --at-apply: 'my-6 max-w-full overflow-x-auto border border-secondary/10 rounded-md';
   scrollbar-width: thin;
   scrollbar-color: oklch(var(--un-preset-theme-colors-secondary) / 0.15) transparent;
+  background-image:
+    linear-gradient(to right, oklch(var(--un-preset-theme-colors-background)), oklch(var(--un-preset-theme-colors-background))),
+    linear-gradient(to right, oklch(var(--un-preset-theme-colors-background)), oklch(var(--un-preset-theme-colors-background))),
+    linear-gradient(to right, oklch(var(--un-preset-theme-colors-primary) / 0.12), transparent),
+    linear-gradient(to left, oklch(var(--un-preset-theme-colors-primary) / 0.12), transparent);
+  background-position: left center, right center, left center, right center;
+  background-repeat: no-repeat;
+  background-size: 28px 100%, 28px 100%, 14px 100%, 14px 100%;
+  background-attachment: local, local, scroll, scroll;
+}
+html.dark .heti .table-wrapper {
+  background-image:
+    linear-gradient(to right, oklch(var(--un-preset-theme-colors-background)), oklch(var(--un-preset-theme-colors-background))),
+    linear-gradient(to right, oklch(var(--un-preset-theme-colors-background)), oklch(var(--un-preset-theme-colors-background))),
+    linear-gradient(to right, oklch(0% 0 0 / 0.42), transparent),
+    linear-gradient(to left, oklch(0% 0 0 / 0.42), transparent);
 }
 .heti :where(table) {
   --at-apply: 'w-full border-collapse text-3.5 leading-relaxed';

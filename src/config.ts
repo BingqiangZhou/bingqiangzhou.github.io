@@ -57,12 +57,8 @@ export const themeConfig: ThemeConfig = {
   global: {
     // post font style
     fontStyle: 'serif', // sans | serif
-    // post date format
-    dateFormat: 'YYYY-MM-DD', // YYYY-MM-DD | MM-DD-YYYY | DD-MM-YYYY | MMM D YYYY | D MMM YYYY
     // enable table of contents
     toc: true, // true | false
-    // enable katex math rendering
-    katex: true, // true | false
     // reduce motion
     reduceMotion: false, // true | false
   },

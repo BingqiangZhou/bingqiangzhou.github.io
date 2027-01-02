@@ -1,4 +1,5 @@
 import { base } from '@/config'
+import { isCoreTag } from '@/taxonomy'
 
 // Determine if the path matches a specific page type
 function matchPageType(path: string, prefix: string = '') {
@@ -59,6 +60,14 @@ export function withBase(path: string): string {
   return base
     ? `${base}${path}`
     : path
+}
+
+// Core topic anchors have dedicated SEO landing pages under /tags/[tag]/;
+// open divergent tags route straight into /search/?tag=<tag>.
+export function getTagHref(tag: string): string {
+  return isCoreTag(tag)
+    ? withBase(`/tags/${encodeURIComponent(tag)}/`)
+    : withBase(`/search/?tag=${encodeURIComponent(tag)}`)
 }
 
 // Returns page context with page types

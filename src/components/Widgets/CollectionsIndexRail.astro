@@ -4,11 +4,9 @@ import { ui } from '@/ui'
 
 interface Props {
   collections: ResolvedCollection[]
-  seriesCount: number
-  columnCount: number
 }
 
-const { collections, seriesCount, columnCount } = Astro.props
+const { collections } = Astro.props
 ---
 
 {/* Desktop Right Rail (>= xl / 1280px): top-12 & bottom border at 102.67px matching #collections-index-bar */}
@@ -27,34 +25,6 @@ const { collections, seriesCount, columnCount } = Astro.props
     </div>
   </div>
 
-  {/* Kind Quick Filters (orthogonal to top-bar status filters) */}
-  <div class="mb-1.5 mt-1.5 flex shrink-0 flex-wrap gap-1.5 text-2.75 font-time" role="group" aria-label="按合集体裁筛选">
-    <button
-      type="button"
-      data-col-kind="all"
-      class="col-filter-pill is-active border border-transparent"
-      aria-pressed="true"
-    >
-      {ui.collectionAll}
-    </button>
-    <button
-      type="button"
-      data-col-kind="series"
-      class="col-filter-pill border border-secondary/15"
-      aria-pressed="false"
-    >
-      {ui.collectionSeries} {seriesCount}
-    </button>
-    <button
-      type="button"
-      data-col-kind="column"
-      class="col-filter-pill border border-secondary/15"
-      aria-pressed="false"
-    >
-      {ui.collectionColumn} {columnCount}
-    </button>
-  </div>
-
   {/* Scrollable Spine Index */}
   <nav
     id="collections-rail-nav"
@@ -67,7 +37,6 @@ const { collections, seriesCount, columnCount } = Astro.props
           href={`#col-item-${col.slug}`}
           data-rail-slug={col.slug}
           data-rail-status={col.status}
-          data-rail-kind={col.numbered ? 'series' : 'column'}
           data-rail-latest={col.latestDate.valueOf()}
           data-rail-count={col.posts.length}
           data-rail-init={idx}

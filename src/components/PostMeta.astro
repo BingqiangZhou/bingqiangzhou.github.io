@@ -1,5 +1,6 @@
 ---
 import PostDate from '@/components/PostDate.astro'
+import { withBase } from '@/utils/page'
 
 interface Props {
   category?: string
@@ -10,17 +11,20 @@ interface Props {
   class?: string
 }
 
-// Client-side search results in src/pages/search/index.astro mirror this markup — keep both in sync.
+// Client-side timeline cards in src/utils/timeline-calendar.ts mirror this markup — keep both in sync.
 const { category, date, updatedDate, minutes, hideDate = false, class: className } = Astro.props
 ---
 
 <div class:list={['mt-1.25 flex flex-wrap items-center text-3.25 c-secondary/70 leading-snug', className]}>
   {category && (
     <>
-      <span class="inline-flex items-center gap-1.5 tracking-wide">
+      <a
+        href={withBase(`/search/?category=${encodeURIComponent(category)}`)}
+        class="inline-flex items-center gap-1.5 tracking-wide transition-colors hover:(c-primary underline underline-offset-4)"
+      >
         <span class="h-1.25 w-1.25 shrink-0 rounded-full bg-current" aria-hidden="true" />
         <span>{category}</span>
-      </span>
+      </a>
       <span class="mx-2 select-none opacity-50" aria-hidden="true">/</span>
     </>
   )}

@@ -1,9 +1,4 @@
 ---
-import type { ThemeConfig } from '@/types'
-import { themeConfig } from '@/config'
-
-type DateFormat = ThemeConfig['global']['dateFormat']
-
 interface Props {
   date: Date
   updatedDate?: Date
@@ -14,7 +9,6 @@ interface Props {
 }
 
 const { date, updatedDate, minutes, words, dateHref, hideDate = false } = Astro.props
-const { dateFormat: format } = themeConfig.global
 
 function formatWordCount(count: number) {
   if (count >= 1000) {
@@ -23,51 +17,14 @@ function formatWordCount(count: number) {
   return `约 ${count} 字`
 }
 
-function formatDate(date: Date, format: DateFormat) {
-  if (format === 'YYYY-MM-DD') {
-    return date.toISOString().split('T')[0]
-  }
-
-  const options: Intl.DateTimeFormatOptions = {
-    year: 'numeric',
-    month: format === 'MMM D YYYY' || format === 'D MMM YYYY'
-      ? 'short'
-      : '2-digit',
-    day: format === 'MMM D YYYY' || format === 'D MMM YYYY'
-      ? 'numeric'
-      : '2-digit',
-  }
-
-  switch (format) {
-    // US date format: 04-13-2025
-    case 'MM-DD-YYYY':
-      return date.toLocaleDateString('en-US', options).replace(/\//g, '-')
-
-    // European date format: 13-04-2025
-    case 'DD-MM-YYYY':
-      return date.toLocaleDateString('en-GB', options).replace(/\//g, '-')
-
-    // US month text format: Apr 13 2025
-    case 'MMM D YYYY':
-      return date.toLocaleDateString('en-US', {
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric',
-      }).replace(',', '')
-
-    // British month text format: 13 Apr 2025
-    case 'D MMM YYYY':
-      return date.toLocaleDateString('en-GB', {
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric',
-      }).replace(',', '')
-
-    // Default to ISO format
-    default:
-      return date.toISOString().split('T')[0]
-  }
+function formatIsoDate(value: Date) {
+  return value.toISOString().split('T')[0]
 }
+
+const publishedIso = formatIsoDate(date)
+const updatedIso = updatedDate
+  ? formatIsoDate(updatedDate)
+  : ''
 ---
 
 <!-- published date -->
@@ -77,26 +34,26 @@ function formatDate(date: Date, format: DateFormat) {
         <a
           href={dateHref}
           class="no-heti c-primary/90 transition-colors hover:(c-primary underline underline-offset-4)"
-          title={`点击查看 ${date.toISOString().split('T')[0]} 当天全部文章`}
+          title={`点击查看 ${publishedIso} 当天全部文章`}
         >
-          <time datetime={date.toISOString().split('T')[0]}>
-            {formatDate(date, format)}
+          <time datetime={publishedIso}>
+            {publishedIso}
           </time>
         </a>
       )
     : (
-        <time datetime={date.toISOString().split('T')[0]}>
-          {formatDate(date, format)}
+        <time datetime={publishedIso}>
+          {publishedIso}
         </time>
       )
 )}
 
 <!-- updated date -->
-{!hideDate && updatedDate && (
+{!hideDate && updatedIso && (
   <>
     <span class="mx-1.5 select-none opacity-60" aria-hidden="true">·</span>
-    <time datetime={updatedDate.toISOString().split('T')[0]}>
-      更新于 {formatDate(updatedDate, format)}
+    <time datetime={updatedIso}>
+      更新于 {updatedIso}
     </time>
   </>
 )}

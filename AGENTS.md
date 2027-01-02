@@ -67,10 +67,9 @@ Sitemap.
 ### Home scroll loading & view transitions
 
 - `src/pages/index.astro` server-renders only the first 30 regular posts (`HOME_INITIAL` in
-  `src/utils/home-feed.ts`). Remaining posts are emitted as static JSON chunks at
-  `/home-feed/[page].json` (`HOME_CHUNK = 30`) and appended on scroll by `HomeInfiniteList.astro`
-  (with chunk count & scroll position restored via `sessionStorage` and in-memory chunk cache on
-  Back navigation).
+  `src/utils/home-feed.ts`). Remaining posts stream lazily in 30-post batches (`HOME_CHUNK = 30`)
+  directly from the shared `/search-index.json` via `HomeInfiniteList.astro` (with loaded count &
+  scroll position restored via `sessionStorage` and in-memory index cache on Back navigation).
 - **Do not add `transition:name` to list items (`PostItem.astro` / `PostList.astro`) or post
   titles/dates**: Astro inlines one ~2 KB `<style>` block per named element (which previously
   bloated the home HTML to 1.6 MB), and bitmap morphing distorts multi-line CJK titles. Page
@@ -79,15 +78,24 @@ Sitemap.
 - `prefetch.defaultStrategy` is `'hover'` (not `'viewport'`) to avoid prefetching dozens of
   posts while scrolling, complemented by a lightweight `pointerdown` prefetch listener in
   `src/layouts/Layout.astro` for quick clicks and touch taps.
-- **Unified static site index**:
+- **Unified static site index & core topic hubs**:
   - `src/pages/search-index.json.ts` serves a single dictionary-and-tuple static metadata index
-    shared in-memory across the homepage vertical timeline calendar (`TimelineCalendar.astro` +
-    `src/utils/timeline-calendar.ts`), `/search/` infinite scroll & multi-tag/year facet filtering
-    (Pagefind WASM loads on demand only when a keyword query is entered), and `/tags/[tag]/`
-    chunked scrolling & long-tail rail expansion.
-  - `src/pages/search/index.astro` server-renders the first 12 posts (`SEARCH_PAGE_SIZE`), and
-    `src/pages/tags/[tag].astro` server-renders the first 30 posts (`TAG_PAGE_SIZE`) for instant
-    paint without inflating static HTML.
+    shared in-memory across the homepage infinite scroll & vertical timeline calendar
+    (`TimelineCalendar.astro` + `src/utils/timeline-calendar.ts`), `/search/` infinite scroll,
+    multi-tag/year/category facet filtering, and lazy long-tail tag hydration (Pagefind WASM loads
+    on demand only when a keyword query is entered), and `/tags/[tag]/` chunked scrolling.
+  - `src/pages/search/index.astro` server-renders the first 12 posts (`SEARCH_PAGE_SIZE`) and a
+    single responsive facet panel (SSR'ing core tags + top 12 divergent tags, hydrating long-tail
+    tags on demand); `src/pages/tags/[tag].astro` builds dedicated SEO topic hub pages strictly for
+    the 14 `CORE_TAGS` (open divergent tag links route straight to `/search/?tag=<tag>` via
+    `getTagHref()` in `src/utils/page.ts`).
+- **Knowledge graph & Agent-native distribution**:
+  - `src/utils/knowledge-graph.ts` statically computes build-time inbound backlinks (from internal
+    `/posts/<slug>/` references) and IDF-weighted related posts (0 KB client JS), rendered by
+    `RelatedAndBacklinks.astro` on every post page.
+  - `src/pages/llms.txt.ts` publishes `/llms.txt`, and `src/pages/posts/[slug].md.ts` publishes a
+    clean raw Markdown twin at `/posts/<slug>.md` (linked via `<link rel="alternate" type="text/markdown">`
+    and a quiet one-click「复制 Markdown」button on every article page).
 
 ### Single-language design
 
@@ -100,13 +108,13 @@ re-introduce locale plumbing.
 
 ## Where things live (source map)
 
-- `src/pages/` — all pages (home, `home-feed/[page].json.ts`, `search-index.json.ts`, collections, posts, tags, about, search, feeds, OG)
+- `src/pages/` — all pages (home, `search-index.json.ts`, `llms.txt.ts`, collections, posts + `posts/[slug].md.ts`, core topic hubs `tags/[tag].astro`, about, search, feeds, OG)
 - `src/content/collections/` — collection (合集) Markdown files (`<slug>.md` with `title`, `description`, `status`, `sort`, `numbered`, `startFromZero`, `pin`, plus optional body intro)
-- `src/components/` — Astro components (`PostItem`, `PostList`, `PostMeta`, `PostDate`, `TimelineSection`, `Widgets`: `TimelineBar`/`TimelineCalendar`, `CollectionsIndexBar`/`Rail`, `CollectionBar`/`Rail`, `SearchBar`/`Rail`, `AboutBar`/`Rail`, `TOC`, `CollectionNav`, `BackToTopFloat`, `CodeCopyButton`, `ImageZoom`, `MediaEmbed`, `SoundEffect`, `SearchShortcut`, `HomeInfiniteList`)
+- `src/components/` — Astro components (`PostItem`, `PostList`, `PostMeta`, `PostDate`, `TimelineSection`, `Widgets`: `TimelineBar`/`TimelineCalendar`, `CollectionsIndexBar`/`Rail`, `CollectionBar`/`Rail`, `SearchBar`/`Rail`, `TOC`, `CollectionNav`, `RelatedAndBacklinks`, `BackToTopFloat`, `CodeCopyButton`, `ImageZoom`, `MediaEmbed`, `SearchShortcut`, `HomeInfiniteList`)
 - `src/plugins/` — custom remark/rehype plugins (`remark-container-directives`, `remark-text-directives`, `remark-reading-time`, `rehype-katex-cjk-warning`, `rehype-heading-anchor`, `rehype-image-processor`, `rehype-external-links`, `rehype-table-wrapper`, `rehype-code-copy-button`)
-- `src/layouts/` — Head.astro (SEO/meta/OG), Layout.astro (main wrapper)
-- `src/utils/` — content querying (`content.ts`), collection aggregation & build-time validation (`collections.ts`), home feed (`home-feed.ts`), timeline calendar (`timeline-calendar.ts`), search static index (`search-index.ts`), shared sticky/scroll-spy UI helpers (`sticky-ui.ts`), page helpers (`page.ts`)
-- `scripts/` — `new-post.ts`, `format-posts.ts`, `check-posts.ts`
+- `src/layouts/` — Head.astro (SEO/meta/OG/alternate Markdown), Layout.astro (main wrapper with `hasProse`/`hasMermaid` script gating)
+- `src/utils/` — content querying (`content.ts`), collection aggregation & build-time validation (`collections.ts`), build-time backlinks & IDF related posts (`knowledge-graph.ts`), shared ink-spine card builder (`post-card.ts`), home feed (`home-feed.ts`), timeline calendar (`timeline-calendar.ts`), search static index (`search-index.ts`), shared sticky/scroll-spy/reading-position UI helpers (`sticky-ui.ts`), page/tag URL helpers (`page.ts`)
+- `scripts/` — `new-post.ts`, `format-posts.ts`, `optimize-images.ts`, `check-posts.ts` (supports `--strict` and `--orphans`)
 
 ## Content conventions
 
@@ -191,3 +199,12 @@ All skills' descriptions are in Chinese. Follow the relevant skill rather than i
 - Build-time LQIP post-processing (`scripts/apply-lqip.ts`, `src/assets/lqip-map.json`,
   `src/styles/lqip.css`) was removed on 2026-12-29; image layout stability relies on build-time
   intrinsic `width`/`height` + lazy loading in `rehype-image-processor.mjs`.
+- First-principles simplification & knowledge-base upgrade on 2027-01-02: removed desktop click
+  sound effects (`SoundEffect.astro` + `public/sounds/`), unused `:::gallery` directive/styles/JS,
+  `/home-feed/[page].json` duplicate chunk pipeline, `AboutBar`/`AboutRail` scroll-spy chrome,
+  desktop-only collection kind filter, English date format switches, and misleading `global.katex`
+  flag; gated `ImageZoom`/`CodeCopyButton` (`hasProse`) and `MediaEmbed` (`hasMermaid`); converged
+  `/tags/[tag]/` to the 14 `CORE_TAGS` hubs; unified `SearchRail` into one responsive lazy-hydrated
+  panel; added build-time Backlinks + IDF Related Posts, `/llms.txt` + `/posts/[slug].md` + Copy
+  Markdown, pure-CSS table scroll shadows, TOC reading progress/remaining time, image zoom captions,
+  long-form reading position resume, and stale technical post notices.

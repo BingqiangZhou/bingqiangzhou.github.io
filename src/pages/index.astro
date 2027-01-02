@@ -21,10 +21,10 @@ const [allPosts, pinnedPosts, regularPosts] = await Promise.all([
   getRegularPosts(),
 ])
 
-// Only the first HOME_INITIAL posts are rendered here; the rest stream in via
-// /home-feed/N.json as the reader scrolls (see HomeInfiniteList.astro).
+// Only the first HOME_INITIAL posts are rendered here; the rest stream lazily
+// from the shared /search-index.json as the reader scrolls (see HomeInfiniteList.astro).
 const initialPosts = regularPosts.slice(0, HOME_INITIAL)
-const totalPages = Math.ceil(Math.max(regularPosts.length - HOME_INITIAL, 0) / HOME_CHUNK)
+const hasMorePosts = regularPosts.length > initialPosts.length
 const regularCounts = buildPeriodCounts(regularPosts)
 const years = groupPostsByTimeline(initialPosts, regularCounts)
 
@@ -50,13 +50,15 @@ const initialDayCount = regularCounts.dayCounts.get(initialDate) ?? (latestRegul
     </section>
   )}
 
-  {/* Regular Posts Timeline (first page SSR; the rest loads on scroll) */}
+  {/* Regular Posts Timeline (first page SSR; the rest loads on scroll from /search-index.json) */}
   <div
     id="home-feed"
-    data-pages={totalPages}
-    data-base={withBase('/home-feed')}
+    data-initial-count={initialPosts.length}
+    data-total-regular={regularPosts.length}
+    data-chunk-size={HOME_CHUNK}
     data-index-url={withBase('/search-index.json')}
     data-post-base={withBase('/posts')}
+    data-search-base={withBase('/search')}
   >
     <TimelineSection years={years} activeDate={initialDate} />
   </div>
@@ -64,7 +66,7 @@ const initialDayCount = regularCounts.dayCounts.get(initialDate) ?? (latestRegul
   {/* Filtered Timeline Container (populated on demand when a date/month is chosen) */}
   <div id="timeline-filtered-feed" class="hidden" aria-live="polite" />
 
-  {totalPages > 0 && (
+  {hasMorePosts && (
     <>
       <div id="home-sentinel" class="h-1" aria-hidden="true" />
       <button

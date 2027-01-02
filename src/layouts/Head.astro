@@ -13,6 +13,7 @@ interface Props {
   postTitle?: string
   postDescription?: string
   postSlug?: string
+  markdownUrl?: string
   hasMath?: boolean
   published?: Date
   updated?: Date
@@ -30,6 +31,7 @@ const {
   postTitle,
   postDescription,
   postSlug,
+  markdownUrl,
   hasMath = false,
   published,
   updated,
@@ -45,7 +47,7 @@ const {
 // Site Configuration
 const { title, subtitle, description, author, favicon } = themeConfig.site
 const { mode: defaultMode, light: { background: lightMode }, dark: { background: darkMode } } = themeConfig.color
-const { fontStyle, katex: katexEnabled, reduceMotion } = themeConfig.global
+const { fontStyle, reduceMotion } = themeConfig.global
 const { verification = {}, twitterID = '' } = themeConfig.seo ?? {}
 const { google = '', bing = '', yandex = '', baidu = '' } = verification
 
@@ -210,10 +212,11 @@ const jsonLd = graphNodes.length === 1
 <!-- Preload -->
 <link rel="preload" href={`${base}/fonts/EarlySummer-VF-Split/EarlySummer-VF-Subset.woff2`} as="font" type="font/woff2" crossorigin />
 {fontStyle === 'serif' && <link rel="preload" href={`${base}/fonts/STIX-VF.woff2`} as="font" type="font/woff2" crossorigin />}
-{katexEnabled && hasMath && <link rel="stylesheet" href={katexCSS} />}
+{hasMath && <link rel="stylesheet" href={katexCSS} />}
 
 <!-- Site Links -->
 {!is404 && <link rel="canonical" href={Astro.url} />}
+{markdownUrl && <link rel="alternate" type="text/markdown" href={markdownUrl} title={`${postTitle ?? siteTitle} (Markdown)`} />}
 <link rel="sitemap" href={`${base}/sitemap-index.xml`} />
 <link rel="alternate" href={`${base}/rss.xml`} type="application/rss+xml" title="RSS Feed" />
 <link rel="alternate" href={`${base}/atom.xml`} type="application/atom+xml" title="Atom Feed" />

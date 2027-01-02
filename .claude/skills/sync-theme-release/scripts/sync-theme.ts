@@ -43,7 +43,6 @@ const MIRROR_DIRS = [
   'src/assets/icons',
   'public/feeds',
   'public/fonts',
-  'public/sounds',
 ] as const
 
 // Individual files overwritten verbatim from `main`

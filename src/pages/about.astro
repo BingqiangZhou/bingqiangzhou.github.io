@@ -1,9 +1,5 @@
 ---
-import type { AboutAnchorItem } from '@/components/Widgets/AboutRail.astro'
 import { getCollection, render } from 'astro:content'
-import AboutBar from '@/components/Widgets/AboutBar.astro'
-import AboutRail from '@/components/Widgets/AboutRail.astro'
-import { themeConfig } from '@/config'
 import Layout from '@/layouts/Layout.astro'
 import { ui } from '@/ui'
 import { getCollections } from '@/utils/collections'
@@ -22,7 +18,6 @@ const rendered = aboutEntry
   ? await render(aboutEntry)
   : null
 const Content = rendered?.Content ?? null
-const headings = rendered?.headings ?? []
 const remarkPluginFrontmatter = rendered?.remarkPluginFrontmatter
 
 const lead = aboutEntry?.data.lead?.trim() ?? ''
@@ -32,64 +27,32 @@ const hasIntro = Boolean(lead || motto)
 const ongoingCollections = collections.filter(c => c.status === 'ongoing').length
 const completedCollections = collections.length - ongoingCollections
 
-const firstYear = stats.firstPost
-  ? Number(stats.firstPost.dateIso.slice(0, 4))
-  : Number(themeConfig.footer.startYear)
-const latestYear = stats.latestPost
-  ? Number(stats.latestPost.dateIso.slice(0, 4))
-  : new Date().getFullYear()
-const startYear = Math.min(firstYear, Number(themeConfig.footer.startYear))
-const yearSpan = startYear === latestYear
-  ? String(startYear)
-  : `${startYear}–${latestYear}`
-
 const maxYearCount = stats.yearCounts.reduce((max, item) => Math.max(max, item.count), 1)
 const wordsLabel = formatSiteTotalWords(stats.totalWords)
 const wordsExact = `${stats.totalWords.toLocaleString('zh-CN')} 字`
-
-const anchors: AboutAnchorItem[] = []
-if (hasIntro) {
-  anchors.push({ id: 'about-intro', label: ui.aboutIntroAnchor })
-}
-for (const h of headings) {
-  if (h.depth === 2) {
-    anchors.push({ id: h.slug, label: h.text })
-  }
-}
-if (stats.totalPosts > 0) {
-  anchors.push({ id: 'about-colophon', label: ui.aboutColophonTitle })
-}
 ---
 
 <Layout
   postTitle={ui.about}
   postDescription="关于本站与作者"
+  hasProse={true}
   hasMath={Boolean(remarkPluginFrontmatter?.hasMath)}
+  hasMermaid={Boolean(remarkPluginFrontmatter?.hasMermaid)}
   pageSchemaType="ProfilePage"
   breadcrumbs={[
     {
-name: '首页',
-url: withBase('/'),
-},
+      name: '首页',
+      url: withBase('/'),
+    },
     {
-name: ui.about,
-url: withBase('/about/'),
-},
+      name: ui.about,
+      url: withBase('/about/'),
+    },
   ]}
 >
-  {/* Solid flush sticky top bar (102.67px aligned with left site title & xl right rail) */}
-  <AboutBar startYear={startYear} totalPosts={stats.totalPosts} />
-
-  {/* Desktop Right Rail (>= xl / 1280px) */}
-  <AboutRail anchors={anchors} yearSpan={yearSpan} />
-
   {/* Opening Motto & Quiet 4-Column Living Ledger */}
   {(hasIntro || stats.totalPosts > 0) && (
-    <section
-      id="about-intro"
-      data-about-section={ui.aboutIntroAnchor}
-      class="scroll-mt-24 lg:scroll-mt-32"
-    >
+    <section id="about-intro">
       {hasIntro && (
         <div class="mb-6 border-l-2 border-secondary/20 py-0.5 pl-4.5">
           {lead && (
@@ -168,8 +131,7 @@ url: withBase('/about/'),
   {stats.totalPosts > 0 && (
     <section
       id="about-colophon"
-      data-about-section={ui.aboutColophonTitle}
-      class="no-heti mt-12 scroll-mt-24 lg:scroll-mt-32"
+      class="no-heti mt-12"
       data-pagefind-ignore
     >
       <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
@@ -285,6 +247,15 @@ url: withBase('/about/'),
                   >
                     Atom
                   </a>
+                  <span class="select-none opacity-35" aria-hidden="true">·</span>
+                  <a
+                    href={withBase('/llms.txt')}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="c-primary/90 underline decoration-secondary/35 underline-offset-4 transition-colors hover:(bg-highlight/55 c-primary decoration-primary/80)"
+                  >
+                    llms.txt
+                  </a>
                 </dd>
               </div>
             </dl>
@@ -297,230 +268,70 @@ url: withBase('/about/'),
 
 <script>
 import { copyText } from '@/utils/clipboard'
-import { findLastPassedIndex, rollSlotItem } from '@/utils/sticky-ui'
 
-let cleanupAboutPage: (() => void) | undefined
+const resetTimers = new WeakMap<HTMLElement, number>()
 
-function initAboutPage() {
-  cleanupAboutPage?.()
-
-  const barEl = document.getElementById('about-bar')
-  if (!barEl) {
+function enhanceAboutMailLinks() {
+  const aboutContent = document.getElementById('about-content')
+  if (!aboutContent) {
     return
   }
-
-  const slotEl = document.getElementById('about-bar-slot')
-  const startYear = slotEl?.dataset.startYear ?? ''
-  const totalPosts = Number(slotEl?.dataset.totalPosts ?? '0')
-  const railAnchors = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-about-anchor]'))
-  const aboutContent = document.getElementById('about-content')
-
-  // 1. Progressively enhance mailto links inside #about-content with a quiet one-click copy pill
-  if (aboutContent) {
-    const mailLinks = aboutContent.querySelectorAll<HTMLAnchorElement>('a[href^="mailto:"]')
-    mailLinks.forEach((link) => {
-      if (link.dataset.copyEnhanced === '1') {
-        return
-      }
-      link.dataset.copyEnhanced = '1'
-      const email = link.getAttribute('href')?.replace(/^mailto:/i, '').split('?')[0].trim() ?? ''
-      if (!email) {
-        return
-      }
-
-      const btn = document.createElement('button')
-      btn.type = 'button'
-      btn.className = 'abt-copy-btn'
-      btn.dataset.aboutCopy = email
-      btn.dataset.copyLabel = '复制'
-      btn.setAttribute('aria-label', `复制邮箱 ${email}`)
-      btn.title = `复制 ${email}`
-      btn.textContent = '复制'
-      const parentLi = link.closest('li')
-      if (parentLi && parentLi.querySelectorAll('a[href^="mailto:"]').length === 1) {
-        parentLi.appendChild(btn)
-      }
-      else {
-        link.insertAdjacentElement('afterend', btn)
-      }
-    })
-  }
-
-  // 2. Collect ordered section targets matching rail anchors
-  interface SectionEntry {
-    id: string
-    label: string
-    el: HTMLElement
-  }
-  const sections: SectionEntry[] = []
-  for (const anchor of railAnchors) {
-    const id = anchor.dataset.aboutAnchor ?? ''
-    if (!id) {
-      continue
-    }
-    const el = document.getElementById(id)
-    if (!el) {
-      continue
-    }
-    const label = el.dataset.aboutSection || anchor.textContent?.trim() || id
-    sections.push({ id, label, el })
-  }
-
-  // Fallback for narrow screens where rail anchors still exist in DOM (hidden xl:flex)
-  const sectionEls = sections.map(s => s.el)
-  let lastScrollY = window.scrollY
-  let ticking = false
-  let rafId: number | null = null
-
-  function buildSlotNode(key: string, label: string): HTMLDivElement {
-    const wrap = document.createElement('div')
-    wrap.className = 'min-w-0 flex items-center'
-
-    if (key === 'top') {
-      const titleSpan = document.createElement('span')
-      titleSpan.className = 'shrink-0 text-3.75 c-primary font-semibold tracking-wide'
-      titleSpan.textContent = '关于'
-      wrap.appendChild(titleSpan)
-      if (totalPosts > 0) {
-        const metaSpan = document.createElement('span')
-        metaSpan.className = 'ml-2.5 hidden truncate text-3.25 c-secondary/65 font-time sm:inline'
-        metaSpan.textContent = `始于 ${startYear} · ${totalPosts} 篇文章`
-        wrap.appendChild(metaSpan)
-      }
-      return wrap
-    }
-
-    const secSpan = document.createElement('span')
-    secSpan.className = 'truncate text-3.5 c-primary font-semibold tracking-wide'
-    secSpan.textContent = label
-    const sepSpan = document.createElement('span')
-    sepSpan.className = 'art-slot-sep'
-    sepSpan.setAttribute('aria-hidden', 'true')
-    sepSpan.textContent = '·'
-    const pageSpan = document.createElement('span')
-    pageSpan.className = 'shrink-0 text-3.25 c-secondary/65'
-    pageSpan.textContent = '关于'
-    wrap.append(secSpan, sepSpan, pageSpan)
-    return wrap
-  }
-
-  function syncScroll() {
-    ticking = false
-    rafId = null
-    const y = window.scrollY
-    const scrollDir: 'down' | 'up' = y >= lastScrollY
-      ? 'down'
-      : 'up'
-    lastScrollY = y
-
-    barEl?.classList.toggle('is-stuck', y > 12)
-
-    if (sections.length === 0) {
+  aboutContent.querySelectorAll<HTMLAnchorElement>('a[href^="mailto:"]').forEach((link) => {
+    if (link.dataset.copyEnhanced === '1') {
       return
     }
-
-    const offset = window.innerWidth >= 1024
-      ? 140
-      : 88
-    const passedIdx = findLastPassedIndex(sectionEls, offset)
-    let active = passedIdx >= 0
-      ? sections[passedIdx]
-      : sections[0]
-
-    // Highlight bottom section only after actual scrolling so tall screens keep the first anchor active at y = 0
-    const atBottom = y > 40 && window.innerHeight + y >= document.documentElement.scrollHeight - 16
-    if (atBottom && sections.length > 0) {
-      active = sections[sections.length - 1]
+    link.dataset.copyEnhanced = '1'
+    const email = link.getAttribute('href')?.replace(/^mailto:/i, '').split('?')[0].trim() ?? ''
+    if (!email) {
+      return
     }
-
-    for (const anchor of railAnchors) {
-      anchor.classList.toggle('is-active', anchor.dataset.aboutAnchor === active.id)
-    }
-
-    if (y < 90 || active.id === 'about-intro') {
-      rollSlotItem(slotEl, 'top', buildSlotNode('top', '关于'), scrollDir)
+    const btn = document.createElement('button')
+    btn.type = 'button'
+    btn.className = 'abt-copy-btn'
+    btn.dataset.aboutCopy = email
+    btn.setAttribute('aria-label', `复制邮箱 ${email}`)
+    btn.title = `复制 ${email}`
+    btn.textContent = '复制'
+    const parentLi = link.closest('li')
+    if (parentLi && parentLi.querySelectorAll('a[href^="mailto:"]').length === 1) {
+      parentLi.appendChild(btn)
     }
     else {
-      rollSlotItem(slotEl, active.id, buildSlotNode(active.id, active.label), scrollDir)
+      link.insertAdjacentElement('afterend', btn)
     }
-  }
-
-  function onScroll() {
-    if (!ticking) {
-      ticking = true
-      rafId = window.requestAnimationFrame(syncScroll)
-    }
-  }
-
-  // 3. Smooth scroll for right rail anchor links & copy-button delegation
-  const resetTimers = new WeakMap<HTMLElement, number>()
-
-  function onClick(event: MouseEvent) {
-    const target = event.target
-    if (!(target instanceof Element)) {
-      return
-    }
-
-    const copyBtn = target.closest<HTMLElement>('[data-about-copy]')
-    if (copyBtn) {
-      event.preventDefault()
-      const value = copyBtn.dataset.aboutCopy ?? ''
-      if (!value) {
-        return
-      }
-      void copyText(value).then((ok) => {
-        if (!ok) {
-          return
-        }
-        const textEl = copyBtn.querySelector<HTMLElement>('[data-copy-text]') ?? copyBtn
-        const original = copyBtn.dataset.copyLabel || '复制'
-        textEl.textContent = '已复制'
-        copyBtn.classList.add('is-copied')
-        const prevTimer = resetTimers.get(copyBtn)
-        if (prevTimer) {
-          window.clearTimeout(prevTimer)
-        }
-        const timer = window.setTimeout(() => {
-          textEl.textContent = original
-          copyBtn.classList.remove('is-copied')
-        }, 1800)
-        resetTimers.set(copyBtn, timer)
-      })
-      return
-    }
-
-    const anchor = target.closest<HTMLAnchorElement>('[data-about-anchor]')
-    if (anchor) {
-      const id = anchor.dataset.aboutAnchor ?? ''
-      const sectionEl = id
-        ? document.getElementById(id)
-        : null
-      if (sectionEl) {
-        event.preventDefault()
-        const reduceMotion = document.documentElement.classList.contains('reduce-motion')
-        sectionEl.scrollIntoView({
-          behavior: reduceMotion ? 'auto' : 'smooth',
-          block: 'start',
-        })
-      }
-    }
-  }
-
-  syncScroll()
-  window.addEventListener('scroll', onScroll, { passive: true })
-  document.addEventListener('click', onClick)
-
-  cleanupAboutPage = () => {
-    if (rafId !== null) {
-      window.cancelAnimationFrame(rafId)
-      rafId = null
-    }
-    ticking = false
-    window.removeEventListener('scroll', onScroll)
-    document.removeEventListener('click', onClick)
-  }
+  })
 }
 
-document.addEventListener('astro:before-swap', () => cleanupAboutPage?.())
-document.addEventListener('astro:page-load', initAboutPage)
+document.addEventListener('click', (event) => {
+  if (!(event.target instanceof Element)) {
+    return
+  }
+  const copyBtn = event.target.closest<HTMLElement>('[data-about-copy]')
+  if (!copyBtn) {
+    return
+  }
+  event.preventDefault()
+  const value = copyBtn.dataset.aboutCopy ?? ''
+  if (!value) {
+    return
+  }
+  void copyText(value).then((ok) => {
+    if (!ok) {
+      return
+    }
+    copyBtn.textContent = '已复制'
+    copyBtn.classList.add('is-copied')
+    const prevTimer = resetTimers.get(copyBtn)
+    if (prevTimer) {
+      window.clearTimeout(prevTimer)
+    }
+    const timer = window.setTimeout(() => {
+      copyBtn.textContent = '复制'
+      copyBtn.classList.remove('is-copied')
+    }, 1800)
+    resetTimers.set(copyBtn, timer)
+  })
+})
+
+document.addEventListener('astro:page-load', enhanceAboutMailLinks)
 </script>

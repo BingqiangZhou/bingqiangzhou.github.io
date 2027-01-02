@@ -2,17 +2,19 @@
  * Content integrity checker for blog posts and collections.
  * Usage:
  *   pnpm check:posts
- *   pnpm check:posts --strict   (also fail on warnings)
+ *   pnpm check:posts --strict    (also fail on warnings)
+ *   pnpm check:posts --orphans   (also scan public/assets/ for unreferenced files)
  */
 
 import { existsSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
-import { basename, extname, join } from 'node:path'
+import { basename, extname, join, relative } from 'node:path'
 import process from 'node:process'
 import fg from 'fast-glob'
 import {
   getTagAliasHint,
   hasInvalidTagChars,
+  isCoreTag,
   isDisallowedFormatTag,
   isValidCategory,
   normalizeTagKey,
@@ -31,6 +33,7 @@ interface ParsedPost {
   file: string
   id: string
   abbrlink: string
+  description: string
   category: string
   tags: string[]
   body: string
@@ -170,6 +173,7 @@ function findBrokenBoldSpans(line: string): string[] {
 
 async function main() {
   const strict = process.argv.includes('--strict')
+  const checkOrphans = process.argv.includes('--orphans')
   const [postFiles, collectionFiles] = await Promise.all([
     fg('src/content/posts/**/*.md'),
     fg('src/content/collections/**/*.md'),
@@ -189,6 +193,7 @@ async function main() {
     const { frontmatter, body, bodyStartLine } = splitFrontmatter(raw)
     const id = basename(file, '.md').toLowerCase()
     const abbrlink = parseScalar(frontmatter, 'abbrlink')
+    const description = parseScalar(frontmatter, 'description')
     const category = parseScalar(frontmatter, 'category')
     const tags = parseTags(frontmatter)
 
@@ -204,6 +209,7 @@ async function main() {
       file,
       id,
       abbrlink,
+      description,
       category,
       tags,
       body,
@@ -213,8 +219,25 @@ async function main() {
 
   const issues: Issue[] = []
 
-  // 0. Hybrid taxonomy checks (strict category + open divergent tags with lightweight guardrails)
+  // 0. Hybrid taxonomy & frontmatter description checks
   for (const post of posts) {
+    if (!post.description) {
+      issues.push({
+        level: 'error',
+        file: post.file,
+        rule: 'missing-description',
+        message: 'Missing required frontmatter "description" (1-300 chars)',
+      })
+    }
+    else if (post.description.length > 300) {
+      issues.push({
+        level: 'error',
+        file: post.file,
+        rule: 'description-too-long',
+        message: `Frontmatter "description" is ${post.description.length} chars (schema cap is 300)`,
+      })
+    }
+
     if (!post.category) {
       issues.push({
         level: 'error',
@@ -319,6 +342,17 @@ async function main() {
         })
       }
 
+      // 1b. Body H1 heading (frontmatter title already renders as page <h1>)
+      if (/^#\s+\S/.test(line)) {
+        issues.push({
+          level: 'warn',
+          file: doc.file,
+          line: lineNo,
+          rule: 'body-h1',
+          message: 'Avoid top-level H1 (#) in post body — use H2 (##) or lower',
+        })
+      }
+
       // 2. Internal markdown links & images + HTML img/a references
       const urlMatches: { isImage: boolean, url: string }[] = []
       for (const m of line.matchAll(/(!?)\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g)) {
@@ -386,13 +420,13 @@ async function main() {
         }
         else if (decodedPath.startsWith('/tags/')) {
           const tag = decodedPath.slice('/tags/'.length).replace(/\/$/, '')
-          if (tag && !tagCounts.has(tag)) {
+          if (tag && (!isCoreTag(tag) || !tagCounts.has(tag))) {
             issues.push({
               level: 'error',
               file: doc.file,
               line: lineNo,
               rule: 'broken-tag-link',
-              message: `Tag link target not found: ${cleanPath}`,
+              message: `Tag hub page not found (only core topics have /tags/[tag]/ pages; use /search/?tag=... for divergent tags): ${cleanPath}`,
             })
           }
         }
@@ -463,6 +497,32 @@ async function main() {
           file,
           rule: 'tag-case-conflict',
           message: `Tag "${minor.tag}" (${minor.count}) conflicts in casing/spacing with "${dominant.tag}" (${dominant.count})`,
+        })
+      }
+    }
+  }
+
+  // 5. Optional orphaned local asset scan (--orphans)
+  if (checkOrphans) {
+    const [assetFiles, refFiles] = await Promise.all([
+      fg('public/assets/**/*', { onlyFiles: true }),
+      fg([
+        'src/content/**/*.md',
+        'src/pages/**/*.{astro,ts}',
+        'src/components/**/*.{astro,ts}',
+        'src/config.ts',
+      ]),
+    ])
+    const corpus = (await Promise.all(refFiles.map(f => readFile(f, 'utf8')))).join('\n')
+    for (const asset of assetFiles) {
+      const webPath = `/${relative('public', asset).replace(/\\/g, '/')}`
+      const encoded = encodeURI(webPath)
+      if (!corpus.includes(webPath) && !corpus.includes(encoded)) {
+        issues.push({
+          level: 'warn',
+          file: asset,
+          rule: 'orphan-asset',
+          message: `Unreferenced local asset: ${webPath}`,
         })
       }
     }

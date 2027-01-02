@@ -4,38 +4,31 @@ import process from 'node:process'
 import sharp from 'sharp'
 import { visit } from 'unist-util-visit'
 
-function createFigure(imgNode, isInGallery = false) {
+function createFigure(imgNode) {
   const altText = imgNode.properties?.alt
   const shouldSkipCaption = !altText || altText.startsWith('_')
   if (typeof altText === 'string' && altText.startsWith('_')) {
     imgNode.properties.alt = altText.slice(1).trimStart()
   }
-  if (shouldSkipCaption && !isInGallery) {
+  if (shouldSkipCaption) {
     return imgNode
-  }
-
-  const children = [imgNode]
-
-  if (!shouldSkipCaption) {
-    children.push({
-      type: 'element',
-      tagName: 'figcaption',
-      properties: {},
-      children: [
-        { type: 'text', value: altText },
-      ],
-    })
   }
 
   return {
     type: 'element',
     tagName: 'figure',
-    properties: isInGallery
-      ? {
-          className: ['gallery-item'],
-        }
-      : {},
-    children,
+    properties: {},
+    children: [
+      imgNode,
+      {
+        type: 'element',
+        tagName: 'figcaption',
+        properties: {},
+        children: [
+          { type: 'text', value: altText },
+        ],
+      },
+    ],
   }
 }
 
@@ -62,20 +55,10 @@ function transformFigures(tree) {
       return
     }
 
-    const isInGallery = parent?.properties?.className?.includes('gallery-container')
-
-    // Gallery container: convert images to figures
-    if (isInGallery) {
-      const figures = imgNodes.map(imgNode => createFigure(imgNode, true))
-      parent.children.splice(index, 1, ...figures)
-      return
-    }
-
-    // Single image: convert to figure in non-gallery containers
+    // Single image: convert to figure when a visible caption is present
     if (imgNodes.length === 1) {
-      const figure = createFigure(imgNodes[0], false)
+      const figure = createFigure(imgNodes[0])
       if (figure !== imgNodes[0]) {
-        // Only replace if conversion happened
         node.tagName = 'figure'
         node.properties = figure.properties
         node.children = figure.children
@@ -83,7 +66,7 @@ function transformFigures(tree) {
       return
     }
 
-    // Multiple images: unwrap in non-gallery containers
+    // Multiple images: unwrap standalone image paragraphs
     parent.children.splice(index, 1, ...imgNodes)
   })
 }

@@ -7,9 +7,8 @@ import { withBase } from '@/utils/page'
 
 // NOTE: no `transition:name` here — page navigation uses a single crisp root
 // View Transition, and avoiding per-row named elements prevents Astro from
-// inlining one ~2KB <style> block per row. The infinite-scroll chunks on the
-// home page (src/pages/home-feed/[page].json.ts) render this same component,
-// so there is no second copy of the markup to keep in sync.
+// inlining one ~2KB <style> block per row. Follow-up infinite-scroll rows on
+// the home page render from the shared /search-index.json in timeline-calendar.ts.
 export interface Props {
   post: Post
   isHome: boolean

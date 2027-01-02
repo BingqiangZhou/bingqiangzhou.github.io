@@ -18,12 +18,6 @@ export const POST_CATEGORIES = [
   '优质转载',
 ] as const
 
-/**
- * Minimum number of posts a non-core divergent tag page needs before it is
- * indexed by search engines and included in sitemap-0.xml.
- */
-export const MIN_INDEXED_TAG_POSTS = 3
-
 export type PostCategory = (typeof POST_CATEGORIES)[number]
 
 export const POST_CATEGORY_DEFS: readonly CategoryMeta[] = [

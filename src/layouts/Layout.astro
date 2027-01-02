@@ -9,7 +9,6 @@ import CodeCopyButton from '@/components/Widgets/CodeCopyButton.astro'
 import ImageZoom from '@/components/Widgets/ImageZoom.astro'
 import MediaEmbed from '@/components/Widgets/MediaEmbed.astro'
 import SearchShortcut from '@/components/Widgets/SearchShortcut.astro'
-import SoundEffect from '@/components/Widgets/SoundEffect.astro'
 import { themeConfig } from '@/config'
 import Head from '@/layouts/Head.astro'
 import { getPageInfo } from '@/utils/page'
@@ -23,8 +22,11 @@ interface Props {
   postTitle?: string
   postDescription?: string
   postSlug?: string
+  markdownUrl?: string
   hasToc?: boolean
+  hasProse?: boolean
   hasMath?: boolean
+  hasMermaid?: boolean
   published?: Date
   updated?: Date
   category?: string
@@ -40,8 +42,11 @@ const {
   postTitle,
   postDescription,
   postSlug,
+  markdownUrl,
   hasToc = false,
+  hasProse = false,
   hasMath = false,
+  hasMermaid = false,
   published,
   updated,
   category,
@@ -52,7 +57,7 @@ const {
   breadcrumbs,
   pageSchemaType,
 } = Astro.props
-const { isHome, isPost: isDetailPage, isCollection, isSearch, isTag, isAbout } = getPageInfo(Astro.url.pathname)
+const { isHome, isPost: isDetailPage, isCollection, isSearch, isTag } = getPageInfo(Astro.url.pathname)
 const fontStyle = themeConfig.global.fontStyle === 'serif'
 ? 'font-serif'
 : 'font-sans'
@@ -69,6 +74,7 @@ const fontStyle = themeConfig.global.fontStyle === 'serif'
     {postTitle}
     {postDescription}
     {postSlug}
+    {markdownUrl}
     {hasMath}
     {published}
     {updated}
@@ -91,7 +97,7 @@ const fontStyle = themeConfig.global.fontStyle === 'serif'
       class:list={[
         'mx-auto max-w-205.848 min-h-vh w-full px-[min(7.25vw,3.731rem)] pb-10 pt-7 min-h-dvh',
         'lg:(mb-12 ml-[max(20rem,calc(50vw-24rem))] mr-[2rem] max-w-[min(calc(75vw-16rem),50rem)] min-h-full p-0)',
-        (isHome || isCollection || isSearch || isTag || isAbout)
+        (isHome || isCollection || isSearch || isTag)
 ? 'lg:mt-0'
 : 'lg:mt-12',
       ]}
@@ -105,10 +111,9 @@ const fontStyle = themeConfig.global.fontStyle === 'serif'
     </div>
     <Button />
     <BackToTopFloat isPost={isDetailPage} hasToc={hasToc} />
-    <SoundEffect />
-    <CodeCopyButton />
-    <MediaEmbed />
-    <ImageZoom />
+    {hasProse && <CodeCopyButton />}
+    {hasMermaid && <MediaEmbed />}
+    {hasProse && <ImageZoom />}
     <SearchShortcut />
   </body>
 </html>

@@ -169,6 +169,79 @@ export function recordReadPost(slug: string): void {
   saveReadPostSet(set)
 }
 
+// Long-form reading position persistence (LRU-capped to keep localStorage tiny)
+const READING_POS_KEY = 'reading-pos-v1'
+const MAX_READING_POS = 30
+
+export interface SavedReadingPosition {
+  ratio: number
+  headingId?: string
+  headingText?: string
+  ts: number
+}
+
+function loadReadingPositionMap(): Record<string, SavedReadingPosition> {
+  try {
+    const raw = localStorage.getItem(READING_POS_KEY)
+    const parsed = raw
+      ? JSON.parse(raw)
+      : null
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+      return parsed as Record<string, SavedReadingPosition>
+    }
+  }
+  catch {}
+  return {}
+}
+
+function saveReadingPositionMap(map: Record<string, SavedReadingPosition>): void {
+  try {
+    const entries = Object.entries(map)
+    if (entries.length > MAX_READING_POS) {
+      entries.sort((a, b) => (b[1]?.ts ?? 0) - (a[1]?.ts ?? 0))
+      const trimmed = Object.fromEntries(entries.slice(0, MAX_READING_POS))
+      localStorage.setItem(READING_POS_KEY, JSON.stringify(trimmed))
+      return
+    }
+    localStorage.setItem(READING_POS_KEY, JSON.stringify(map))
+  }
+  catch {}
+}
+
+export function loadReadingPosition(slug: string): SavedReadingPosition | null {
+  if (!slug) {
+    return null
+  }
+  const map = loadReadingPositionMap()
+  const entry = map[slug]
+  return entry && typeof entry.ratio === 'number'
+    ? entry
+    : null
+}
+
+export function saveReadingPosition(slug: string, pos: Omit<SavedReadingPosition, 'ts'>): void {
+  if (!slug) {
+    return
+  }
+  const map = loadReadingPositionMap()
+  map[slug] = {
+    ...pos,
+    ts: Date.now(),
+  }
+  saveReadingPositionMap(map)
+}
+
+export function clearReadingPosition(slug: string): void {
+  if (!slug) {
+    return
+  }
+  const map = loadReadingPositionMap()
+  if (slug in map) {
+    delete map[slug]
+    saveReadingPositionMap(map)
+  }
+}
+
 /**
  * Move keyboard focus onto the opened dialog container without jumping scroll
  * or painting a focus ring on the first inner button for pointer users.

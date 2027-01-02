@@ -93,29 +93,8 @@ document.addEventListener('astro:before-swap', () => {
 document.addEventListener('astro:page-load', setupMermaidEmbeds)
 document.addEventListener('theme-changed', updateMermaidTheme)
 
-// Handle horizontal scrolling for gallery.
-// Bound per gallery (not on document): a non-passive document-level wheel
-// listener would make every scroll on the site wait for the main thread.
-function handleGalleryWheel(e: WheelEvent) {
-  const container = e.currentTarget as HTMLElement
-
-  // Convert vertical scroll to horizontal
-  const previousScrollLeft = container.scrollLeft
-  container.scrollLeft += e.deltaY
-  if (container.scrollLeft === previousScrollLeft) {
-    return
-  }
-
-  // Prevent default scroll only if horizontal scroll occurred
-  e.preventDefault()
+// Also kick off immediately when dynamically introduced on a Mermaid post via ClientRouter
+if (document.readyState !== 'loading') {
+  setupMermaidEmbeds()
 }
-
-function setupGalleryWheel() {
-  document.querySelectorAll('.gallery-container').forEach((gallery) => {
-    // Re-binding the same function reference is a no-op, so repeated page-load calls are safe
-    gallery.addEventListener('wheel', handleGalleryWheel as EventListener, { passive: false })
-  })
-}
-
-document.addEventListener('astro:page-load', setupGalleryWheel)
 </script>

@@ -21,11 +21,20 @@ function nodeText(node) {
 export function rehypeKatexCjkWarning() {
   return (tree, file) => {
     let hasMath = false
+    let hasMermaid = false
 
     visit(tree, 'element', (node) => {
       const classes = node.properties?.className
-      if (Array.isArray(classes) && (classes.includes('katex') || classes.includes('katex-error'))) {
-        hasMath = true
+      if (Array.isArray(classes)) {
+        if (classes.includes('katex') || classes.includes('katex-error')) {
+          hasMath = true
+        }
+        if (
+          (node.tagName === 'pre' && classes.includes('mermaid'))
+          || (node.tagName === 'code' && classes.includes('language-mermaid'))
+        ) {
+          hasMermaid = true
+        }
       }
 
       if (node.tagName !== 'annotation' || node.properties?.encoding !== 'application/x-tex')
@@ -42,10 +51,15 @@ export function rehypeKatexCjkWarning() {
       }
     })
 
-    if (hasMath) {
+    if (hasMath || hasMermaid) {
       file.data.astro ??= {}
       file.data.astro.frontmatter ??= {}
-      file.data.astro.frontmatter.hasMath = true
+      if (hasMath) {
+        file.data.astro.frontmatter.hasMath = true
+      }
+      if (hasMermaid) {
+        file.data.astro.frontmatter.hasMermaid = true
+      }
     }
   }
 }

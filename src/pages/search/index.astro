@@ -49,7 +49,7 @@ const initialPosts = posts.slice(0, SEARCH_PAGE_SIZE)
   {/* Solid flush sticky search bar (102.67px aligned) */}
   <SearchBar totalPosts={totalPosts} />
 
-  {/* Desktop xl+ ink-spine facet rail + narrow quick strip & filter drawer */}
+  {/* Unified responsive ink-spine facet panel (xl+ right rail / < xl drawer) + narrow strip */}
   <SearchRail
     categories={allCategories}
     categoryCounts={categoryCounts}
@@ -67,6 +67,10 @@ const initialPosts = posts.slice(0, SEARCH_PAGE_SIZE)
     data-pagefind-ignore
     data-total-posts={totalPosts}
     data-search-index-url={withBase('/search-index.json')}
+    data-post-base={withBase('/posts')}
+    data-tag-base={withBase('/tags')}
+    data-search-base={withBase('/search')}
+    data-collection-base={withBase('/collections')}
     data-msg-searching={ui.searchSearching}
     data-msg-no-results={ui.searchNoResults}
     data-msg-result-count={ui.searchResultCount}
@@ -75,12 +79,20 @@ const initialPosts = posts.slice(0, SEARCH_PAGE_SIZE)
     data-label-reset={ui.searchReset}
     data-label-active={ui.searchActiveLabel}
     data-label-clear-filters={ui.searchClearFilters}
+    data-label-related={ui.tagRelatedTopics}
   >
     {/* Mobile-only compact live count row (desktop shows count inside #search-bar) */}
     <div id="search-mobile-count" class="mb-3 hidden text-3 c-secondary/65 font-time sm:hidden" />
 
-    {/* Active Filter Chips Bar (visible only when tag or year filter is active) */}
+    {/* Active Filter Chips Bar (visible only when tag, category, or year filter is active) */}
     <div id="search-active-filters" class="mb-5 hidden flex-wrap items-center gap-2 text-3" />
+
+    {/* Single-tag Editorial Context & Co-occurring Tags Banner */}
+    <section
+      id="search-tag-context"
+      class="mb-6 hidden border-b border-secondary/10 pb-4 space-y-2.5"
+      aria-label="当前标签导览"
+    />
 
     {/* Transient Status Message (searching / missing index) */}
     <div id="search-status" class="mb-4 hidden text-3.25 c-secondary/70 font-time" />
@@ -112,34 +124,23 @@ const initialPosts = posts.slice(0, SEARCH_PAGE_SIZE)
               <a
                 href={withBase(`/posts/${slug}/`)}
                 class="transition-colors hover:c-primary/75"
-                data-result-link
               >
                 {post.data.title}
               </a>
             </h2>
             {hasMeta && (
-              <div
-                class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-3.25 c-secondary/65 leading-snug"
-                data-result-meta
-              >
+              <div class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-3.25 c-secondary/65 leading-snug">
                 {publishedIso && (
-                  <span class="font-time" data-result-date>
-                    {publishedIso}
-                  </span>
+                  <span class="font-time">{publishedIso}</span>
                 )}
                 {publishedIso && (category || topicTags.length > 0 || colInfo) && (
-                  <span class="select-none opacity-35" aria-hidden="true" data-result-sep>·</span>
+                  <span class="select-none opacity-35" aria-hidden="true">·</span>
                 )}
                 {category && (
-                  <span class="c-secondary/90" data-result-category>
-                    {category}
-                  </span>
+                  <span class="c-secondary/90">{category}</span>
                 )}
                 {topicTags.length > 0 && (
-                  <span
-                    class="inline-flex flex-wrap items-center gap-x-2 gap-y-0.5 text-3 c-secondary/60"
-                    data-result-tags
-                  >
+                  <span class="inline-flex flex-wrap items-center gap-x-2 gap-y-0.5 text-3 c-secondary/60">
                     {topicTags.map(tg => (
                       <span>#{tg}</span>
                     ))}
@@ -149,7 +150,6 @@ const initialPosts = posts.slice(0, SEARCH_PAGE_SIZE)
                   <a
                     href={withBase(`/collections/${encodeURIComponent(colInfo.slug)}/`)}
                     class="tl-count-badge inline-flex items-center rounded-full px-2 py-0.5 text-2.75 leading-none transition-opacity hover:opacity-80"
-                    data-result-collection
                   >
                     {colInfo.title}
                   </a>
@@ -157,10 +157,7 @@ const initialPosts = posts.slice(0, SEARCH_PAGE_SIZE)
               </div>
             )}
             {summary && (
-              <p
-                class="mt-2 text-pretty text-3.5 c-secondary/82 leading-[1.68] lg:text-3.75 cjk:tracking-wide"
-                data-result-excerpt
-              >
+              <p class="mt-2 text-pretty text-3.5 c-secondary/82 leading-[1.68] lg:text-3.75 cjk:tracking-wide">
                 {summary}
               </p>
             )}
@@ -185,7 +182,7 @@ const initialPosts = posts.slice(0, SEARCH_PAGE_SIZE)
       })()
     </script>
 
-    {/* Clean Empty State (no hot query suggestions) */}
+    {/* Clean Empty State */}
     <div id="search-empty" class="hidden py-14 text-center">
       <p id="search-empty-title" class="text-3.75 c-primary font-medium">
         {ui.searchNoResults}
@@ -206,36 +203,6 @@ const initialPosts = posts.slice(0, SEARCH_PAGE_SIZE)
 
     {/* Auto-load Sentinel */}
     <div id="search-sentinel" class="h-1" aria-hidden="true" />
-
-    {/* Ink-Spine Result Item Template */}
-    <template id="search-result-template">
-      <li class="col-row relative scroll-mt-32 pb-7 lg:pb-8">
-        <span class="col-dot absolute top-[7px] -left-6" aria-hidden="true" />
-        <h2 class="text-4.25 c-primary font-medium leading-snug lg:text-4.5 cjk:tracking-wide">
-          <a
-            class="transition-colors hover:c-primary/75"
-            data-result-link
-          />
-        </h2>
-        <div
-          class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-3.25 c-secondary/65 leading-snug"
-          data-result-meta
-        >
-          <span class="hidden font-time" data-result-date />
-          <span class="hidden select-none opacity-35" aria-hidden="true" data-result-sep>·</span>
-          <span class="hidden c-secondary/90" data-result-category />
-          <span class="hidden flex-wrap items-center gap-x-2 gap-y-0.5 text-3 c-secondary/60" data-result-tags />
-          <a
-            class="tl-count-badge hidden items-center rounded-full px-2 py-0.5 text-2.75 leading-none transition-opacity hover:opacity-80"
-            data-result-collection
-          />
-        </div>
-        <p
-          class="mt-2 hidden text-pretty text-3.5 c-secondary/82 leading-[1.68] lg:text-3.75 cjk:tracking-wide"
-          data-result-excerpt
-        />
-      </li>
-    </template>
   </div>
 </Layout>
 

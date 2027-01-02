@@ -18,11 +18,9 @@ const ongoingCollections = collections.filter(col => col.status === 'ongoing')
 const completedCollections = collections.filter(col => col.status === 'completed')
 // Match the exact default top-to-bottom grouped display order so the right rail highlights sequentially
 const railCollections = [
-...ongoingCollections,
-...completedCollections,
+  ...ongoingCollections,
+  ...completedCollections,
 ]
-const seriesCount = collections.filter(col => col.numbered).length
-const columnCount = collections.length - seriesCount
 
 const groupedSections = [
   {
@@ -74,8 +72,6 @@ function getPreviewPost(col: ResolvedCollection) {
 
   <CollectionsIndexRail
     collections={railCollections}
-    seriesCount={seriesCount}
-    columnCount={columnCount}
   />
 
   {/* Default Grouped Two-Section View (SSR complete for zero-JS & SEO) */}
@@ -123,7 +119,6 @@ function getPreviewPost(col: ResolvedCollection) {
                 data-init-index={idx}
                 data-slug={collection.slug}
                 data-status={collection.status}
-                data-kind={collection.numbered ? 'series' : 'column'}
                 data-latest={collection.latestDate.valueOf()}
                 data-count={collection.posts.length}
               >
@@ -204,18 +199,6 @@ function getPreviewPost(col: ResolvedCollection) {
 
   {/* Dynamic Flat View (used when filtered or custom-sorted) */}
   <ul id="collections-flat-list" class="col-spine hidden" aria-live="polite" />
-
-  {/* Empty state when an orthogonal status + kind combination has no matches */}
-  <div id="collections-filter-empty" class="hidden py-12 text-center" aria-live="polite">
-    <p class="text-3.5 c-secondary/70">当前筛选条件下暂无合集</p>
-    <button
-      type="button"
-      data-col-filter-reset
-      class="tl-count-badge ui-cjk-control mt-3 cursor-pointer rounded-full px-3.5 py-1.25 text-3 font-medium transition-opacity hover:opacity-80"
-    >
-      重置筛选
-    </button>
-  </div>
 </Layout>
 
 <script>
@@ -226,7 +209,6 @@ import {
 } from '@/utils/sticky-ui'
 
 type StatusFilter = 'all' | 'ongoing' | 'completed'
-type KindFilter = 'all' | 'series' | 'column'
 type IndexSort = 'latest' | 'count'
 
 const SORT_ORDER: IndexSort[] = ['latest', 'count']
@@ -239,14 +221,8 @@ const STATUS_TITLES: Record<StatusFilter, string> = {
   ongoing: '更新中',
   completed: '已完结',
 }
-const KIND_TITLES: Record<KindFilter, string> = {
-  all: '合集',
-  series: '专题连载',
-  column: '持续栏目',
-}
 
 let activeStatus: StatusFilter = 'all'
-let activeKind: KindFilter = 'all'
 let activeSort: IndexSort = 'latest'
 let allItems: HTMLLIElement[] = []
 let lastScrollY = 0
@@ -260,7 +236,6 @@ let groupedViewEl: HTMLElement | null = null
 let ongoingListEl: HTMLUListElement | null = null
 let completedListEl: HTMLUListElement | null = null
 let flatListEl: HTMLUListElement | null = null
-let emptyEl: HTMLElement | null = null
 let railCountEl: HTMLElement | null = null
 let railListEl: HTMLElement | null = null
 let railNavEl: HTMLElement | null = null
@@ -268,14 +243,7 @@ let activeRailLinkEl: HTMLElement | null = null
 
 function matchesFilters(el: HTMLElement): boolean {
   const status = el.dataset.status ?? el.dataset.railStatus ?? ''
-  const kind = el.dataset.kind ?? el.dataset.railKind ?? ''
-  if (activeStatus !== 'all' && status !== activeStatus) {
-    return false
-  }
-  if (activeKind !== 'all' && kind !== activeKind) {
-    return false
-  }
-  return true
+  return activeStatus === 'all' || status === activeStatus
 }
 
 function compareItems(a: HTMLElement, b: HTMLElement, sort: IndexSort): number {
@@ -287,19 +255,6 @@ function compareItems(a: HTMLElement, b: HTMLElement, sort: IndexSort): number {
     return bCount - aCount || bLatest - aLatest
   }
   return bLatest - aLatest
-}
-
-function getFilteredSlotTitle(): string {
-  if (activeStatus !== 'all' && activeKind !== 'all') {
-    return `${STATUS_TITLES[activeStatus]} · ${KIND_TITLES[activeKind]}`
-  }
-  if (activeStatus !== 'all') {
-    return STATUS_TITLES[activeStatus]
-  }
-  if (activeKind !== 'all') {
-    return KIND_TITLES[activeKind]
-  }
-  return '合集'
 }
 
 function buildSlotNode(title: string, subtitle?: string): HTMLElement {
@@ -354,7 +309,7 @@ function updateScroll() {
   const barBottom = barEl.getBoundingClientRect().bottom || 102
   const totalCols = slotEl.dataset.totalCollections || ''
   const totalPosts = slotEl.dataset.totalPosts || ''
-  const isDefaultGrouped = activeStatus === 'all' && activeKind === 'all' && activeSort === 'latest'
+  const isDefaultGrouped = activeStatus === 'all' && activeSort === 'latest'
 
   // Top bar directional slot roll
   if (isDefaultGrouped && groupedViewEl && !groupedViewEl.classList.contains('hidden')) {
@@ -372,11 +327,10 @@ function updateScroll() {
   }
   else {
     const visibleCount = flatListEl ? flatListEl.children.length : 0
-    const title = getFilteredSlotTitle()
     rollSlotItem(
       slotEl,
-      `filtered-${activeStatus}-${activeKind}-${activeSort}-${visibleCount}`,
-      buildSlotNode(title, `${visibleCount} 卷`),
+      `filtered-${activeStatus}-${activeSort}-${visibleCount}`,
+      buildSlotNode(STATUS_TITLES[activeStatus], `${visibleCount} 卷`),
       dir,
     )
   }
@@ -415,24 +369,17 @@ function applyIndexView() {
     return
   }
 
-  // Sync orthogonal status filter pills (top bar) and kind filter pills (right rail)
   document.querySelectorAll<HTMLElement>('[data-col-status]').forEach((btn) => {
     const active = btn.dataset.colStatus === activeStatus
     btn.classList.toggle('is-active', active)
     btn.setAttribute('aria-pressed', active ? 'true' : 'false')
   })
-  document.querySelectorAll<HTMLElement>('[data-col-kind]').forEach((btn) => {
-    const active = btn.dataset.colKind === activeKind
-    btn.classList.toggle('is-active', active)
-    btn.setAttribute('aria-pressed', active ? 'true' : 'false')
-  })
 
-  // Sync sort button labels (desktop + mobile)
   document.querySelectorAll<HTMLElement>('[data-col-sort-cycle]').forEach((btn) => {
     btn.textContent = SORT_LABELS[activeSort]
   })
 
-  const useGrouped = activeStatus === 'all' && activeKind === 'all' && activeSort === 'latest'
+  const useGrouped = activeStatus === 'all' && activeSort === 'latest'
   let visibleCount = 0
 
   if (useGrouped) {
@@ -451,7 +398,6 @@ function applyIndexView() {
     }
     groupedViewEl.classList.remove('hidden')
     flatListEl.classList.add('hidden')
-    emptyEl?.classList.add('hidden')
     visibleCount = allItems.length
   }
   else {
@@ -461,11 +407,9 @@ function applyIndexView() {
     flatListEl.replaceChildren(...filtered)
     groupedViewEl.classList.add('hidden')
     flatListEl.classList.toggle('hidden', filtered.length === 0)
-    emptyEl?.classList.toggle('hidden', filtered.length > 0)
     visibleCount = filtered.length
   }
 
-  // Sync xl+ right rail items & count
   if (railCountEl) {
     railCountEl.textContent = `${visibleCount} 卷`
   }
@@ -496,23 +440,6 @@ function handleDocumentClick(event: MouseEvent) {
       activeStatus = next
       applyIndexView()
     }
-    return
-  }
-
-  const kindBtn = event.target.closest<HTMLElement>('[data-col-kind]')
-  if (kindBtn) {
-    const next = kindBtn.dataset.colKind as KindFilter
-    if (next && next in KIND_TITLES) {
-      activeKind = next
-      applyIndexView()
-    }
-    return
-  }
-
-  if (event.target.closest('[data-col-filter-reset]')) {
-    activeStatus = 'all'
-    activeKind = 'all'
-    applyIndexView()
     return
   }
 
@@ -557,7 +484,6 @@ function cleanupCollectionsIndex() {
   ongoingListEl = null
   completedListEl = null
   flatListEl = null
-  emptyEl = null
   railCountEl = null
   railListEl = null
   railNavEl = null
@@ -580,7 +506,6 @@ function setupCollectionsIndex() {
 
   ongoingListEl = document.getElementById('collections-list-ongoing') as HTMLUListElement | null
   completedListEl = document.getElementById('collections-list-completed') as HTMLUListElement | null
-  emptyEl = document.getElementById('collections-filter-empty')
   railCountEl = document.getElementById('collections-rail-count')
   railListEl = document.getElementById('collections-rail-list')
   railNavEl = document.getElementById('collections-rail-nav')
@@ -588,7 +513,6 @@ function setupCollectionsIndex() {
   allItems = Array.from(document.querySelectorAll<HTMLLIElement>('[data-col-item]'))
 
   activeStatus = 'all'
-  activeKind = 'all'
   activeSort = 'latest'
   lastScrollY = window.scrollY
   updateScroll()

@@ -9,9 +9,10 @@ interface Props {
   headings: MarkdownHeading[]
   collectionContexts?: PostCollectionContext[]
   showHeadings?: boolean
+  minutes?: number
 }
 
-const { headings = [], collectionContexts = [], showHeadings = true } = Astro.props
+const { headings = [], collectionContexts = [], showHeadings = true, minutes = 0 } = Astro.props
 const filteredHeadings = showHeadings
   ? headings.filter(heading => heading.depth >= 2 && heading.depth <= 4)
   : []
@@ -223,6 +224,18 @@ const omittedAfter = primaryCollection
           </div>
         </div>
       )}
+
+      {/* Quiet Reading Progress & Estimated Remaining Time */}
+      {minutes > 0 && (
+        <div
+          id="article-toc-progress"
+          data-total-minutes={minutes}
+          class="flex shrink-0 items-center justify-between gap-2 border-t border-secondary/10 px-4 py-2 text-2.75 c-secondary/55 font-time xl:(px-0 pb-0 pt-2)"
+        >
+          <span id="article-toc-progress-pct">0%</span>
+          <span id="article-toc-progress-rem">约剩 {minutes} 分钟</span>
+        </div>
+      )}
     </aside>
   </>
 )}
@@ -252,6 +265,10 @@ let tocNavEl: HTMLElement | null = null
 let colPanelEl: HTMLElement | null = null
 let colListEl: HTMLElement | null = null
 let backdropEl: HTMLElement | null = null
+let progressEl: HTMLElement | null = null
+let progressPctEl: HTMLElement | null = null
+let progressRemEl: HTMLElement | null = null
+let totalReadingMinutes = 0
 let activeTocLinkEl: HTMLElement | null = null
 let tocLinkMap = new Map<string, HTMLElement>()
 let lastTriggerEl: HTMLElement | null = null
@@ -277,15 +294,31 @@ function syncActiveTocLinks(targetId: string) {
   }
 }
 
+function updateReadingProgress(y: number, maxScroll: number) {
+  if (!progressPctEl || !progressRemEl || totalReadingMinutes <= 0) {
+    return
+  }
+  const ratio = maxScroll > 0
+    ? Math.min(Math.max(y / maxScroll, 0), 1)
+    : 0
+  const pct = Math.round(ratio * 100)
+  progressPctEl.textContent = `${pct}%`
+  progressRemEl.textContent = ratio >= 0.96
+    ? '已读完'
+    : `约剩 ${Math.max(1, Math.ceil(totalReadingMinutes * (1 - ratio)))} 分钟`
+}
+
 function updateActiveTocHeading() {
   ticking = false
   rafId = null
-  if (!tocNavEl || headingEls.length === 0) {
-    return
-  }
 
   const y = window.scrollY
   const maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 0)
+  updateReadingProgress(y, maxScroll)
+
+  if (!tocNavEl || headingEls.length === 0) {
+    return
+  }
 
   // Determine current active heading in O(log N)
   let activeIdx = findLastPassedIndex(headingEls, TOC_SCROLL_THRESHOLD)
@@ -551,6 +584,10 @@ function cleanupArticleToc() {
   colPanelEl = null
   colListEl = null
   backdropEl = null
+  progressEl = null
+  progressPctEl = null
+  progressRemEl = null
+  totalReadingMinutes = 0
   activeTocLinkEl = null
   tocLinkMap = new Map()
   lastTriggerEl = null
@@ -573,6 +610,10 @@ function setupArticleToc() {
   colPanelEl = document.getElementById('article-toc-panel-collection')
   colListEl = document.getElementById('article-toc-collection-list')
   backdropEl = document.getElementById('article-toc-backdrop')
+  progressEl = document.getElementById('article-toc-progress')
+  progressPctEl = document.getElementById('article-toc-progress-pct')
+  progressRemEl = document.getElementById('article-toc-progress-rem')
+  totalReadingMinutes = Number.parseInt(progressEl?.dataset.totalMinutes ?? '0', 10) || 0
   collectionTriggerEl = document.getElementById('article-collection-trigger') as HTMLButtonElement | null
   activeTab = tocNavEl
     ? 'toc'
@@ -610,12 +651,12 @@ function setupArticleToc() {
     })
   }
 
-  if (tocNavEl && headingEls.length > 0) {
+  if ((tocNavEl && headingEls.length > 0) || totalReadingMinutes > 0) {
     if (window.scrollY > 0) {
       updateActiveTocHeading()
     }
     else {
-      // SSR already marks #post-title-top as active; skip forced layout before VT snapshot
+      // SSR already marks #post-title-top as active & 0% progress; skip forced layout before VT snapshot
       lastActiveId = 'post-title-top'
     }
     window.addEventListener('scroll', requestScrollUpdate, { passive: true })

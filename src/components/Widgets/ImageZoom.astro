@@ -1,6 +1,7 @@
 <script>
 let overlay: HTMLDivElement | null = null
 let zoomedImg: HTMLImageElement | null = null
+let zoomedCaption: HTMLDivElement | null = null
 let zoomedSvgWrap: HTMLDivElement | null = null
 let zoomCloseBtn: HTMLButtonElement | null = null
 let originalTarget: Element | null = null
@@ -29,11 +30,13 @@ function cleanupZoom() {
   }
   overlay?.remove()
   zoomedImg?.remove()
+  zoomedCaption?.remove()
   zoomedSvgWrap?.remove()
   zoomCloseBtn?.remove()
   document.body.style.overflow = ''
   overlay = null
   zoomedImg = null
+  zoomedCaption = null
   zoomedSvgWrap = null
   zoomCloseBtn = null
   originalTarget = null
@@ -63,6 +66,17 @@ function zoomInImage(img: HTMLImageElement) {
 
   // Add to DOM and show
   document.body.appendChild(zoomedImg)
+
+  const captionText = img.closest('figure')?.querySelector('figcaption')?.textContent?.trim()
+    || img.alt?.trim()
+    || ''
+  if (captionText) {
+    zoomedCaption = document.createElement('div')
+    zoomedCaption.className = 'zoom-caption'
+    zoomedCaption.textContent = captionText
+    document.body.appendChild(zoomedCaption)
+  }
+
   activeOverlay.style.display = 'block'
   activeOverlay.focus()
 
@@ -83,6 +97,10 @@ function zoomInImage(img: HTMLImageElement) {
   requestAnimationFrame(() => {
     if (overlay) {
       overlay.style.opacity = '1'
+    }
+
+    if (zoomedCaption) {
+      zoomedCaption.style.opacity = '1'
     }
 
     if (zoomedImg) {
@@ -214,6 +232,8 @@ function zoomOut() {
   // Start closing animation
   closingImg.style.transform = ''
   overlay.style.opacity = '0'
+  zoomedCaption?.remove()
+  zoomedCaption = null
   document.body.style.overflow = ''
 
   // Define idempotent cleanup logic

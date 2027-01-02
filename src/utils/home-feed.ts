@@ -1,20 +1,8 @@
 // Home page timeline & infinite scroll helpers.
-// First HOME_INITIAL posts are SSR-rendered; follow-up chunks stream from
-// /home-feed/[page].json. Full lightweight metadata for the calendar & date
-// filtering streams on demand from the shared /search-index.json.
+// First HOME_INITIAL posts are SSR-rendered; follow-up batches, the calendar,
+// and date/month filters all stream on demand from the single shared /search-index.json.
 export const HOME_INITIAL = 30
 export const HOME_CHUNK = 30
-
-export interface HomeFeedItem {
-  year: number
-  month: number // 1..12
-  date: string // YYYY-MM-DD (UTC)
-  yearCount: number
-  monthCount: number
-  dayCount: number
-  // Row markup rendered at build time by PostItem.astro
-  html: string
-}
 
 export interface TimelinePostEntry {
   slug: string
