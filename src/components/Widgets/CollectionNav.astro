@@ -16,7 +16,7 @@ const { contexts } = Astro.props
     class="mt-10 space-y-8"
     data-pagefind-ignore
   >
-    {contexts.map(({ collection, index, prev, next }, contextIdx) => {
+    {contexts.map(({ collection, index, prev, next }) => {
       const prevSlug = prev
         ? (prev.data.abbrlink || prev.id)
         : ''
@@ -41,27 +41,12 @@ const { contexts } = Astro.props
               </span>
             </div>
 
-            <div class="flex shrink-0 items-center gap-2.5 text-3 c-muted">
-              {contextIdx === 0 && (
-                <>
-                  <button
-                    type="button"
-                    data-article-collection-toggle
-                    aria-controls="article-toc"
-                    class="cursor-pointer transition-colors hover:(c-primary underline underline-offset-4)"
-                  >
-                    {ui.collectionCatalog} ▸
-                  </button>
-                  <span class="select-none opacity-35" aria-hidden="true">·</span>
-                </>
-              )}
-              <a
-                href={withBase(`/collections/${collection.slug}/`)}
-                class="transition-colors hover:(c-primary underline underline-offset-4)"
-              >
-                完整合集 ↗
-              </a>
-            </div>
+            <a
+              href={withBase(`/collections/${collection.slug}/`)}
+              class="shrink-0 text-3 c-muted transition-colors hover:(c-primary underline underline-offset-4)"
+            >
+              完整合集 ↗
+            </a>
           </div>
 
           {/* Prev / Next Book-Spread Navigation */}

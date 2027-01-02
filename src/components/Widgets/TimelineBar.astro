@@ -1,5 +1,4 @@
 ---
-import CalendarIcon from '@/assets/icons/calendar-icon.svg'
 import SearchIcon from '@/assets/icons/search-icon.svg'
 import { ui } from '@/ui'
 
@@ -151,7 +150,7 @@ const searchPlaceholder = ui.homeSearchPlaceholder.replace('{n}', String(totalPo
     </div>
   </div>
 
-  {/* Filter mode: active date/month filter pill + prev/next active day + icon-only calendar + reset */}
+  {/* Filter mode: active date/month filter pill + reset */}
   <div id="timeline-bar-filter" class="ui-cjk-control hidden min-h-9 flex-wrap items-center justify-between gap-2 lg:min-h-10">
     <div class="flex items-center gap-2 text-3.25 font-time">
       <span id="timeline-filter-label" class="highlight-static px-1 text-3.75 c-primary font-semibold after:bottom-0.15em" />
@@ -159,19 +158,6 @@ const searchPlaceholder = ui.homeSearchPlaceholder.replace('{n}', String(totalPo
     </div>
 
     <div class="flex flex-wrap items-center gap-2 text-3.25">
-      <button
-        id="timeline-cal-trigger-filter"
-        type="button"
-        data-cal-toggle
-        class="inline-flex cursor-pointer items-center justify-center rounded-full p-1 c-primary/80 transition-colors hover:(bg-highlight/60 c-primary)"
-        aria-label={ui.calendarBrowseByDate}
-        aria-controls="timeline-cal-panel"
-        aria-expanded="false"
-        title={ui.calendarSwitch}
-      >
-        <CalendarIcon aria-hidden="true" class="aspect-square w-3.75 shrink-0" />
-      </button>
-      <span class="select-none opacity-25" aria-hidden="true">|</span>
       <button
         id="timeline-filter-clear"
         type="button"

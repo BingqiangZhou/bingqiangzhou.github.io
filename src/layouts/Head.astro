@@ -217,7 +217,6 @@ const jsonLd = graphNodes.length === 1
 {markdownUrl && <link rel="alternate" type="text/markdown" href={markdownUrl} title={`${postTitle ?? siteTitle} (Markdown)`} />}
 <link rel="sitemap" href={`${base}/sitemap-index.xml`} />
 <link rel="alternate" href={`${base}/rss.xml`} type="application/rss+xml" title="RSS Feed" />
-<link rel="alternate" href={`${base}/atom.xml`} type="application/atom+xml" title="Atom Feed" />
 
 <!-- Open Graph -->
 <meta property="og:type" content={postSlug ? 'article' : 'website'} />

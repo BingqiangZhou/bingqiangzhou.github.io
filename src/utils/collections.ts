@@ -146,11 +146,6 @@ async function _getCollections(): Promise<ResolvedCollection[]> {
 
 export const getCollections = memoize(_getCollections)
 
-export async function getCollectionBySlug(slug: string): Promise<ResolvedCollection | undefined> {
-  const collections = await getCollections()
-  return collections.find(col => col.slug === slug)
-}
-
 async function _getPostCollectionMap(): Promise<Map<string, PostCollectionContext[]>> {
   const collections = await getCollections()
   const map = new Map<string, PostCollectionContext[]>()

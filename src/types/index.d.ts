@@ -9,7 +9,6 @@ export type Post = CollectionEntry<'posts'> & {
 
 export interface PostTimelineContext {
   dateIso: string
-  sameDayCount: number
   prev: Post | null
   next: Post | null
 }

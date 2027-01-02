@@ -6,7 +6,6 @@ import { parse } from 'node-html-parser'
 import sanitizeHtml from 'sanitize-html'
 import { base, themeConfig } from '@/config'
 import { memoize } from '@/utils/cache'
-import { getPostDescription } from '@/utils/description'
 
 const { title, description, url, author } = themeConfig.site
 
@@ -111,13 +110,14 @@ async function _generateFeed() {
     id: siteURL,
     link: siteURL,
     language: 'zh-CN',
+    image: new URL(`${base}/icons/og-default.png`, url).toString(),
+    favicon: new URL(`${base}${themeConfig.site.favicon}`, url).toString(),
     copyright: `Copyright © ${new Date().getFullYear()} ${author}`,
     updated: new Date(),
     generator: `${title} (Astro)`,
 
     feedLinks: {
       rss: new URL(`${base}/rss.xml`, url).toString(),
-      atom: new URL(`${base}/atom.xml`, url).toString(),
     },
 
     author: {
@@ -142,10 +142,8 @@ async function _generateFeed() {
     const link = new URL(`posts/${slug}/`, siteURL).toString()
 
     const postContent = await renderPostContent(container, post, link)
-    const ogImage = new URL(`${base}/og/${post.id}.png`, url).toString()
-    // publishDate -> Atom:<published>, RSS:<pubDate>
+    // publishDate -> RSS:<pubDate>
     const publishDate = new Date(post.data.published)
-    // updateDate -> Atom:<updated>, RSS has no update tag
     const updateDate = post.data.updated
       ? new Date(post.data.updated)
       : publishDate
@@ -154,8 +152,7 @@ async function _generateFeed() {
       title: post.data.title,
       id: link,
       link,
-      image: ogImage,
-      description: getPostDescription(post, 'feed'),
+      description: post.data.description,
       content: postContent,
       author: [
         {
@@ -184,34 +181,9 @@ export const generateFeed = memoize(_generateFeed)
 export async function generateRSS() {
   const feed = await generateFeed()
 
-  // Add XSLT stylesheet to RSS feed
-  let rssXml = feed.rss2()
-  rssXml = rssXml.replace(
-    '<?xml version="1.0" encoding="utf-8"?>',
-    `<?xml version="1.0" encoding="utf-8"?>\n<?xml-stylesheet href="${base}/feeds/rss-style.xsl" type="text/xsl"?>`,
-  )
-
-  return new Response(rssXml, {
+  return new Response(feed.rss2(), {
     headers: {
       'Content-Type': 'application/rss+xml; charset=utf-8',
-    },
-  })
-}
-
-// Generate Atom 1.0 format feed
-export async function generateAtom() {
-  const feed = await generateFeed()
-
-  // Add XSLT stylesheet to Atom feed
-  let atomXml = feed.atom1()
-  atomXml = atomXml.replace(
-    '<?xml version="1.0" encoding="utf-8"?>',
-    `<?xml version="1.0" encoding="utf-8"?>\n<?xml-stylesheet href="${base}/feeds/atom-style.xsl" type="text/xsl"?>`,
-  )
-
-  return new Response(atomXml, {
-    headers: {
-      'Content-Type': 'application/atom+xml; charset=utf-8',
     },
   })
 }

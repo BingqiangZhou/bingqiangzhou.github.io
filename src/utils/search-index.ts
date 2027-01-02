@@ -1,9 +1,8 @@
-// Lightweight static browse/filter/calendar metadata index for /search/, /, and /tags/.
+// Lightweight static browse/filter/calendar metadata index for /search/ and /.
 // First SEARCH_PAGE_SIZE posts are SSR-rendered in /search/index.astro;
 // full metadata streams in one compact JSON request from /search-index.json
 // and is shared in-memory across View Transitions navigations.
 export const SEARCH_PAGE_SIZE = 12
-export const TAG_PAGE_SIZE = 30
 
 export type SearchPostTuple = [
   slug: string,

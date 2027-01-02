@@ -1,7 +1,6 @@
 import type { SearchIndexPayload, SearchPostTuple } from '@/utils/search-index'
 import { getCollections } from '@/utils/collections'
 import { getAllCategories, getPosts } from '@/utils/content'
-import { getPostDescription } from '@/utils/description'
 import { formatUtcIsoDate } from '@/utils/home-feed'
 
 // Compact dictionary-encoded static index for /search/ browse, infinite scroll,
@@ -63,7 +62,7 @@ export async function GET() {
     const categoryIndex = getCategoryIndex(post.data.category)
     const tagIndices = (post.data.tags ?? []).map(getTagIndex)
     const collectionIndex = postCollectionIndex.get(post.id) ?? -1
-    const description = getPostDescription(post, 'list')
+    const description = post.data.description
     const minutes = post.remarkPluginFrontmatter.minutes
     const pinned: 0 | 1 = post.data.pin && post.data.pin > 0
       ? 1

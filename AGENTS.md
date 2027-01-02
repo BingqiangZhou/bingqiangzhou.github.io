@@ -77,18 +77,25 @@ UnoCSS (Wind3 preset, dark/light theming via oklch), Pagefind (search), Sitemap.
 - `prefetch.defaultStrategy` is `'hover'` (not `'viewport'`) to avoid prefetching dozens of
   posts while scrolling, complemented by a lightweight `pointerdown` prefetch listener in
   `src/layouts/Layout.astro` for quick clicks and touch taps.
-- **Unified static site index & core topic hubs**:
+- **Unified static site index & search engine**:
   - `src/pages/search-index.json.ts` serves a single dictionary-and-tuple static metadata index
     shared in-memory across homepage infinite scroll, homepage inline search fallback
-    (`src/utils/home-search.ts`), global icon-only calendar (`TimelineCalendar.astro` +
-    `src/utils/timeline-calendar.ts`), `/search/` infinite scroll & multi-facet filtering
-    (Pagefind WASM loads on demand when a keyword query is entered via shared `src/utils/pagefind.ts`),
-    and `/tags/[tag]/` chunked scrolling.
+    (`src/utils/home-search.ts`), the global icon-only calendar, and `/search/` infinite scroll &
+    multi-facet filtering (Pagefind WASM loads on demand, one query per keyword search, via shared
+    `src/utils/pagefind.ts`).
+  - `src/utils/search-engine.ts` is the shared paged-results + IME-debounced input kernel used by
+    both `home-search.ts` and `src/scripts/search-controller.ts`; don't re-duplicate pagination or
+    card mapping in either controller.
+  - The global calendar is lazy: `TimelineCalendar.astro` ships a ~0.7 KB click stub and
+    dynamically imports `src/utils/calendar-panel.ts` (renderer + controller) on first open.
+    Timeline DOM building (infinite scroll & date/month filter views) lives in
+    `src/utils/timeline-feed.ts` (`appendTimelineEntries`).
   - `src/pages/search/index.astro` server-renders the first 12 posts (`SEARCH_PAGE_SIZE`) and a
     single responsive facet panel covering years, 6 categories, and the 14 `CORE_TAGS` (open
-    divergent tags remain filterable via `/search/?tag=<tag>` URLs or card `#tag` clicks);
-    `src/pages/tags/[tag].astro` builds dedicated SEO topic hub pages strictly for the 14
-    `CORE_TAGS` (`getTagHref()` in `src/utils/page.ts`).
+    divergent tags remain filterable via `/search/?tag=<tag>` URLs or card `#tag` clicks). When
+    exactly one core tag is active the editorial `TAG_META_MAP` description shows in
+    `#search-topic-intro`. There are **no `/tags/[tag]/` pages**: `getTagHref()` always returns
+    `/search/?tag=<tag>`, and `astro.config.ts` `redirects` keep the 14 legacy `/tags/<core>/` URLs alive.
 - **Knowledge graph & Agent-native distribution**:
   - `src/utils/knowledge-graph.ts` statically computes build-time inbound backlinks (from internal
     `/posts/<slug>/` references) and IDF-weighted related posts (0 KB client JS), rendered by
@@ -107,12 +114,12 @@ re-introduce locale plumbing.
 
 ## Where things live (source map)
 
-- `src/pages/` — all pages (home, `search-index.json.ts`, `llms.txt.ts`, collections, posts + `posts/[slug].md.ts`, core topic hubs `tags/[tag].astro`, about, search, feeds)
+- `src/pages/` — all pages (home, `search-index.json.ts`, `llms.txt.ts`, collections, posts + `posts/[slug].md.ts`, about, search, `rss.xml`)
 - `src/content/collections/` — collection (合集) Markdown files (`<slug>.md` with `title`, `description`, `status`, `sort`, `numbered`, `startFromZero`, `pin`, plus optional body intro)
-- `src/components/` — Astro components (`PostItem`, `PostList`, `PostMeta`, `PostDate`, `TimelineSection`, `Widgets`: `TimelineBar`/`TimelineCalendar`, `CollectionBar`, `SearchBar`/`Rail`, `TOC`, `CollectionNav`, `RelatedAndBacklinks`, `BackToTopFloat`, `ImageZoom`, `MediaEmbed`, `SearchShortcut`, `HomeInfiniteList`)
+- `src/components/` — Astro components (`PostItem`, `PostList`, `PostMeta`, `PostDate`, `TimelineSection`, `Widgets`: `TimelineBar`/`TimelineCalendar`, `CollectionBar`, `SearchBar`/`Rail`, `TOC` (article outline only), `CollectionNav`, `RelatedAndBacklinks`, `BackToTopFloat`, `ImageZoom`, `MediaEmbed`, `SearchShortcut`, `HomeInfiniteList`)
 - `src/plugins/` — custom remark/rehype plugins (`remark-container-directives`, `remark-text-directives`, `remark-reading-time`, `rehype-katex-cjk-warning`, `rehype-image-processor`, `rehype-external-links`, `rehype-table-wrapper`, `rehype-code-block`)
 - `src/layouts/` — Head.astro (SEO/meta/OG/alternate Markdown), Layout.astro (main wrapper with `hasProse`/`hasMermaid` script gating)
-- `src/utils/` — content querying (`content.ts`), collection aggregation & build-time validation (`collections.ts`), build-time backlinks & IDF related posts (`knowledge-graph.ts`), shared ink-spine card builder (`post-card.ts`), home feed & inline search (`home-feed.ts`, `home-search.ts`, `pagefind.ts`), timeline calendar (`timeline-calendar.ts`), search static index (`search-index.ts`), shared scroll-spy & dialog focus UI helpers (`sticky-ui.ts`), page/tag URL helpers (`page.ts`)
+- `src/utils/` — content querying (`content.ts`), collection aggregation & build-time validation (`collections.ts`), build-time backlinks & IDF related posts (`knowledge-graph.ts`), shared ink-spine card builder (`post-card.ts`), home feed & inline search (`home-feed.ts`, `home-search.ts`, `search-engine.ts`, `pagefind.ts`), timeline index/DOM (`timeline-feed.ts`) & lazy calendar (`calendar-panel.ts`), search static index (`search-index.ts`), shared scroll-spy & dialog focus UI helpers (`sticky-ui.ts`), page/tag URL helpers (`page.ts`)
 - `scripts/` — `new-post.ts`, `format-posts.ts`, `optimize-images.ts`, `check-posts.ts` (supports `--strict` and `--orphans`)
 
 ## Content conventions
@@ -222,3 +229,15 @@ All skills' descriptions are in Chinese. Follow the relevant skill rather than i
     dynamic OG image generation (`src/pages/og/[...image].ts`, 16.5 MB `src/assets/fonts/*.otf`,
     `astro-og-canvas`, `canvaskit-wasm` — using static `public/icons/og-default.png`), homepage
     3-slot date roller animation, filter prev/next-day buttons, and calendar `ym-picker`/`random-day`.
+
+- Third first-principles subtraction on 2027-01-03 (post-v2.5.0): TOC.astro is now a single
+  article-outline panel (no embedded collection tab; the title-row collection pill is a plain link to
+  `/collections/<slug>/`, `CollectionNav` keeps prev/next + `完整合集 ↗`); home search and
+  `/search/` share `search-engine.ts` and `/search/` issues a single Pagefind query per
+  search (no category/year probe queries); global calendar code moved to lazy `calendar-panel.ts`
+  and `timeline-calendar.ts` split into `timeline-feed.ts`; removed `/tags/[tag]/` pages
+  (+ `tag-page.ts`; legacy URLs redirect), collection-detail inline filter + `data-ch-search`
+  (`/collections/*` now ships no page-specific JS), `/atom.xml` and `public/feeds/*.xsl` (only
+  `/rss.xml` remains, no XSLT), `utils/description.ts` (use `post.data.description`), and the
+  duplicate calendar icon in the date-filter bar. Fixed feed items pointing to the deleted
+  `/og/<id>.png` (feed now uses the static `og-default.png` as channel image).

@@ -13,7 +13,6 @@ import {
   getYearCounts,
   partitionTags,
 } from '@/utils/content'
-import { getPostDescription } from '@/utils/description'
 import { formatUtcIsoDate } from '@/utils/home-feed'
 import { withBase } from '@/utils/page'
 import { SEARCH_PAGE_SIZE } from '@/utils/search-index'
@@ -66,7 +65,6 @@ const initialPosts = posts.slice(0, SEARCH_PAGE_SIZE)
     data-total-posts={totalPosts}
     data-search-index-url={withBase('/search-index.json')}
     data-post-base={withBase('/posts')}
-    data-tag-base={withBase('/tags')}
     data-search-base={withBase('/search')}
     data-collection-base={withBase('/collections')}
     data-msg-searching={ui.searchSearching}
@@ -83,6 +81,9 @@ const initialPosts = posts.slice(0, SEARCH_PAGE_SIZE)
 
     {/* Active Filter Chips Bar (visible only when tag, category, or year filter is active) */}
     <div id="search-active-filters" class="mb-5 hidden flex-wrap items-center gap-2 text-3" />
+
+    {/* Single Core Topic Editorial Description (shown when viewing a single core topic) */}
+    <p id="search-topic-intro" class="mb-5 hidden border-b border-secondary/10 pb-4 text-pretty text-3.5 c-secondary/85 leading-relaxed cjk:tracking-wide" />
 
     {/* Transient Status Message (searching / missing index) */}
     <div id="search-status" class="mb-4 hidden text-3.25 c-muted font-time" />
@@ -101,7 +102,7 @@ const initialPosts = posts.slice(0, SEARCH_PAGE_SIZE)
         const category = post.data.category ?? ''
         const topicTags = post.data.tags ?? []
         const colInfo = postCollectionMap.get(post.id)
-        const summary = getPostDescription(post, 'list').trim()
+        const summary = post.data.description.trim()
         const hasMeta = Boolean(publishedIso || category || topicTags.length > 0 || colInfo)
 
         return (

@@ -1,8 +1,6 @@
-import type { PagefindSearchData, PagefindSearchResult } from '@/utils/pagefind'
-import type { SearchPostItem } from '@/utils/search-index'
-import { extractPostSlug, loadPagefind, matchLocalSearchPosts } from '@/utils/pagefind'
-import { createInkSpinePostCard } from '@/utils/post-card'
-import { loadSharedSearchIndex, SEARCH_PAGE_SIZE } from '@/utils/search-index'
+import { loadPagefind, matchLocalSearchPosts } from '@/utils/pagefind'
+import { bindSearchInput, createPagedSearchList } from '@/utils/search-engine'
+import { loadSharedSearchIndex } from '@/utils/search-index'
 
 export type HomeSearchSort = 'relevance' | 'date'
 
@@ -37,7 +35,6 @@ export interface HomeSearchControllerOptions {
   searchFeed: HTMLElement
   indexUrl: string
   postBase: string
-  tagBase: string
   searchBase: string
   collectionBase: string
   signal: AbortSignal
@@ -55,7 +52,6 @@ export interface HomeSearchController {
   destroy: () => void
 }
 
-const DEBOUNCE_MS = 180
 const SM_MQ = window.matchMedia('(min-width: 640px)')
 
 export function createHomeSearchController(
@@ -71,7 +67,6 @@ export function createHomeSearchController(
     searchFeed,
     indexUrl,
     postBase,
-    tagBase,
     searchBase,
     collectionBase,
     signal,
@@ -107,28 +102,23 @@ export function createHomeSearchController(
   const msgResultCount = searchFeed.dataset.msgResultCount ?? '{n} 篇'
   const msgLocalHint = searchFeed.dataset.msgLocalHint ?? '本地标题与摘要检索'
 
-  const cardOptions = {
-    collectionBase,
-    tagBase,
-    searchBase,
-    linkTags: true,
-    interactiveFacets: false,
-  }
+  const pagedList = createPagedSearchList({
+    listEl: resultsEl,
+    sentinelEl: searchSentinel,
+    postBase,
+    cardOptions: {
+      collectionBase,
+      searchBase,
+      linkTags: true,
+      interactiveFacets: false,
+    },
+  })
 
   let mobileExpanded = false
   let resultsVisible = false
   let sortMode: HomeSearchSort = 'relevance'
-  let activeEngine: 'pagefind' | 'local' = 'pagefind'
-  let pagefindResults: PagefindSearchResult[] = []
-  let localResults: SearchPostItem[] = []
-  let expectedTotal = 0
-  let shownCount = 0
-  let loadingMore = false
-  let isComposing = false
   let searchToken = 0
   let preSearchScrollY = 0
-  let debounceTimer: ReturnType<typeof setTimeout> | undefined
-  let moreObserver: IntersectionObserver | null = null
 
   function isBarExpanded(): boolean {
     return mobileExpanded || input!.value.trim().length > 0
@@ -196,33 +186,6 @@ export function createHomeSearchController(
     }
   }
 
-  function stopSearchObserver() {
-    moreObserver?.disconnect()
-    moreObserver = null
-  }
-
-  function syncSearchObserver() {
-    stopSearchObserver()
-    if (!resultsVisible || shownCount >= expectedTotal || !('IntersectionObserver' in window)) {
-      return
-    }
-    moreObserver = new IntersectionObserver((entries) => {
-      if (entries.some(e => e.isIntersecting)) {
-        void loadMore()
-      }
-    }, { rootMargin: '0px 0px 33% 0px' })
-    moreObserver.observe(searchSentinel!)
-  }
-
-  function resetResultsList() {
-    pagefindResults = []
-    localResults = []
-    expectedTotal = 0
-    shownCount = 0
-    resultsEl!.replaceChildren()
-    stopSearchObserver()
-  }
-
   function showResultsFeed() {
     if (!resultsVisible) {
       preSearchScrollY = window.scrollY
@@ -242,7 +205,7 @@ export function createHomeSearchController(
       return
     }
     resultsVisible = false
-    resetResultsList()
+    pagedList.reset()
     emptyEl!.classList.add('hidden')
     statusEl!.textContent = ''
     statusEl!.classList.remove('sm:hidden')
@@ -260,66 +223,13 @@ export function createHomeSearchController(
     onExitSearch()
   }
 
-  function renderLocalCard(post: SearchPostItem): HTMLLIElement {
-    return createInkSpinePostCard({
-      slug: post.slug,
-      href: `${postBase}/${post.slug}/`,
-      title: post.title,
-      date: post.date,
-      category: post.category,
-      tags: post.tags,
-      collectionTitle: post.collectionTitle,
-      collectionSlug: post.collectionSlug,
-      excerptText: post.description.trim(),
-    }, cardOptions)
-  }
-
-  function renderPagefindCard(data: PagefindSearchData): HTMLLIElement {
-    const tags = (data.meta.tags ?? '')
-      .split(',')
-      .map(s => s.trim())
-      .filter(Boolean)
-    return createInkSpinePostCard({
-      slug: extractPostSlug(data.url),
-      href: data.url,
-      title: data.meta.title || data.url,
-      date: data.meta.date ?? '',
-      category: data.meta.category ?? '',
-      tags,
-      collectionTitle: data.meta.collection ?? '',
-      collectionSlug: data.meta.collectionSlug ?? '',
-      excerptHtml: data.excerpt,
-    }, cardOptions)
-  }
-
-  async function loadMore() {
-    if (loadingMore || !resultsVisible || shownCount >= expectedTotal) {
-      return
-    }
-    loadingMore = true
-    const token = searchToken
-    try {
-      if (activeEngine === 'local') {
-        const batch = localResults.slice(shownCount, shownCount + SEARCH_PAGE_SIZE)
-        if (token === searchToken && batch.length > 0) {
-          shownCount += batch.length
-          resultsEl!.append(...batch.map(renderLocalCard))
-          syncSearchObserver()
-        }
-        return
-      }
-
-      const batch = await Promise.all(
-        pagefindResults.slice(shownCount, shownCount + SEARCH_PAGE_SIZE).map(r => r.data()),
-      )
-      if (token === searchToken && batch.length > 0) {
-        shownCount += batch.length
-        resultsEl!.append(...batch.map(renderPagefindCard))
-        syncSearchObserver()
-      }
-    }
-    finally {
-      loadingMore = false
+  function finishEmpty(query: string, targetScrollY?: number) {
+    pagedList.reset()
+    renderSortControls(false)
+    emptyTitleEl!.textContent = `未找到与「${query}」匹配的文章`
+    emptyEl!.classList.remove('hidden')
+    if (targetScrollY !== undefined) {
+      window.scrollTo({ top: targetScrollY, behavior: 'instant' })
     }
   }
 
@@ -381,34 +291,16 @@ export function createHomeSearchController(
       statusEl!.classList.add('sm:hidden')
 
       if (total === 0) {
-        resetResultsList()
-        renderSortControls(false)
-        emptyTitleEl!.textContent = `未找到与「${query}」匹配的文章`
-        emptyEl!.classList.remove('hidden')
-        if (targetScrollY !== undefined) {
-          window.scrollTo({ top: targetScrollY, behavior: 'instant' })
-        }
+        finishEmpty(query, targetScrollY)
         return
       }
 
-      activeEngine = 'pagefind'
-      pagefindResults = response.results
-      localResults = []
-      expectedTotal = total
       renderSortControls(true)
-
-      const limit = Math.min(Math.max(SEARCH_PAGE_SIZE, opts?.restoreLimit ?? SEARCH_PAGE_SIZE), total)
-      const firstPage = await Promise.all(
-        pagefindResults.slice(0, limit).map(r => r.data()),
-      )
-      if (token !== searchToken || !searchFeed.isConnected) {
-        return
-      }
-
-      shownCount = firstPage.length
-      resultsEl!.replaceChildren(...firstPage.map(renderPagefindCard))
-      syncSearchObserver()
-      if (targetScrollY !== undefined) {
+      const rendered = await pagedList.renderPagefind(response.results, {
+        initialLimit: opts?.restoreLimit,
+        isStale: () => token !== searchToken || !searchFeed.isConnected,
+      })
+      if (rendered && targetScrollY !== undefined) {
         window.scrollTo({ top: targetScrollY, behavior: 'instant' })
       }
       return
@@ -430,42 +322,27 @@ export function createHomeSearchController(
     statusEl!.classList.remove('sm:hidden')
 
     if (total === 0) {
-      resetResultsList()
-      renderSortControls(false)
-      emptyTitleEl!.textContent = `未找到与「${query}」匹配的文章`
-      emptyEl!.classList.remove('hidden')
-      if (targetScrollY !== undefined) {
-        window.scrollTo({ top: targetScrollY, behavior: 'instant' })
-      }
+      finishEmpty(query, targetScrollY)
       return
     }
 
-    activeEngine = 'local'
-    localResults = matched
-    pagefindResults = []
-    expectedTotal = total
     renderSortControls(true)
-
-    const limit = Math.min(Math.max(SEARCH_PAGE_SIZE, opts?.restoreLimit ?? SEARCH_PAGE_SIZE), total)
-    const firstPage = matched.slice(0, limit)
-    shownCount = firstPage.length
-    resultsEl!.replaceChildren(...firstPage.map(renderLocalCard))
-    syncSearchObserver()
+    pagedList.renderLocal(matched, opts?.restoreLimit)
     if (targetScrollY !== undefined) {
       window.scrollTo({ top: targetScrollY, behavior: 'instant' })
     }
   }
 
-  function warmup() {
-    void loadPagefind()
-  }
-
-  function scheduleSearch() {
-    clearTimeout(debounceTimer)
-    debounceTimer = setTimeout(() => {
+  const { cancelDebounce } = bindSearchInput({
+    input,
+    signal,
+    onVisualSync: syncChrome,
+    onQueryCommit: () => {
       void runSearch()
-    }, DEBOUNCE_MS)
-  }
+    },
+    immediateOnEmpty: true,
+    immediateOnEnter: true,
+  })
 
   async function open(openOpts: HomeSearchOpenOptions = {}) {
     const {
@@ -477,7 +354,7 @@ export function createHomeSearchController(
       syncUrl: shouldSyncUrl = true,
     } = openOpts
 
-    warmup()
+    void loadPagefind()
     onPrepareOpen?.()
 
     if (sort) {
@@ -501,7 +378,7 @@ export function createHomeSearchController(
     }
 
     if (input!.value.trim()) {
-      clearTimeout(debounceTimer)
+      cancelDebounce()
       await runSearch({ restoreLimit, scrollY, syncUrl: shouldSyncUrl })
     }
   }
@@ -513,8 +390,7 @@ export function createHomeSearchController(
       syncUrl: shouldSyncUrl = true,
     } = closeOpts
 
-    clearTimeout(debounceTimer)
-    debounceTimer = undefined
+    cancelDebounce()
     searchToken++
 
     const hadExpanded = isBarExpanded() || resultsVisible
@@ -541,65 +417,30 @@ export function createHomeSearchController(
   }
 
   function destroy() {
-    clearTimeout(debounceTimer)
-    debounceTimer = undefined
-    stopSearchObserver()
+    cancelDebounce()
+    pagedList.disconnect()
     searchToken++
   }
 
-  // ---- Wire input & UI listeners (cleaned up automatically via AbortSignal) ----
-  input.addEventListener('focus', warmup, { signal })
-  input.addEventListener('pointerdown', warmup, { signal })
-  mobileTrigger?.addEventListener('pointerdown', warmup, { signal })
-  mobileTrigger?.addEventListener('mouseenter', warmup, { signal })
-
-  input.addEventListener('compositionstart', () => {
-    isComposing = true
+  mobileTrigger?.addEventListener('pointerdown', () => {
+    void loadPagefind()
   }, { signal })
-
-  input.addEventListener('compositionend', () => {
-    isComposing = false
-    syncChrome()
-    scheduleSearch()
+  mobileTrigger?.addEventListener('mouseenter', () => {
+    void loadPagefind()
   }, { signal })
-
-  input.addEventListener('input', () => {
-    syncChrome()
-    if (isComposing) {
-      return
-    }
-    if (!input.value.trim()) {
-      clearTimeout(debounceTimer)
-      void runSearch()
-      return
-    }
-    scheduleSearch()
-  }, { signal })
-
-  input.addEventListener('keydown', (event) => {
-    if (event.isComposing) {
-      return
-    }
-    if (event.key === 'Enter') {
-      event.preventDefault()
-      clearTimeout(debounceTimer)
-      void runSearch()
-    }
+  mobileTrigger?.addEventListener('click', () => {
+    void open({ focus: true })
   }, { signal })
 
   clearBtn.addEventListener('click', () => {
     input.value = ''
-    clearTimeout(debounceTimer)
+    cancelDebounce()
     void runSearch()
     input.focus()
   }, { signal })
 
   closeBtn.addEventListener('click', () => {
     close({ restoreScroll: true, restoreFocus: true, syncUrl: true })
-  }, { signal })
-
-  mobileTrigger?.addEventListener('click', () => {
-    void open({ focus: true })
   }, { signal })
 
   sortRoot.addEventListener('click', (event) => {
@@ -615,7 +456,7 @@ export function createHomeSearchController(
       : 'relevance'
     if (nextSort !== sortMode) {
       sortMode = nextSort
-      clearTimeout(debounceTimer)
+      cancelDebounce()
       void runSearch()
     }
   }, { signal })
@@ -633,7 +474,7 @@ export function createHomeSearchController(
     getSnapshot: () => ({
       query: input.value.trim(),
       sort: sortMode,
-      shown: shownCount,
+      shown: pagedList.getShownCount(),
     }),
     open,
     close,

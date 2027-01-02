@@ -1,51 +1,16 @@
 ---
 import type { MarkdownHeading } from 'astro'
-import type { PostCollectionContext } from '@/types'
 import { ui } from '@/ui'
-import { formatChapterNumber } from '@/utils/collections'
-import { withBase } from '@/utils/page'
 
 interface Props {
   headings: MarkdownHeading[]
-  collectionContexts?: PostCollectionContext[]
-  showHeadings?: boolean
 }
 
-const { headings = [], collectionContexts = [], showHeadings = true } = Astro.props
-const filteredHeadings = showHeadings
-  ? headings.filter(heading => heading.depth >= 2 && heading.depth <= 4)
-  : []
-const primaryCollection = collectionContexts[0] ?? null
-const hasHeadings = filteredHeadings.length > 0
-const hasAnyPanel = hasHeadings || Boolean(primaryCollection)
-
-// Cap embedded collection links per post to O(1) so long-running series
-// (e.g. daily-log / if-2027) never cause quadratic O(N^2) HTML growth.
-const TOC_COLLECTION_WINDOW = 30
-let colWindowStart = 0
-let colWindowEnd = 0
-if (primaryCollection) {
-  const total = primaryCollection.collection.posts.length
-  if (total <= TOC_COLLECTION_WINDOW) {
-    colWindowStart = 0
-    colWindowEnd = total
-  }
-  else {
-    const half = Math.floor(TOC_COLLECTION_WINDOW / 2)
-    colWindowStart = Math.max(0, Math.min(primaryCollection.index - half, total - TOC_COLLECTION_WINDOW))
-    colWindowEnd = colWindowStart + TOC_COLLECTION_WINDOW
-  }
-}
-const visibleCollectionChapters = primaryCollection
-  ? primaryCollection.collection.posts.slice(colWindowStart, colWindowEnd)
-  : []
-const omittedBefore = colWindowStart
-const omittedAfter = primaryCollection
-  ? primaryCollection.collection.posts.length - colWindowEnd
-  : 0
+const { headings = [] } = Astro.props
+const filteredHeadings = headings.filter(heading => heading.depth >= 2 && heading.depth <= 4)
 ---
 
-{hasAnyPanel && (
+{filteredHeadings.length > 0 && (
   <>
     {/* Backdrop for mobile/tablet popover (< xl / 1280px) */}
     <div
@@ -55,55 +20,18 @@ const omittedAfter = primaryCollection
       data-pagefind-ignore
     />
 
-    {/* Unified Responsive TOC / Collection Panel:
-        - < xl (1280px): floating popover / mobile bottom sheet toggled via #article-toc-float / #article-collection-trigger
+    {/* Unified Responsive Article TOC:
+        - < xl (1280px): floating popover / mobile bottom sheet toggled via #article-toc-float
         - xl+ (1280px+): fixed desktop right rail aligned at top-12 with left title & article h1 */}
     <aside
       id="article-toc"
       class="art-toc-popover art-toc-shell side-rail-panel no-heti fixed z-61 flex-col"
-      aria-label="文章目录与合集导航"
+      aria-label="文章目录大纲"
       data-pagefind-ignore
     >
       <div class="art-toc-pop-head shrink-0">
         <div class="flex items-center gap-1.5 text-3.25 xl:h-10">
-          {hasHeadings && primaryCollection
-            ? (
-                <>
-                  <button
-                    type="button"
-                    data-toc-tab="toc"
-                    aria-pressed="true"
-                    class="art-toc-tab is-active whitespace-nowrap"
-                  >
-                    {ui.tocArticleTab}
-                    <span class="ml-0.75 text-2.75 font-time opacity-55">{filteredHeadings.length}</span>
-                  </button>
-                  <span class="select-none opacity-25" aria-hidden="true">|</span>
-                  <button
-                    type="button"
-                    data-toc-tab="collection"
-                    aria-pressed="false"
-                    class="art-toc-tab whitespace-nowrap"
-                  >
-                    {ui.tocCollectionTab}
-                    <span class="ml-0.75 text-2.75 font-time opacity-55">{primaryCollection.collection.posts.length}</span>
-                  </button>
-                </>
-              )
-            : hasHeadings
-              ? (
-                  <span class="c-primary font-semibold tracking-wider">{ui.tocOutline}</span>
-                )
-              : (
-                  <span class="c-primary font-semibold tracking-wider">
-                    {ui.tocCollectionTab}
-                    {primaryCollection && (
-                      <span class="ml-1 text-2.75 font-normal font-time opacity-60">
-                        {primaryCollection.collection.posts.length}
-                      </span>
-                    )}
-                  </span>
-                )}
+          <span class="c-primary font-semibold tracking-wider">{ui.tocOutline}</span>
         </div>
 
         <button
@@ -116,113 +44,34 @@ const omittedAfter = primaryCollection
         </button>
       </div>
 
-      {/* Panel 1: Article Outline Spine */}
-      {hasHeadings && (
-        <nav
-          id="article-toc-panel-toc"
-          aria-label="文章目录大纲"
-          class="art-toc-pop-body min-h-0 flex-1 overflow-y-auto xl:my-2"
-        >
-          <div class="art-spine-toc">
-            <a
-              href="#post-title-top"
-              data-toc-target="post-title-top"
-              class="no-heti art-spine-item is-active"
-            >
-              {ui.tocBackToTitle}
-            </a>
-            {filteredHeadings.map(heading => (
-              <a
-                href={`#${heading.slug}`}
-                data-toc-target={heading.slug}
-                class:list={[
-                  'no-heti art-spine-item',
-                  heading.depth === 3 && 'is-h3',
-                  heading.depth === 4 && 'is-h4',
-                ]}
-              >
-                <span class="line-clamp-2">{heading.text}</span>
-              </a>
-            ))}
-          </div>
-        </nav>
-      )}
-
-      {/* Panel 2: Collection Chapter List */}
-      {primaryCollection && (
-        <div
-          id="article-toc-panel-collection"
-          aria-label={`${primaryCollection.collection.title} 合集目录`}
-          class:list={[
-            'min-h-0 flex-1 flex-col xl:my-2',
-            hasHeadings ? 'hidden' : 'flex',
-          ]}
-        >
-          <div class="flex shrink-0 items-baseline justify-between gap-2 px-4 pt-3 text-3 c-muted xl:(mb-2 px-1 pt-0)">
-            <a
-              href={withBase(`/collections/${primaryCollection.collection.slug}/`)}
-              class="min-w-0 inline-flex items-center gap-1 c-primary/90 font-medium transition-colors hover:(c-primary underline underline-offset-4)"
-              title={`进入合集页：${primaryCollection.collection.title}`}
-            >
-              <span class="truncate">{primaryCollection.collection.title}</span>
-              <span aria-hidden="true" class="shrink-0 text-2.75 opacity-70">↗</span>
-            </a>
-            <span class="shrink-0 text-2.75 font-time opacity-80">
-              {primaryCollection.index + 1}/{primaryCollection.collection.posts.length}
-            </span>
-          </div>
-
-          <div
-            id="article-toc-collection-list"
-            class="art-toc-pop-body min-h-0 flex-1 overflow-y-auto space-y-1"
+      <nav
+        id="article-toc-panel-toc"
+        aria-label="文章目录大纲"
+        class="art-toc-pop-body min-h-0 flex-1 overflow-y-auto xl:my-2"
+      >
+        <div class="art-spine-toc">
+          <a
+            href="#post-title-top"
+            data-toc-target="post-title-top"
+            class="no-heti art-spine-item is-active"
           >
-            {omittedBefore > 0 && (
-              <a
-                href={withBase(`/collections/${primaryCollection.collection.slug}/`)}
-                class="block rounded px-2 py-1 text-3 c-muted font-time transition-colors hover:(bg-secondary/5 c-primary)"
-              >
-                ↑ 前面还有 {omittedBefore} 篇 · 查看完整目录 ↗
-              </a>
-            )}
-            {visibleCollectionChapters.map((chapter, offset) => {
-              const chapterIdx = colWindowStart + offset
-              const chapterSlug = chapter.data.abbrlink || chapter.id
-              const chapterLabel = primaryCollection.collection.numbered
-                ? formatChapterNumber(chapter, chapterIdx, primaryCollection.collection.startFromZero)
-                : chapter.data.published.toISOString().split('T')[0].slice(5)
-              const isCurrent = chapterIdx === primaryCollection.index
-
-              return isCurrent
-                ? (
-                    <div
-                      data-collection-current
-                      class="flex items-baseline gap-2 rounded bg-highlight/60 px-2 py-1.25 text-3 c-primary font-semibold"
-                    >
-                      <span class="shrink-0 text-2.75 font-time opacity-75">{chapterLabel}</span>
-                      <span class="line-clamp-2 leading-snug">{chapter.data.title}</span>
-                    </div>
-                  )
-                : (
-                    <a
-                      href={withBase(`/posts/${chapterSlug}/`)}
-                      class="flex items-baseline gap-2 rounded px-2 py-1.25 text-3 c-muted transition-colors hover:(bg-secondary/5 c-primary)"
-                    >
-                      <span class="shrink-0 text-2.75 font-time opacity-75">{chapterLabel}</span>
-                      <span class="line-clamp-2 leading-snug">{chapter.data.title}</span>
-                    </a>
-                  )
-            })}
-            {omittedAfter > 0 && (
-              <a
-                href={withBase(`/collections/${primaryCollection.collection.slug}/`)}
-                class="block rounded px-2 py-1 text-3 c-muted font-time transition-colors hover:(bg-secondary/5 c-primary)"
-              >
-                ↓ 后面还有 {omittedAfter} 篇 · 查看完整目录 ↗
-              </a>
-            )}
-          </div>
+            {ui.tocBackToTitle}
+          </a>
+          {filteredHeadings.map(heading => (
+            <a
+              href={`#${heading.slug}`}
+              data-toc-target={heading.slug}
+              class:list={[
+                'no-heti art-spine-item',
+                heading.depth === 3 && 'is-h3',
+                heading.depth === 4 && 'is-h4',
+              ]}
+            >
+              <span class="line-clamp-2">{heading.text}</span>
+            </a>
+          ))}
         </div>
-      )}
+      </nav>
     </aside>
   </>
 )}
@@ -241,21 +90,16 @@ const TOC_SCROLL_THRESHOLD = 96
 
 let ticking = false
 let rafId: number | null = null
-let cueTimerId: number | null = null
 let lastActiveId = ''
 let tocOpen = false
-let activeTab: 'toc' | 'collection' = 'toc'
 let headingEls: HTMLElement[] = []
 
 let tocShellEl: HTMLElement | null = null
 let tocNavEl: HTMLElement | null = null
-let colPanelEl: HTMLElement | null = null
-let colListEl: HTMLElement | null = null
 let backdropEl: HTMLElement | null = null
 let activeTocLinkEl: HTMLElement | null = null
 let tocLinkMap = new Map<string, HTMLElement>()
 let lastTriggerEl: HTMLElement | null = null
-let collectionTriggerEl: HTMLButtonElement | null = null
 
 function syncActiveTocLinks(targetId: string) {
   if (targetId === lastActiveId) {
@@ -288,7 +132,6 @@ function updateActiveTocHeading() {
   const y = window.scrollY
   const maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 0)
 
-  // Determine current active heading in O(log N)
   let activeIdx = findLastPassedIndex(headingEls, TOC_SCROLL_THRESHOLD)
   if (y > 40 && maxScroll > 0 && y >= maxScroll - 16) {
     activeIdx = headingEls.length - 1
@@ -313,49 +156,6 @@ function syncTocExpandedAttr(open: boolean) {
   })
 }
 
-function syncCollectionTriggerState() {
-  if (!collectionTriggerEl) {
-    return
-  }
-  const isCollectionOpen = Boolean(
-    colPanelEl && (isXlMedia.matches
-      ? activeTab === 'collection'
-      : (tocOpen && activeTab === 'collection')),
-  )
-  collectionTriggerEl.classList.toggle('is-active', isCollectionOpen)
-  collectionTriggerEl.setAttribute('aria-expanded', isCollectionOpen ? 'true' : 'false')
-
-  const defaultTitle = collectionTriggerEl.dataset.defaultTitle || ''
-  if (isCollectionOpen && isXlMedia.matches && tocNavEl) {
-    collectionTriggerEl.title = '切回文章目录'
-  }
-  else if (isCollectionOpen && !isXlMedia.matches) {
-    collectionTriggerEl.title = '关闭合集目录'
-  }
-  else {
-    collectionTriggerEl.title = defaultTitle
-  }
-}
-
-function triggerCollectionCue() {
-  if (!colPanelEl || document.documentElement.classList.contains('reduce-motion')) {
-    return
-  }
-  const target = colListEl?.querySelector<HTMLElement>('[data-collection-current]') ?? colPanelEl
-  if (cueTimerId !== null) {
-    window.clearTimeout(cueTimerId)
-    cueTimerId = null
-  }
-  target.classList.remove('art-collection-cue')
-  // Restart animation cleanly on repeated clicks
-  void target.offsetWidth
-  target.classList.add('art-collection-cue')
-  cueTimerId = window.setTimeout(() => {
-    target.classList.remove('art-collection-cue')
-    cueTimerId = null
-  }, 700)
-}
-
 function setTocPopoverOpen(open: boolean, options: { trigger?: HTMLElement | null, restoreFocus?: boolean } = {}) {
   if (!tocShellEl || !backdropEl) {
     return
@@ -367,17 +167,12 @@ function setTocPopoverOpen(open: boolean, options: { trigger?: HTMLElement | nul
   tocShellEl.classList.toggle('is-open', open)
   backdropEl.classList.toggle('hidden', !open)
   syncTocExpandedAttr(open)
-  syncCollectionTriggerState()
 
   if (open && !isXlMedia.matches) {
     tocShellEl.setAttribute('role', 'dialog')
     tocShellEl.setAttribute('aria-modal', 'true')
-    if (tocNavEl && activeTocLinkEl && !tocNavEl.classList.contains('hidden')) {
+    if (tocNavEl && activeTocLinkEl) {
       centerElementInScrollContainer(tocNavEl, activeTocLinkEl)
-    }
-    if (colPanelEl && colListEl && !colPanelEl.classList.contains('hidden')) {
-      const current = colListEl.querySelector<HTMLElement>('[data-collection-current]')
-      centerElementInScrollContainer(colListEl, current)
     }
     focusDialogPanel(tocShellEl)
   }
@@ -387,39 +182,6 @@ function setTocPopoverOpen(open: boolean, options: { trigger?: HTMLElement | nul
     if (options.restoreFocus) {
       restoreDialogFocus(lastTriggerEl)
     }
-  }
-}
-
-function switchPanelTab(tab: 'toc' | 'collection', options: { cue?: boolean } = {}) {
-  if (!tocShellEl) {
-    return
-  }
-  if (tab === 'toc' && !tocNavEl) {
-    return
-  }
-  if (tab === 'collection' && !colPanelEl) {
-    return
-  }
-  activeTab = tab
-  if (tocNavEl) {
-    tocNavEl.classList.toggle('hidden', tab !== 'toc')
-  }
-  if (colPanelEl) {
-    colPanelEl.classList.toggle('hidden', tab !== 'collection')
-    colPanelEl.classList.toggle('flex', tab === 'collection')
-    if (tab === 'collection' && colListEl) {
-      const current = colListEl.querySelector<HTMLElement>('[data-collection-current]')
-      centerElementInScrollContainer(colListEl, current)
-    }
-  }
-  tocShellEl.querySelectorAll<HTMLElement>('[data-toc-tab]').forEach((btn) => {
-    const active = btn.dataset.tocTab === tab
-    btn.classList.toggle('is-active', active)
-    btn.setAttribute('aria-pressed', active ? 'true' : 'false')
-  })
-  syncCollectionTriggerState()
-  if (tab === 'collection' && options.cue) {
-    triggerCollectionCue()
   }
 }
 
@@ -471,46 +233,13 @@ function handleDocumentClick(event: MouseEvent) {
   if (!(event.target instanceof Element)) {
     return
   }
-  const collectionToggle = event.target.closest<HTMLElement>('[data-article-collection-toggle]')
-  if (collectionToggle) {
-    if (!tocShellEl || !colPanelEl) {
-      return
-    }
-    if (isXlMedia.matches) {
-      if (activeTab === 'collection' && tocNavEl) {
-        switchPanelTab('toc')
-      }
-      else {
-        switchPanelTab('collection', { cue: true })
-      }
-    }
-    else {
-      if (tocOpen && activeTab === 'collection') {
-        setTocPopoverOpen(false, { restoreFocus: true })
-      }
-      else {
-        switchPanelTab('collection')
-        setTocPopoverOpen(true, { trigger: collectionToggle })
-        triggerCollectionCue()
-      }
-    }
-    return
-  }
   const tocToggle = event.target.closest<HTMLElement>('[data-article-toc-toggle]')
   if (tocToggle) {
-    if (!tocOpen && tocNavEl) {
-      switchPanelTab('toc')
-    }
     setTocPopoverOpen(!tocOpen, { trigger: tocToggle, restoreFocus: tocOpen })
     return
   }
   if (event.target.closest('#article-toc-close') || event.target.closest('#article-toc-backdrop')) {
     setTocPopoverOpen(false, { restoreFocus: true })
-    return
-  }
-  const tabBtn = event.target.closest<HTMLElement>('[data-toc-tab]')
-  if (tabBtn && (tabBtn.dataset.tocTab === 'toc' || tabBtn.dataset.tocTab === 'collection')) {
-    switchPanelTab(tabBtn.dataset.tocTab)
     return
   }
   if (tocOpen && event.target.closest('#article-toc a')) {
@@ -529,7 +258,6 @@ function handleViewportChange() {
   if (isXlMedia.matches && tocOpen) {
     setTocPopoverOpen(false)
   }
-  syncCollectionTriggerState()
   if (tocNavEl && headingEls.length > 0) {
     requestScrollUpdate()
   }
@@ -540,25 +268,17 @@ function cleanupArticleToc() {
     window.cancelAnimationFrame(rafId)
     rafId = null
   }
-  if (cueTimerId !== null) {
-    window.clearTimeout(cueTimerId)
-    cueTimerId = null
-  }
   setTocPopoverOpen(false)
   window.removeEventListener('scroll', requestScrollUpdate)
   window.removeEventListener('resize', requestScrollUpdate)
   tocShellEl = null
   tocNavEl = null
-  colPanelEl = null
-  colListEl = null
   backdropEl = null
   activeTocLinkEl = null
   tocLinkMap = new Map()
   lastTriggerEl = null
-  collectionTriggerEl = null
   headingEls = []
   lastActiveId = ''
-  activeTab = 'toc'
   ticking = false
 }
 
@@ -571,13 +291,7 @@ function setupArticleToc() {
   }
 
   tocNavEl = document.getElementById('article-toc-panel-toc')
-  colPanelEl = document.getElementById('article-toc-panel-collection')
-  colListEl = document.getElementById('article-toc-collection-list')
   backdropEl = document.getElementById('article-toc-backdrop')
-  collectionTriggerEl = document.getElementById('article-collection-trigger') as HTMLButtonElement | null
-  activeTab = tocNavEl
-    ? 'toc'
-    : 'collection'
 
   tocLinkMap = new Map()
   if (tocNavEl) {
@@ -597,19 +311,6 @@ function setupArticleToc() {
     ? Array.from(contentEl.querySelectorAll<HTMLElement>('h2[id]:not(.sr-only), h3[id]:not(.sr-only), h4[id]:not(.sr-only)'))
         .filter(el => !el.closest('section[data-footnotes]'))
     : []
-
-  syncCollectionTriggerState()
-
-  if (activeTab === 'collection' && colListEl && isXlMedia.matches) {
-    const listEl = colListEl
-    window.requestAnimationFrame(() => {
-      if (!listEl.isConnected) {
-        return
-      }
-      const current = listEl.querySelector<HTMLElement>('[data-collection-current]')
-      centerElementInScrollContainer(listEl, current)
-    })
-  }
 
   if (tocNavEl && headingEls.length > 0) {
     if (window.scrollY > 0) {

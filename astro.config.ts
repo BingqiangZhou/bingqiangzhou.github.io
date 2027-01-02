@@ -20,6 +20,7 @@ import { rehypeTableWrapper } from './src/plugins/rehype-table-wrapper.mjs'
 import { remarkContainerDirectives } from './src/plugins/remark-container-directives.mjs'
 import { remarkReadingTime } from './src/plugins/remark-reading-time.mjs'
 import { remarkTextDirectives } from './src/plugins/remark-text-directives.mjs'
+import { CORE_TAGS } from './src/taxonomy'
 import { ui } from './src/ui'
 
 const { url: site } = themeConfig.site
@@ -35,9 +36,15 @@ export default defineConfig({
   site,
   base,
   trailingSlash: 'always', // Not recommended to change
-  // Tag index merged into the search page (individual /tags/[tag]/ pages remain)
+  // All tag routes redirect cleanly into the unified /search/?tag=<tag> experience
   redirects: {
     '/tags/': `${base}/search/`,
+    ...Object.fromEntries(
+      CORE_TAGS.map(tag => [
+        `/tags/${tag}/`,
+        `${base}/search/?tag=${tag}`,
+      ]),
+    ),
   },
   // Astro 7 defaults to 'jsx' mode which collapses whitespace between inline
   // elements — keep legacy whitespace handling for CJK typography

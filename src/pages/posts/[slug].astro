@@ -9,7 +9,6 @@ import Layout from '@/layouts/Layout.astro'
 import { ui } from '@/ui'
 import { getPostCollectionContexts } from '@/utils/collections'
 import { checkPostSlugDuplication, getPostTimelineContext } from '@/utils/content'
-import { getPostDescription } from '@/utils/description'
 import { getPostBacklinks, getRelatedPosts } from '@/utils/knowledge-graph'
 import { getTagHref, withBase } from '@/utils/page'
 
@@ -38,8 +37,7 @@ interface Props {
 const { post } = Astro.props
 const slug = post.data.abbrlink || post.id
 const category = post.data.category
-const description = getPostDescription(post, 'meta')
-const listDescription = getPostDescription(post, 'list')
+const description = post.data.description
 const markdownUrl = withBase(`/posts/${slug}.md`)
 const { Content, headings, remarkPluginFrontmatter } = await render(post)
 const hasHeadings = Boolean(post.data.toc) && headings.some(h => h.depth >= 2 && h.depth <= 4)
@@ -48,7 +46,7 @@ const [collectionContexts, timelineCtx] = await Promise.all([
   getPostTimelineContext(post.id),
 ])
 const primaryCollection = collectionContexts[0] ?? null
-const hasToc = hasHeadings || Boolean(primaryCollection)
+const hasToc = hasHeadings
 const publishedIso = timelineCtx?.dateIso ?? post.data.published.toISOString().split('T')[0]
 const dateTimelineHref = withBase(`/?date=${publishedIso}`)
 const prevTimelinePost = timelineCtx?.prev ?? null
@@ -136,8 +134,8 @@ const postBreadcrumbs = [
     {post.data.tags?.map(tag => (
       <meta data-pagefind-filter="tag[content]" content={tag} />
     ))}
-    {listDescription && (
-      <meta data-pagefind-meta="description[content]" content={listDescription} />
+    {description && (
+      <meta data-pagefind-meta="description[content]" content={description} />
     )}
     {post.data.tags?.length > 0 && (
       <meta data-pagefind-meta="tags[content]" content={post.data.tags.join(',')} />
@@ -179,28 +177,17 @@ const postBreadcrumbs = [
           />
         </div>
         {primaryCollection && (
-          <button
-            id="article-collection-trigger"
-            type="button"
-            data-article-collection-toggle
-            data-default-title={`展开合集「${primaryCollection.collection.title}」目录`}
-            aria-controls="article-toc"
-            aria-expanded="false"
-            title={`展开合集「${primaryCollection.collection.title}」目录`}
-            class="no-heti ui-cjk-control max-w-full inline-flex cursor-pointer items-center gap-1.5 border border-secondary/20 rounded-full px-2.5 py-0.75 text-3 c-primary leading-[1.25] transition-colors hover:(border-secondary/50 bg-highlight/60)"
+          <a
+            href={withBase(`/collections/${primaryCollection.collection.slug}/`)}
+            title={`查看合集「${primaryCollection.collection.title}」完整目录`}
+            class="no-heti ui-cjk-control max-w-full inline-flex items-center gap-1.5 border border-secondary/20 rounded-full px-2.5 py-0.75 text-3 c-primary leading-[1.25] transition-colors hover:(border-secondary/50 bg-highlight/60)"
           >
             <span class="truncate">{primaryCollection.collection.title}</span>
             <span class="shrink-0 text-2.75 c-muted leading-[1.25] font-time">
               {primaryCollection.index + 1}/{primaryCollection.collection.posts.length}
             </span>
-            <span
-              aria-hidden="true"
-              data-collection-chevron
-              class="shrink-0 text-2.75 c-muted leading-none transition-transform duration-150"
-            >
-              ▸
-            </span>
-          </button>
+            <span aria-hidden="true" class="shrink-0 text-2.75 c-muted leading-none">↗</span>
+          </a>
         )}
       </div>
 
@@ -232,13 +219,7 @@ const postBreadcrumbs = [
     </header>
 
     {/* TOC: Desktop Right Rail (xl+) + Unified Popover/Drawer (< xl) */}
-    {hasToc && (
-      <TOC
-        headings={headings}
-        collectionContexts={collectionContexts}
-        showHeadings={hasHeadings}
-      />
-    )}
+    {hasToc && <TOC headings={headings} />}
 
     {/* Content */}
     <div id="post-content">

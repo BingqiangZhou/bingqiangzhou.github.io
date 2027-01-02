@@ -5,7 +5,7 @@ import type {
   FilterType,
   PreparedTimelineIndex,
   TimelineCountMaps,
-} from '@/utils/timeline-calendar'
+} from '@/utils/timeline-feed'
 import { createHomeSearchController } from '@/utils/home-search'
 import { isHomePage } from '@/utils/page'
 import { loadSharedSearchIndex } from '@/utils/search-index'
@@ -15,7 +15,7 @@ import {
   buildTimelineCounts,
   prepareTimelineIndex,
   renderFilteredTimeline,
-} from '@/utils/timeline-calendar'
+} from '@/utils/timeline-feed'
 
 // Unified home page controller:
 // 1. Infinite scroll backed by the single shared /search-index.json (merging same-day rows across batches)
@@ -123,7 +123,6 @@ async function initHomeFeed() {
   const chunkSize = Number(feed.dataset.chunkSize ?? 30)
   const indexUrl = feed.dataset.indexUrl ?? '/search-index.json'
   const postBase = feed.dataset.postBase ?? '/posts'
-  const tagBase = feed.dataset.tagBase ?? '/tags'
   const searchBase = feed.dataset.searchBase ?? '/search'
   const collectionBase = feed.dataset.collectionBase ?? '/collections'
 
@@ -487,7 +486,6 @@ async function initHomeFeed() {
       searchFeed,
       indexUrl,
       postBase,
-      tagBase,
       searchBase,
       collectionBase,
       signal,

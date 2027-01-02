@@ -276,42 +276,13 @@ export function partitionTags(
   return { coreTags, divergentTags }
 }
 
-/**
- * Get top co-occurring tags for a given tag
- */
-export async function getRelatedTags(tag: string, limit = 8): Promise<{ tag: string, count: number }[]> {
-  const posts = await getPostsByTag(tag)
-  const counts = new Map<string, number>()
-
-  for (const post of posts) {
-    for (const other of post.data.tags ?? []) {
-      if (other !== tag) {
-        counts.set(other, (counts.get(other) ?? 0) + 1)
-      }
-    }
-  }
-
-  return Array.from(counts.entries())
-    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'zh-CN'))
-    .slice(0, limit)
-    .map(([relatedTag, count]) => ({ tag: relatedTag, count }))
-}
-
 async function _getPostTimelineContextMap(): Promise<Map<string, PostTimelineContext>> {
   const posts = await getPosts()
-  const dayCounts = new Map<string, number>()
-
-  for (const post of posts) {
-    const iso = post.data.published.toISOString().split('T')[0]
-    dayCounts.set(iso, (dayCounts.get(iso) ?? 0) + 1)
-  }
-
   const map = new Map<string, PostTimelineContext>()
   posts.forEach((post, index) => {
     const dateIso = post.data.published.toISOString().split('T')[0]
     map.set(post.id.toLowerCase(), {
       dateIso,
-      sameDayCount: dayCounts.get(dateIso) ?? 1,
       // Posts are sorted newest-first: older post is index + 1 (prev), newer post is index - 1 (next)
       prev: index < posts.length - 1
         ? posts[index + 1]

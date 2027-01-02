@@ -12,7 +12,6 @@ import {
   getCollections,
   groupCollectionPostsByMonth,
 } from '@/utils/collections'
-import { getPostDescription } from '@/utils/description'
 import { withBase } from '@/utils/page'
 
 export async function getStaticPaths() {
@@ -35,8 +34,6 @@ const { Content, remarkPluginFrontmatter } = collection.hasBody
 const monthGroups = collection.numbered
   ? []
   : groupCollectionPostsByMonth(collection.posts)
-
-const showFilterInput = collection.posts.length >= 8
 
 function formatIsoDate(date: Date) {
   return date.toISOString().split('T')[0]
@@ -136,43 +133,19 @@ function formatIsoDate(date: Date) {
     )}
   </header>
 
-  {/* Chapter Directory Header + Optional Inline Filter (>= 8 posts) */}
+  {/* Chapter Directory Header */}
   <div
-    id="collection-filter-wrap"
-    class="mb-5 flex flex-wrap items-center justify-between gap-2"
+    class="mb-5 flex items-baseline gap-2"
     data-pagefind-ignore
   >
-    <div class="flex items-baseline gap-2">
-      <span class="text-3.25 c-primary font-semibold tracking-wider">
-        {collection.numbered
-          ? '章节目录'
-          : '时间归档'}
-      </span>
-      <span id="collection-visible-count" class="text-3 c-muted font-time">
-        {collection.posts.length} 篇
-      </span>
-    </div>
-
-    {showFilterInput && (
-      <div class="relative flex items-center">
-        <input
-          id="collection-filter-input"
-          type="text"
-          autocomplete="off"
-          placeholder={ui.collectionFilterPlaceholder}
-          aria-label="筛选合集篇目"
-          class="col-search-input w-44 rounded-full px-3 py-1 pr-7 text-3 sm:w-52"
-        />
-        <button
-          id="collection-filter-clear"
-          type="button"
-          class="absolute right-2.25 hidden cursor-pointer text-3 c-muted transition-colors hover:c-primary"
-          aria-label="清除筛选"
-        >
-          ✕
-        </button>
-      </div>
-    )}
+    <span class="text-3.25 c-primary font-semibold tracking-wider">
+      {collection.numbered
+        ? '章节目录'
+        : '时间归档'}
+    </span>
+    <span class="text-3 c-muted font-time">
+      {collection.posts.length} 篇
+    </span>
   </div>
 
   {/* Adaptive Chapter List: Numbered Ink-Spine OR Unnumbered Monthly Timeline Spine */}
@@ -184,14 +157,12 @@ function formatIsoDate(date: Date) {
               const slug = post.data.abbrlink || post.id
               const chapterNo = formatChapterNumber(post, index, collection.startFromZero)
               const publishedIso = formatIsoDate(post.data.published)
-              const desc = getPostDescription(post, 'list')
+              const desc = post.data.description
               const category = post.data.category
 
               return (
                 <li
                   id={`post-${slug}`}
-                  data-ch-item
-                  data-ch-search={`${chapterNo} ${post.data.title} ${desc}`.toLowerCase()}
                   class="col-row relative scroll-mt-32 pb-7 pl-7 lg:pb-8"
                 >
                   <span
@@ -249,7 +220,6 @@ function formatIsoDate(date: Date) {
             {monthGroups.map(group => (
               <section
                 id={`col-month-${group.ym}`}
-                data-month-group
                 class="mb-7 scroll-mt-32"
               >
                 <div class="mb-4 flex items-center gap-2.5 text-3.25 c-muted font-time">
@@ -257,7 +227,7 @@ function formatIsoDate(date: Date) {
                   <span class="c-primary font-semibold">
                     {group.year} 年 {group.month} 月
                   </span>
-                  <span data-month-count>· {group.posts.length} 篇</span>
+                  <span>· {group.posts.length} 篇</span>
                 </div>
 
                 <ol class="col-spine">
@@ -265,13 +235,11 @@ function formatIsoDate(date: Date) {
                     const slug = post.data.abbrlink || post.id
                     const publishedIso = formatIsoDate(post.data.published)
                     const md = publishedIso.slice(5)
-                    const desc = getPostDescription(post, 'list')
+                    const desc = post.data.description
 
                     return (
                       <li
                         id={`post-${slug}`}
-                        data-ch-item
-                        data-ch-search={`${publishedIso} ${post.data.title} ${desc}`.toLowerCase()}
                         class="col-row relative scroll-mt-32 pb-6.5 pl-7 lg:pb-7.5"
                       >
                         <span
@@ -313,97 +281,5 @@ function formatIsoDate(date: Date) {
           </div>
         )}
 
-    <p id="collection-filter-empty" class="hidden py-10 text-center text-3.5 c-muted" aria-live="polite" />
   </div>
 </Layout>
-
-<script>
-let cleanupDetail: (() => void) | undefined
-
-function setupCollectionDetail() {
-  cleanupDetail?.()
-  cleanupDetail = undefined
-
-  const barEl = document.getElementById('collection-bar')
-  const chaptersRootEl = document.getElementById('collection-chapters-root')
-  if (!barEl || !chaptersRootEl) {
-    return
-  }
-
-  const visibleCountEl = document.getElementById('collection-visible-count')
-  const filterInputEl = document.getElementById('collection-filter-input') as HTMLInputElement | null
-  const filterClearEl = document.getElementById('collection-filter-clear') as HTMLButtonElement | null
-  const filterEmptyEl = document.getElementById('collection-filter-empty')
-  const chapterItems = Array.from(chaptersRootEl.querySelectorAll<HTMLLIElement>('[data-ch-item]'))
-  const monthGroups = Array.from(chaptersRootEl.querySelectorAll<HTMLElement>('[data-month-group]'))
-
-  const applyFilter = (raw: string) => {
-    const q = raw.trim().toLowerCase()
-    let visible = 0
-
-    for (const li of chapterItems) {
-      const match = !q || (li.dataset.chSearch || '').includes(q)
-      li.classList.toggle('hidden', !match)
-      if (match) {
-        visible += 1
-      }
-    }
-
-    for (const sec of monthGroups) {
-      const visibleInGroup = sec.querySelectorAll<HTMLElement>('[data-ch-item]:not(.hidden)').length
-      sec.classList.toggle('hidden', visibleInGroup === 0)
-      const countEl = sec.querySelector<HTMLElement>('[data-month-count]')
-      if (countEl) {
-        countEl.textContent = `· ${visibleInGroup} 篇`
-      }
-    }
-
-    if (visibleCountEl) {
-      visibleCountEl.textContent = `${visible} 篇`
-    }
-    if (filterClearEl) {
-      filterClearEl.classList.toggle('hidden', !raw)
-    }
-    if (filterEmptyEl) {
-      if (visible === 0 && q) {
-        filterEmptyEl.textContent = `没有匹配「${raw.trim()}」的篇目`
-        filterEmptyEl.classList.remove('hidden')
-      }
-      else {
-        filterEmptyEl.classList.add('hidden')
-      }
-    }
-  }
-
-  const onInput = () => {
-    applyFilter(filterInputEl?.value ?? '')
-  }
-  const onClear = () => {
-    if (filterInputEl) {
-      filterInputEl.value = ''
-      filterInputEl.focus()
-    }
-    applyFilter('')
-  }
-  const onScroll = () => {
-    barEl.classList.toggle('is-stuck', window.scrollY > 12)
-  }
-
-  onScroll()
-  window.addEventListener('scroll', onScroll, { passive: true })
-  filterInputEl?.addEventListener('input', onInput)
-  filterClearEl?.addEventListener('click', onClear)
-
-  cleanupDetail = () => {
-    window.removeEventListener('scroll', onScroll)
-    filterInputEl?.removeEventListener('input', onInput)
-    filterClearEl?.removeEventListener('click', onClear)
-  }
-}
-
-document.addEventListener('astro:page-load', setupCollectionDetail)
-document.addEventListener('astro:before-swap', () => {
-  cleanupDetail?.()
-  cleanupDetail = undefined
-})
-</script>

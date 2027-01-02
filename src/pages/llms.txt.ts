@@ -34,7 +34,6 @@ export const GET: APIRoute = async () => {
     `- Motto: ${subtitle}`,
     `- Site: ${absUrl('/')}`,
     `- RSS Feed: ${absUrl('/rss.xml')}`,
-    `- Atom Feed: ${absUrl('/atom.xml')}`,
     `- Search Metadata Index (JSON): ${absUrl('/search-index.json')}`,
     `- Markdown Convention: Every post at \`/posts/<slug>/\` also provides a clean raw Markdown twin at \`/posts/<slug>.md\`.`,
     '',
@@ -47,7 +46,7 @@ export const GET: APIRoute = async () => {
     if (count === 0) {
       continue
     }
-    const href = absUrl(`/tags/${encodeURIComponent(def.name)}/`)
+    const href = absUrl(`/search/?tag=${encodeURIComponent(def.name)}`)
     lines.push(`- [${def.name}](${href}) (${count} posts): ${def.description}`)
   }
 

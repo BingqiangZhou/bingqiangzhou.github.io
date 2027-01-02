@@ -1,5 +1,3 @@
-import { isCoreTag } from '@/taxonomy'
-
 export interface PostCardData {
   slug: string
   href: string
@@ -15,21 +13,17 @@ export interface PostCardData {
 
 export interface PostCardOptions {
   collectionBase: string
-  tagBase?: string
   searchBase?: string
-  excludeTag?: string
   linkTags?: boolean
   interactiveFacets?: boolean
 }
 
-function resolveTagHref(tag: string, tagBase: string, searchBase: string): string {
-  return isCoreTag(tag)
-    ? `${tagBase}/${encodeURIComponent(tag)}/`
-    : `${searchBase}/?tag=${encodeURIComponent(tag)}`
+function resolveTagHref(tag: string, searchBase: string): string {
+  return `${searchBase}/?tag=${encodeURIComponent(tag)}`
 }
 
 /**
- * Shared ink-spine post list card renderer for /search/ and /tags/[tag]/.
+ * Shared ink-spine post list card renderer for homepage search and /search/.
  */
 export function createInkSpinePostCard(
   card: PostCardData,
@@ -37,9 +31,7 @@ export function createInkSpinePostCard(
 ): HTMLLIElement {
   const {
     collectionBase,
-    tagBase = '/tags',
     searchBase = '/search',
-    excludeTag = '',
     linkTags = false,
     interactiveFacets = false,
   } = options
@@ -67,9 +59,7 @@ export function createInkSpinePostCard(
   h2.appendChild(link)
   li.appendChild(h2)
 
-  const displayTags = excludeTag
-    ? card.tags.filter(t => t !== excludeTag)
-    : card.tags
+  const displayTags = card.tags
   const hasMeta = Boolean(card.date || card.category || displayTags.length > 0 || card.collectionTitle)
 
   if (hasMeta) {
@@ -124,7 +114,7 @@ export function createInkSpinePostCard(
         }
         else if (linkTags) {
           const a = document.createElement('a')
-          a.href = resolveTagHref(tg, tagBase, searchBase)
+          a.href = resolveTagHref(tg, searchBase)
           a.className = 'transition-colors hover:c-primary hover:underline hover:underline-offset-4'
           a.textContent = `#${tg}`
           tagsWrap.appendChild(a)

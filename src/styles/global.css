@@ -698,43 +698,6 @@ html.dark .art-toc-popover {
   padding: 0.65rem 1rem;
   border-bottom: 1px solid oklch(var(--un-preset-theme-colors-secondary) / 0.1);
 }
-.art-toc-tab {
-  cursor: pointer;
-  color: oklch(var(--un-preset-theme-colors-muted));
-  transition: color 0.15s ease;
-}
-.art-toc-tab:hover,
-.art-toc-tab.is-active {
-  color: oklch(var(--un-preset-theme-colors-primary));
-}
-.art-toc-tab.is-active {
-  font-weight: 600;
-}
-#article-collection-trigger.is-active {
-  border-color: oklch(var(--un-preset-theme-colors-secondary) / 0.45);
-  background-color: oklch(var(--un-preset-theme-colors-highlight) / 0.6);
-}
-#article-collection-trigger.is-active [data-collection-chevron] {
-  transform: translateX(1.5px);
-  color: oklch(var(--un-preset-theme-colors-primary));
-}
-@keyframes artCollectionCue {
-  0% {
-    box-shadow: 0 0 0 0 oklch(var(--un-preset-theme-colors-primary) / 0.28);
-  }
-  45% {
-    box-shadow: 0 0 0 3px oklch(var(--un-preset-theme-colors-primary) / 0.22);
-  }
-  100% {
-    box-shadow: 0 0 0 0 oklch(var(--un-preset-theme-colors-primary) / 0);
-  }
-}
-.art-collection-cue {
-  animation: artCollectionCue 650ms ease-out;
-}
-html.reduce-motion .art-collection-cue {
-  animation: none;
-}
 .art-toc-pop-body {
   overflow-y: auto;
   padding: 0.75rem 1rem 0.9rem;
@@ -836,22 +799,7 @@ html.reduce-motion .col-dot-pulse {
   display: none;
 }
 
-.col-search-input {
-  border: 1px solid oklch(var(--un-preset-theme-colors-secondary) / 0.16);
-  background-color: oklch(var(--un-preset-theme-colors-secondary) / 0.04);
-  color: oklch(var(--un-preset-theme-colors-primary));
-  transition: border-color 0.15s ease, background-color 0.15s ease;
-}
-.col-search-input::placeholder {
-  color: oklch(var(--un-preset-theme-colors-muted));
-}
-.col-search-input:focus {
-  outline: none;
-  border-color: oklch(var(--un-preset-theme-colors-secondary) / 0.45);
-  background-color: oklch(var(--un-preset-theme-colors-background));
-}
-
-/* Search & Tag Pages (Sticky Search Bar + Ink-Spine Results + Dynamic Facet Rail) >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> */
+/* Search Page & Inline Search (Sticky Search Bar + Ink-Spine Results) >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> */
 .srch-input::-webkit-search-cancel-button,
 .srch-input::-webkit-search-decoration {
   -webkit-appearance: none;
@@ -897,21 +845,16 @@ html.reduce-motion .col-dot-pulse {
   header,
   nav,
   footer,
-  #article-collection-trigger,
   #article-toc,
   #article-toc-backdrop,
   #collection-bar,
-  #collection-filter-wrap,
   #search-bar,
   #search-filter-popover,
   #search-filter-backdrop,
-  #tag-bar,
-  #tag-right-rail,
   .zoom-caption,
   #timeline-cal-panel,
   #timeline-cal-backdrop,
   #timeline-cal-trigger,
-  #timeline-cal-trigger-filter,
   #home-search-cluster,
   #home-search-meta,
   #theme-toggle-button,

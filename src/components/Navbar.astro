@@ -2,15 +2,14 @@
 import { ui } from '@/ui'
 import { getPageInfo, withBase } from '@/utils/page'
 
-const { isHome, isPost, isTag, isAbout, isSearch, isCollection } = getPageInfo(Astro.url.pathname)
+const { isHome, isPost, isAbout, isSearch, isCollection, isCollectionDetail } = getPageInfo(Astro.url.pathname)
 
 const isPostActive = isHome || isPost
 const isCollectionActive = isCollection
-// Tag pages are part of the unified search/browse section
-const isSearchActive = isSearch || isTag
+const isSearchActive = isSearch
 const isAboutActive = isAbout
 
-const hasTopBar = isHome || isCollection || isSearch || isTag
+const hasTopBar = isHome || isCollectionDetail || isSearch
 
 function getNavItemClass(isActive: boolean) {
   return isActive

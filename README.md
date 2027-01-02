@@ -1,19 +1,19 @@
-# 惟愿此心无怨尤
+﻿# 惟愿此心无怨尤
 
 > TO BE, TO UP.
 
 [Bingqiang Zhou](https://github.com/BingqiangZhou) 的个人博客，始于 2019 年，用来更系统地学习与沉淀知识——涵盖 AI / Agent 实践、技术学习笔记、读书与播客/视频笔记、效率工具等。基于 [Astro 7](https://astro.build/) 构建，主题深度定制自 [astro-theme-retypeset](https://github.com/radishzzz/astro-theme-retypeset)。
 
-[在线阅读](https://bingqiangzhou.github.io/) · [合集](https://bingqiangzhou.github.io/collections/) · [搜索](https://bingqiangzhou.github.io/search/) · [关于](https://bingqiangzhou.github.io/about/) · [RSS](https://bingqiangzhou.github.io/rss.xml) · [Atom](https://bingqiangzhou.github.io/atom.xml) · [llms.txt](https://bingqiangzhou.github.io/llms.txt) · [使用同款主题](https://github.com/BingqiangZhou/astro-retypeset-blog)
+[在线阅读](https://bingqiangzhou.github.io/) · [合集](https://bingqiangzhou.github.io/collections/) · [搜索](https://bingqiangzhou.github.io/search/) · [关于](https://bingqiangzhou.github.io/about/) · [RSS](https://bingqiangzhou.github.io/rss.xml) · [llms.txt](https://bingqiangzhou.github.io/llms.txt) · [使用同款主题](https://github.com/BingqiangZhou/astro-retypeset-blog)
 
 ## 特性
 
 - **极简排版**：中文字体排印与亮/暗双色主题（oklch 暖调水墨体系），桌面 `xl+` 三栏齐平布局，首页配备竖向墨水脊线时间线、顶部原位全文搜索胶囊与全站纯图标写作日历/热力图
 - **知识网络与合集体系**：构建期零 JS 反向链接（「被以下文章引用」）与 IDF 加权相关文章推荐（「延伸阅读」）；合集总览零 JS 静态分组编目、详情页支持篇目关键词筛选，文章内支持双标签目录与上下篇导航（`src/content/collections/`）
-- **全文检索与主题聚落**：首屏 SSR + 单一共享静态索引（`/search-index.json`）即时驱动首页滚加载、全站日历与 `/search/` 年份/体裁/14 核心主题多维筛选，按需加载 Pagefind 进行首页原位与搜索页关键词全文检索；14 个核心主题提供独立 `/tags/[tag]/` 主题页（发散标签直达 `/search/?tag=...`）
+- **全文检索与主题聚落**：首屏 SSR + 单一共享静态索引（`/search-index.json`）即时驱动首页滚加载、全站日历与 `/search/` 年份/体裁/14 核心主题多维筛选，按需加载 Pagefind 进行首页原位与搜索页关键词全文检索；所有标签（含 14 个核心主题，附中文简介）统一进入 `/search/?tag=...`；全站日历按首次点击懒加载
 - **深度长文阅读体验**：右侧双标签目录大纲、宽表格纯 CSS 横向滚动阴影提示、图片与 Mermaid 图表点击放大及图注展示
 - **轻量性能**：统一 `160ms` `root` View Transition 与 `pointerdown` 预加载、按页按需挂载正文/公式/Mermaid 脚本、全站混合 WebP 图片与构建期固有宽高/懒加载
-- **写作与分发友好**：支持 Shiki 语法高亮、KaTeX 数学公式、Mermaid 图表（点击放大）、自定义提示框（`:::note/tip/important/warning/caution`）；内置统一静态 OG 封面图、RSS / Atom 订阅、Sitemap，以及面向 AI Agent 的 `/llms.txt` 与 `/posts/<slug>.md` 纯净原文
+- **写作与分发友好**：支持 Shiki 语法高亮、KaTeX 数学公式、Mermaid 图表（点击放大）、自定义提示框（`:::note/tip/important/warning/caution`）；内置统一静态 OG 封面图、RSS 订阅、Sitemap，以及面向 AI Agent 的 `/llms.txt` 与 `/posts/<slug>.md` 纯净原文
 
 ## 使用同款主题（`astro-retypeset-blog`）
 
@@ -35,7 +35,7 @@
 │   │   ├── posts/        # 博客文章（Markdown）
 │   │   ├── collections/  # 合集配置与简介
 │   │   └── about/        # 关于页内容
-│   ├── pages/            # 页面路由、共享静态索引、/llms.txt、/posts/[slug].md 与 RSS/Atom 端点
+│   ├── pages/            # 页面路由、共享静态索引、/llms.txt、/posts/[slug].md 与 RSS 端点
 │   ├── components/       # 页面组件与交互小部件
 │   ├── plugins/          # 自定义 Remark / Rehype 插件
 │   ├── config.ts         # 站点信息与主题配置
