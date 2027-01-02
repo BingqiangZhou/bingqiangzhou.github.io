@@ -1,6 +1,10 @@
 ## 关于本站
 
+TO BE, TO UP.
+
 写博客的初衷：更加系统的学习，总结知识。
+
+<br />
 
 本站基于 [Astro](https://astro.build/) 构建，主题深度定制自 [astro-theme-retypeset](https://github.com/radishzzz/astro-theme-retypeset)，支持时间线日历、合集体系、Pagefind 全文搜索、首页分片加载等特性。
 

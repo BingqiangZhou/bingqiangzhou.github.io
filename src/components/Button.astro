@@ -1,6 +1,8 @@
 ---
+import CalendarIcon from '@/assets/icons/calendar-icon.svg'
 import ThemeToggleIcon from '@/assets/icons/theme-toggle.svg'
 import { themeConfig } from '@/config'
+import { ui } from '@/ui'
 
 const {
   light: { background: lightMode },
@@ -10,15 +12,33 @@ const {
 
 <div
   class:list={[
-  'absolute right-7.25vw top-11.6 flex gap-6 min-[823px]:max-lg:right-[calc(50vw-22rem)]',
-  'lg:(fixed bottom-[min(8.27rem+1.92vw,10rem)] left-[2rem] top-auto w-14rem)',
-]}
+    'absolute right-7.25vw top-11.6 flex items-center gap-6 min-[823px]:max-lg:right-[calc(50vw-22rem)]',
+    'lg:(fixed bottom-[min(8.27rem+1.92vw,10rem)] left-[2rem] top-auto w-14rem)',
+  ]}
 >
-  <!-- Theme Toggle -->
+  <!-- Calendar Popover Trigger (< lg: left of theme toggle; lg+: right of theme toggle) -->
+  <button
+    id="timeline-cal-trigger"
+    type="button"
+    data-cal-toggle
+    data-cal-anchor="sidebar"
+    class="inline-flex cursor-pointer items-center justify-center rounded-full p-2.5 c-secondary transition-[color,background-color,transform] lg:order-2 -m-2.5 active:scale-90 hover:c-primary"
+    aria-label={ui.calendarBrowseByDate}
+    aria-controls="timeline-cal-panel"
+    aria-expanded="false"
+    title={ui.calendarBrowseByDate}
+  >
+    <CalendarIcon
+      aria-hidden="true"
+      class="aspect-square w-4"
+    />
+  </button>
+
+  <!-- Theme Toggle (< lg: right of calendar; lg+: left of calendar) -->
   <button
     id="theme-toggle-button"
     type="button"
-    class="inline-flex cursor-pointer items-center justify-center rounded-full p-2.5 c-secondary transition-[color,transform] -m-2.5 active:scale-90 hover:c-primary"
+    class="inline-flex cursor-pointer items-center justify-center rounded-full p-2.5 c-secondary transition-[color,transform] lg:order-1 -m-2.5 active:scale-90 hover:c-primary"
     data-light-mode={lightMode}
     data-dark-mode={darkMode}
     aria-label="切换浅色/深色主题"

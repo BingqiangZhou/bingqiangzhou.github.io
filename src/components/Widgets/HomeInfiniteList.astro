@@ -1,40 +1,37 @@
 <script>
 import type { TimelinePostEntry } from '@/utils/home-feed'
+import type { HomeSearchController, HomeSearchSort } from '@/utils/home-search'
 import type {
-  CalendarLabels,
-  CalendarView,
   FilterType,
   PreparedTimelineIndex,
   TimelineCountMaps,
 } from '@/utils/timeline-calendar'
+import { createHomeSearchController } from '@/utils/home-search'
 import { isHomePage } from '@/utils/page'
 import { loadSharedSearchIndex } from '@/utils/search-index'
-import {
-  findLastPassedIndex,
-  focusDialogPanel,
-  restoreDialogFocus,
-} from '@/utils/sticky-ui'
+import { findLastPassedIndex } from '@/utils/sticky-ui'
 import {
   appendTimelineEntries,
   buildTimelineCounts,
   prepareTimelineIndex,
-  renderCalendarContent,
   renderFilteredTimeline,
 } from '@/utils/timeline-calendar'
 
 // Unified home page controller:
 // 1. Infinite scroll backed by the single shared /search-index.json (merging same-day rows across batches)
 // 2. Live scroll-push date tracking for the solid sticky top horizontal bar
-// 3. Calendar popover/drawer & ?date=/?month= filters sharing the same index
+// 3. ?date=/?month= filters & inline top-bar search sharing the same index
 // 4. Back navigation state restoration & View Transitions compatibility
 const STATE_KEY = 'home-feed-state'
-const DESKTOP_MQ = window.matchMedia('(min-width: 1024px)')
 
 interface SavedHomeState {
   shown: number
   y: number
   filterType?: FilterType
   filterValue?: string | null
+  searchQuery?: string
+  searchSort?: HomeSearchSort
+  searchShown?: number
 }
 
 let observer: IntersectionObserver | null = null
@@ -46,6 +43,7 @@ let cleanupCurrentPage: (() => void) | null = null
 // Active page state mirrored at module scope so astro:before-preparation can save it
 let currentFilterType: FilterType = null
 let currentFilterValue: string | null = null
+let activeHomeSearch: HomeSearchController | null = null
 
 function isHome(url: URL | string) {
   const pathname = typeof url === 'string'
@@ -134,24 +132,8 @@ function updateSlot(elId: string, newText: string, direction: 'up' | 'down', ani
   wrap.append(nextSpan)
 }
 
-function readCalendarLabels(panel: HTMLElement): CalendarLabels {
-  const ds = panel.dataset
-  return {
-    monthView: ds.msgMonthView ?? '月历',
-    yearView: ds.msgYearView ?? '热力',
-    chooseMonth: ds.msgChooseMonth ?? '选择 {y} 年月份',
-    backMonth: ds.msgBackMonth ?? '返回月历',
-    viewMonth: ds.msgViewMonth ?? '查看本月 {n} 篇',
-    filteredMonth: ds.msgFilteredMonth ?? '已筛选本月',
-    randomDay: ds.msgRandomDay ?? '随机一天',
-    noPosts: ds.msgNoPosts ?? '无文章',
-    yearHeat: ds.msgYearHeat ?? '{y} 年写作热力',
-    heatHint: ds.msgHeatHint ?? '点击有色方块直达当天',
-    less: ds.msgLess ?? '少',
-    more: ds.msgMore ?? '多',
-    prevMonth: ds.msgPrevMonth ?? '上一个有文章的月份',
-    nextMonth: ds.msgNextMonth ?? '下一个有文章的月份',
-  }
+function closeGlobalCalendar() {
+  document.dispatchEvent(new CustomEvent('timeline:cal-close'))
 }
 
 async function initHomeFeed() {
@@ -163,10 +145,8 @@ async function initHomeFeed() {
   const feed = document.getElementById('home-feed')
   const bar = document.getElementById('timeline-bar')
   const filteredFeed = document.getElementById('timeline-filtered-feed')
-  const calPanel = document.getElementById('timeline-cal-panel')
-  const calBackdrop = document.getElementById('timeline-cal-backdrop')
-  const calBody = document.getElementById('timeline-cal-body')
-  if (!feed || !bar || !filteredFeed || !calPanel || !calBackdrop || !calBody) {
+  const searchFeed = document.getElementById('home-search-feed')
+  if (!feed || !bar || !filteredFeed) {
     return
   }
 
@@ -187,7 +167,9 @@ async function initHomeFeed() {
   const chunkSize = Number(feed.dataset.chunkSize ?? 30)
   const indexUrl = feed.dataset.indexUrl ?? '/search-index.json'
   const postBase = feed.dataset.postBase ?? '/posts'
+  const tagBase = feed.dataset.tagBase ?? '/tags'
   const searchBase = feed.dataset.searchBase ?? '/search'
+  const collectionBase = feed.dataset.collectionBase ?? '/collections'
 
   shownRegularCount = initialCount
   currentFilterType = null
@@ -195,10 +177,6 @@ async function initHomeFeed() {
 
   const initialDate = bar.dataset.initialDate ?? ''
   let activeDate = initialDate
-  let calYear = Number(initialDate.slice(0, 4)) || new Date().getUTCFullYear()
-  let calMonth = Number(initialDate.slice(5, 7)) || (new Date().getUTCMonth() + 1)
-  let calView: CalendarView = 'month'
-  let calOpen = false
   let loadingChunk = false
   let loadedIndex: PreparedTimelineIndex | null = null
   let regularEntries: TimelinePostEntry[] | null = null
@@ -206,15 +184,34 @@ async function initHomeFeed() {
   let preFilterScrollY = 0
   let scrollRaf = false
   let scrollRafId: number | null = null
-  let lastTriggerEl: HTMLElement | null = null
+  let homeSearch: HomeSearchController | null = null
+
+  function syncBarDataset() {
+    bar!.dataset.activeDate = activeDate
+    bar!.dataset.filterType = currentFilterType ?? ''
+    bar!.dataset.filterValue = currentFilterValue ?? ''
+  }
+  syncBarDataset()
 
   // Cached day groups & active dot reference so scroll tracking stays O(log N)
   const dayGroups: HTMLElement[] = Array.from(feed.querySelectorAll<HTMLElement>('.tl-day-group[data-date]'))
   let activeDayGroupEl: HTMLElement | null = dayGroups.find(g => g.dataset.date === initialDate) ?? dayGroups[0] ?? null
 
-  const labels = readCalendarLabels(calPanel)
   const ac = new AbortController()
   const { signal } = ac
+
+  async function ensureIndexLoaded(): Promise<PreparedTimelineIndex | null> {
+    if (loadedIndex) {
+      return loadedIndex
+    }
+    try {
+      loadedIndex = await loadTimelineIndex(indexUrl)
+      return loadedIndex
+    }
+    catch {
+      return null
+    }
+  }
 
   // ---- Infinite scroll batch loader (backed by shared /search-index.json) ----
   async function ensureRegularData(): Promise<{ entries: TimelinePostEntry[], counts: TimelineCountMaps } | null> {
@@ -231,7 +228,12 @@ async function initHomeFeed() {
   }
 
   async function loadNext(targetCount?: number): Promise<boolean> {
-    if (loadingChunk || shownRegularCount >= totalRegular || currentFilterType !== null) {
+    if (
+      loadingChunk
+      || shownRegularCount >= totalRegular
+      || currentFilterType !== null
+      || homeSearch?.hasResultsView()
+    ) {
       return false
     }
     loadingChunk = true
@@ -278,13 +280,18 @@ async function initHomeFeed() {
   function armInfiniteObserver() {
     observer?.disconnect()
     observer = null
-    if (!sentinel || shownRegularCount >= totalRegular || currentFilterType !== null) {
+    if (
+      !sentinel
+      || shownRegularCount >= totalRegular
+      || currentFilterType !== null
+      || homeSearch?.hasResultsView()
+    ) {
       return
     }
     observer = new IntersectionObserver((entries) => {
       if (entries.some(e => e.isIntersecting)) {
         loadNext().then((ok) => {
-          if (ok && observer && sentinel.isConnected && currentFilterType === null) {
+          if (ok && observer && sentinel.isConnected && currentFilterType === null && !homeSearch?.hasResultsView()) {
             observer.unobserve(sentinel)
             observer.observe(sentinel)
           }
@@ -315,6 +322,7 @@ async function initHomeFeed() {
         ? 'up'
         : 'down'
       activeDate = nextDate
+      syncBarDataset()
 
       const [y, m, d] = nextDate.split('-')
       updateSlot('bar-slot-year', y, direction, animate)
@@ -325,11 +333,6 @@ async function initHomeFeed() {
         dayCountBadge.textContent = `${dayCount} 篇`
         dayCountBadge.classList.toggle('opacity-100', dayCount > 1)
         dayCountBadge.classList.toggle('opacity-72', dayCount <= 1)
-      }
-
-      if (!calOpen && currentFilterType === null) {
-        calYear = Number(y)
-        calMonth = Number(m)
       }
 
       if (activeDayGroupEl !== matchedGroup) {
@@ -346,10 +349,10 @@ async function initHomeFeed() {
     if (!bar!.isConnected) {
       return
     }
-    const isStuck = window.scrollY > 12 || currentFilterType !== null
+    const isStuck = window.scrollY > 12 || currentFilterType !== null || Boolean(homeSearch?.hasResultsView())
     bar!.classList.toggle('is-stuck', isStuck)
 
-    if (currentFilterType !== null || dayGroups.length === 0) {
+    if (currentFilterType !== null || homeSearch?.hasResultsView() || dayGroups.length === 0) {
       return
     }
 
@@ -364,137 +367,19 @@ async function initHomeFeed() {
     pushDateIntoTopBar(nextDate, nextCount, matched, animate)
   }
 
-  // ---- Calendar positioning & open/close ----
-  function positionCalendarPopover() {
-    if (!calOpen) {
-      return
-    }
-    if (DESKTOP_MQ.matches) {
-      const barRect = bar!.getBoundingClientRect()
-      const panelWidth = 312
-      const top = Math.max(16, Math.min(barRect.bottom + 8, window.innerHeight - 160))
-      const rightEdge = Math.min(barRect.right - 20, window.innerWidth - 16)
-      const left = Math.max(16, rightEdge - panelWidth)
-      calPanel!.style.top = `${top}px`
-      calPanel!.style.left = `${left}px`
-    }
-    else {
-      calPanel!.style.top = ''
-      calPanel!.style.left = ''
-    }
-  }
-
-  function syncTriggerExpanded(expanded: boolean) {
-    document.querySelectorAll<HTMLElement>('[data-cal-toggle]').forEach((el) => {
-      el.setAttribute('aria-expanded', String(expanded))
-      el.classList.toggle('bg-highlight/70', expanded)
-    })
-  }
-
-  function renderCalendarUI() {
-    if (!loadedIndex) {
-      return
-    }
-    renderCalendarContent(
-      calBody!,
-      loadedIndex,
-      {
-        calYear,
-        calMonth,
-        calView,
-        filterType: currentFilterType,
-        filterValue: currentFilterValue,
-        activeDate,
-      },
-      labels,
-    )
-  }
-
-  async function ensureIndexLoaded(): Promise<PreparedTimelineIndex | null> {
-    if (loadedIndex) {
-      return loadedIndex
-    }
-    try {
-      loadedIndex = await loadTimelineIndex(indexUrl)
-      return loadedIndex
-    }
-    catch {
-      return null
-    }
-  }
-
-  function closeCalendar(restoreFocus = false) {
-    if (!calOpen) {
-      return
-    }
-    calOpen = false
-    calPanel!.classList.add('hidden')
-    calBackdrop!.classList.add('hidden')
-    syncTriggerExpanded(false)
-    if (restoreFocus) {
-      restoreDialogFocus(lastTriggerEl)
-    }
-  }
-
-  async function openCalendar(trigger?: HTMLElement | null) {
-    lastTriggerEl = trigger ?? null
-
-    // Position calendar to current active filter or live scrolled date
-    const focusDate = currentFilterType === 'date' && currentFilterValue
-      ? currentFilterValue
-      : currentFilterType === 'month' && currentFilterValue
-        ? `${currentFilterValue}-01`
-        : activeDate
-    if (focusDate && /^\d{4}-\d{2}/.test(focusDate)) {
-      calYear = Number(focusDate.slice(0, 4))
-      calMonth = Number(focusDate.slice(5, 7))
-    }
-
-    calOpen = true
-    calBackdrop!.classList.remove('hidden')
-    calPanel!.classList.remove('hidden')
-    syncTriggerExpanded(true)
-    positionCalendarPopover()
-
-    if (!loadedIndex) {
-      calBody!.replaceChildren()
-      const msg = document.createElement('p')
-      msg.className = 'py-8 text-center text-3.25 c-muted font-time'
-      msg.textContent = calPanel!.dataset.msgLoading ?? '加载日历索引中…'
-      calBody!.append(msg)
-
-      const idx = await ensureIndexLoaded()
-      if (!calPanel!.isConnected) {
-        return
-      }
-      if (!idx) {
-        calBody!.replaceChildren()
-        const retry = document.createElement('button')
-        retry.type = 'button'
-        retry.className = 'w-full cursor-pointer py-8 text-center text-3.25 c-muted hover:c-primary'
-        retry.textContent = calPanel!.dataset.msgFailed ?? '日历索引加载失败，点击重试'
-        retry.onclick = () => {
-          void openCalendar(trigger)
-        }
-        calBody!.append(retry)
-        return
-      }
-    }
-
-    renderCalendarUI()
-    positionCalendarPopover()
-    focusDialogPanel(calPanel!)
-  }
-
   // ---- URL sync & Date/Month filter ----
   function syncFilterUrl(type: FilterType, value: string | null) {
     const params = new URLSearchParams(location.search)
     params.delete('date')
     params.delete('month')
     if (type === 'date' && value) {
+      params.delete('q')
+      params.delete('sort')
       params.set('date', value)
     }
     else if (type === 'month' && value) {
+      params.delete('q')
+      params.delete('sort')
       params.set('month', value)
     }
     const qs = params.toString()
@@ -578,6 +463,9 @@ async function initHomeFeed() {
     options: { syncUrl?: boolean, scrollToY?: number } = {},
   ) {
     const { syncUrl = true, scrollToY = 0 } = options
+    if (homeSearch?.isActive()) {
+      homeSearch.close({ restoreScroll: false, restoreFocus: false, syncUrl: false })
+    }
     if (currentFilterType === null) {
       preFilterScrollY = window.scrollY
     }
@@ -589,8 +477,7 @@ async function initHomeFeed() {
 
     currentFilterType = type
     currentFilterValue = value
-    calYear = Number(value.slice(0, 4))
-    calMonth = Number(value.slice(5, 7))
+    syncBarDataset()
 
     observer?.disconnect()
     observer = null
@@ -621,16 +508,18 @@ async function initHomeFeed() {
     if (syncUrl) {
       syncFilterUrl(type, value)
     }
-    closeCalendar()
+    closeGlobalCalendar()
     window.scrollTo({ top: scrollToY, behavior: 'instant' })
   }
 
-  function clearFilter(restorePreScroll = true) {
+  function clearFilter(restorePreScroll = true, options: { syncUrl?: boolean, rearmObserver?: boolean } = {}) {
     if (currentFilterType === null) {
       return
     }
+    const { syncUrl = true, rearmObserver = true } = options
     currentFilterType = null
     currentFilterValue = null
+    syncBarDataset()
 
     filteredFeed!.classList.add('hidden')
     filteredFeed!.replaceChildren()
@@ -643,53 +532,68 @@ async function initHomeFeed() {
     barFilter?.classList.add('hidden')
     barFilter?.classList.remove('flex')
 
-    syncFilterUrl(null, null)
-    closeCalendar()
+    if (syncUrl) {
+      syncFilterUrl(null, null)
+    }
+    closeGlobalCalendar()
 
     if (restorePreScroll) {
       window.scrollTo({ top: preFilterScrollY, behavior: 'instant' })
     }
     syncTopBarFromScroll(false)
-    armInfiniteObserver()
+    if (rearmObserver) {
+      armInfiniteObserver()
+    }
+  }
+
+  // ---- Inline top-bar search controller ----
+  if (barBrowse && searchFeed) {
+    homeSearch = createHomeSearchController({
+      bar,
+      barBrowse,
+      feed,
+      pinnedSection,
+      sentinel,
+      status,
+      searchFeed,
+      indexUrl,
+      postBase,
+      tagBase,
+      searchBase,
+      collectionBase,
+      signal,
+      onPrepareOpen: () => {
+        closeGlobalCalendar()
+        if (currentFilterType !== null) {
+          clearFilter(false, { syncUrl: true, rearmObserver: true })
+        }
+      },
+      onEnterSearch: () => {
+        closeGlobalCalendar()
+        if (currentFilterType !== null) {
+          clearFilter(false, { syncUrl: false, rearmObserver: false })
+        }
+        observer?.disconnect()
+        observer = null
+      },
+      onExitSearch: () => {
+        syncTopBarFromScroll(false)
+        armInfiniteObserver()
+      },
+    })
+    activeHomeSearch = homeSearch
   }
 
   // ---- Event listeners (cleaned up automatically via AbortController) ----
   window.addEventListener('scroll', () => {
-    if (calOpen && DESKTOP_MQ.matches) {
-      positionCalendarPopover()
-    }
     if (!scrollRaf) {
       scrollRaf = true
       scrollRafId = window.requestAnimationFrame(() => syncTopBarFromScroll(true))
     }
   }, { passive: true, signal })
 
-  window.addEventListener('resize', () => {
-    if (calOpen) {
-      positionCalendarPopover()
-    }
-  }, { passive: true, signal })
-
   document.addEventListener('click', (event) => {
     if (!(event.target instanceof Element)) {
-      return
-    }
-
-    // Open/toggle calendar
-    const toggleBtn = event.target.closest<HTMLElement>('[data-cal-toggle], #timeline-current-date-btn')
-    if (toggleBtn) {
-      if (calOpen) {
-        closeCalendar(true)
-      }
-      else {
-        void openCalendar(toggleBtn)
-      }
-      return
-    }
-
-    // Close calendar
-    if (event.target.closest('#timeline-cal-close') || event.target.closest('#timeline-cal-backdrop')) {
-      closeCalendar(true)
       return
     }
 
@@ -733,107 +637,19 @@ async function initHomeFeed() {
       else {
         void applyFilter('month', targetYm)
       }
-      return
     }
+  }, { signal })
 
-    // Calendar internal actions
-    const calActionEl = event.target.closest<HTMLElement>('[data-cal-action]')
-    if (!calActionEl || !loadedIndex) {
+  document.addEventListener('timeline:filter', (event) => {
+    const detail = (event as CustomEvent<{ type?: 'date' | 'month', value?: string }>).detail
+    if (!detail?.type || !detail.value) {
       return
     }
-    const action = calActionEl.dataset.calAction
-    switch (action) {
-      case 'set-view': {
-        const nextView = calActionEl.dataset.view as CalendarView | undefined
-        if (nextView) {
-          calView = nextView
-          renderCalendarUI()
-        }
-        break
-      }
-      case 'pick-year': {
-        const y = calActionEl.dataset.year
-        if (y) {
-          calYear = Number(y)
-          const latestInYear = loadedIndex.activeMonthsDesc.find(m => m.startsWith(y))
-          if (latestInYear) {
-            calMonth = Number(latestInYear.slice(5, 7))
-          }
-          renderCalendarUI()
-        }
-        break
-      }
-      case 'goto-month': {
-        const ym = calActionEl.dataset.ym
-        if (ym) {
-          calYear = Number(ym.slice(0, 4))
-          calMonth = Number(ym.slice(5, 7))
-          calView = 'month'
-          renderCalendarUI()
-        }
-        break
-      }
-      case 'prev-month': {
-        const cur = `${calYear}-${String(calMonth).padStart(2, '0')}`
-        const older = loadedIndex.activeMonthsDesc.find(m => m < cur)
-        if (older) {
-          calYear = Number(older.slice(0, 4))
-          calMonth = Number(older.slice(5, 7))
-          renderCalendarUI()
-        }
-        break
-      }
-      case 'next-month': {
-        const cur = `${calYear}-${String(calMonth).padStart(2, '0')}`
-        const newerList = loadedIndex.activeMonthsDesc.filter(m => m > cur)
-        const next = newerList.at(-1)
-        if (next) {
-          calYear = Number(next.slice(0, 4))
-          calMonth = Number(next.slice(5, 7))
-          renderCalendarUI()
-        }
-        break
-      }
-      case 'select-date': {
-        const dateStr = calActionEl.dataset.date
-        if (!dateStr) {
-          break
-        }
-        if (currentFilterType === 'date' && currentFilterValue === dateStr) {
-          clearFilter(true)
-        }
-        else {
-          void applyFilter('date', dateStr)
-        }
-        break
-      }
-      case 'select-month': {
-        const ym = calActionEl.dataset.ym
-        if (!ym) {
-          break
-        }
-        if (currentFilterType === 'month' && currentFilterValue === ym) {
-          clearFilter(true)
-        }
-        else {
-          void applyFilter('month', ym)
-        }
-        break
-      }
-      case 'random-day': {
-        const list = loadedIndex.activeDatesDesc
-        if (list.length === 0) {
-          break
-        }
-        const candidates = list.length > 1 && currentFilterType === 'date'
-          ? list.filter(d => d !== currentFilterValue)
-          : list
-        const pick = candidates[Math.floor(Math.random() * candidates.length)]
-        if (pick) {
-          void applyFilter('date', pick)
-        }
-        break
-      }
+    if (currentFilterType === detail.type && currentFilterValue === detail.value) {
+      clearFilter(true)
+    }
+    else {
+      void applyFilter(detail.type, detail.value)
     }
   }, { signal })
 
@@ -841,10 +657,16 @@ async function initHomeFeed() {
     if (event.defaultPrevented || event.isComposing) {
       return
     }
-    if (event.key === 'Escape' && calOpen) {
-      event.preventDefault()
-      closeCalendar(true)
+    if (event.key === 'Escape') {
+      if (homeSearch?.isActive() || document.activeElement?.id === 'home-search-input') {
+        event.preventDefault()
+        homeSearch?.close({ restoreScroll: true, restoreFocus: true, syncUrl: true })
+      }
     }
+  }, { signal })
+
+  document.addEventListener('home-search:open', () => {
+    void homeSearch?.open({ focus: true })
   }, { signal })
 
   cleanupCurrentPage = () => {
@@ -853,13 +675,14 @@ async function initHomeFeed() {
       scrollRafId = null
     }
     scrollRaf = false
-    closeCalendar(false)
+    homeSearch?.destroy()
+    activeHomeSearch = null
     ac.abort()
     observer?.disconnect()
     observer = null
   }
 
-  // ---- Restore Back-navigation state or direct ?date= / ?month= URL ----
+  // ---- Restore Back-navigation state or direct ?date= / ?month= / ?q= URL ----
   let saved: SavedHomeState | null = null
   if (restoreOnNextInit) {
     restoreOnNextInit = false
@@ -872,6 +695,27 @@ async function initHomeFeed() {
   const params = new URLSearchParams(location.search)
   const dateParam = params.get('date')
   const monthParam = params.get('month')
+  const queryParam = params.get('q')?.trim() ?? ''
+
+  if (queryParam && homeSearch) {
+    const sortParam: HomeSearchSort = params.get('sort') === 'date'
+      ? 'date'
+      : 'relevance'
+    const isSameSaved = saved?.searchQuery === queryParam && (saved.searchSort ?? 'relevance') === sortParam
+    await homeSearch.open({
+      focus: false,
+      query: queryParam,
+      sort: sortParam,
+      restoreLimit: isSameSaved
+        ? saved?.searchShown
+        : undefined,
+      scrollY: isSameSaved
+        ? saved?.y
+        : 0,
+      syncUrl: false,
+    })
+    return
+  }
 
   if (dateParam && /^\d{4}-\d{2}-\d{2}$/.test(dateParam)) {
     const restoreY = saved?.filterType === 'date' && saved.filterValue === dateParam
@@ -921,14 +765,22 @@ async function initHomeFeed() {
 }
 
 document.addEventListener('astro:before-preparation', (event) => {
-  // Leaving home: remember loaded count, scroll position, and active filter
+  // Leaving home: remember loaded count, scroll position, and active filter/search
   if (isHome(event.from)) {
     try {
+      const searchSnap = activeHomeSearch?.getSnapshot()
       const payload: SavedHomeState = {
         shown: shownRegularCount,
         y: window.scrollY,
         filterType: currentFilterType,
         filterValue: currentFilterValue,
+        searchQuery: searchSnap?.query || undefined,
+        searchSort: searchSnap?.query
+          ? searchSnap.sort
+          : undefined,
+        searchShown: searchSnap?.query
+          ? searchSnap.shown
+          : undefined,
       }
       sessionStorage.setItem(STATE_KEY, JSON.stringify(payload))
     }

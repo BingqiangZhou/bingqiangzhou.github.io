@@ -428,11 +428,12 @@ export function renderCalendarContent(
   const hasNewer = index.activeMonthsDesc.some(m => m > ym)
   const hasOlder = index.activeMonthsDesc.some(m => m < ym)
 
-  // 1. Top row: Active year quick pills + Month/Year-Heatmap tabs
+  // 1. Top row: Month/Year-Heatmap tabs on left + ascending single-line year pills on right
   const topRow = createEl('div', 'tl-cal-top')
   const yearPills = createEl('div', 'tl-cal-years')
+  const yearsAsc = [...index.activeYearsDesc].reverse()
 
-  for (const yearStr of index.activeYearsDesc) {
+  for (const yearStr of yearsAsc) {
     const active = Number(yearStr) === state.calYear
     const btn = createEl(
       'button',
@@ -478,8 +479,39 @@ export function renderCalendarContent(
   yearTab.dataset.view = 'year'
 
   viewTabs.append(monthTab, slash, yearTab)
-  topRow.append(yearPills, viewTabs)
+  topRow.append(viewTabs, yearPills)
   body.append(topRow)
+
+  const syncYearScrollMask = () => {
+    const maxScroll = yearPills.scrollWidth - yearPills.clientWidth
+    const canLeft = yearPills.scrollLeft > 2
+    const canRight = maxScroll - yearPills.scrollLeft > 2
+    yearPills.classList.toggle('has-left-fade', canLeft)
+    yearPills.classList.toggle('has-right-fade', canRight)
+  }
+
+  yearPills.addEventListener('scroll', syncYearScrollMask, { passive: true })
+
+  // Allow mouse-wheel vertical scroll to slide the single-line year strip horizontally
+  yearPills.addEventListener('wheel', (event) => {
+    if (yearPills.scrollWidth <= yearPills.clientWidth) {
+      return
+    }
+    if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
+      event.preventDefault()
+      yearPills.scrollLeft += event.deltaY
+    }
+  }, { passive: false })
+
+  // Keep the active year pill visible inside the horizontal strip without scrolling the outer page
+  const activeYearBtn = yearPills.querySelector<HTMLElement>('.tl-cal-year-btn.is-active')
+  window.requestAnimationFrame(() => {
+    if (activeYearBtn) {
+      const targetLeft = activeYearBtn.offsetLeft - (yearPills.clientWidth - activeYearBtn.offsetWidth) / 2
+      yearPills.scrollLeft = Math.max(0, targetLeft)
+    }
+    syncYearScrollMask()
+  })
 
   // 2. Main calendar view body
   if (state.calView === 'ym-picker') {

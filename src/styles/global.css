@@ -227,18 +227,42 @@ html.font-serif .col-filter-pill {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
+  gap: 0.625rem;
   padding-bottom: 0.625rem;
   margin-bottom: 0.625rem;
   border-bottom: 1px solid oklch(var(--un-preset-theme-colors-secondary) / 0.1);
 }
 .tl-cal-years {
+  position: relative;
   display: flex;
-  flex-wrap: wrap;
+  flex: 1 1 0%;
+  min-width: 0;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 0.375rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.tl-cal-years.has-left-fade {
+  mask-image: linear-gradient(to right, transparent 0%, black 14px, black 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 14px, black 100%);
+}
+.tl-cal-years.has-right-fade {
+  mask-image: linear-gradient(to right, black 0%, black calc(100% - 14px), transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, black 0%, black calc(100% - 14px), transparent 100%);
+}
+.tl-cal-years.has-left-fade.has-right-fade {
+  mask-image: linear-gradient(to right, transparent 0%, black 14px, black calc(100% - 14px), transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 14px, black calc(100% - 14px), transparent 100%);
+}
+.tl-cal-years::-webkit-scrollbar {
+  display: none;
 }
 .tl-cal-year-btn {
+  flex-shrink: 0;
+  white-space: nowrap;
   cursor: pointer;
   border-radius: 0.25rem;
   padding: 0.125rem 0.375rem;
@@ -720,7 +744,7 @@ html.dark .art-toc-backdrop {
 html.dark .art-toc-popover {
   box-shadow: 0 14px 36px -8px oklch(5% 0.005 298 / 0.6);
 }
-@media (max-width: 1023px) {
+@media (max-width: 639px) {
   #timeline-cal-panel {
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
@@ -1004,7 +1028,34 @@ html.reduce-motion .col-dot-pulse {
   -webkit-appearance: none;
   appearance: none;
 }
-#search-results mark {
+.srch-input:focus,
+.srch-input:focus-visible {
+  outline: none;
+}
+#home-search-box:focus-within #home-search-kbd {
+  display: none;
+}
+#timeline-bar-browse.is-searching #timeline-current-date-btn,
+#timeline-bar-browse.is-searching #home-search-mobile-trigger,
+#timeline-bar-browse.is-searching #home-search-kbd {
+  display: none;
+}
+#timeline-bar-browse.is-searching #home-search-cluster {
+  flex: 1 1 0%;
+  min-width: 0;
+}
+#timeline-bar-browse.is-searching #home-search-box {
+  display: flex;
+  flex: 1 1 0%;
+  width: auto;
+  border-color: oklch(var(--un-preset-theme-colors-secondary) / 0.2);
+  background-color: oklch(var(--un-preset-theme-colors-secondary) / 0.06);
+}
+#timeline-bar-browse.is-searching #home-search-actions {
+  display: flex;
+}
+#search-results mark,
+#home-search-results mark {
   background: oklch(var(--un-preset-theme-colors-highlight));
   color: oklch(var(--un-preset-theme-colors-primary));
   padding: 0.06em 0.14em;
@@ -1039,6 +1090,8 @@ html.reduce-motion .col-dot-pulse {
   #timeline-cal-backdrop,
   #timeline-cal-trigger,
   #timeline-cal-trigger-filter,
+  #home-search-cluster,
+  #home-search-meta,
   #theme-toggle-button,
   #floating-actions,
   #back-to-top-float {

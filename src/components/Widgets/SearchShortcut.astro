@@ -43,6 +43,11 @@ function handleGlobalSearchShortcut(event: KeyboardEvent) {
     return
   }
 
+  if (document.getElementById('home-search-input')) {
+    document.dispatchEvent(new CustomEvent('home-search:open'))
+    return
+  }
+
   try {
     sessionStorage.setItem(FOCUS_FLAG_KEY, '1')
   }

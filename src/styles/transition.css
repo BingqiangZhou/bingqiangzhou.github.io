@@ -54,7 +54,8 @@ html.reduce-motion {
   .tl-hm-cell,
   .art-spine-item,
   .col-dot,
-  .col-filter-pill {
+  .col-filter-pill,
+  #home-search-box {
     transition: none;
   }
 

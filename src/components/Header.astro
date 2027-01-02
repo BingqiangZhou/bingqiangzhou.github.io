@@ -15,19 +15,12 @@ const TitleTag = hasOwnHeading ? 'h2' : 'h1'
 ---
 
 <header
-  class:list={[
-    'lg:(uno-desktop-column top-12) cjk:tracking-wide',
-    isDetailPage
-      ? 'mb-3.5 lg:mb-0'
-      : 'mb-4',
-  ]}
+  class="mb-3.5 lg:(uno-desktop-column top-12 mb-0) cjk:tracking-wide"
 >
   <TitleTag
     class:list={[
-      'font-bold font-title whitespace-nowrap text-8 c-primary lg:(mb-0 h-10 flex items-center text-8.5 leading-none)',
-      isDetailPage
-        ? 'mb-0'
-        : 'mb-1 w-75% lg:w-full',
+      'mb-0 font-bold font-title whitespace-nowrap text-8 c-primary lg:(h-10 flex items-center text-8.5 leading-none)',
+      !isDetailPage && 'w-75% lg:w-full',
     ]}
   >
     <a
@@ -40,13 +33,7 @@ const TitleTag = hasOwnHeading ? 'h2' : 'h1'
 
   {headerSubtitle && (
     <p
-      class:list={[
-        'text-3.5 c-muted italic font-navbar lg:(mt-3 text-3.5 leading-none tracking-[0.12em])',
-        isDetailPage
-          ? 'hidden lg:block'
-          : 'w-75% lg:w-full',
-      ]}
-      aria-hidden={isDetailPage}
+      class="hidden text-3.5 c-muted font-navbar italic lg:(mt-3 block w-full leading-none tracking-[0.12em])"
     >
       {headerSubtitle}
     </p>

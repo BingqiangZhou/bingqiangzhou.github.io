@@ -8,6 +8,7 @@ import BackToTopFloat from '@/components/Widgets/BackToTopFloat.astro'
 import ImageZoom from '@/components/Widgets/ImageZoom.astro'
 import MediaEmbed from '@/components/Widgets/MediaEmbed.astro'
 import SearchShortcut from '@/components/Widgets/SearchShortcut.astro'
+import TimelineCalendar from '@/components/Widgets/TimelineCalendar.astro'
 import { themeConfig } from '@/config'
 import Head from '@/layouts/Head.astro'
 import { getPageInfo } from '@/utils/page'
@@ -107,6 +108,7 @@ const fontStyle = themeConfig.global.fontStyle === 'serif'
       <Footer />
     </div>
     <Button />
+    <TimelineCalendar />
     <BackToTopFloat isPost={isDetailPage} hasToc={hasToc} />
     {hasMermaid && <MediaEmbed />}
     {hasProse && <ImageZoom />}

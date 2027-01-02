@@ -1,6 +1,12 @@
+import type {
+  PagefindSearchData,
+  PagefindSearchOptions,
+  PagefindSearchResult,
+} from '@/utils/pagefind'
 import type { SearchPostItem } from '@/utils/search-index'
 import { isCoreTag, TAG_META_MAP } from '@/taxonomy'
 import { getTagHref, isSearchPage, withBase } from '@/utils/page'
+import { extractPostSlug, isPagefindLoaded, loadPagefind } from '@/utils/pagefind'
 import { createInkSpinePostCard } from '@/utils/post-card'
 import {
   filterSearchPosts,
@@ -8,44 +14,6 @@ import {
   SEARCH_PAGE_SIZE,
 } from '@/utils/search-index'
 import { focusDialogPanel, restoreDialogFocus } from '@/utils/sticky-ui'
-
-interface PagefindSearchData {
-  url: string
-  excerpt: string
-  meta: {
-    title?: string
-    date?: string
-    category?: string
-    description?: string
-    tags?: string
-    collection?: string
-    collectionSlug?: string
-  }
-}
-
-interface PagefindSearchResult {
-  data: () => Promise<PagefindSearchData>
-}
-
-type PagefindFilterCounts = Record<string, Record<string, number>>
-
-interface PagefindSearchResponse {
-  results: PagefindSearchResult[]
-  unfilteredResultCount?: number
-  filters?: PagefindFilterCounts
-  totalFilters?: PagefindFilterCounts
-}
-
-interface PagefindSearchOptions {
-  filters?: Record<string, unknown>
-  sort?: Record<string, 'asc' | 'desc'>
-}
-
-interface PagefindModule {
-  search: (query: string | null, options?: PagefindSearchOptions) => Promise<PagefindSearchResponse>
-  options?: (options: Record<string, unknown>) => Promise<void>
-  filters?: () => Promise<PagefindFilterCounts>
-}
 
 interface SavedSearchState {
   search: string
@@ -56,9 +24,7 @@ interface SavedSearchState {
 const DEBOUNCE_MS = 180
 const SEARCH_STATE_KEY = 'search-feed-state'
 const isXlMedia = window.matchMedia('(min-width: 1280px)')
-const pagefindUrl = withBase('/pagefind/pagefind.js')
 
-let pagefindPromise: Promise<PagefindModule | null> | null = null
 let searchToken = 0
 let debounceTimer: ReturnType<typeof setTimeout> | undefined
 let warmupTimer: ReturnType<typeof setTimeout> | undefined
@@ -81,28 +47,6 @@ function hasSearchQueryParams(search: string): boolean {
   )
 }
 
-function loadPagefind() {
-  if (!pagefindPromise) {
-    pagefindPromise = import(/* @vite-ignore */ pagefindUrl)
-      .then(async (pagefind: PagefindModule) => {
-        try {
-          await pagefind.options?.({ excerptLength: 28 })
-        }
-        catch {}
-        try {
-          await pagefind.filters?.()
-        }
-        catch {}
-        return pagefind
-      })
-      .catch(() => {
-        pagefindPromise = null
-        return null
-      })
-  }
-  return pagefindPromise
-}
-
 function cancelPagefindWarmup() {
   if (warmupTimer !== undefined) {
     clearTimeout(warmupTimer)
@@ -115,7 +59,7 @@ function cancelPagefindWarmup() {
 }
 
 function schedulePagefindWarmup() {
-  if (pagefindPromise) {
+  if (isPagefindLoaded()) {
     return
   }
   cancelPagefindWarmup()
@@ -132,13 +76,6 @@ function schedulePagefindWarmup() {
   else {
     warmupTimer = setTimeout(runWarmup, 1200)
   }
-}
-
-function extractPostSlug(url: string): string {
-  const match = url.match(/\/posts\/([^/?#]+)\/?/)
-  return match
-    ? decodeURIComponent(match[1])
-    : ''
 }
 
 function createRailTagAnchor(tag: string, count: number, isOverflow: boolean): HTMLAnchorElement {

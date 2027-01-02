@@ -3,8 +3,8 @@ import PostList from '@/components/PostList.astro'
 import TimelineSection from '@/components/TimelineSection.astro'
 import HomeInfiniteList from '@/components/Widgets/HomeInfiniteList.astro'
 import TimelineBar from '@/components/Widgets/TimelineBar.astro'
-import TimelineCalendar from '@/components/Widgets/TimelineCalendar.astro'
 import Layout from '@/layouts/Layout.astro'
+import { ui } from '@/ui'
 import { getPinnedPosts, getPosts, getRegularPosts } from '@/utils/content'
 import {
   buildPeriodCounts,
@@ -67,13 +67,50 @@ const initialDayCount = regularCounts.dayCounts.get(initialDate) ?? (latestRegul
     data-chunk-size={HOME_CHUNK}
     data-index-url={withBase('/search-index.json')}
     data-post-base={withBase('/posts')}
+    data-tag-base={withBase('/tags')}
     data-search-base={withBase('/search')}
+    data-collection-base={withBase('/collections')}
   >
     <TimelineSection years={years} activeDate={initialDate} />
   </div>
 
   {/* Filtered Timeline Container (populated on demand when a date/month is chosen) */}
   <div id="timeline-filtered-feed" class="hidden" aria-live="polite" />
+
+  {/* Inline Search Results Container (populated on demand when searching from top bar) */}
+  <section
+    id="home-search-feed"
+    class="hidden"
+    aria-live="polite"
+    data-pagefind-ignore
+    data-msg-searching={ui.searchSearching}
+    data-msg-result-count={ui.searchResultCount}
+    data-msg-local-hint={ui.homeSearchLocalHint}
+  >
+    <div id="home-search-meta" class="mb-5 flex flex-wrap items-center justify-between gap-2 text-3.25 c-muted">
+      <span id="home-search-status" class="font-time" />
+      <a
+        id="home-search-advanced-link"
+        href={withBase('/search/')}
+        class="ml-auto inline-flex items-center gap-1 c-secondary transition-colors hover:(c-primary underline underline-offset-4)"
+      >
+        {ui.homeSearchAdvanced} →
+      </a>
+    </div>
+
+    <ul id="home-search-results" class="col-spine pl-6" />
+
+    <div id="home-search-empty" class="hidden py-14 text-center">
+      <p id="home-search-empty-title" class="text-3.75 c-primary font-medium">
+        {ui.searchNoResults}
+      </p>
+      <p class="mt-2 text-3.25 c-muted">
+        {ui.homeSearchEmptyHint}
+      </p>
+    </div>
+
+    <div id="home-search-sentinel" class="h-1" aria-hidden="true" />
+  </section>
 
   {hasMorePosts && (
     <>
@@ -91,6 +128,5 @@ const initialDayCount = regularCounts.dayCounts.get(initialDate) ?? (latestRegul
     </>
   )}
 
-  <TimelineCalendar />
   <HomeInfiniteList />
 </Layout>

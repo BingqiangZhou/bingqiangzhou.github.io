@@ -1,5 +1,6 @@
 ---
 import CalendarIcon from '@/assets/icons/calendar-icon.svg'
+import SearchIcon from '@/assets/icons/search-icon.svg'
 import { ui } from '@/ui'
 
 interface Props {
@@ -12,15 +13,17 @@ const { initialDate, initialDayCount, totalPosts } = Astro.props
 const [initYear = '', initMonthRaw = '1', initDayRaw = '1'] = initialDate.split('-')
 const initMonth = `${Number(initMonthRaw)} 月`
 const initDay = `${Number(initDayRaw)} 日`
+const searchPlaceholder = ui.homeSearchPlaceholder.replace('{n}', String(totalPosts))
 ---
 
 <div
   id="timeline-bar"
   data-initial-date={initialDate}
   data-initial-day-count={initialDayCount}
+  data-total-posts={totalPosts}
   class="sticky-top-bar sticky top-0 z-30 mb-6 border-b border-transparent bg-background px-[min(7.25vw,3.731rem)] py-2.5 -mx-[min(7.25vw,3.731rem)] lg:(mb-7 px-5 pb-3.5 pt-12 -mx-5)"
 >
-  {/* Browse mode: live scroll-pushed current date + calendar trigger */}
+  {/* Browse & inline search mode: live scroll-pushed current date + persistent search capsule */}
   <div id="timeline-bar-browse" class="h-9 flex items-center justify-between gap-3 lg:h-10">
     <button
       id="timeline-current-date-btn"
@@ -50,34 +53,112 @@ const initDay = `${Number(initDayRaw)} 日`
         class:list={[
           'tl-count-badge shrink-0 rounded-full px-1.75 py-0.5 text-2.75 leading-none font-time transition-opacity',
           initialDayCount > 1
-? 'opacity-100'
-: 'opacity-72',
+            ? 'opacity-100'
+            : 'opacity-72',
         ]}
       >
         {initialDayCount} 篇
       </span>
     </button>
 
-    <div class="flex shrink-0 items-center gap-3">
-      <span class="hidden select-none text-3.25 c-muted font-time sm:inline">
-        共 {totalPosts} 篇
-      </span>
+    <div id="home-search-cluster" class="flex shrink-0 items-center justify-end gap-2 sm:gap-2.5">
+      {/* Mobile (< sm) compact search trigger */}
       <button
-        id="timeline-cal-trigger"
+        id="home-search-mobile-trigger"
         type="button"
-        data-cal-toggle
-        class="ui-cjk-control inline-flex cursor-pointer items-center gap-1.5 border border-secondary/20 rounded-full px-2.75 py-1 text-3.25 c-primary leading-none transition-colors hover:(border-secondary/50 bg-highlight/60)"
-        aria-label="打开或关闭日历"
-        aria-controls="timeline-cal-panel"
+        data-home-search-open
+        class="h-8 w-8 inline-flex shrink-0 cursor-pointer items-center justify-center border border-secondary/18 rounded-full bg-secondary/4 c-primary/85 transition-colors sm:hidden hover:(border-secondary/45 bg-highlight/60 c-primary)"
+        aria-label={ui.homeSearchOpen}
+        aria-controls="home-search-feed"
         aria-expanded="false"
+        title={ui.homeSearchOpen}
       >
-        <CalendarIcon aria-hidden="true" class="aspect-square w-3.5 shrink-0" />
-        <span>{ui.calendar}</span>
+        <SearchIcon aria-hidden="true" class="aspect-square w-3.5" fill="currentColor" />
       </button>
+
+      {/* Single persistent search input capsule (sm+ direct typing; full-width when active) */}
+      <div
+        id="home-search-box"
+        class="hidden h-8.5 min-w-0 items-center gap-2 border border-transparent rounded-full bg-secondary/4 px-3 transition-[width,border-color,background-color] duration-200 lg:(h-9 w-52) sm:(w-46 flex) focus-within:(border-secondary/20 bg-secondary/6 lg:w-64 sm:w-58) hover:bg-secondary/6"
+      >
+        <SearchIcon
+          id="home-search-icon"
+          aria-hidden="true"
+          class="aspect-square w-3.75 shrink-0 c-muted transition-colors"
+          fill="currentColor"
+        />
+        <input
+          id="home-search-input"
+          type="search"
+          placeholder={searchPlaceholder}
+          aria-label={searchPlaceholder}
+          autocomplete="off"
+          autocapitalize="off"
+          enterkeyhint="search"
+          class="srch-input min-w-0 w-full bg-transparent text-3.5 c-primary leading-[1.35] outline-none lg:text-3.75 placeholder:c-muted"
+        />
+        <kbd
+          id="home-search-kbd"
+          aria-hidden="true"
+          class="hidden shrink-0 select-none items-center justify-center border border-secondary/18 rounded px-1.25 py-0.5 text-2.5 c-muted/75 leading-none font-mono lg:inline-flex"
+        >
+          /
+        </kbd>
+        <button
+          id="home-search-clear"
+          type="button"
+          class="hidden shrink-0 cursor-pointer items-center justify-center rounded-full p-1 text-3.25 c-muted leading-none transition-colors hover:c-primary"
+          aria-label={ui.searchClearInput}
+          title={ui.searchClearInput}
+        >
+          ✕
+        </button>
+      </div>
+
+      {/* Active search right-side controls (hidden until .is-searching) */}
+      <div id="home-search-actions" class="hidden shrink-0 items-center gap-2 text-3 sm:gap-2.5">
+        <span
+          id="home-search-count"
+          class="hidden shrink-0 text-3.25 c-muted font-time sm:inline"
+          aria-live="polite"
+        />
+        <div
+          id="home-search-sort"
+          class="ui-cjk-control hidden shrink-0 items-center border border-secondary/15 rounded-full p-0.5 text-3 leading-[1.25]"
+          role="group"
+          aria-label="排序方式"
+        >
+          <button
+            type="button"
+            data-home-sort="relevance"
+            aria-pressed="true"
+            class="col-filter-pill is-active px-2 py-0.5 leading-[1.25]"
+          >
+            {ui.searchSortRelevanceShort}
+          </button>
+          <button
+            type="button"
+            data-home-sort="date"
+            aria-pressed="false"
+            class="col-filter-pill px-2 py-0.5 leading-[1.25]"
+          >
+            {ui.searchSortDateShort}
+          </button>
+        </div>
+        <button
+          id="home-search-close"
+          type="button"
+          class="ui-cjk-control shrink-0 cursor-pointer rounded-full px-1.5 py-1 text-3.25 c-muted leading-none transition-colors hover:c-primary"
+          aria-label="退出搜索"
+          title="退出搜索 (Esc)"
+        >
+          {ui.homeSearchClose}
+        </button>
+      </div>
     </div>
   </div>
 
-  {/* Filter mode: active date/month filter pill + prev/next active day + reset */}
+  {/* Filter mode: active date/month filter pill + prev/next active day + icon-only calendar + reset */}
   <div id="timeline-bar-filter" class="ui-cjk-control hidden min-h-9 flex-wrap items-center justify-between gap-2 lg:min-h-10">
     <div class="flex items-center gap-2 text-3.25 font-time">
       <span id="timeline-filter-label" class="highlight-static px-1 text-3.75 c-primary font-semibold after:bottom-0.15em" />
@@ -106,11 +187,13 @@ const initDay = `${Number(initDayRaw)} 日`
         id="timeline-cal-trigger-filter"
         type="button"
         data-cal-toggle
-        class="cursor-pointer c-primary/80 transition-opacity hover:c-primary"
+        class="inline-flex cursor-pointer items-center justify-center rounded-full p-1 c-primary/80 transition-colors hover:(bg-highlight/60 c-primary)"
+        aria-label={ui.calendarBrowseByDate}
         aria-controls="timeline-cal-panel"
         aria-expanded="false"
+        title={ui.calendarSwitch}
       >
-        {ui.calendar}
+        <CalendarIcon aria-hidden="true" class="aspect-square w-3.75 shrink-0" />
       </button>
       <span class="select-none opacity-25" aria-hidden="true">|</span>
       <button
