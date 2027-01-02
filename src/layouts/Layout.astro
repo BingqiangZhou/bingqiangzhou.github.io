@@ -5,7 +5,6 @@ import Footer from '@/components/Footer.astro'
 import Header from '@/components/Header.astro'
 import Navbar from '@/components/Navbar.astro'
 import BackToTopFloat from '@/components/Widgets/BackToTopFloat.astro'
-import CodeCopyButton from '@/components/Widgets/CodeCopyButton.astro'
 import ImageZoom from '@/components/Widgets/ImageZoom.astro'
 import MediaEmbed from '@/components/Widgets/MediaEmbed.astro'
 import SearchShortcut from '@/components/Widgets/SearchShortcut.astro'
@@ -109,7 +108,6 @@ const fontStyle = themeConfig.global.fontStyle === 'serif'
     </div>
     <Button />
     <BackToTopFloat isPost={isDetailPage} hasToc={hasToc} />
-    {hasProse && <CodeCopyButton />}
     {hasMermaid && <MediaEmbed />}
     {hasProse && <ImageZoom />}
     <SearchShortcut />

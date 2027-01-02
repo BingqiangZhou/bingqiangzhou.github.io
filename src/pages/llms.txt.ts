@@ -75,7 +75,10 @@ export const GET: APIRoute = async () => {
 
   lines.push('')
 
-  return new Response(lines.join('\n'), {
+  // Prepend UTF-8 BOM so browsers decode static `text/plain` files as UTF-8
+  // even when static servers (e.g. `astro preview` / sirv) omit `charset=utf-8`.
+  // WHATWG TextDecoder / fetch().text() strips the leading BOM automatically.
+  return new Response(`\uFEFF${lines.join('\n')}`, {
     headers: {
       'Content-Type': 'text/plain; charset=utf-8',
     },

@@ -12,9 +12,8 @@ import remarkDirective from 'remark-directive'
 import remarkMath from 'remark-math'
 import UnoCSS from 'unocss/astro'
 import { base, themeConfig } from './src/config'
-import { rehypeCodeCopyButton } from './src/plugins/rehype-code-copy-button.mjs'
+import { rehypeCodeBlock } from './src/plugins/rehype-code-block.mjs'
 import { rehypeExternalLinks } from './src/plugins/rehype-external-links.mjs'
-import { rehypeHeadingAnchor } from './src/plugins/rehype-heading-anchor.mjs'
 import { rehypeImageProcessor } from './src/plugins/rehype-image-processor.mjs'
 import { rehypeKatexCjkWarning } from './src/plugins/rehype-katex-cjk-warning.mjs'
 import { rehypeTableWrapper } from './src/plugins/rehype-table-wrapper.mjs'
@@ -79,7 +78,6 @@ export default defineConfig({
         ],
         rehypeKatexCjkWarning,
         rehypeSlug,
-        rehypeHeadingAnchor,
         [
           rehypeImageProcessor,
           { base },
@@ -89,7 +87,7 @@ export default defineConfig({
           { site },
         ],
         rehypeTableWrapper,
-        rehypeCodeCopyButton,
+        rehypeCodeBlock,
       ],
     }),
     syntaxHighlight: {

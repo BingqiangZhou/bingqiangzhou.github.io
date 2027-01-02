@@ -61,7 +61,7 @@ Sitemap.
 ### Markdown pipeline
 
 - **remark**: math (`remark-math`), custom container (`:::note/tip/important/warning/caution`) and text-directive escape (`remark-text-directives`), reading time.
-- **rehype**: KaTeX (`rehype-katex` + `rehype-katex-cjk-warning`), Mermaid, slug, heading anchors, image processing, external links, table wrapper (`rehype-table-wrapper`), code-copy.
+- **rehype**: KaTeX (`rehype-katex` + `rehype-katex-cjk-warning`), Mermaid, slug, image processing, external links, table wrapper (`rehype-table-wrapper`), code block wrapper (`rehype-code-block`).
 - Syntax highlighting via Shiki (github-light/github-dark).
 
 ### Home scroll loading & view transitions
@@ -109,8 +109,8 @@ re-introduce locale plumbing.
 
 - `src/pages/` — all pages (home, `search-index.json.ts`, `llms.txt.ts`, collections, posts + `posts/[slug].md.ts`, core topic hubs `tags/[tag].astro`, about, search, feeds, OG)
 - `src/content/collections/` — collection (合集) Markdown files (`<slug>.md` with `title`, `description`, `status`, `sort`, `numbered`, `startFromZero`, `pin`, plus optional body intro)
-- `src/components/` — Astro components (`PostItem`, `PostList`, `PostMeta`, `PostDate`, `TimelineSection`, `Widgets`: `TimelineBar`/`TimelineCalendar`, `CollectionsIndexBar`/`Rail`, `CollectionBar`/`Rail`, `SearchBar`/`Rail`, `TOC`, `CollectionNav`, `RelatedAndBacklinks`, `BackToTopFloat`, `CodeCopyButton`, `ImageZoom`, `MediaEmbed`, `SearchShortcut`, `HomeInfiniteList`)
-- `src/plugins/` — custom remark/rehype plugins (`remark-container-directives`, `remark-text-directives`, `remark-reading-time`, `rehype-katex-cjk-warning`, `rehype-heading-anchor`, `rehype-image-processor`, `rehype-external-links`, `rehype-table-wrapper`, `rehype-code-copy-button`)
+- `src/components/` — Astro components (`PostItem`, `PostList`, `PostMeta`, `PostDate`, `TimelineSection`, `Widgets`: `TimelineBar`/`TimelineCalendar`, `CollectionsIndexBar`/`Rail`, `CollectionBar`/`Rail`, `SearchBar`/`Rail`, `TOC`, `CollectionNav`, `RelatedAndBacklinks`, `BackToTopFloat`, `ImageZoom`, `MediaEmbed`, `SearchShortcut`, `HomeInfiniteList`)
+- `src/plugins/` — custom remark/rehype plugins (`remark-container-directives`, `remark-text-directives`, `remark-reading-time`, `rehype-katex-cjk-warning`, `rehype-image-processor`, `rehype-external-links`, `rehype-table-wrapper`, `rehype-code-block`)
 - `src/layouts/` — Head.astro (SEO/meta/OG/alternate Markdown), Layout.astro (main wrapper with `hasProse`/`hasMermaid` script gating)
 - `src/utils/` — content querying (`content.ts`), collection aggregation & build-time validation (`collections.ts`), build-time backlinks & IDF related posts (`knowledge-graph.ts`), shared ink-spine card builder (`post-card.ts`), home feed (`home-feed.ts`), timeline calendar (`timeline-calendar.ts`), search static index (`search-index.ts`), shared sticky/scroll-spy/reading-position UI helpers (`sticky-ui.ts`), page/tag URL helpers (`page.ts`)
 - `scripts/` — `new-post.ts`, `format-posts.ts`, `optimize-images.ts`, `check-posts.ts` (supports `--strict` and `--orphans`)

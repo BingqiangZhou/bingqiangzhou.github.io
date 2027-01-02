@@ -15,31 +15,31 @@
 }
 
 /* Headings */
-.heti :where(h1, h2, h3, h4, h5, h6) {
+.heti :where(:is(h1, h2, h3, h4, h5, h6):not(.no-heti):not(.no-heti *)) {
   --at-apply: 'mb-4 mt-1.5em scroll-mt-20 font-semibold lg:scroll-mt-32';
 }
-.heti :where(h1) {
+.heti :where(h1:not(.no-heti):not(.no-heti *)) {
   --at-apply: 'text-5.5 c-primary sm:text-7';
 }
-.heti :where(h2) {
+.heti :where(h2:not(.no-heti):not(.no-heti *)) {
   --at-apply: 'text-5 c-primary sm:text-6';
 }
-.heti :where(h3) {
+.heti :where(h3:not(.no-heti):not(.no-heti *)) {
   --at-apply: 'text-4.5 sm:text-5';
 }
-.heti :where(h4) {
+.heti :where(h4:not(.no-heti):not(.no-heti *)) {
   --at-apply: 'text-4.25 sm:text-4.5';
 }
-.heti :where(h5) {
+.heti :where(h5:not(.no-heti):not(.no-heti *)) {
   --at-apply: 'text-4';
 }
-.heti :where(h6) {
+.heti :where(h6:not(.no-heti):not(.no-heti *)) {
   --at-apply: 'font-normal';
 }
-.heti :where(h1, h2, h3) {
+.heti :where(:is(h1, h2, h3):not(.no-heti):not(.no-heti *)) {
   --at-apply: 'text-balance leading-1.33em cjk:text-pretty cjk:tracking-wider';
 }
-.heti :where(h1 + h2, h2 + h3, h3 + h4, h4 + h5, h5 + h6) {
+.heti :where(:is(h1 + h2, h2 + h3, h3 + h4, h4 + h5, h5 + h6):not(.no-heti):not(.no-heti *)) {
   --at-apply: 'mt-4';
 }
 
@@ -242,22 +242,22 @@ html.dark .heti .table-wrapper {
 }
 
 /* Lists */
-.heti :where(ul, ol) {
+.heti :where(:is(ul, ol):not(.no-heti):not(.no-heti *)) {
   --at-apply: 'my-6 pl-2em';
 }
-.heti :where(ul, ol) :where(ul, ol) {
+.heti :where(:is(ul, ol):not(.no-heti):not(.no-heti *)) :where(ul, ol) {
   --at-apply: 'mb-0.25em mt-0';
 }
-.heti :where(ul) {
+.heti :where(ul:not(.no-heti):not(.no-heti *)) {
   --at-apply: 'list-disc';
 }
-.heti :where(ol) {
+.heti :where(ol:not(.no-heti):not(.no-heti *)) {
   --at-apply: 'list-decimal';
 }
-.heti :where(ul, ol) :where(ul) {
+.heti :where(:is(ul, ol):not(.no-heti):not(.no-heti *)) :where(ul) {
   --at-apply: 'list-circle';
 }
-.heti :where(ul, ol) :where(ul, ol) :where(ul) {
+.heti :where(:is(ul, ol):not(.no-heti):not(.no-heti *)) :where(ul, ol) :where(ul) {
   --at-apply: 'list-square';
 }
 .heti :where(ul.contains-task-list) {
@@ -267,7 +267,7 @@ html.dark .heti .table-wrapper {
   --at-apply: 'mr-2 align-[-0.1em]';
   accent-color: oklch(var(--un-preset-theme-colors-primary));
 }
-.heti :where(li) {
+.heti :where(li:not(.no-heti):not(.no-heti *)) {
   --at-apply: 'mt-0.35em list-unset';
 }
 .heti :is(h1, h2, h3, h4, h5, h6, ul, ol) + :is(ul, ol) {

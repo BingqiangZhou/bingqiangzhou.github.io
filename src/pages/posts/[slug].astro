@@ -301,73 +301,73 @@ const postBreadcrumbs = [
     >
       * * *
     </div>
-
-    {/* Collection Navigation OR Semantic Knowledge Graph + Chronological Adjacent Navigation */}
-    {collectionContexts.length > 0
-      ? (
-          <>
-            <div id="collection-footer" class="scroll-mt-8 lg:scroll-mt-12">
-              <CollectionNav contexts={collectionContexts} />
-            </div>
-            <RelatedAndBacklinks backlinks={backlinks} relatedPosts={relatedPosts} />
-          </>
-        )
-      : (
-          <>
-            <RelatedAndBacklinks backlinks={backlinks} relatedPosts={relatedPosts} />
-            {(prevTimelinePost || nextTimelinePost) && (
-              <nav
-                aria-label="时间线上下篇导航"
-                class="no-heti grid grid-cols-1 mt-8 gap-3 sm:grid-cols-2"
-                data-pagefind-ignore
-              >
-                <div>
-                  {prevTimelinePost && (
-                    <a
-                      href={withBase(`/posts/${prevTimelineSlug}/`)}
-                      class="group block border border-secondary/12 rounded-lg bg-secondary/2.5 p-3.5 text-left transition-colors hover:(border-secondary/30 bg-secondary/4)"
-                    >
-                      <span class="block text-3 c-muted font-time">
-                        ← {ui.timelinePrevPost} · {prevTimelinePost.data.published.toISOString().split('T')[0]}
-                      </span>
-                      <span class="mt-1 block text-3.5 c-primary/90 leading-snug transition-colors group-hover:(c-primary underline underline-offset-4)">
-                        {prevTimelinePost.data.title}
-                      </span>
-                    </a>
-                  )}
-                </div>
-                <div class="sm:text-right">
-                  {nextTimelinePost
-                    ? (
-                        <a
-                          href={withBase(`/posts/${nextTimelineSlug}/`)}
-                          class="group block border border-secondary/12 rounded-lg bg-secondary/2.5 p-3.5 transition-colors hover:(border-secondary/30 bg-secondary/4) sm:text-right"
-                        >
-                          <span class="block text-3 c-muted font-time">
-                            {ui.timelineNextPost} · {nextTimelinePost.data.published.toISOString().split('T')[0]} →
-                          </span>
-                          <span class="mt-1 block text-3.5 c-primary/90 leading-snug transition-colors group-hover:(c-primary underline underline-offset-4)">
-                            {nextTimelinePost.data.title}
-                          </span>
-                        </a>
-                      )
-                    : (
-                        <a
-                          href={withBase('/')}
-                          class="group block border border-secondary/12 rounded-lg bg-secondary/2.5 p-3.5 transition-colors hover:(border-secondary/30 bg-secondary/4) sm:text-right"
-                        >
-                          <span class="block text-3 c-muted font-time">{ui.timelineLatestPost}</span>
-                          <span class="mt-1 block text-3.5 c-primary/90 leading-snug transition-colors group-hover:(c-primary underline underline-offset-4)">
-                            {ui.timelineBackHome} →
-                          </span>
-                        </a>
-                      )}
-                </div>
-              </nav>
-            )}
-          </>
-        )}
   </article>
+
+  {/* Collection Navigation OR Semantic Knowledge Graph + Chronological Adjacent Navigation */}
+  {collectionContexts.length > 0
+    ? (
+        <>
+          <div id="collection-footer" class="scroll-mt-8 lg:scroll-mt-12">
+            <CollectionNav contexts={collectionContexts} />
+          </div>
+          <RelatedAndBacklinks backlinks={backlinks} relatedPosts={relatedPosts} />
+        </>
+      )
+    : (
+        <>
+          <RelatedAndBacklinks backlinks={backlinks} relatedPosts={relatedPosts} />
+          {(prevTimelinePost || nextTimelinePost) && (
+            <nav
+              aria-label="时间线上下篇导航"
+              class="grid grid-cols-1 mt-10 gap-x-8 gap-y-4 border-t border-secondary/10 pt-5 sm:grid-cols-2"
+              data-pagefind-ignore
+            >
+              {prevTimelinePost && (
+                <div class="min-w-0">
+                  <a
+                    href={withBase(`/posts/${prevTimelineSlug}/`)}
+                    class="group block text-left"
+                  >
+                    <span class="block text-3 c-muted font-time">
+                      ← {ui.timelinePrevPost} · {prevTimelinePost.data.published.toISOString().split('T')[0]}
+                    </span>
+                    <span class="mt-1 block text-3.75 c-primary font-medium leading-snug transition-colors group-hover:c-primary/75 cjk:tracking-wide">
+                      {prevTimelinePost.data.title}
+                    </span>
+                  </a>
+                </div>
+              )}
+              <div class:list={['min-w-0 sm:text-right', !prevTimelinePost && 'sm:col-start-2']}>
+                {nextTimelinePost
+                  ? (
+                      <a
+                        href={withBase(`/posts/${nextTimelineSlug}/`)}
+                        class="group block sm:text-right"
+                      >
+                        <span class="block text-3 c-muted font-time">
+                          {ui.timelineNextPost} · {nextTimelinePost.data.published.toISOString().split('T')[0]} →
+                        </span>
+                        <span class="mt-1 block text-3.75 c-primary font-medium leading-snug transition-colors group-hover:c-primary/75 cjk:tracking-wide">
+                          {nextTimelinePost.data.title}
+                        </span>
+                      </a>
+                    )
+                  : (
+                      <a
+                        href={withBase('/')}
+                        class="group block sm:text-right"
+                      >
+                        <span class="block text-3 c-muted font-time">{ui.timelineLatestPost}</span>
+                        <span class="mt-1 block text-3.75 c-primary font-medium leading-snug transition-colors group-hover:c-primary/75 cjk:tracking-wide">
+                          {ui.timelineBackHome} →
+                        </span>
+                      </a>
+                    )}
+              </div>
+            </nav>
+          )}
+        </>
+      )}
 </Layout>
 
 <script>

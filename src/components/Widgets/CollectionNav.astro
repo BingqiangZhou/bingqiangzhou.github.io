@@ -13,7 +13,7 @@ const { contexts } = Astro.props
 {contexts.length > 0 && (
   <aside
     aria-label="合集导航"
-    class="no-heti mt-12 space-y-5"
+    class="mt-10 space-y-8"
     data-pagefind-ignore
   >
     {contexts.map(({ collection, index, prev, next }, contextIdx) => {
@@ -25,72 +25,77 @@ const { contexts } = Astro.props
         : ''
 
       return (
-        <section class="border border-secondary/12 rounded-lg bg-secondary/2.5 p-4.5 lg:p-5.5">
-          {/* Collection Header */}
-          <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-            <a
-              href={withBase(`/collections/${collection.slug}/`)}
-              class="text-4 c-primary font-medium transition-colors cjk:tracking-wide hover:(underline underline-offset-4)"
-            >
-              {ui.collections} · {collection.title}
-            </a>
-            <span class="text-3.25 c-muted font-time">
-              第 {index + 1} / {collection.posts.length} 篇
-            </span>
-          </div>
-
-          {/* Lightweight Catalog Actions (reuses TOC collection panel instead of duplicating full chapter list in HTML) */}
-          <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-3.25">
-            {contextIdx === 0 && (
-              <button
-                type="button"
-                data-article-collection-toggle
-                aria-controls="article-toc"
-                class="cursor-pointer c-muted transition-colors hover:(c-primary underline underline-offset-4)"
+        <section>
+          {/* Section Header — matches Home & Collections editorial hairline motif */}
+          <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5">
+            <div class="min-w-0 flex flex-wrap items-center gap-x-2.5 gap-y-1">
+              <div class="h-0.25 w-8 shrink-0 bg-secondary/20" aria-hidden="true" />
+              <a
+                href={withBase(`/collections/${collection.slug}/`)}
+                class="text-3.5 c-primary font-semibold tracking-wider transition-colors hover:c-primary/75"
               >
-                {ui.collectionCatalog} ▸
-              </button>
-            )}
-            <a
-              href={withBase(`/collections/${collection.slug}/`)}
-              class="c-muted transition-colors hover:(c-primary underline underline-offset-4)"
-            >
-              查看完整合集目录（共 {collection.posts.length} 篇）↗
-            </a>
+                {ui.collections} · {collection.title}
+              </a>
+              <span class="shrink-0 text-3 c-muted font-time">
+                第 {index + 1} / {collection.posts.length} 篇
+              </span>
+            </div>
+
+            <div class="flex shrink-0 items-center gap-2.5 text-3 c-muted">
+              {contextIdx === 0 && (
+                <>
+                  <button
+                    type="button"
+                    data-article-collection-toggle
+                    aria-controls="article-toc"
+                    class="cursor-pointer transition-colors hover:(c-primary underline underline-offset-4)"
+                  >
+                    {ui.collectionCatalog} ▸
+                  </button>
+                  <span class="select-none opacity-35" aria-hidden="true">·</span>
+                </>
+              )}
+              <a
+                href={withBase(`/collections/${collection.slug}/`)}
+                class="transition-colors hover:(c-primary underline underline-offset-4)"
+              >
+                完整合集 ↗
+              </a>
+            </div>
           </div>
 
-          {/* Prev / Next Navigation */}
+          {/* Prev / Next Book-Spread Navigation */}
           {(prev || next) && (
             <nav
               aria-label={`${collection.title} 上下篇导航`}
-              class="grid grid-cols-1 mt-4.5 gap-3 sm:grid-cols-2"
+              class="grid grid-cols-1 mt-4 gap-x-8 gap-y-4 border-y border-secondary/10 py-4 sm:grid-cols-2"
             >
-              <div>
-                {prev && (
+              {prev && (
+                <div class="min-w-0">
                   <a
                     href={withBase(`/posts/${prevSlug}/`)}
-                    class="group block border border-secondary/10 rounded-md bg-background/60 p-3 text-left transition-colors hover:(border-secondary/25 bg-background)"
+                    class="group block text-left"
                   >
                     <span class="block text-3 c-muted font-time">← {ui.collectionPrev}</span>
-                    <span class="mt-1 block text-3.5 c-primary/90 leading-snug transition-colors group-hover:(c-primary underline underline-offset-4)">
+                    <span class="mt-1 block text-3.75 c-primary font-medium leading-snug transition-colors group-hover:c-primary/75 cjk:tracking-wide">
                       {prev.data.title}
                     </span>
                   </a>
-                )}
-              </div>
-              <div class="sm:text-right">
-                {next && (
+                </div>
+              )}
+              {next && (
+                <div class:list={['min-w-0 sm:text-right', !prev && 'sm:col-start-2']}>
                   <a
                     href={withBase(`/posts/${nextSlug}/`)}
-                    class="group block border border-secondary/10 rounded-md bg-background/60 p-3 transition-colors hover:(border-secondary/25 bg-background) sm:text-right"
+                    class="group block sm:text-right"
                   >
                     <span class="block text-3 c-muted font-time">{ui.collectionNext} →</span>
-                    <span class="mt-1 block text-3.5 c-primary/90 leading-snug transition-colors group-hover:(c-primary underline underline-offset-4)">
+                    <span class="mt-1 block text-3.75 c-primary font-medium leading-snug transition-colors group-hover:c-primary/75 cjk:tracking-wide">
                       {next.data.title}
                     </span>
                   </a>
-                )}
-              </div>
+                </div>
+              )}
             </nav>
           )}
         </section>

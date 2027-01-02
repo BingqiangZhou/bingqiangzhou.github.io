@@ -46,33 +46,6 @@ body::selection {
   --at-apply: 'origin-bottom-right scale-x-0 transition-transform ease-out lg:duration-300';
 }
 
-/* Heading Anchor Link >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> */
-.heading-anchor-link {
-  --at-apply: 'inline-block translate-y-0.1em';
-}
-h1:hover .heading-anchor-link svg,
-h2:hover .heading-anchor-link svg,
-h3:hover .heading-anchor-link svg,
-h4:hover .heading-anchor-link svg {
-  --at-apply: 'op-40';
-}
-.heading-anchor-link svg {
-  --at-apply: 'ml-0.4em aspect-square w-0.9em op-0 transition-opacity ease-out active:scale-90';
-}
-.heading-anchor-link:focus-visible svg,
-.heading-anchor-link.copied svg {
-  --at-apply: 'op-100';
-}
-.heading-anchor-link.copied {
-  --at-apply: 'c-emerald-600 dark:c-emerald-400';
-}
-h1:hover .heading-anchor-link svg:hover,
-h2:hover .heading-anchor-link svg:hover,
-h3:hover .heading-anchor-link svg:hover,
-h4:hover .heading-anchor-link svg:hover {
-  --at-apply: 'op-80';
-}
-
 /* Image Zoom >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> */
 .zoom-overlay {
   --at-apply: 'fixed left-0 top-0 z-999 hidden h-full w-full cursor-zoom-out bg-background/95 op-0 transition-opacity duration-300';
@@ -99,52 +72,9 @@ h4:hover .heading-anchor-link svg:hover {
   --at-apply: 'pointer-events-none fixed bottom-5 left-1/2 z-1001 max-w-[min(90vw,42rem)] -translate-x-1/2 rounded-full border border-secondary/15 bg-background/92 px-4 py-1.5 text-center text-3.25 c-primary/90 leading-snug shadow-sm backdrop-blur op-0 transition-opacity duration-200';
 }
 
-/* Code Copy Button >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> */
+/* Code Block Language Badge >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> */
 .code-lang {
-  --at-apply: 'pointer-events-none absolute right-2.8 top-2.5 z-10 select-none text-2.75 c-muted font-mono uppercase tracking-wider transition-opacity duration-150';
-}
-.code-block-wrapper:hover .code-lang,
-.code-block-wrapper:focus-within .code-lang {
-  --at-apply: 'op-0';
-}
-@media (hover: none) {
-  .code-lang {
-    --at-apply: 'right-12';
-  }
-}
-.code-copy-button {
-  --at-apply: 'absolute right-2.2 top-2.2 z-10 grid aspect-square w-8 cursor-pointer place-items-center uno-round-border';
-  --at-apply: 'border-secondary/15 bg-background c-secondary/80 op-0 hover:(border-primary/15 c-primary/80)';
-  transition: opacity 0.15s ease-out, background-color 0.15s ease-out;
-}
-.code-block-wrapper:hover .code-copy-button,
-.code-copy-button:focus-visible,
-.code-copy-button.copied {
-  --at-apply: 'op-100';
-}
-@media (hover: none) {
-  .code-copy-button {
-    --at-apply: 'op-75';
-  }
-}
-.icon-copy,
-.icon-check {
-  --at-apply: '[grid-area:1/1] aspect-square w-50%';
-}
-.icon-check {
-  --at-apply: 'op-0';
-}
-.code-copy-button.copied {
-  --at-apply: 'border-none bg-emerald-600 c-background';
-}
-html.dark .code-copy-button.copied {
-  --at-apply: 'bg-emerald-500';
-}
-.code-copy-button.copied .icon-copy {
-  --at-apply: 'op-0';
-}
-.code-copy-button.copied .icon-check {
-  --at-apply: 'op-100';
+  --at-apply: 'pointer-events-none absolute right-2.8 top-2.5 z-10 select-none text-2.75 c-muted font-mono uppercase tracking-wider';
 }
 
 /* Timeline & Calendar (Monochrome Warm Ink Wash) >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> */
@@ -189,8 +119,7 @@ html.dark {
 }
 /* Use EarlySummer metrics first on CJK UI controls so STIX's Latin descender strut doesn't shift CJK text vertically */
 html.font-serif .ui-cjk-control,
-html.font-serif .col-filter-pill,
-html.font-serif .abt-copy-btn {
+html.font-serif .col-filter-pill {
   font-family: 'EarlySummer', 'STIX', ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif;
 }
 
@@ -1083,47 +1012,6 @@ html.reduce-motion .col-dot-pulse {
   font-weight: 500;
 }
 
-/* About Page (Editorial Colophon & Living Ledger) >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> */
-.abt-colophon-heading {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-}
-.abt-colophon-heading::before {
-  content: '';
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  border-radius: 999px;
-  background-color: oklch(var(--un-preset-theme-colors-primary) / 0.82);
-  flex-shrink: 0;
-}
-.abt-copy-btn {
-  display: inline-flex;
-  align-items: center;
-  margin-left: 0.45rem;
-  padding: 0.08rem 0.55rem;
-  border-radius: 999px;
-  border: 1px solid oklch(var(--un-preset-theme-colors-secondary) / 0.2);
-  font-size: 0.75rem;
-  line-height: 1.35;
-  color: oklch(var(--un-preset-theme-colors-primary) / 0.85);
-  background-color: transparent;
-  cursor: pointer;
-  vertical-align: 0.05em;
-  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
-}
-.abt-copy-btn:hover {
-  border-color: oklch(var(--un-preset-theme-colors-secondary) / 0.5);
-  background-color: oklch(var(--un-preset-theme-colors-highlight) / 0.6);
-  color: oklch(var(--un-preset-theme-colors-primary));
-}
-.abt-copy-btn.is-copied {
-  border-color: oklch(var(--un-preset-theme-colors-primary) / 0.35);
-  background-color: var(--tl-badge-bg);
-  color: oklch(var(--un-preset-theme-colors-primary));
-}
-
 /* Print Styles >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> */
 @media print {
   header,
@@ -1145,7 +1033,6 @@ html.reduce-motion .col-dot-pulse {
   #tag-bar,
   #tag-right-rail,
   #tag-narrow-strip,
-  .abt-copy-btn,
   .zoom-caption,
   [data-col-actions],
   #timeline-cal-panel,
@@ -1154,9 +1041,7 @@ html.reduce-motion .col-dot-pulse {
   #timeline-cal-trigger-filter,
   #theme-toggle-button,
   #floating-actions,
-  #back-to-top-float,
-  .code-copy-button,
-  .heading-anchor-link {
+  #back-to-top-float {
     display: none !important;
   }
   #timeline-bar {

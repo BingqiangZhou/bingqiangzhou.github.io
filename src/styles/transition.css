@@ -54,8 +54,7 @@ html.reduce-motion {
   .tl-hm-cell,
   .art-spine-item,
   .col-dot,
-  .col-filter-pill,
-  .abt-copy-btn {
+  .col-filter-pill {
     transition: none;
   }
 
