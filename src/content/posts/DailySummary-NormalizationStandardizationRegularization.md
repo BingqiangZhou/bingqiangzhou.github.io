@@ -1,7 +1,7 @@
 ---
 title: "归一化(Normalization)、标准化(Standardization)与正则化(Regularization)"
 published: 2020-08-26
-description: "回到学校一个星期了，算是差不多找回状态了。"
+description: "系统梳理机器学习与深度学习中归一化（Normalization）、标准化（Standardization）与正则化（Regularization）的概念区别、常见公式与适用场景。"
 category: 学习笔记
 tags: [深度学习, 神经网络]
 ---

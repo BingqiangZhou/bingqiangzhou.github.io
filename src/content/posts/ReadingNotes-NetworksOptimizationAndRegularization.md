@@ -266,7 +266,7 @@ Xavier 初始化和 He 初始化的具体设置情况，$M_{l-1}$和$M_l$分别�
 
 G 是分组数，需要满足 C 可以整除 G。
 
-![归一化方法](/assets/images/2020/20200720/normalization-methods.png)
+![归一化方法](/assets/images/2020/20200720/normalization-methods.webp)
 
 [参考博客：An Overview of Normalization Methods in Deep Learning](https://mlexplained.com/2018/11/30/an-overview-of-normalization-methods-in-deep-learning/)
 

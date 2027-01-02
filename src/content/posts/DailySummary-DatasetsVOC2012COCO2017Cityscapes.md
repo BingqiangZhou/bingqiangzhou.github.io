@@ -27,7 +27,7 @@ Visual Object Classes Challenge 2012 (VOC2012)
 
 - Indoor: bottle(5), chair(9), dining table(11), potted plant(16), sofa(19), tv/monitor(20)
 
-![语义分割标注](/assets/images/2020/20200701/voc-segmentation-label.jpeg)
+![语义分割标注](/assets/images/2020/20200701/voc-segmentation-label.webp)
 
 这个数据可以完成如下任务：
 

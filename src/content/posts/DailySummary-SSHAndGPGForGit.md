@@ -1,7 +1,7 @@
 ---
 title: "windows下git配置ssh和gpg"
 published: 2019-08-20
-description: "今天总结一下git配置ssh和gpg。"
+description: "记录 Windows 环境下安装配置 PortableGit、生成并绑定 GitHub SSH 密钥与 GPG 签名验证的完整操作步骤。"
 category: 实践记录
 tags: [开发与运维, Git]
 ---

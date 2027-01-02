@@ -85,7 +85,7 @@ toc: true
 
    现在回头看，我觉得过去很多所谓"会用电脑"，其实有相当一部分是在给机器当翻译。人脑子里明明只有一个目标，落到电脑上，却总要拆成一堆很零碎的动作。很多时候不是事情本身真有那么复杂，而是旧系统根本听不懂你的意图，只能逼着你先把目标嚼碎，再翻译成它能执行的步骤。这也是为什么我现在越来越自然地把 AI 当同事，而不只是当工具。
 
-![当同事，不当工具](/assets/images/2026/20260426/aicollab-01-coworker-concept.jpeg)
+![当同事，不当工具](/assets/images/2026/20260426/aicollab-01-coworker-concept.webp)
 
 2. 几个方法论，贯穿后文的所有场景：
 
@@ -98,13 +98,13 @@ toc: true
 
 ## 一、日常使用：AI 作为随身顾问
 
-![日常使用：AI 作为随身顾问](/assets/images/2026/20260426/aicollab-02-daily-advisor.jpeg)
+![日常使用：AI 作为随身顾问](/assets/images/2026/20260426/aicollab-02-daily-advisor.webp)
 
 ### 划词工具栏
 
 我现在主要用的是**豆包的划词工具栏功能**，它能在电脑全局实现划词唤醒。最方便的是支持自定义划词动作——比如我写了一个"概念解释器"，划词后直接给出学术概念的通俗解释，省去了每次都要打开浏览器搜索的麻烦。市面上类似的工具还有夸克、飞书等提供的划词工具栏。更进阶的方案比如 Pot Desktop、Cherry Studio 支持自定义 API（可以接入更强的模型），但目前豆包对我来说够用了。
 
-![划词工具栏示例](/assets/images/2026/20260426/aicollab-03-selection-toolbar.jpeg)
+![划词工具栏示例](/assets/images/2026/20260426/aicollab-03-selection-toolbar.webp)
 
 划词功能，我一般拿来做日常问答以及基本的搜索，翻译这些比较简单的事情。大家在日常使用 AI 的时候可以刻意**降低使用 AI 的摩擦力**，让 AI 的入口尽可能贴近你的工作流。摩擦力越低，越愿意用，AI 能被挖掘出来的价值就容易越大。
 
@@ -128,17 +128,17 @@ toc: true
 
 GPT-Image-2 生成图片的"自然感"能够达到"以假乱真"的水平，这也要求我们提高评价标准，从更细致的内容层面进行检查。（如根据上下文生成科研绘图，应根据自身理解与其进行交叉验证比较）我们已经正式迈入了"有图未必有真相"，"图片内容不再可靠"的时代，未来我们很难通过肉眼以极短的时间判断出来一张高真实度的图片是否可信，可能需要仔细检查细节一致性，逻辑关系，来源链路与发布主体。而不是"看起来像真的"。
 
-![GPT-Image-2 生成示例](/assets/images/2026/20260426/aicollab-05-gpt-image-example.jpeg)
+![GPT-Image-2 生成示例](/assets/images/2026/20260426/aicollab-05-gpt-image-example.webp)
 
 最近我真的在看到可能任何一张社交媒体传播的图片，我都会怀疑是不是 AI 生成的（特别是在这样一个魔幻的时代，看到很多很多可能不太符合正常逻辑的事情发生）
 
-![对社交媒体图片的真伪存疑](/assets/images/2026/20260426/aicollab-06-gpt-image-example2.jpeg)
+![对社交媒体图片的真伪存疑](/assets/images/2026/20260426/aicollab-06-gpt-image-example2.webp)
 
 ---
 
 ## 二、科研
 
-![科研](/assets/images/2026/20260426/aicollab-07-research-cover.jpeg)
+![科研](/assets/images/2026/20260426/aicollab-07-research-cover.webp)
 
 ### 科研文献阅读
 
@@ -152,7 +152,7 @@ GPT-Image-2 生成图片的"自然感"能够达到"以假乱真"的水平，这�
 
 找到几篇感兴趣的论文以后（找到锚点），借助 **Paper Connect** 等工具，可视化文献间的引用关系，快速判断研究热度与技术脉络。（这些数据应该也同步给 Agent）
 
-![文献引用网络可视化](/assets/images/2026/20260426/aicollab-08-citation-network.jpeg)
+![文献引用网络可视化](/assets/images/2026/20260426/aicollab-08-citation-network.webp)
 
 做成适合 Agent 用的 Skill，调研的时候自动分析好文章的引与被引关系，和我交流这些文献，搞清楚这些文献之间的逻辑关系，最终自动下载相关论文以供后续引用或精读。
 
@@ -166,7 +166,7 @@ GPT-Image-2 生成图片的"自然感"能够达到"以假乱真"的水平，这�
 
 - **Gemini 负责宏观视角**：从 动机→数学建模→实验→结论→评述 五个角度分析一篇论文（这个格式也方便写周报，直接截图就行）
 
-![Gemini 宏观视角分析示例](/assets/images/2026/20260426/aicollab-09-gemini-macro.jpeg)
+![Gemini 宏观视角分析示例](/assets/images/2026/20260426/aicollab-09-gemini-macro.webp)
 
 - **GPT 负责逐句精读**：最近我也发现了 HJFY（[https://hjfy.top/](https://hjfy.top/)）这样的网站，可以先辅助做论文翻译；另外我会结合自己做的 GPT 精读 Skill / GPTs，对关键句子做更细的解释。
 
@@ -231,7 +231,7 @@ GPT-Image-2 生成图片的"自然感"能够达到"以假乱真"的水平，这�
 
 ## 三、Code Agent
 
-![Code Agent](/assets/images/2026/20260426/aicollab-10-codeagent-cover.jpeg)
+![Code Agent](/assets/images/2026/20260426/aicollab-10-codeagent-cover.webp)
 
 ### 工具演变
 
@@ -268,7 +268,7 @@ GPT-Image-2 生成图片的"自然感"能够达到"以假乱真"的水平，这�
 
 ## 四、多回顾，最好定期复盘
 
-![多回顾，定期复盘](/assets/images/2026/20260426/aicollab-11-review-cover.jpeg)
+![多回顾，定期复盘](/assets/images/2026/20260426/aicollab-11-review-cover.webp)
 
 ### Skill 不是越多越好
 
@@ -298,7 +298,7 @@ OpenAI 和 Anthropic 都在官方文档里提到过，相关工具最好尽量�
 
 **第一步，是把决策可视化。**
 
-![把决策可视化](/assets/images/2026/20260426/aicollab-12-decision-visualize.jpeg)
+![把决策可视化](/assets/images/2026/20260426/aicollab-12-decision-visualize.webp)
 
 我会尽量把自己思考的东西打出来，输入到幕布里，再转成思维导图去看。这里最关键的不是工具，而是要自己动手，尽量不要复制粘贴。AI 可以辅助，但这一步我更希望是我自己在输入、在整理、在重新组织。因为只有这样，我才能确认这些内容真的是我自己想清楚的，而不是只是看 AI 说得很顺，就默认它是对的。
 
@@ -320,7 +320,7 @@ OpenAI 和 Anthropic 都在官方文档里提到过，相关工具最好尽量�
 
 ## 五、AI 时代生存（学习）指南
 
-![AI 时代生存指南](/assets/images/2026/20260426/aicollab-13-human-main-variable.jpeg)
+![AI 时代生存指南](/assets/images/2026/20260426/aicollab-13-human-main-variable.webp)
 
 ### 学会主动降噪
 
@@ -340,7 +340,7 @@ OpenAI 和 Anthropic 都在官方文档里提到过，相关工具最好尽量�
 
 如果把"人是主变量"这件事再画得更直接一点，大概就是下面这个样子。
 
-!["人是主变量"示意](/assets/images/2026/20260426/aicollab-13-human-main-variable.jpeg)
+!["人是主变量"示意](/assets/images/2026/20260426/aicollab-13-human-main-variable.webp)
 
 ### 不能只会用 AI
 

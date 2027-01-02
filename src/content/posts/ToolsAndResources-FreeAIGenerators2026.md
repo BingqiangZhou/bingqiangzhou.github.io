@@ -303,15 +303,15 @@ with sync_playwright() as p:
 
 <div style="display:flex;flex-wrap:wrap;gap:12px;margin:16px 0">
   <div style="flex:1;min-width:280px">
-    <img src="/assets/images/2026/20260502/pollinations-landscape.jpg" alt="默认模型 - 山湖日落" style="width:100%;border-radius:8px" />
+    <img src="/assets/images/2026/20260502/pollinations-landscape.webp" alt="默认模型 - 山湖日落" style="width:100%;border-radius:8px" />
     <p style="text-align:center;font-size:0.85em;margin-top:4px">默认模型 · 89KB · 2.7s</p>
   </div>
   <div style="flex:1;min-width:280px">
-    <img src="/assets/images/2026/20260502/pollinations-flux-landscape.jpg" alt="Flux 模型 - 山湖日落" style="width:100%;border-radius:8px" />
+    <img src="/assets/images/2026/20260502/pollinations-flux-landscape.webp" alt="Flux 模型 - 山湖日落" style="width:100%;border-radius:8px" />
     <p style="text-align:center;font-size:0.85em;margin-top:4px">Flux 模型 · 78KB · 90s</p>
   </div>
   <div style="flex:1;min-width:280px">
-    <img src="/assets/images/2026/20260502/pollinations-gptimage-landscape.jpg" alt="GPT Image - 山湖日落" style="width:100%;border-radius:8px" />
+    <img src="/assets/images/2026/20260502/pollinations-gptimage-landscape.webp" alt="GPT Image - 山湖日落" style="width:100%;border-radius:8px" />
     <p style="text-align:center;font-size:0.85em;margin-top:4px">GPT Image 1 Mini · 75KB · 2s</p>
   </div>
 </div>
@@ -322,19 +322,19 @@ GPT Image 1 Mini 速度最快（仅 2 秒），色调更偏暖橘色。默认模
 
 <div style="display:flex;flex-wrap:wrap;gap:12px;margin:16px 0">
   <div style="flex:1;min-width:200px">
-    <img src="/assets/images/2026/20260502/pollinations-text.jpg" alt="默认模型 - 机器人猫" style="width:100%;border-radius:8px" />
+    <img src="/assets/images/2026/20260502/pollinations-text.webp" alt="默认模型 - 机器人猫" style="width:100%;border-radius:8px" />
     <p style="text-align:center;font-size:0.85em;margin-top:4px">默认模型 · 78KB · 79s</p>
   </div>
   <div style="flex:1;min-width:200px">
-    <img src="/assets/images/2026/20260502/pollinations-flux-text.jpg" alt="Flux 模型 - 机器人猫" style="width:100%;border-radius:8px" />
+    <img src="/assets/images/2026/20260502/pollinations-flux-text.webp" alt="Flux 模型 - 机器人猫" style="width:100%;border-radius:8px" />
     <p style="text-align:center;font-size:0.85em;margin-top:4px">Flux · 80KB · 80s</p>
   </div>
   <div style="flex:1;min-width:200px">
-    <img src="/assets/images/2026/20260502/pollinations-turbo-text.jpg" alt="Turbo 模型 - 机器人猫" style="width:100%;border-radius:8px" />
+    <img src="/assets/images/2026/20260502/pollinations-turbo-text.webp" alt="Turbo 模型 - 机器人猫" style="width:100%;border-radius:8px" />
     <p style="text-align:center;font-size:0.85em;margin-top:4px">Turbo · 71KB · 80s</p>
   </div>
   <div style="flex:1;min-width:200px">
-    <img src="/assets/images/2026/20260502/pollinations-gptimage-text.jpg" alt="GPT Image - 机器人猫" style="width:100%;border-radius:8px" />
+    <img src="/assets/images/2026/20260502/pollinations-gptimage-text.webp" alt="GPT Image - 机器人猫" style="width:100%;border-radius:8px" />
     <p style="text-align:center;font-size:0.85em;margin-top:4px">GPT Image · 69KB · 82s</p>
   </div>
 </div>
@@ -345,15 +345,15 @@ GPT Image 1 Mini 速度最快（仅 2 秒），色调更偏暖橘色。默认模
 
 <div style="display:flex;flex-wrap:wrap;gap:12px;margin:16px 0">
   <div style="flex:1;min-width:280px">
-    <img src="/assets/images/2026/20260502/pollinations-cyberpunk.jpg" alt="默认模型 - 赛博朋克" style="width:100%;border-radius:8px" />
+    <img src="/assets/images/2026/20260502/pollinations-cyberpunk.webp" alt="默认模型 - 赛博朋克" style="width:100%;border-radius:8px" />
     <p style="text-align:center;font-size:0.85em;margin-top:4px">默认模型 · 129KB · 80s</p>
   </div>
   <div style="flex:1;min-width:280px">
-    <img src="/assets/images/2026/20260502/pollinations-flux-cyberpunk.jpg" alt="Flux 模型 - 赛博朋克" style="width:100%;border-radius:8px" />
+    <img src="/assets/images/2026/20260502/pollinations-flux-cyberpunk.webp" alt="Flux 模型 - 赛博朋克" style="width:100%;border-radius:8px" />
     <p style="text-align:center;font-size:0.85em;margin-top:4px">Flux 模型 · 129KB · 91s</p>
   </div>
   <div style="flex:1;min-width:280px">
-    <img src="/assets/images/2026/20260502/pollinations-gptimage-cyberpunk.jpg" alt="GPT Image - 赛博朋克" style="width:100%;border-radius:8px" />
+    <img src="/assets/images/2026/20260502/pollinations-gptimage-cyberpunk.webp" alt="GPT Image - 赛博朋克" style="width:100%;border-radius:8px" />
     <p style="text-align:center;font-size:0.85em;margin-top:4px">GPT Image · 132KB · 91s</p>
   </div>
 </div>
