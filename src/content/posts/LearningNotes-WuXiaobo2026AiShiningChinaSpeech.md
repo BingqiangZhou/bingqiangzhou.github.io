@@ -6,7 +6,8 @@ category: 见闻纪要
 tags: [AI前沿, 财商与商业, 芯片算力, 创业与商业]
 toc: true
 abbrlink: wuxiaobo-2026-ai-shining-china
-collection: video-notes
+collection: annual-speeches
+collectionOrder: 2
 ---
 
 > 「历史就是此刻，未来就在现场。」

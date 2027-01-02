@@ -6,7 +6,8 @@ category: 见闻纪要
 tags: [AI前沿, 创业与商业]
 toc: true
 abbrlink: liu-run-2026-third-evolution
-collection: video-notes
+collection: annual-speeches
+collectionOrder: 1
 ---
 
 > 「在平台期，只要方向还朝着大海，蜿蜒，也是前进。」

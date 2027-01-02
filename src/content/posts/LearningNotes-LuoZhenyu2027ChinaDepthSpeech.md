@@ -6,7 +6,8 @@ category: 见闻纪要
 tags: [AI前沿, 个人成长, 财商与商业, 语音AI, 罗振宇]
 toc: true
 abbrlink: luo-zhenyu-2027-china-depth
-collection: video-notes
+collection: annual-speeches
+collectionOrder: 3
 ---
 
 > 困境有困境的尺寸，我心有我心的纵深。
