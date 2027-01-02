@@ -37,7 +37,7 @@ for (const col of collections) {
   }
 }
 
-const { coreTags, divergentTags } = partitionTags(allTags, tagCounts)
+const { coreTags } = partitionTags(allTags, tagCounts)
 const totalPosts = posts.length
 const initialPosts = posts.slice(0, SEARCH_PAGE_SIZE)
 ---
@@ -49,15 +49,13 @@ const initialPosts = posts.slice(0, SEARCH_PAGE_SIZE)
   {/* Solid flush sticky search bar (102.67px aligned) */}
   <SearchBar totalPosts={totalPosts} />
 
-  {/* Unified responsive ink-spine facet panel (xl+ right rail / < xl drawer) + narrow strip */}
+  {/* Unified responsive ink-spine facet panel (xl+ right rail / < xl drawer) */}
   <SearchRail
     categories={allCategories}
     categoryCounts={categoryCounts}
     coreTags={coreTags}
-    divergentTags={divergentTags}
     tagCounts={tagCounts}
     yearCounts={yearCounts}
-    totalPosts={totalPosts}
   />
 
   {/* Search Root */}
@@ -79,20 +77,12 @@ const initialPosts = posts.slice(0, SEARCH_PAGE_SIZE)
     data-label-reset={ui.searchReset}
     data-label-active={ui.searchActiveLabel}
     data-label-clear-filters={ui.searchClearFilters}
-    data-label-related={ui.tagRelatedTopics}
   >
     {/* Mobile-only compact live count row (desktop shows count inside #search-bar) */}
     <div id="search-mobile-count" class="mb-3 hidden text-3 c-muted font-time sm:hidden" />
 
     {/* Active Filter Chips Bar (visible only when tag, category, or year filter is active) */}
     <div id="search-active-filters" class="mb-5 hidden flex-wrap items-center gap-2 text-3" />
-
-    {/* Single-tag Editorial Context & Co-occurring Tags Banner */}
-    <section
-      id="search-tag-context"
-      class="mb-6 hidden border-b border-secondary/10 pb-4 space-y-2.5"
-      aria-label="当前标签导览"
-    />
 
     {/* Transient Status Message (searching / missing index) */}
     <div id="search-status" class="mb-4 hidden text-3.25 c-muted font-time" />

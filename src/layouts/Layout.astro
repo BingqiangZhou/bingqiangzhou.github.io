@@ -57,7 +57,7 @@ const {
   breadcrumbs,
   pageSchemaType,
 } = Astro.props
-const { isHome, isPost: isDetailPage, isCollection, isSearch, isTag } = getPageInfo(Astro.url.pathname)
+const { isHome, isPost: isDetailPage, isCollectionDetail, isSearch, isTag } = getPageInfo(Astro.url.pathname)
 const fontStyle = themeConfig.global.fontStyle === 'serif'
 ? 'font-serif'
 : 'font-sans'
@@ -95,7 +95,7 @@ const fontStyle = themeConfig.global.fontStyle === 'serif'
         'mx-auto max-w-205.848 min-h-vh w-full px-[min(7.25vw,3.731rem)] pb-10 pt-7 min-h-dvh',
         'lg:(mb-12 ml-[19.5rem] mr-8 max-w-[min(calc(100%-22.5rem),48rem)] min-h-full p-0)',
         'xl:(ml-[max(19.5rem,calc(50%-24rem))] max-w-[min(calc(100%-38.5rem),48rem)])',
-        (isHome || isCollection || isSearch || isTag)
+        (isHome || isCollectionDetail || isSearch || isTag)
 ? 'lg:mt-0'
 : 'lg:mt-12',
       ]}

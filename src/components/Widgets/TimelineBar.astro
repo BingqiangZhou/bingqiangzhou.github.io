@@ -37,16 +37,9 @@ const searchPlaceholder = ui.homeSearchPlaceholder.replace('{n}', String(totalPo
         aria-hidden="true"
       />
       <span class="inline-flex items-baseline gap-1 text-3.75 c-primary font-semibold tracking-wide font-time">
-        <span id="bar-slot-year" class="tl-slot-wrap" data-val={initYear}>
-          <span class="tl-slot-item tl-slot-current">{initYear}</span>
-        </span>
+        <span id="bar-date-year">{initYear}</span>
         <span class="select-none text-3 opacity-35" aria-hidden="true">·</span>
-        <span id="bar-slot-month" class="tl-slot-wrap" data-val={initMonth}>
-          <span class="tl-slot-item tl-slot-current">{initMonth}</span>
-        </span>
-        <span id="bar-slot-day" class="tl-slot-wrap" data-val={initDay}>
-          <span class="tl-slot-item tl-slot-current">{initDay}</span>
-        </span>
+        <span id="bar-date-md">{initMonth} {initDay}</span>
       </span>
       <span
         id="bar-day-count"
@@ -166,23 +159,6 @@ const searchPlaceholder = ui.homeSearchPlaceholder.replace('{n}', String(totalPo
     </div>
 
     <div class="flex flex-wrap items-center gap-2 text-3.25">
-      <div id="timeline-filter-day-nav" class="flex items-center gap-1.5">
-        <button
-          id="timeline-prev-day"
-          type="button"
-          class="cursor-pointer rounded px-1.5 py-0.5 c-primary/75 transition-opacity disabled:(cursor-default opacity-25) hover:c-primary"
-        >
-          ‹ {ui.calendarPrevDay}
-        </button>
-        <button
-          id="timeline-next-day"
-          type="button"
-          class="cursor-pointer rounded px-1.5 py-0.5 c-primary/75 transition-opacity disabled:(cursor-default opacity-25) hover:c-primary"
-        >
-          {ui.calendarNextDay} ›
-        </button>
-        <span class="select-none opacity-25" aria-hidden="true">|</span>
-      </div>
       <button
         id="timeline-cal-trigger-filter"
         type="button"

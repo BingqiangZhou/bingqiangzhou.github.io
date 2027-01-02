@@ -55,8 +55,7 @@ The flag leaves `pnpm-lock.yaml` clean (registry deps store only integrity hashe
 
 ### Key integrations
 
-UnoCSS (Wind3 preset, dark/light theming via oklch), Pagefind (search), astro-og-canvas,
-Sitemap.
+UnoCSS (Wind3 preset, dark/light theming via oklch), Pagefind (search), Sitemap.
 
 ### Markdown pipeline
 
@@ -80,15 +79,16 @@ Sitemap.
   `src/layouts/Layout.astro` for quick clicks and touch taps.
 - **Unified static site index & core topic hubs**:
   - `src/pages/search-index.json.ts` serves a single dictionary-and-tuple static metadata index
-    shared in-memory across the homepage infinite scroll & vertical timeline calendar
-    (`TimelineCalendar.astro` + `src/utils/timeline-calendar.ts`), `/search/` infinite scroll,
-    multi-tag/year/category facet filtering, and lazy long-tail tag hydration (Pagefind WASM loads
-    on demand only when a keyword query is entered), and `/tags/[tag]/` chunked scrolling.
+    shared in-memory across homepage infinite scroll, homepage inline search fallback
+    (`src/utils/home-search.ts`), global icon-only calendar (`TimelineCalendar.astro` +
+    `src/utils/timeline-calendar.ts`), `/search/` infinite scroll & multi-facet filtering
+    (Pagefind WASM loads on demand when a keyword query is entered via shared `src/utils/pagefind.ts`),
+    and `/tags/[tag]/` chunked scrolling.
   - `src/pages/search/index.astro` server-renders the first 12 posts (`SEARCH_PAGE_SIZE`) and a
-    single responsive facet panel (SSR'ing core tags + top 12 divergent tags, hydrating long-tail
-    tags on demand); `src/pages/tags/[tag].astro` builds dedicated SEO topic hub pages strictly for
-    the 14 `CORE_TAGS` (open divergent tag links route straight to `/search/?tag=<tag>` via
-    `getTagHref()` in `src/utils/page.ts`).
+    single responsive facet panel covering years, 6 categories, and the 14 `CORE_TAGS` (open
+    divergent tags remain filterable via `/search/?tag=<tag>` URLs or card `#tag` clicks);
+    `src/pages/tags/[tag].astro` builds dedicated SEO topic hub pages strictly for the 14
+    `CORE_TAGS` (`getTagHref()` in `src/utils/page.ts`).
 - **Knowledge graph & Agent-native distribution**:
   - `src/utils/knowledge-graph.ts` statically computes build-time inbound backlinks (from internal
     `/posts/<slug>/` references) and IDF-weighted related posts (0 KB client JS), rendered by
@@ -107,12 +107,12 @@ re-introduce locale plumbing.
 
 ## Where things live (source map)
 
-- `src/pages/` — all pages (home, `search-index.json.ts`, `llms.txt.ts`, collections, posts + `posts/[slug].md.ts`, core topic hubs `tags/[tag].astro`, about, search, feeds, OG)
+- `src/pages/` — all pages (home, `search-index.json.ts`, `llms.txt.ts`, collections, posts + `posts/[slug].md.ts`, core topic hubs `tags/[tag].astro`, about, search, feeds)
 - `src/content/collections/` — collection (合集) Markdown files (`<slug>.md` with `title`, `description`, `status`, `sort`, `numbered`, `startFromZero`, `pin`, plus optional body intro)
-- `src/components/` — Astro components (`PostItem`, `PostList`, `PostMeta`, `PostDate`, `TimelineSection`, `Widgets`: `TimelineBar`/`TimelineCalendar`, `CollectionsIndexBar`/`Rail`, `CollectionBar`/`Rail`, `SearchBar`/`Rail`, `TOC`, `CollectionNav`, `RelatedAndBacklinks`, `BackToTopFloat`, `ImageZoom`, `MediaEmbed`, `SearchShortcut`, `HomeInfiniteList`)
+- `src/components/` — Astro components (`PostItem`, `PostList`, `PostMeta`, `PostDate`, `TimelineSection`, `Widgets`: `TimelineBar`/`TimelineCalendar`, `CollectionBar`, `SearchBar`/`Rail`, `TOC`, `CollectionNav`, `RelatedAndBacklinks`, `BackToTopFloat`, `ImageZoom`, `MediaEmbed`, `SearchShortcut`, `HomeInfiniteList`)
 - `src/plugins/` — custom remark/rehype plugins (`remark-container-directives`, `remark-text-directives`, `remark-reading-time`, `rehype-katex-cjk-warning`, `rehype-image-processor`, `rehype-external-links`, `rehype-table-wrapper`, `rehype-code-block`)
 - `src/layouts/` — Head.astro (SEO/meta/OG/alternate Markdown), Layout.astro (main wrapper with `hasProse`/`hasMermaid` script gating)
-- `src/utils/` — content querying (`content.ts`), collection aggregation & build-time validation (`collections.ts`), build-time backlinks & IDF related posts (`knowledge-graph.ts`), shared ink-spine card builder (`post-card.ts`), home feed (`home-feed.ts`), timeline calendar (`timeline-calendar.ts`), search static index (`search-index.ts`), shared sticky/scroll-spy/reading-position UI helpers (`sticky-ui.ts`), page/tag URL helpers (`page.ts`)
+- `src/utils/` — content querying (`content.ts`), collection aggregation & build-time validation (`collections.ts`), build-time backlinks & IDF related posts (`knowledge-graph.ts`), shared ink-spine card builder (`post-card.ts`), home feed & inline search (`home-feed.ts`, `home-search.ts`, `pagefind.ts`), timeline calendar (`timeline-calendar.ts`), search static index (`search-index.ts`), shared scroll-spy & dialog focus UI helpers (`sticky-ui.ts`), page/tag URL helpers (`page.ts`)
 - `scripts/` — `new-post.ts`, `format-posts.ts`, `optimize-images.ts`, `check-posts.ts` (supports `--strict` and `--orphans`)
 
 ## Content conventions
@@ -152,7 +152,7 @@ Posts live in `src/content/posts/` as `.md` files. Schema is defined in `src/con
   - Photographs / AI-generated illustrations / already-lossy JPGs: `sharp(file).rotate().webp({ quality: 85, smartSubsample: true, effort: 6 })` (avoids 2x–6x lossless bloat while preserving high visual fidelity).
   - Animated GIFs: `ffmpeg -y -i input.gif -c:v libwebp_anim -lossless 1 -compression_level 6 -q:v 100 -loop 0 -an output.webp` (preserves all frames with zero pixel loss).
   - Videos (`.mp4`): H.264 CRF 26–28 with `-movflags +faststart` for immediate progressive streaming.
-  - PNG only where tooling demands it (`public/icons/favicon.png`, `og-logo.png`, `og-default.png`).
+  - PNG only where tooling demands it (`public/icons/favicon.png`, `og-default.png`).
 
 ## Repo workflows — use the skills
 
@@ -203,7 +203,22 @@ All skills' descriptions are in Chinese. Follow the relevant skill rather than i
   `/home-feed/[page].json` duplicate chunk pipeline, `AboutBar`/`AboutRail` scroll-spy chrome,
   desktop-only collection kind filter, English date format switches, and misleading `global.katex`
   flag; gated `ImageZoom`/`CodeCopyButton` (`hasProse`) and `MediaEmbed` (`hasMermaid`); converged
-  `/tags/[tag]/` to the 14 `CORE_TAGS` hubs; unified `SearchRail` into one responsive lazy-hydrated
-  panel; added build-time Backlinks + IDF Related Posts, `/llms.txt` + `/posts/[slug].md`,
-  pure-CSS table scroll shadows, image zoom captions, long-form reading position resume,
-  and stale technical post notices.
+  `/tags/[tag]/` to the 14 `CORE_TAGS` hubs; unified `SearchRail` into one responsive panel; added
+  build-time Backlinks + IDF Related Posts, `/llms.txt` + `/posts/[slug].md`, pure-CSS table scroll
+  shadows, and image zoom captions.
+- Homepage search, global calendar & second first-principles subtraction on 2027-01-03:
+  - Added persistent homepage inline full-text search (`TimelineBar.astro` + `src/utils/home-search.ts`
+    + shared `src/utils/pagefind.ts`) and moved the calendar to a global icon-only trigger in
+    `Button.astro` (wide `lg+` bottom-left `○ 📅`, narrow `< lg` top-right `📅 ○`, mounted via
+    `Layout.astro`).
+  - Removed collection read-status tracking (`read-posts-v1`), quick-entry CTA buttons, long-form
+    reading position resume (`reading-pos-v1`), 365-day stale technical post notice, and back-to-top
+    SVG progress ring (`ResizeObserver`); made `/collections/` a 0 KB JS static index (deleted
+    `CollectionsIndexBar`/`CollectionsIndexRail`/`CollectionRail`) and stripped order reversal &
+    slot-roller animations from `/collections/[slug]/`; slimmed `/search/` (`SearchRail` +
+    `search-controller.ts`) to years + categories + 14 `CORE_TAGS` (removing secondary tag-filter
+    input, lazy long-tail tag hydration, duplicate context banner, narrow tag strips, and
+    `sessionStorage` restore) and removed in-page category filter from `/tags/[tag]/`; removed
+    dynamic OG image generation (`src/pages/og/[...image].ts`, 16.5 MB `src/assets/fonts/*.otf`,
+    `astro-og-canvas`, `canvaskit-wasm` — using static `public/icons/og-default.png`), homepage
+    3-slot date roller animation, filter prev/next-day buttons, and calendar `ym-picker`/`random-day`.

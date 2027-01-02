@@ -1,7 +1,5 @@
 ---
 import type { ResolvedCollection } from '@/types'
-import CollectionsIndexBar from '@/components/Widgets/CollectionsIndexBar.astro'
-import CollectionsIndexRail from '@/components/Widgets/CollectionsIndexRail.astro'
 import Layout from '@/layouts/Layout.astro'
 import { ui } from '@/ui'
 import {
@@ -16,19 +14,12 @@ const collections = await getCollections()
 const uniquePostCount = new Set(collections.flatMap(col => col.posts.map(p => p.id))).size
 const ongoingCollections = collections.filter(col => col.status === 'ongoing')
 const completedCollections = collections.filter(col => col.status === 'completed')
-// Match the exact default top-to-bottom grouped display order so the right rail highlights sequentially
-const railCollections = [
-  ...ongoingCollections,
-  ...completedCollections,
-]
 
 const groupedSections = [
   {
     key: 'ongoing' as const,
     sectionId: 'collections-sec-ongoing',
-    listId: 'collections-list-ongoing',
     label: ui.collectionOngoingSection,
-    slotTitle: `${ui.collectionOngoingSection} · ${ongoingCollections.length} 卷`,
     previewBadge: ui.collectionLatestBadge,
     isOngoing: true,
     items: ongoingCollections,
@@ -36,9 +27,7 @@ const groupedSections = [
   {
     key: 'completed' as const,
     sectionId: 'collections-sec-completed',
-    listId: 'collections-list-completed',
     label: ui.collectionCompletedSection,
-    slotTitle: `${ui.collectionCompleted} · ${completedCollections.length} 卷`,
     previewBadge: ui.collectionFirstBadge,
     isOngoing: false,
     items: completedCollections,
@@ -63,26 +52,22 @@ function getPreviewPost(col: ResolvedCollection) {
   postTitle={ui.collections}
   postDescription="按主题与体裁整理的系列连载、课程笔记、深度拆解与持续记录合集"
 >
-  <CollectionsIndexBar
-    totalCollections={collections.length}
-    totalPosts={uniquePostCount}
-    ongoingCount={ongoingCollections.length}
-    completedCount={completedCollections.length}
-  />
+  <header class="mb-8 flex flex-wrap items-baseline justify-between gap-2 border-b border-secondary/10 pb-4">
+    <h1 class="text-5.5 c-primary font-bold tracking-wide lg:text-6">
+      {ui.collections}
+    </h1>
+    <span class="text-3.25 c-muted font-time">
+      共 {collections.length} 卷 · 收录 {uniquePostCount} 篇
+    </span>
+  </header>
 
-  <CollectionsIndexRail
-    collections={railCollections}
-  />
-
-  {/* Default Grouped Two-Section View (SSR complete for zero-JS & SEO) */}
-  <div id="collections-grouped-view">
+  <div>
     {groupedSections.map((section, secIdx) => (
       <section
         id={section.sectionId}
         class={secIdx === 0 && groupedSections.length > 1
-? 'mb-9'
-: undefined}
-        data-col-section={section.slotTitle}
+          ? 'mb-9'
+          : undefined}
       >
         <div class="mb-5 flex items-center gap-3">
           <div class="h-0.25 w-8 bg-secondary/20" />
@@ -102,8 +87,8 @@ function getPreviewPost(col: ResolvedCollection) {
           </span>
         </div>
 
-        <ul id={section.listId} class="col-spine">
-          {section.items.map((collection, idx) => {
+        <ul class="col-spine">
+          {section.items.map((collection) => {
             const previewPost = getPreviewPost(collection)
             const previewSlug = previewPost
               ? (previewPost.data.abbrlink || previewPost.id)
@@ -114,13 +99,6 @@ function getPreviewPost(col: ResolvedCollection) {
               <li
                 id={`col-item-${collection.slug}`}
                 class="col-row relative scroll-mt-32 pb-7.5 pl-7 lg:pb-8.5"
-                data-col-item
-                data-home-list={section.key}
-                data-init-index={idx}
-                data-slug={collection.slug}
-                data-status={collection.status}
-                data-latest={collection.latestDate.valueOf()}
-                data-count={collection.posts.length}
               >
                 <span
                   class:list={[
@@ -196,332 +174,4 @@ function getPreviewPost(col: ResolvedCollection) {
       </section>
     ))}
   </div>
-
-  {/* Dynamic Flat View (used when filtered or custom-sorted) */}
-  <ul id="collections-flat-list" class="col-spine hidden" aria-live="polite" />
 </Layout>
-
-<script>
-import {
-  findLastPassedIndex,
-  keepElementInScrollView,
-  rollSlotItem,
-} from '@/utils/sticky-ui'
-
-type StatusFilter = 'all' | 'ongoing' | 'completed'
-type IndexSort = 'latest' | 'count'
-
-const SORT_ORDER: IndexSort[] = ['latest', 'count']
-const SORT_LABELS: Record<IndexSort, string> = {
-  latest: '↓ 按更新',
-  count: '↓ 按篇数',
-}
-const STATUS_TITLES: Record<StatusFilter, string> = {
-  all: '合集',
-  ongoing: '更新中',
-  completed: '已完结',
-}
-
-let activeStatus: StatusFilter = 'all'
-let activeSort: IndexSort = 'latest'
-let allItems: HTMLLIElement[] = []
-let lastScrollY = 0
-let lastRailSlug = ''
-let ticking = false
-let rafId: number | null = null
-
-let barEl: HTMLElement | null = null
-let slotEl: HTMLElement | null = null
-let groupedViewEl: HTMLElement | null = null
-let ongoingListEl: HTMLUListElement | null = null
-let completedListEl: HTMLUListElement | null = null
-let flatListEl: HTMLUListElement | null = null
-let railCountEl: HTMLElement | null = null
-let railListEl: HTMLElement | null = null
-let railNavEl: HTMLElement | null = null
-let activeRailLinkEl: HTMLElement | null = null
-
-function matchesFilters(el: HTMLElement): boolean {
-  const status = el.dataset.status ?? el.dataset.railStatus ?? ''
-  return activeStatus === 'all' || status === activeStatus
-}
-
-function compareItems(a: HTMLElement, b: HTMLElement, sort: IndexSort): number {
-  const aLatest = Number(a.dataset.latest ?? a.dataset.railLatest ?? 0)
-  const bLatest = Number(b.dataset.latest ?? b.dataset.railLatest ?? 0)
-  if (sort === 'count') {
-    const aCount = Number(a.dataset.count ?? a.dataset.railCount ?? 0)
-    const bCount = Number(b.dataset.count ?? b.dataset.railCount ?? 0)
-    return bCount - aCount || bLatest - aLatest
-  }
-  return bLatest - aLatest
-}
-
-function buildSlotNode(title: string, subtitle?: string): HTMLElement {
-  const wrap = document.createElement('div')
-  wrap.className = 'col-slot-row'
-
-  const titleSpan = document.createElement('span')
-  titleSpan.className = 'col-slot-sec-text'
-  titleSpan.textContent = title
-  wrap.appendChild(titleSpan)
-
-  if (subtitle) {
-    const subSpan = document.createElement('span')
-    subSpan.className = 'col-slot-hint hidden sm:inline'
-    subSpan.textContent = subtitle
-    wrap.appendChild(subSpan)
-  }
-
-  return wrap
-}
-
-function syncRailHighlight(slug: string) {
-  if (!railListEl || slug === lastRailSlug) {
-    return
-  }
-  lastRailSlug = slug
-  const nextLink = railListEl.querySelector<HTMLElement>(`[data-rail-slug="${CSS.escape(slug)}"]`)
-  if (activeRailLinkEl && activeRailLinkEl !== nextLink) {
-    activeRailLinkEl.classList.remove('is-active')
-  }
-  if (nextLink) {
-    nextLink.classList.add('is-active')
-    keepElementInScrollView(railNavEl, nextLink, 24)
-  }
-  activeRailLinkEl = nextLink
-}
-
-function updateScroll() {
-  ticking = false
-  rafId = null
-  if (!barEl || !slotEl) {
-    return
-  }
-
-  const y = window.scrollY
-  const dir: 'down' | 'up' = y >= lastScrollY
-    ? 'down'
-    : 'up'
-  lastScrollY = y
-  barEl.classList.toggle('is-stuck', y > 12)
-
-  const barBottom = barEl.getBoundingClientRect().bottom || 102
-  const totalCols = slotEl.dataset.totalCollections || ''
-  const totalPosts = slotEl.dataset.totalPosts || ''
-  const isDefaultGrouped = activeStatus === 'all' && activeSort === 'latest'
-
-  // Top bar directional slot roll
-  if (isDefaultGrouped && groupedViewEl && !groupedViewEl.classList.contains('hidden')) {
-    const sections = Array.from(groupedViewEl.querySelectorAll<HTMLElement>('[data-col-section]'))
-    const secIdx = findLastPassedIndex(sections, barBottom + 16)
-    const activeSection = secIdx >= 0
-      ? (sections[secIdx].dataset.colSection || '')
-      : ''
-    if (y > 40 && activeSection) {
-      rollSlotItem(slotEl, `sec-${activeSection}`, buildSlotNode(activeSection), dir)
-    }
-    else {
-      rollSlotItem(slotEl, 'top', buildSlotNode('合集', `${totalCols} 卷 · ${totalPosts} 篇`), dir)
-    }
-  }
-  else {
-    const visibleCount = flatListEl ? flatListEl.children.length : 0
-    rollSlotItem(
-      slotEl,
-      `filtered-${activeStatus}-${activeSort}-${visibleCount}`,
-      buildSlotNode(STATUS_TITLES[activeStatus], `${visibleCount} 卷`),
-      dir,
-    )
-  }
-
-  // Highlight active collection in xl+ right rail in O(log N)
-  const visibleItems = isDefaultGrouped
-    ? allItems
-    : (flatListEl
-        ? Array.from(flatListEl.children) as HTMLElement[]
-        : [])
-  if (visibleItems.length > 0) {
-    const maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 0)
-    let activeIdx = findLastPassedIndex(visibleItems, barBottom + 80)
-    if (y > 40 && maxScroll > 0 && y >= maxScroll - 16) {
-      activeIdx = visibleItems.length - 1
-    }
-    const targetItem = activeIdx >= 0
-      ? visibleItems[activeIdx]
-      : visibleItems[0]
-    const currentSlug = targetItem?.dataset.slug || ''
-    if (currentSlug) {
-      syncRailHighlight(currentSlug)
-    }
-  }
-}
-
-function requestScrollUpdate() {
-  if (!ticking) {
-    ticking = true
-    rafId = window.requestAnimationFrame(updateScroll)
-  }
-}
-
-function applyIndexView() {
-  if (!groupedViewEl || !flatListEl) {
-    return
-  }
-
-  document.querySelectorAll<HTMLElement>('[data-col-status]').forEach((btn) => {
-    const active = btn.dataset.colStatus === activeStatus
-    btn.classList.toggle('is-active', active)
-    btn.setAttribute('aria-pressed', active ? 'true' : 'false')
-  })
-
-  document.querySelectorAll<HTMLElement>('[data-col-sort-cycle]').forEach((btn) => {
-    btn.textContent = SORT_LABELS[activeSort]
-  })
-
-  const useGrouped = activeStatus === 'all' && activeSort === 'latest'
-  let visibleCount = 0
-
-  if (useGrouped) {
-    const ongoing = allItems
-      .filter(el => el.dataset.homeList === 'ongoing')
-      .sort((a, b) => Number(a.dataset.initIndex) - Number(b.dataset.initIndex))
-    const completed = allItems
-      .filter(el => el.dataset.homeList === 'completed')
-      .sort((a, b) => Number(a.dataset.initIndex) - Number(b.dataset.initIndex))
-
-    if (ongoingListEl) {
-      ongoingListEl.replaceChildren(...ongoing)
-    }
-    if (completedListEl) {
-      completedListEl.replaceChildren(...completed)
-    }
-    groupedViewEl.classList.remove('hidden')
-    flatListEl.classList.add('hidden')
-    visibleCount = allItems.length
-  }
-  else {
-    const filtered = allItems
-      .filter(el => matchesFilters(el))
-      .sort((a, b) => compareItems(a, b, activeSort))
-    flatListEl.replaceChildren(...filtered)
-    groupedViewEl.classList.add('hidden')
-    flatListEl.classList.toggle('hidden', filtered.length === 0)
-    visibleCount = filtered.length
-  }
-
-  if (railCountEl) {
-    railCountEl.textContent = `${visibleCount} 卷`
-  }
-  if (railListEl) {
-    const railLinks = Array.from(railListEl.querySelectorAll<HTMLElement>('[data-rail-slug]'))
-    const sortedRail = useGrouped
-      ? [...railLinks].sort((a, b) => Number(a.dataset.railInit) - Number(b.dataset.railInit))
-      : [...railLinks].sort((a, b) => compareItems(a, b, activeSort))
-    for (const link of sortedRail) {
-      link.classList.toggle('hidden', !matchesFilters(link))
-      railListEl.appendChild(link)
-    }
-  }
-
-  lastRailSlug = ''
-  requestScrollUpdate()
-}
-
-function handleDocumentClick(event: MouseEvent) {
-  if (!barEl || !(event.target instanceof Element)) {
-    return
-  }
-
-  const statusBtn = event.target.closest<HTMLElement>('[data-col-status]')
-  if (statusBtn) {
-    const next = statusBtn.dataset.colStatus as StatusFilter
-    if (next && next in STATUS_TITLES) {
-      activeStatus = next
-      applyIndexView()
-    }
-    return
-  }
-
-  if (event.target.closest('[data-col-sort-cycle]')) {
-    const idx = SORT_ORDER.indexOf(activeSort)
-    activeSort = SORT_ORDER[(idx + 1) % SORT_ORDER.length]
-    applyIndexView()
-    return
-  }
-
-  const railLink = event.target.closest<HTMLAnchorElement>('#collections-rail-list a[data-rail-slug]')
-  if (railLink && !railLink.classList.contains('hidden')) {
-    const slug = railLink.dataset.railSlug
-    const target = slug
-      ? document.getElementById(`col-item-${slug}`)
-      : null
-    if (target && target.offsetParent !== null) {
-      event.preventDefault()
-      const reduce = document.documentElement.classList.contains('reduce-motion')
-      const top = Math.max(0, target.getBoundingClientRect().top + window.scrollY - 118)
-      window.scrollTo({
-        top,
-        behavior: reduce ? 'auto' : 'smooth',
-      })
-      if (slug) {
-        syncRailHighlight(slug)
-      }
-    }
-  }
-}
-
-function cleanupCollectionsIndex() {
-  if (rafId !== null) {
-    window.cancelAnimationFrame(rafId)
-    rafId = null
-  }
-  window.removeEventListener('scroll', requestScrollUpdate)
-  window.removeEventListener('resize', requestScrollUpdate)
-  barEl = null
-  slotEl = null
-  groupedViewEl = null
-  ongoingListEl = null
-  completedListEl = null
-  flatListEl = null
-  railCountEl = null
-  railListEl = null
-  railNavEl = null
-  activeRailLinkEl = null
-  allItems = []
-  lastRailSlug = ''
-  ticking = false
-}
-
-function setupCollectionsIndex() {
-  cleanupCollectionsIndex()
-
-  barEl = document.getElementById('collections-index-bar')
-  slotEl = document.getElementById('collections-bar-slot')
-  groupedViewEl = document.getElementById('collections-grouped-view')
-  flatListEl = document.getElementById('collections-flat-list') as HTMLUListElement | null
-  if (!barEl || !slotEl || !groupedViewEl || !flatListEl) {
-    return
-  }
-
-  ongoingListEl = document.getElementById('collections-list-ongoing') as HTMLUListElement | null
-  completedListEl = document.getElementById('collections-list-completed') as HTMLUListElement | null
-  railCountEl = document.getElementById('collections-rail-count')
-  railListEl = document.getElementById('collections-rail-list')
-  railNavEl = document.getElementById('collections-rail-nav')
-  activeRailLinkEl = railListEl?.querySelector<HTMLElement>('.is-active') ?? null
-  allItems = Array.from(document.querySelectorAll<HTMLLIElement>('[data-col-item]'))
-
-  activeStatus = 'all'
-  activeSort = 'latest'
-  lastScrollY = window.scrollY
-  updateScroll()
-
-  window.addEventListener('scroll', requestScrollUpdate, { passive: true })
-  window.addEventListener('resize', requestScrollUpdate, { passive: true })
-}
-
-document.addEventListener('click', handleDocumentClick)
-document.addEventListener('astro:page-load', setupCollectionsIndex)
-document.addEventListener('astro:before-swap', cleanupCollectionsIndex)
-</script>

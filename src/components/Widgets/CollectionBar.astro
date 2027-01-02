@@ -5,83 +5,38 @@ import { ui } from '@/ui'
 import { withBase } from '@/utils/page'
 
 interface Props {
-  title: string
   status: CollectionStatus
   postCount: number
-  defaultSort: 'asc' | 'desc'
 }
 
-const { title, status, postCount, defaultSort } = Astro.props
+const { status, postCount } = Astro.props
 const backHref = withBase('/collections/')
 const statusLabel = status === 'ongoing'
   ? ui.collectionOngoing
   : ui.collectionCompleted
-const defaultOrderLabel = defaultSort === 'desc'
-  ? '↓ 最新优先'
-  : '↑ 正序'
 ---
 
-{/* Solid sticky top bar mirroring #article-bar (aligned at 102.67px with left site title & xl right rail) */}
+{/* Minimal sticky back bar aligned with left site title on desktop */}
 <div
   id="collection-bar"
   class="sticky-top-bar sticky top-0 z-30 mb-6 border-b border-transparent bg-background px-[min(7.25vw,3.731rem)] py-2.5 -mx-[min(7.25vw,3.731rem)] lg:(mb-7 px-5 pb-3.5 pt-12 -mx-5)"
   data-pagefind-ignore
 >
-  <div class="h-9 flex items-center justify-between gap-3 lg:h-10">
-    {/* Permanent Back Arrow + Directional Rolling Slot */}
-    <div class="min-w-0 flex flex-1 items-center gap-1.5">
-      <a
-        href={backHref}
-        class="group inline-flex shrink-0 items-center justify-center rounded-md p-1 c-primary/80 transition-colors ease-out -ml-1 hover:c-primary active:scale-95!"
-        aria-label={ui.collectionBack}
-        title={ui.collectionBack}
-      >
-        <GoBackIcon
-          aria-hidden="true"
-          class="aspect-square w-3.5 transition-transform ease-out group-hover:-translate-x-0.5"
-          fill="currentColor"
-        />
-      </a>
-
-      <div
-        id="collection-bar-slot"
-        class="art-slot-wrap min-w-0 flex-1"
-        data-col-title={title}
-        data-status-label={statusLabel}
-        data-post-count={postCount}
-        data-back-href={backHref}
-      >
-        <div class="art-slot-item" data-slot-key="top">
-          <div class="min-w-0 flex items-center text-3.5">
-            <a
-              href={backHref}
-              tabindex="-1"
-              class="shrink-0 c-primary font-medium transition-opacity hover:underline"
-            >
-              {ui.collectionBack}
-            </a>
-            <span class="mx-1.5 select-none opacity-30" aria-hidden="true">/</span>
-            <span class="truncate text-3.25 c-muted font-time">
-              {statusLabel} · {postCount} 篇
-            </span>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    {/* Right Action: Order Toggle */}
-    <div class="flex shrink-0 items-center gap-2">
-      <button
-        id="collection-order-btn"
-        type="button"
-        data-col-order-toggle
-        data-default-sort={defaultSort}
-        aria-pressed="false"
-        class="ui-cjk-control inline-flex cursor-pointer items-center border border-secondary/20 rounded-full px-2.75 py-1 text-3 c-primary leading-none font-time transition-colors hover:(border-secondary/50 bg-highlight/60)"
-        title="切换章节排列顺序"
-      >
-        {defaultOrderLabel}
-      </button>
-    </div>
+  <div class="h-9 flex items-center gap-1.5 lg:h-10">
+    <a
+      href={backHref}
+      class="group inline-flex shrink-0 items-center gap-1.5 rounded-md py-1 pr-1 c-primary font-medium transition-colors ease-out -ml-1 hover:c-primary/80"
+    >
+      <GoBackIcon
+        aria-hidden="true"
+        class="aspect-square w-3.5 transition-transform ease-out group-hover:-translate-x-0.5"
+        fill="currentColor"
+      />
+      <span class="text-3.5">{ui.collectionBack}</span>
+    </a>
+    <span class="select-none opacity-30" aria-hidden="true">/</span>
+    <span class="truncate text-3.25 c-muted font-time">
+      {statusLabel} · {postCount} 篇
+    </span>
   </div>
 </div>

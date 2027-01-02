@@ -1,7 +1,7 @@
 ---
 import SearchIcon from '@/assets/icons/search-icon.svg'
 import Layout from '@/layouts/Layout.astro'
-import { isCoreTag, POST_CATEGORIES, TAG_META_MAP } from '@/taxonomy'
+import { isCoreTag, TAG_META_MAP } from '@/taxonomy'
 import { ui } from '@/ui'
 import { getCollections } from '@/utils/collections'
 import { getAllTags, getPostsByTag, getRelatedTags, getTagCounts, partitionTags } from '@/utils/content'
@@ -37,18 +37,6 @@ const [posts, allTags, tagCounts, relatedTags, collections] = await Promise.all(
 const { coreTags } = partitionTags(allTags, tagCounts)
 const tagMeta = TAG_META_MAP.get(tag)
 const tagDescription = tagMeta?.description ?? ''
-
-// Count categories within this tag so readers can quick-filter in-page
-const categoryCountMap = new Map<string, number>()
-for (const post of posts) {
-  const cat = post.data.category
-  if (cat) {
-    categoryCountMap.set(cat, (categoryCountMap.get(cat) ?? 0) + 1)
-  }
-}
-const categoryFacets = POST_CATEGORIES
-  .filter(cat => categoryCountMap.has(cat))
-  .map(cat => ({ name: cat, count: categoryCountMap.get(cat) ?? 0 }))
 
 const postCollectionMap = new Map<string, { slug: string, title: string }>()
 for (const col of collections) {
@@ -116,36 +104,8 @@ const pageDescription = tagDescription
     </div>
   </div>
 
-  {/* Narrow / Mobile Horizontal Core Topic Strip (< xl / 1280px) */}
-  <div
-    id="tag-narrow-strip"
-    class="h-scroll-fade relative mb-5 flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-hidden xl:hidden"
-    aria-label="切换其他核心主题"
-    data-pagefind-ignore
-  >
-    {coreTags.map((itemTag) => {
-      const count = tagCounts.get(itemTag) ?? 0
-      const isActive = itemTag === tag
-      return (
-        <a
-          href={getTagHref(itemTag)}
-          aria-current={isActive ? 'page' : undefined}
-          class:list={[
-            'col-filter-pill shrink-0 border text-3 leading-snug',
-            isActive
-              ? 'is-active border-transparent'
-              : 'border-secondary/15',
-          ]}
-        >
-          <span>{itemTag}</span>
-          <span class="ml-1 text-2.75 font-time opacity-60">{count}</span>
-        </a>
-      )
-    })}
-  </div>
-
-  {/* Topic Editorial Summary, Co-occurring Tags & In-Page Category Quick Filter */}
-  {(tagDescription || relatedTags.length > 0 || categoryFacets.length > 1) && (
+  {/* Topic Editorial Summary & Co-occurring Tags */}
+  {(tagDescription || relatedTags.length > 0) && (
     <section
       class="mb-6 border-b border-secondary/10 pb-5 space-y-3"
       data-pagefind-ignore
@@ -168,36 +128,6 @@ const pageDescription = tagDescription
               <span>#{rel.tag}</span>
               <span class="text-2.75 font-time opacity-75">{rel.count}</span>
             </a>
-          ))}
-        </div>
-      )}
-
-      {categoryFacets.length > 1 && (
-        <div
-          id="tag-category-filter"
-          class="flex flex-wrap items-center gap-1.5 pt-0.5 text-3"
-          role="group"
-          aria-label="按体裁快速筛选"
-        >
-          <button
-            type="button"
-            data-tag-cat=""
-            aria-pressed="true"
-            class="col-filter-pill is-active border border-transparent text-3"
-          >
-            <span>{ui.tagAllCategories}</span>
-            <span class="ml-1 text-2.75 font-time opacity-75">{posts.length}</span>
-          </button>
-          {categoryFacets.map(cat => (
-            <button
-              type="button"
-              data-tag-cat={cat.name}
-              aria-pressed="false"
-              class="col-filter-pill border border-secondary/15 text-3"
-            >
-              <span>{cat.name}</span>
-              <span class="ml-1 text-2.75 font-time opacity-75">{cat.count}</span>
-            </button>
           ))}
         </div>
       )}

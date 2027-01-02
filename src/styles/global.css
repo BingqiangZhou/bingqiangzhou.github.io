@@ -107,12 +107,6 @@ html.dark {
   background-color: oklch(var(--un-preset-theme-colors-background) / 0.92);
   backdrop-filter: blur(8px);
 }
-/* Horizontal mobile strip right-edge scroll fade hint */
-.h-scroll-fade {
-  padding-right: 1.5rem;
-  mask-image: linear-gradient(to right, black 0%, black calc(100% - 24px), transparent 100%);
-  -webkit-mask-image: linear-gradient(to right, black 0%, black calc(100% - 24px), transparent 100%);
-}
 /* Floating dock iOS home-bar safe area */
 #floating-actions {
   bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
@@ -154,72 +148,6 @@ html.font-serif .col-filter-pill {
   background-color: oklch(var(--un-preset-theme-colors-primary));
   border-color: oklch(var(--un-preset-theme-colors-primary));
   transform: scale(1.15);
-}
-
-/* Push-up / Push-down rolling slot for fixed top date bar */
-.tl-slot-wrap {
-  display: inline-grid;
-  overflow: hidden;
-  vertical-align: bottom;
-  height: 1.45em;
-  line-height: 1.45em;
-}
-.tl-slot-item {
-  grid-area: 1 / 1;
-  display: inline-block;
-  will-change: transform, opacity;
-}
-@keyframes tlSlotInUp {
-  from {
-    transform: translateY(105%);
-    opacity: 0.2;
-  }
-  to {
-    transform: translateY(0%);
-    opacity: 1;
-  }
-}
-@keyframes tlSlotOutUp {
-  from {
-    transform: translateY(0%);
-    opacity: 1;
-  }
-  to {
-    transform: translateY(-105%);
-    opacity: 0;
-  }
-}
-@keyframes tlSlotInDown {
-  from {
-    transform: translateY(-105%);
-    opacity: 0.2;
-  }
-  to {
-    transform: translateY(0%);
-    opacity: 1;
-  }
-}
-@keyframes tlSlotOutDown {
-  from {
-    transform: translateY(0%);
-    opacity: 1;
-  }
-  to {
-    transform: translateY(105%);
-    opacity: 0;
-  }
-}
-.tl-anim-in-up {
-  animation: tlSlotInUp 240ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-.tl-anim-out-up {
-  animation: tlSlotOutUp 240ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-.tl-anim-in-down {
-  animation: tlSlotInDown 240ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-.tl-anim-out-down {
-  animation: tlSlotOutDown 240ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 /* Calendar layout & heatmap cells (guaranteed CSS for JS-rendered calendar & filtered rows) */
@@ -333,21 +261,14 @@ html.font-serif .col-filter-pill {
   cursor: default;
   opacity: 0.25;
 }
-.tl-cal-ym-btn {
+.tl-cal-ym-label {
   display: inline-flex;
   align-items: center;
-  gap: 0.25rem;
-  border-radius: 0.25rem;
   padding: 0.25rem 0.5rem;
   font-size: 0.8125rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: oklch(var(--un-preset-theme-colors-primary));
-  cursor: pointer;
-  transition: opacity 0.15s ease;
-}
-.tl-cal-ym-btn:hover {
-  opacity: 0.75;
 }
 .tl-cal-weekdays {
   display: grid;
@@ -363,11 +284,6 @@ html.font-serif .col-filter-pill {
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 0.25rem;
 }
-.tl-cal-grid-4 {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.375rem;
-}
 .tl-cal-day {
   position: relative;
   display: flex;
@@ -382,11 +298,6 @@ html.font-serif .col-filter-pill {
   color: oklch(var(--un-preset-theme-colors-secondary) / 0.36);
   cursor: default;
   transition: background-color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
-}
-.tl-cal-month-cell {
-  height: auto;
-  padding: 0.5rem 0.25rem;
-  text-align: center;
 }
 .tl-cal-day.has-posts {
   cursor: pointer;
@@ -587,54 +498,7 @@ html.font-serif .col-filter-pill {
   }
 }
 
-/* Article Reading Bar & Spine TOC >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> */
-.art-slot-wrap {
-  display: grid;
-  overflow: hidden;
-  height: 1.75em;
-  line-height: 1.75em;
-}
-.art-slot-item {
-  grid-area: 1 / 1;
-  display: flex;
-  align-items: center;
-  min-width: 0;
-  will-change: transform, opacity;
-}
-.art-slot-back-link {
-  flex-shrink: 0;
-  color: oklch(var(--un-preset-theme-colors-primary));
-  font-weight: 500;
-  transition: opacity 0.15s ease;
-}
-.art-slot-back-link:hover {
-  text-decoration: underline;
-}
-.art-slot-sep {
-  margin: 0 0.375rem;
-  user-select: none;
-  opacity: 0.3;
-}
-.art-slot-col-link {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 0.8125rem;
-  color: oklch(var(--un-preset-theme-colors-muted));
-  transition: color 0.15s ease;
-}
-.art-slot-col-link:hover {
-  color: oklch(var(--un-preset-theme-colors-primary));
-  text-decoration: underline;
-}
-.art-slot-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 999px;
-  flex-shrink: 0;
-  background-color: oklch(var(--un-preset-theme-colors-primary));
-}
-
+/* Spine TOC & Side Rail >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> */
 @media (min-width: 1280px) {
   .side-rail-panel {
     width: min(max(13.5rem, calc(50vw - 29.5rem)), 20rem);
@@ -941,28 +805,6 @@ html.reduce-motion .col-dot-pulse {
   font-weight: 600;
 }
 
-.col-slot-row {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  min-width: 0;
-  width: 100%;
-}
-.col-slot-sec-text {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: oklch(var(--un-preset-theme-colors-primary));
-}
-.col-slot-hint {
-  flex-shrink: 0;
-  font-size: 0.75rem;
-  font-variant-numeric: tabular-nums;
-  color: oklch(var(--un-preset-theme-colors-muted));
-}
-
 /* Collapsible Editorial Long Intro Card (e.g. IF 2027 5000-char intro) */
 .col-intro-details {
   border-left: 2px solid oklch(var(--un-preset-theme-colors-secondary) / 0.25);
@@ -1058,19 +900,13 @@ html.reduce-motion .col-dot-pulse {
   #article-collection-trigger,
   #article-toc,
   #article-toc-backdrop,
-  #post-resume-banner,
-  #collections-index-bar,
-  #collections-index-rail,
   #collection-bar,
-  #collection-right-rail,
   #collection-filter-wrap,
   #search-bar,
   #search-filter-popover,
   #search-filter-backdrop,
-  #search-narrow-strip,
   #tag-bar,
   #tag-right-rail,
-  #tag-narrow-strip,
   .zoom-caption,
   #timeline-cal-panel,
   #timeline-cal-backdrop,

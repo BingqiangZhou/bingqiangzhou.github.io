@@ -89,49 +89,6 @@ function centerPostHash(): boolean {
   return true
 }
 
-function updateSlot(elId: string, newText: string, direction: 'up' | 'down', animate: boolean) {
-  const wrap = document.getElementById(elId)
-  if (!wrap) {
-    return
-  }
-  if (wrap.dataset.val === newText) {
-    return
-  }
-  wrap.dataset.val = newText
-
-  const reduce = !animate || document.documentElement.classList.contains('reduce-motion')
-  const oldSpan = wrap.querySelector<HTMLElement>('.tl-slot-current')
-
-  if (reduce) {
-    wrap.replaceChildren()
-    const plain = document.createElement('span')
-    plain.className = 'tl-slot-item tl-slot-current'
-    plain.textContent = newText
-    wrap.append(plain)
-    return
-  }
-
-  // Clear any lingering out-animating spans if scrolling rapidly
-  wrap.querySelectorAll('.tl-slot-item:not(.tl-slot-current)').forEach(el => el.remove())
-
-  const nextSpan = document.createElement('span')
-  nextSpan.className = `tl-slot-item tl-slot-current ${
-    direction === 'up'
-      ? 'tl-anim-in-up'
-      : 'tl-anim-in-down'
-  }`
-  nextSpan.textContent = newText
-
-  if (oldSpan) {
-    oldSpan.classList.remove('tl-slot-current', 'tl-anim-in-up', 'tl-anim-in-down')
-    oldSpan.classList.add(direction === 'up'
-      ? 'tl-anim-out-up'
-      : 'tl-anim-out-down')
-    oldSpan.addEventListener('animationend', () => oldSpan.remove(), { once: true })
-  }
-  wrap.append(nextSpan)
-}
-
 function closeGlobalCalendar() {
   document.dispatchEvent(new CustomEvent('timeline:cal-close'))
 }
@@ -157,9 +114,8 @@ async function initHomeFeed() {
   const barFilter = document.getElementById('timeline-bar-filter')
   const filterLabelEl = document.getElementById('timeline-filter-label')
   const filterCountEl = document.getElementById('timeline-filter-count')
-  const filterDayNavEl = document.getElementById('timeline-filter-day-nav')
-  const prevDayBtn = document.getElementById('timeline-prev-day') as HTMLButtonElement | null
-  const nextDayBtn = document.getElementById('timeline-next-day') as HTMLButtonElement | null
+  const barDateYearEl = document.getElementById('bar-date-year')
+  const barDateMdEl = document.getElementById('bar-date-md')
   const dayCountBadge = document.getElementById('bar-day-count')
 
   const initialCount = Number(feed.dataset.initialCount ?? 0)
@@ -312,22 +268,22 @@ async function initHomeFeed() {
     }
   }
 
-  // ---- Scroll-push date bar tracker ----
-  function pushDateIntoTopBar(nextDate: string, dayCount: number, matchedGroup: HTMLElement | null, animate: boolean) {
+  // ---- Scroll date bar tracker ----
+  function pushDateIntoTopBar(nextDate: string, dayCount: number, matchedGroup: HTMLElement | null) {
     if (!nextDate) {
       return
     }
     if (nextDate !== activeDate) {
-      const direction: 'up' | 'down' = nextDate < activeDate
-        ? 'up'
-        : 'down'
       activeDate = nextDate
       syncBarDataset()
 
       const [y, m, d] = nextDate.split('-')
-      updateSlot('bar-slot-year', y, direction, animate)
-      updateSlot('bar-slot-month', `${Number(m)} 月`, direction, animate)
-      updateSlot('bar-slot-day', `${Number(d)} 日`, direction, animate)
+      if (barDateYearEl) {
+        barDateYearEl.textContent = y
+      }
+      if (barDateMdEl) {
+        barDateMdEl.textContent = `${Number(m)} 月 ${Number(d)} 日`
+      }
 
       if (dayCountBadge) {
         dayCountBadge.textContent = `${dayCount} 篇`
@@ -343,7 +299,7 @@ async function initHomeFeed() {
     }
   }
 
-  function syncTopBarFromScroll(animate: boolean) {
+  function syncTopBarFromScroll() {
     scrollRaf = false
     scrollRafId = null
     if (!bar!.isConnected) {
@@ -364,7 +320,7 @@ async function initHomeFeed() {
 
     const nextDate = matched.dataset.date ?? initialDate
     const nextCount = Number(matched.dataset.dayCount ?? 1)
-    pushDateIntoTopBar(nextDate, nextCount, matched, animate)
+    pushDateIntoTopBar(nextDate, nextCount, matched)
   }
 
   // ---- URL sync & Date/Month filter ----
@@ -417,31 +373,6 @@ async function initHomeFeed() {
       if (filterCountEl) {
         filterCountEl.textContent = `共 ${entries.length} 篇`
       }
-      filterDayNavEl?.classList.remove('hidden')
-      filterDayNavEl?.classList.add('flex')
-
-      const pos = idx.activeDatesDesc.indexOf(currentFilterValue)
-      const newerDate = pos > 0
-        ? idx.activeDatesDesc[pos - 1]
-        : null
-      const olderDate = pos >= 0 && pos < idx.activeDatesDesc.length - 1
-        ? idx.activeDatesDesc[pos + 1]
-        : null
-
-      if (prevDayBtn) {
-        prevDayBtn.disabled = !olderDate
-        prevDayBtn.dataset.targetDate = olderDate ?? ''
-        prevDayBtn.title = olderDate
-          ? `前一个有文章的日期：${olderDate}`
-          : '已是最早日期'
-      }
-      if (nextDayBtn) {
-        nextDayBtn.disabled = !newerDate
-        nextDayBtn.dataset.targetDate = newerDate ?? ''
-        nextDayBtn.title = newerDate
-          ? `后一个有文章的日期：${newerDate}`
-          : '已是最新日期'
-      }
     }
     else {
       const entries = idx.byMonth.get(currentFilterValue) ?? []
@@ -452,8 +383,6 @@ async function initHomeFeed() {
       if (filterCountEl) {
         filterCountEl.textContent = `整月共 ${entries.length} 篇`
       }
-      filterDayNavEl?.classList.add('hidden')
-      filterDayNavEl?.classList.remove('flex')
     }
   }
 
@@ -540,7 +469,7 @@ async function initHomeFeed() {
     if (restorePreScroll) {
       window.scrollTo({ top: preFilterScrollY, behavior: 'instant' })
     }
-    syncTopBarFromScroll(false)
+    syncTopBarFromScroll()
     if (rearmObserver) {
       armInfiniteObserver()
     }
@@ -577,7 +506,7 @@ async function initHomeFeed() {
         observer = null
       },
       onExitSearch: () => {
-        syncTopBarFromScroll(false)
+        syncTopBarFromScroll()
         armInfiniteObserver()
       },
     })
@@ -588,7 +517,7 @@ async function initHomeFeed() {
   window.addEventListener('scroll', () => {
     if (!scrollRaf) {
       scrollRaf = true
-      scrollRafId = window.requestAnimationFrame(() => syncTopBarFromScroll(true))
+      scrollRafId = window.requestAnimationFrame(syncTopBarFromScroll)
     }
   }, { passive: true, signal })
 
@@ -600,18 +529,6 @@ async function initHomeFeed() {
     // Clear active filter
     if (event.target.closest('#timeline-filter-clear')) {
       clearFilter(true)
-      return
-    }
-
-    // Prev/next active day buttons in filter bar
-    const prevBtn = event.target.closest<HTMLButtonElement>('#timeline-prev-day')
-    if (prevBtn && !prevBtn.disabled && prevBtn.dataset.targetDate) {
-      void applyFilter('date', prevBtn.dataset.targetDate)
-      return
-    }
-    const nextBtn = event.target.closest<HTMLButtonElement>('#timeline-next-day')
-    if (nextBtn && !nextBtn.disabled && nextBtn.dataset.targetDate) {
-      void applyFilter('date', nextBtn.dataset.targetDate)
       return
     }
 
@@ -760,7 +677,7 @@ async function initHomeFeed() {
     }
   }
 
-  syncTopBarFromScroll(false)
+  syncTopBarFromScroll()
   armInfiniteObserver()
 }
 

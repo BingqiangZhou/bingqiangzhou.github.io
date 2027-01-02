@@ -30,35 +30,15 @@ const showAfter = isPost
     aria-hidden="true"
     class:list={[
       'relative flex size-10 cursor-pointer items-center justify-center rounded-full xl:size-9',
-      'bg-background/85 c-secondary/80 shadow-sm backdrop-blur',
-      'transition-[opacity,color,transform] duration-300 ease-out',
+      'border-[1.5px] border-secondary/15 bg-background/85 c-secondary/80 shadow-sm backdrop-blur',
+      'transition-[opacity,color,border-color,transform] duration-300 ease-out',
       'opacity-0 pointer-events-none',
-      'hover:c-primary active:scale-90',
+      'hover:(border-secondary/35 c-primary) active:scale-90',
     ]}
     aria-label={ui.backToTop}
     title={ui.backToTop}
     tabindex="-1"
   >
-    {/* Reading progress ring */}
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 36 36"
-      class="absolute inset-0 size-full -rotate-90"
-      fill="none"
-    >
-      <circle cx="18" cy="18" r="16.5" stroke-width="1.5" class="stroke-secondary/15" />
-      <circle
-        id="back-to-top-progress"
-        cx="18"
-        cy="18"
-        r="16.5"
-        stroke-width="1.5"
-        stroke-linecap="round"
-        stroke-dasharray="103.67"
-        stroke-dashoffset="103.67"
-        class="stroke-primary/80"
-      />
-    </svg>
     <GoBackIcon
       aria-hidden="true"
       class="relative aspect-square w-3.5 rotate-90"
@@ -92,23 +72,13 @@ const showAfter = isPost
 </div>
 
 <script>
-// Click handler is delegated once on document; scroll/resize listeners only stay
-// active on pages that render #floating-actions.
 const DEFAULT_SHOW_AFTER = 400
-const CIRCUMFERENCE = 2 * Math.PI * 16.5
 
 let ticking = false
 let rafId: number | null = null
 let backToTopBtnEl: HTMLButtonElement | null = null
-let progressEl: SVGCircleElement | null = null
 let showAfter = DEFAULT_SHOW_AFTER
 let isVisible = false
-let maxScroll = 0
-let resizeObserver: ResizeObserver | null = null
-
-function updateMetrics() {
-  maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 0)
-}
 
 function update() {
   ticking = false
@@ -117,8 +87,7 @@ function update() {
     return
   }
 
-  const y = window.scrollY
-  const visible = y > showAfter
+  const visible = window.scrollY > showAfter
   if (visible !== isVisible) {
     isVisible = visible
     backToTopBtnEl.classList.toggle('opacity-0', !visible)
@@ -137,13 +106,6 @@ function update() {
       ? 0
       : -1
   }
-
-  if (progressEl) {
-    const ratio = maxScroll > 0
-      ? Math.min(Math.max(y / maxScroll, 0), 1)
-      : 0
-    progressEl.setAttribute('stroke-dashoffset', String(CIRCUMFERENCE * (1 - ratio)))
-  }
 }
 
 function requestUpdate() {
@@ -153,22 +115,13 @@ function requestUpdate() {
   }
 }
 
-function handleResize() {
-  updateMetrics()
-  requestUpdate()
-}
-
 function cleanupBackToTop() {
   if (rafId !== null) {
     window.cancelAnimationFrame(rafId)
     rafId = null
   }
   window.removeEventListener('scroll', requestUpdate)
-  window.removeEventListener('resize', handleResize)
-  resizeObserver?.disconnect()
-  resizeObserver = null
   backToTopBtnEl = null
-  progressEl = null
   isVisible = false
   ticking = false
 }
@@ -183,33 +136,16 @@ function setupBackToTop() {
   }
 
   backToTopBtnEl = backToTopBtn
-  progressEl = document.getElementById('back-to-top-progress') as SVGCircleElement | null
   const configuredThreshold = Number(dock.dataset.showAfter)
   showAfter = Number.isFinite(configuredThreshold) && configuredThreshold > 0
     ? configuredThreshold
     : DEFAULT_SHOW_AFTER
 
-  // At scrollY === 0 (normal forward navigation), SSR already renders the button
-  // hidden with 0% progress — defer layout reads out of astro:page-load so we
-  // don't force synchronous layout before the View Transition snapshot.
   if (window.scrollY > 0) {
-    updateMetrics()
     update()
-  }
-  else {
-    ticking = true
-    rafId = window.requestAnimationFrame(() => {
-      updateMetrics()
-      update()
-    })
   }
 
   window.addEventListener('scroll', requestUpdate, { passive: true })
-  window.addEventListener('resize', handleResize, { passive: true })
-  if ('ResizeObserver' in window) {
-    resizeObserver = new ResizeObserver(handleResize)
-    resizeObserver.observe(document.documentElement)
-  }
 }
 
 document.addEventListener('click', (e) => {

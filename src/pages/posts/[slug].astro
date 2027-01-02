@@ -76,13 +76,6 @@ const [backlinks, relatedPosts] = await Promise.all([
   getRelatedPosts(post.id, { limit: 4, excludeSlugs: collectionAdjacentSlugs }),
 ])
 
-// Quiet staleness notice for fast-moving technical/tool posts older than 365 days
-const STALE_CATEGORIES = new Set(['工具评测', '实践记录'])
-const refDate = post.data.updated ?? post.data.published
-const refIso = refDate.toISOString().split('T')[0]
-const isStaleTechPost = STALE_CATEGORIES.has(category)
-  && (Date.now() - refDate.valueOf() > 365 * 86_400_000)
-
 const readingMinutes = Number(remarkPluginFrontmatter.minutes ?? 1)
 
 const postBreadcrumbs = [
@@ -131,8 +124,6 @@ const postBreadcrumbs = [
 >
   <article
     id="post-article"
-    data-post-slug={slug}
-    data-post-minutes={readingMinutes}
     class="heti"
     data-pagefind-body
   >
@@ -238,45 +229,6 @@ const postBreadcrumbs = [
           ))}
         </div>
       )}
-
-      {/* Non-intrusive Reading Position Resume Pill (shown on >= 8 min posts with saved progress) */}
-      {readingMinutes >= 8 && (
-        <div
-          id="post-resume-banner"
-          class="no-heti mt-4 hidden flex-wrap items-center justify-between gap-2 border border-secondary/15 rounded-lg bg-secondary/4 px-3.5 py-2 text-3 c-secondary"
-          data-pagefind-ignore
-          data-msg-prompt={ui.postResumePrompt}
-          data-msg-fallback={ui.postResumePromptFallback}
-        >
-          <span id="post-resume-text" class="min-w-0 truncate" />
-          <div class="flex shrink-0 items-center gap-2.5">
-            <button
-              id="post-resume-jump"
-              type="button"
-              class="cursor-pointer c-primary font-medium transition-opacity hover:(underline underline-offset-4)"
-            >
-              {ui.postResumeJump} →
-            </button>
-            <button
-              id="post-resume-dismiss"
-              type="button"
-              class="cursor-pointer c-muted transition-colors hover:c-primary"
-            >
-              {ui.postResumeDismiss}
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Quiet Staleness Notice for Fast-Moving Technical Posts Older Than 1 Year */}
-      {isStaleTechPost && (
-        <p
-          class="no-heti mt-4 border-l-2 border-secondary/25 rounded-r bg-secondary/4 px-3.5 py-2 text-3.25 c-muted leading-relaxed"
-          data-pagefind-ignore
-        >
-          {ui.postStaleNotice.replace('{date}', refIso)}
-        </p>
-      )}
     </header>
 
     {/* TOC: Desktop Right Rail (xl+) + Unified Popover/Drawer (< xl) */}
@@ -369,160 +321,3 @@ const postBreadcrumbs = [
         </>
       )}
 </Layout>
-
-<script>
-import {
-  clearReadingPosition,
-  findLastPassedIndex,
-  loadReadingPosition,
-  saveReadingPosition,
-} from '@/utils/sticky-ui'
-
-const MIN_RESUME_MINUTES = 8
-let cleanupReadingTracker: (() => void) | undefined
-
-function setupPostReadingState() {
-  cleanupReadingTracker?.()
-  cleanupReadingTracker = undefined
-
-  const articleEl = document.getElementById('post-article')
-  const postSlug = articleEl?.dataset.postSlug
-  if (!articleEl || !postSlug) {
-    return
-  }
-
-  const minutes = Number.parseInt(articleEl.dataset.postMinutes ?? '0', 10) || 0
-  if (minutes < MIN_RESUME_MINUTES) {
-    return
-  }
-
-  const contentEl = document.getElementById('post-content')
-  const headingEls = contentEl
-    ? Array.from(contentEl.querySelectorAll<HTMLElement>('h2[id]:not(.sr-only), h3[id]:not(.sr-only)'))
-        .filter(el => !el.closest('section[data-footnotes]'))
-    : []
-
-  const bannerEl = document.getElementById('post-resume-banner')
-  const textEl = document.getElementById('post-resume-text')
-  const jumpBtn = document.getElementById('post-resume-jump')
-  const dismissBtn = document.getElementById('post-resume-dismiss')
-
-  const hideBanner = () => {
-    bannerEl?.classList.add('hidden')
-    bannerEl?.classList.remove('flex')
-  }
-
-  // Show non-intrusive resume prompt when returning to a long post mid-way without a URL hash
-  const saved = !location.hash
-    ? loadReadingPosition(postSlug)
-    : null
-  if (saved && saved.ratio >= 0.12 && saved.ratio <= 0.92 && bannerEl && textEl) {
-    const pct = Math.round(saved.ratio * 100)
-    const msgPrompt = bannerEl.dataset.msgPrompt ?? '上次读到「{heading}」（{pct}%）'
-    const msgFallback = bannerEl.dataset.msgFallback ?? '上次读到本文 {pct}% 处'
-    textEl.textContent = saved.headingText
-      ? msgPrompt.replace('{heading}', saved.headingText).replace('{pct}', String(pct))
-      : msgFallback.replace('{pct}', String(pct))
-    bannerEl.classList.remove('hidden')
-    bannerEl.classList.add('flex')
-
-    const onJump = () => {
-      hideBanner()
-      const reduce = document.documentElement.classList.contains('reduce-motion')
-      const targetHeading = saved.headingId
-        ? document.getElementById(saved.headingId)
-        : null
-      if (targetHeading) {
-        targetHeading.scrollIntoView({
-          behavior: reduce ? 'instant' : 'smooth',
-          block: 'start',
-        })
-      }
-      else {
-        const maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 0)
-        window.scrollTo({
-          top: Math.round(maxScroll * saved.ratio),
-          behavior: reduce ? 'instant' : 'smooth',
-        })
-      }
-    }
-
-    const onDismiss = () => {
-      clearReadingPosition(postSlug)
-      hideBanner()
-    }
-
-    jumpBtn?.addEventListener('click', onJump, { once: true })
-    dismissBtn?.addEventListener('click', onDismiss, { once: true })
-  }
-
-  let saveTimer: number | null = null
-  let hasScrolled = false
-
-  const persistCurrentPosition = () => {
-    const maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 0)
-    if (maxScroll <= 0) {
-      return
-    }
-    const y = window.scrollY
-    const ratio = Math.min(Math.max(y / maxScroll, 0), 1)
-    if (ratio >= 0.12) {
-      hideBanner()
-    }
-    if (ratio < 0.08 || ratio > 0.93) {
-      clearReadingPosition(postSlug)
-      return
-    }
-    const idx = findLastPassedIndex(headingEls, 120)
-    const activeHeading = idx >= 0
-      ? headingEls[idx]
-      : null
-    const headingText = activeHeading?.textContent?.trim().replace(/\s+/g, ' ')
-    saveReadingPosition(postSlug, {
-      ratio: Math.round(ratio * 1000) / 1000,
-      headingId: activeHeading?.id,
-      headingText: headingText && headingText.length <= 42
-        ? headingText
-        : headingText?.slice(0, 40),
-    })
-  }
-
-  const onScroll = () => {
-    hasScrolled = true
-    if (saveTimer !== null) {
-      return
-    }
-    saveTimer = window.setTimeout(() => {
-      saveTimer = null
-      persistCurrentPosition()
-    }, 1000)
-  }
-
-  const onPageHide = () => {
-    if (hasScrolled) {
-      persistCurrentPosition()
-    }
-  }
-
-  window.addEventListener('scroll', onScroll, { passive: true })
-  window.addEventListener('pagehide', onPageHide)
-
-  cleanupReadingTracker = () => {
-    if (saveTimer !== null) {
-      window.clearTimeout(saveTimer)
-      saveTimer = null
-    }
-    if (hasScrolled) {
-      persistCurrentPosition()
-    }
-    window.removeEventListener('scroll', onScroll)
-    window.removeEventListener('pagehide', onPageHide)
-  }
-}
-
-document.addEventListener('astro:before-swap', () => {
-  cleanupReadingTracker?.()
-  cleanupReadingTracker = undefined
-})
-document.addEventListener('astro:page-load', setupPostReadingState)
-</script>

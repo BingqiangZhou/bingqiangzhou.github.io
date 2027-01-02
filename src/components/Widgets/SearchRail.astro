@@ -11,57 +11,12 @@ interface Props {
   categories: string[]
   categoryCounts: Map<string, number>
   coreTags: string[]
-  divergentTags: string[]
   tagCounts: Map<string, number>
   yearCounts: YearCount[]
-  totalPosts: number
 }
 
-const { categories, categoryCounts, coreTags, divergentTags, tagCounts, yearCounts, totalPosts } = Astro.props
-
-const totalTagCount = coreTags.length + divergentTags.length
-const STRIP_DIVERGENT_LIMIT = 4
-const RAIL_DIVERGENT_LIMIT = 12
-
-const stripTags = [
-  ...coreTags,
-  ...divergentTags.slice(0, STRIP_DIVERGENT_LIMIT),
-]
-const ssrDivergentTags = divergentTags.slice(0, RAIL_DIVERGENT_LIMIT)
-const railOverflowCount = Math.max(0, divergentTags.length - ssrDivergentTags.length)
+const { categories, categoryCounts, coreTags, tagCounts, yearCounts } = Astro.props
 ---
-
-{/* Narrow / Mobile Horizontal Quick Tag Strip (< xl / 1280px): Core Topics + Top Divergent */}
-<div
-  id="search-narrow-strip"
-  class="h-scroll-fade mb-4 flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-hidden xl:hidden"
-  aria-label="快捷标签筛选"
-  data-pagefind-ignore
->
-  <button
-    type="button"
-    data-search-reset-all-filters
-    data-narrow-all
-    class="col-filter-pill is-active shrink-0 border border-transparent text-3 leading-snug"
-  >
-    {ui.searchAll}
-    <span class="ml-1 text-2.75 font-time opacity-60">{totalPosts}</span>
-  </button>
-  {stripTags.map((tag) => {
-    const count = tagCounts.get(tag) ?? 0
-    return (
-      <a
-        href={getTagHref(tag)}
-        data-search-tag={tag}
-        data-tag-surface="strip"
-        class="col-filter-pill shrink-0 border border-secondary/15 text-3 leading-snug"
-      >
-        <span>{tag}</span>
-        <span class="ml-1 text-2.75 font-time opacity-60" data-tag-count>{count}</span>
-      </a>
-    )
-  })}
-</div>
 
 {/* Backdrop for mobile/tablet filter popover (< xl / 1280px) */}
 <div
@@ -77,7 +32,7 @@ const railOverflowCount = Math.max(0, divergentTags.length - ssrDivergentTags.le
 <aside
   id="search-filter-popover"
   class="art-toc-popover art-toc-shell side-rail-panel no-heti fixed z-61 flex-col"
-  aria-label="年份、体裁与标签筛选"
+  aria-label="年份、体裁与主题筛选"
   data-pagefind-ignore
 >
   <div class="art-toc-pop-head shrink-0">
@@ -85,7 +40,7 @@ const railOverflowCount = Math.max(0, divergentTags.length - ssrDivergentTags.le
       <span class="text-3.25 c-primary font-semibold tracking-wider xl:hidden">{ui.searchFilterDrawerTitle}</span>
       <span class="hidden text-3.25 c-primary font-semibold tracking-wider xl:inline">{ui.searchTagIndex}</span>
       <span id="search-rail-summary" class="hidden text-3 c-muted font-time xl:inline">
-        {ui.searchTagCountUnit.replace('{n}', String(totalTagCount))}
+        {coreTags.length} 主题
       </span>
       <button
         id="search-rail-reset"
@@ -164,108 +119,34 @@ const railOverflowCount = Math.max(0, divergentTags.length - ssrDivergentTags.le
       </div>
     )}
 
-    {/* Live Tag Quick-Filter Input */}
-    <div class="relative mb-1 shrink-0 border-t border-secondary/10 pt-2">
-      <input
-        id="search-tag-filter"
-        type="text"
-        inputmode="search"
-        autocomplete="off"
-        spellcheck="false"
-        placeholder={ui.searchTagFilterPlaceholder}
-        aria-label="筛选标签"
-        class="w-full border-b border-secondary/15 bg-transparent py-1 pr-5 text-3 c-primary outline-none transition-colors focus:border-secondary/45 placeholder:c-muted"
-      />
-      <button
-        id="search-tag-filter-clear"
-        type="button"
-        aria-label="清空标签过滤"
-        class="absolute right-0 top-2.5 hidden cursor-pointer px-1 text-3 c-muted transition-colors hover:c-primary"
+    {/* Scrollable Core Topic Index (14 curated anchors) */}
+    {coreTags.length > 0 && (
+      <nav
+        id="search-rail-nav"
+        aria-label="按核心主题筛选"
+        class="art-toc-fade my-0.5 min-h-0 flex-1 overflow-y-auto border-t border-secondary/10 py-2 scrollbar-hidden"
       >
-        ✕
-      </button>
-    </div>
-
-    {/* Scrollable Partitioned Ink-Spine Tag Index (Core Topics + Lazy Divergent Tags) */}
-    <nav
-      id="search-rail-nav"
-      aria-label="按标签筛选"
-      class="art-toc-fade my-0.5 min-h-0 flex-1 overflow-y-auto py-1.5 scrollbar-hidden"
-    >
-      {coreTags.length > 0 && (
-        <div id="search-tag-group-core" class="mb-3">
-          <div class="mb-1 flex items-center justify-between text-3 c-muted tracking-wider">
-            <span>{ui.searchCoreTopicsLabel}</span>
-            <span class="text-2.75 font-time opacity-80">{coreTags.length}</span>
-          </div>
-          <div class="art-spine-toc">
-            {coreTags.map((tag) => {
-              const count = tagCounts.get(tag) ?? 0
-              return (
-                <a
-                  href={getTagHref(tag)}
-                  data-search-tag={tag}
-                  data-tag-surface="rail"
-                  data-tag-kind="core"
-                  class="no-heti art-spine-item"
-                >
-                  <span class="flex items-baseline justify-between gap-2">
-                    <span class="truncate">{tag}</span>
-                    <span class="shrink-0 text-2.75 font-time opacity-75" data-tag-count>{count}</span>
-                  </span>
-                </a>
-              )
-            })}
-          </div>
+        <div class="mb-1.5 text-3 c-muted tracking-wider">
+          {ui.searchCoreTopicsLabel}
         </div>
-      )}
-
-      {divergentTags.length > 0 && (
-        <div id="search-tag-group-divergent">
-          <div class="mb-1 flex items-center justify-between text-3 c-muted tracking-wider">
-            <span>{ui.searchDivergentTagsLabel}</span>
-            <span class="text-2.75 font-time opacity-80">{divergentTags.length}</span>
-          </div>
-          <div id="search-divergent-list" class="art-spine-toc">
-            {ssrDivergentTags.map((tag) => {
-              const count = tagCounts.get(tag) ?? 0
-              return (
-                <a
-                  href={getTagHref(tag)}
-                  data-search-tag={tag}
-                  data-tag-surface="rail"
-                  data-tag-kind="divergent"
-                  class="no-heti art-spine-item"
-                >
-                  <span class="flex items-baseline justify-between gap-2">
-                    <span class="truncate">{tag}</span>
-                    <span class="shrink-0 text-2.75 font-time opacity-75" data-tag-count>{count}</span>
-                  </span>
-                </a>
-              )
-            })}
-          </div>
-          {railOverflowCount > 0 && (
-            <button
-              id="search-tag-toggle-more"
-              type="button"
-              data-overflow-count={railOverflowCount}
-              data-label-expand={ui.searchTagExpandMore}
-              data-label-collapse={ui.searchTagCollapse}
-              class="mt-1.5 cursor-pointer pl-3.5 text-3 c-muted transition-colors hover:(c-primary underline underline-offset-4)"
-            >
-              {ui.searchTagExpandMore.replace('{n}', String(railOverflowCount))}
-            </button>
-          )}
+        <div class="art-spine-toc">
+          {coreTags.map((tag) => {
+            const count = tagCounts.get(tag) ?? 0
+            return (
+              <a
+                href={getTagHref(tag)}
+                data-search-tag={tag}
+                class="no-heti art-spine-item"
+              >
+                <span class="flex items-baseline justify-between gap-2">
+                  <span class="truncate">{tag}</span>
+                  <span class="shrink-0 text-2.75 font-time opacity-75" data-tag-count>{count}</span>
+                </span>
+              </a>
+            )
+          })}
         </div>
-      )}
-
-      <p
-        id="search-tag-filter-empty"
-        class="hidden py-4 text-center text-3 c-muted"
-      >
-        {ui.searchTagNoMatch}
-      </p>
-    </nav>
+      </nav>
+    )}
   </div>
 </aside>

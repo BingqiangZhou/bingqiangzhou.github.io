@@ -24,11 +24,8 @@ import { withBase } from '@/utils/page'
   data-msg-browse={ui.calendarBrowseByDate}
   data-msg-month-view={ui.calendarMonthView}
   data-msg-year-view={ui.calendarYearView}
-  data-msg-choose-month={ui.calendarChooseMonth}
-  data-msg-back-month={ui.calendarBackToMonth}
   data-msg-view-month={ui.calendarViewMonth}
   data-msg-filtered-month={ui.calendarFilteredMonth}
-  data-msg-random-day={ui.calendarRandomDay}
   data-msg-close={ui.calendarClose}
   data-msg-no-posts={ui.calendarNoPosts}
   data-msg-year-heat={ui.calendarYearHeatTitle}
@@ -103,11 +100,8 @@ function readCalendarLabels(panel: HTMLElement): CalendarLabels {
   return {
     monthView: ds.msgMonthView ?? '月历',
     yearView: ds.msgYearView ?? '热力',
-    chooseMonth: ds.msgChooseMonth ?? '选择 {y} 年月份',
-    backMonth: ds.msgBackMonth ?? '返回月历',
     viewMonth: ds.msgViewMonth ?? '查看本月 {n} 篇',
     filteredMonth: ds.msgFilteredMonth ?? '已筛选本月',
-    randomDay: ds.msgRandomDay ?? '随机一天',
     noPosts: ds.msgNoPosts ?? '无文章',
     yearHeat: ds.msgYearHeat ?? '{y} 年写作热力',
     heatHint: ds.msgHeatHint ?? '点击有色方块直达当天',
@@ -401,16 +395,6 @@ function initGlobalCalendar() {
         }
         break
       }
-      case 'goto-month': {
-        const ym = calActionEl.dataset.ym
-        if (ym) {
-          calYear = Number(ym.slice(0, 4))
-          calMonth = Number(ym.slice(5, 7))
-          calView = 'month'
-          renderCalendarUI()
-        }
-        break
-      }
       case 'prev-month': {
         const cur = `${calYear}-${String(calMonth).padStart(2, '0')}`
         const older = loadedIndex.activeMonthsDesc.find(m => m < cur)
@@ -443,21 +427,6 @@ function initGlobalCalendar() {
         const ym = calActionEl.dataset.ym
         if (ym) {
           selectPeriod('month', ym)
-        }
-        break
-      }
-      case 'random-day': {
-        const list = loadedIndex.activeDatesDesc
-        if (list.length === 0) {
-          break
-        }
-        const { filterType, filterValue } = readHomeBarState()
-        const candidates = list.length > 1 && filterType === 'date'
-          ? list.filter(d => d !== filterValue)
-          : list
-        const pick = candidates[Math.floor(Math.random() * candidates.length)]
-        if (pick) {
-          selectPeriod('date', pick)
         }
         break
       }

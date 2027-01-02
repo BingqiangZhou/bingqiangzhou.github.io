@@ -22,22 +22,6 @@ export function initTagPage() {
   const collectionBase = listEl.dataset.collectionBase ?? '/collections'
   const sentinelEl = document.getElementById('tag-sentinel')
 
-  // Keep the active topic pill visible in the mobile/tablet horizontal strip
-  const strip = document.getElementById('tag-narrow-strip')
-  const activePill = strip?.querySelector<HTMLElement>('[aria-current="page"]')
-  if (strip && activePill && strip.scrollWidth > strip.clientWidth) {
-    const targetLeft = activePill.offsetLeft - (strip.clientWidth - activePill.offsetWidth) / 2
-    strip.scrollLeft = Math.max(0, targetLeft)
-  }
-
-  const catFilterEl = document.getElementById('tag-category-filter')
-  const countEl = document.getElementById('tag-visible-count')
-  const catButtons = catFilterEl
-    ? Array.from(catFilterEl.querySelectorAll<HTMLButtonElement>('button[data-tag-cat]'))
-    : []
-  const ssrItems = Array.from(listEl.querySelectorAll<HTMLLIElement>('li[data-category]'))
-  const isPaginated = totalCount > ssrItems.length
-
   const cardOptions = {
     collectionBase,
     tagBase,
@@ -59,11 +43,10 @@ export function initTagPage() {
       excerptText: post.description.trim(),
     }, cardOptions)
 
-  let selectedCat = ''
   let activePosts: SearchPostItem[] | null = null
-  let shownCount = ssrItems.length
+  let shownCount = listEl.children.length
   let loadingMore = false
-  let filterToken = 0
+  let active = true
   let moreObserver: IntersectionObserver | undefined
 
   const syncSentinel = () => {
@@ -90,19 +73,16 @@ export function initTagPage() {
       return
     }
     loadingMore = true
-    const token = filterToken
     try {
       if (!activePosts) {
         const allPosts = await loadSharedSearchIndex(indexUrl)
-        if (!allPosts || token !== filterToken || !listEl.isConnected) {
+        if (!allPosts || !active || !listEl.isConnected) {
           return
         }
-        activePosts = allPosts.filter(
-          p => p.tags.includes(currentTag) && (!selectedCat || p.category === selectedCat),
-        )
+        activePosts = allPosts.filter(p => p.tags.includes(currentTag))
       }
       const batch = activePosts.slice(shownCount, shownCount + TAG_PAGE_SIZE)
-      if (batch.length > 0 && token === filterToken && listEl.isConnected) {
+      if (batch.length > 0 && active && listEl.isConnected) {
         const frag = document.createDocumentFragment()
         for (const post of batch) {
           frag.appendChild(buildItem(post))
@@ -126,71 +106,6 @@ export function initTagPage() {
     syncSentinel()
   }
 
-  const syncCategoryButtons = (cat: string) => {
-    for (const btn of catButtons) {
-      const isAct = (btn.dataset.tagCat ?? '') === cat
-      btn.classList.toggle('is-active', isAct)
-      btn.classList.toggle('border-transparent', isAct)
-      btn.classList.toggle('border-secondary/15', !isAct)
-      btn.setAttribute('aria-pressed', String(isAct))
-    }
-  }
-
-  const applyCategoryFilter = async (nextCat: string) => {
-    selectedCat = nextCat
-    syncCategoryButtons(nextCat)
-
-    if (!isPaginated) {
-      let visible = 0
-      for (const li of ssrItems) {
-        const match = !nextCat || li.dataset.category === nextCat
-        li.classList.toggle('hidden', !match)
-        if (match) {
-          visible++
-        }
-      }
-      if (countEl) {
-        countEl.textContent = `${visible} 篇`
-      }
-      return
-    }
-
-    const token = ++filterToken
-    const allPosts = await loadSharedSearchIndex(indexUrl)
-    if (!allPosts || token !== filterToken || !listEl.isConnected) {
-      return
-    }
-
-    activePosts = allPosts.filter(
-      p => p.tags.includes(currentTag) && (!nextCat || p.category === nextCat),
-    )
-    const firstBatch = activePosts.slice(0, TAG_PAGE_SIZE)
-    const frag = document.createDocumentFragment()
-    for (const post of firstBatch) {
-      frag.appendChild(buildItem(post))
-    }
-    listEl.replaceChildren(frag)
-    shownCount = firstBatch.length
-
-    if (countEl) {
-      countEl.textContent = `${activePosts.length} 篇`
-    }
-    syncSentinel()
-  }
-
-  const onCatClick = (event: MouseEvent) => {
-    if (!(event.target instanceof Element)) {
-      return
-    }
-    const btn = event.target.closest<HTMLButtonElement>('button[data-tag-cat]')
-    if (!btn) {
-      return
-    }
-    void applyCategoryFilter(btn.dataset.tagCat ?? '')
-  }
-
-  catFilterEl?.addEventListener('click', onCatClick)
-
   const updateScroll = () => {
     barEl.classList.toggle('is-stuck', window.scrollY > 12)
   }
@@ -198,11 +113,10 @@ export function initTagPage() {
   window.addEventListener('scroll', updateScroll, { passive: true })
 
   cleanupTagPage = () => {
-    filterToken++
+    active = false
     moreObserver?.disconnect()
     moreObserver = undefined
     window.removeEventListener('scroll', updateScroll)
-    catFilterEl?.removeEventListener('click', onCatClick)
   }
 }
 

@@ -1,7 +1,7 @@
 import type { TimelinePostEntry } from '@/utils/home-feed'
 
 export type FilterType = 'date' | 'month' | null
-export type CalendarView = 'month' | 'year' | 'ym-picker'
+export type CalendarView = 'month' | 'year'
 
 export interface PreparedTimelineIndex {
   total: number
@@ -19,11 +19,8 @@ export interface PreparedTimelineIndex {
 export interface CalendarLabels {
   monthView: string
   yearView: string
-  chooseMonth: string
-  backMonth: string
   viewMonth: string
   filteredMonth: string
-  randomDay: string
   noPosts: string
   yearHeat: string
   heatHint: string
@@ -100,22 +97,6 @@ export function getHeatLevel(count: number): 0 | 1 | 2 | 3 | 4 {
     return 2
   }
   if (count <= 9) {
-    return 3
-  }
-  return 4
-}
-
-export function getMonthHeatLevel(count: number): 0 | 1 | 2 | 3 | 4 {
-  if (count <= 0) {
-    return 0
-  }
-  if (count <= 10) {
-    return 1
-  }
-  if (count <= 30) {
-    return 2
-  }
-  if (count <= 60) {
     return 3
   }
   return 4
@@ -514,55 +495,7 @@ export function renderCalendarContent(
   })
 
   // 2. Main calendar view body
-  if (state.calView === 'ym-picker') {
-    const header = createEl('div', 'tl-hm-header')
-    header.append(
-      createEl('span', 'c-primary font-medium', labels.chooseMonth.replace('{y}', String(state.calYear))),
-    )
-    const backBtn = createEl('button', 'tl-cal-tab', labels.backMonth)
-    backBtn.type = 'button'
-    backBtn.dataset.calAction = 'set-view'
-    backBtn.dataset.view = 'month'
-    header.append(backBtn)
-
-    const grid = createEl('div', 'tl-cal-grid-4')
-    for (let m = 1; m <= 12; m++) {
-      const mKey = `${state.calYear}-${String(m).padStart(2, '0')}`
-      const cnt = index.monthCounts.get(mKey) ?? 0
-      const level = getMonthHeatLevel(cnt)
-      const isCur = m === state.calMonth
-
-      const classes = ['tl-cal-day', 'tl-cal-month-cell']
-      if (cnt > 0) {
-        classes.push(`tl-heat-${level}`, 'has-posts')
-      }
-      if (isCur) {
-        classes.push('is-selected')
-      }
-
-      const cell = cnt > 0
-        ? createEl('button', classes.join(' '))
-        : createEl('span', classes.join(' '))
-      if (cell instanceof HTMLButtonElement) {
-        cell.type = 'button'
-        cell.dataset.calAction = 'goto-month'
-        cell.dataset.ym = mKey
-      }
-      else {
-        cell.setAttribute('aria-hidden', 'true')
-      }
-      cell.append(
-        createEl('span', undefined, `${m} 月`),
-        createEl('span', 'tl-cal-year-count', cnt > 0
-          ? `${cnt} 篇`
-          : '—'),
-      )
-      grid.append(cell)
-    }
-
-    body.append(header, grid)
-  }
-  else if (state.calView === 'year') {
+  if (state.calView === 'year') {
     const header = createEl('div', 'tl-hm-header')
     header.append(
       createEl('span', 'c-primary font-medium', labels.yearHeat.replace('{y}', String(state.calYear))),
@@ -656,13 +589,10 @@ export function renderCalendarContent(
       prevBtn.disabled = true
     }
 
-    const ymBtn = createEl('button', 'tl-cal-ym-btn')
-    ymBtn.type = 'button'
-    ymBtn.dataset.calAction = 'set-view'
-    ymBtn.dataset.view = 'ym-picker'
-    ymBtn.append(
-      createEl('span', undefined, `${state.calYear} 年 ${String(state.calMonth).padStart(2, '0')} 月`),
-      createEl('span', 'tl-cal-year-count', '▾'),
+    const ymLabel = createEl(
+      'span',
+      'tl-cal-ym-label',
+      `${state.calYear} 年 ${String(state.calMonth).padStart(2, '0')} 月`,
     )
 
     const nextBtn = createEl('button', 'tl-cal-nav-btn', '›')
@@ -676,7 +606,7 @@ export function renderCalendarContent(
       nextBtn.disabled = true
     }
 
-    navRow.append(prevBtn, ymBtn, nextBtn)
+    navRow.append(prevBtn, ymLabel, nextBtn)
 
     const weekRow = createEl('div', 'tl-cal-weekdays')
     for (const dayName of WEEKDAYS) {
@@ -737,7 +667,7 @@ export function renderCalendarContent(
     body.append(navRow, weekRow, dayGrid)
   }
 
-  // 3. Footer actions: View entire month + Random day
+  // 3. Footer action: View entire month
   const footer = createEl('div', 'tl-cal-footer')
 
   const isFilteredThisMonth = state.filterType === 'month' && state.filterValue === ym
@@ -757,10 +687,6 @@ export function renderCalendarContent(
     viewMonthBtn.disabled = true
   }
 
-  const randomBtn = createEl('button', 'tl-cal-footer-btn', `${labels.randomDay} ↻`)
-  randomBtn.type = 'button'
-  randomBtn.dataset.calAction = 'random-day'
-
-  footer.append(viewMonthBtn, randomBtn)
+  footer.append(viewMonthBtn)
   body.append(footer)
 }

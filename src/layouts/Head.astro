@@ -65,9 +65,7 @@ const pageTitle = postTitle
   : `${siteTitle} - ${siteSubtitle}`
 const pageDescription = postDescription || siteDescription
 // OGP requires og:image to be an absolute URL — social crawlers do not resolve relative paths
-const pageImage = postSlug
-  ? new URL(`${base}/og/${postSlug}.png`, Astro.url.origin)
-  : new URL(`${base}/icons/og-default.png`, Astro.url.origin)
+const pageImage = new URL(`${base}/icons/og-default.png`, Astro.url.origin)
 const ogImageAlt = postTitle ?? siteTitle
 
 // The 404 page is served for every unknown URL — it must not declare itself canonical
