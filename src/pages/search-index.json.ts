@@ -64,6 +64,10 @@ export async function GET() {
     const tagIndices = (post.data.tags ?? []).map(getTagIndex)
     const collectionIndex = postCollectionIndex.get(post.id) ?? -1
     const description = getPostDescription(post, 'list')
+    const minutes = post.remarkPluginFrontmatter.minutes
+    const pinned: 0 | 1 = post.data.pin && post.data.pin > 0
+      ? 1
+      : 0
     return [
       slug,
       post.data.title,
@@ -72,6 +76,8 @@ export async function GET() {
       tagIndices,
       collectionIndex,
       description,
+      minutes,
+      pinned,
     ]
   })
 

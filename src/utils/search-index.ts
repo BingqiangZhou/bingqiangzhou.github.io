@@ -1,9 +1,9 @@
-// Lightweight static browse/filter metadata index for /search/.
+// Lightweight static browse/filter/calendar metadata index for /search/, /, and /tags/.
 // First SEARCH_PAGE_SIZE posts are SSR-rendered in /search/index.astro;
 // full metadata streams in one compact JSON request from /search-index.json
-// to power instant infinite scroll and category/tag/year facet filtering without
-// waiting on Pagefind WASM or full-text .pf_fragment downloads.
+// and is shared in-memory across View Transitions navigations.
 export const SEARCH_PAGE_SIZE = 12
+export const TAG_PAGE_SIZE = 30
 
 export type SearchPostTuple = [
   slug: string,
@@ -13,6 +13,8 @@ export type SearchPostTuple = [
   tagIndices: number[], // index into SearchIndexPayload.tags (pure topic tags)
   collectionIndex: number, // index into SearchIndexPayload.collections, or -1
   description: string,
+  minutes: number, // estimated reading time in minutes
+  pinned: 0 | 1, // 1 if pinned on home page
 ]
 
 export interface SearchIndexPayload {
@@ -32,6 +34,8 @@ export interface SearchPostItem {
   collectionSlug: string
   collectionTitle: string
   description: string
+  minutes: number
+  pinned: boolean
 }
 
 export interface LocalSearchFilterResult {
@@ -43,7 +47,7 @@ export interface LocalSearchFilterResult {
 
 export function decodeSearchIndex(payload: SearchIndexPayload): SearchPostItem[] {
   const { categories, tags, collections, posts } = payload
-  return posts.map(([slug, title, date, categoryIndex, tagIndices, collectionIndex, description]) => {
+  return posts.map(([slug, title, date, categoryIndex, tagIndices, collectionIndex, description, minutes, pinned]) => {
     const resolvedTags: string[] = []
     for (const idx of tagIndices) {
       const tag = tags[idx]
@@ -66,8 +70,34 @@ export function decodeSearchIndex(payload: SearchIndexPayload): SearchPostItem[]
       collectionSlug: col?.[0] ?? '',
       collectionTitle: col?.[1] ?? '',
       description,
+      minutes: minutes || 1,
+      pinned: pinned === 1,
     }
   })
+}
+
+let sharedIndexPromise: Promise<SearchPostItem[] | null> | null = null
+
+/**
+ * Fetch and decode `/search-index.json` once per browser session, sharing
+ * the decoded result across Home calendar, Search page, and Tag pages.
+ */
+export function loadSharedSearchIndex(indexUrl: string): Promise<SearchPostItem[] | null> {
+  if (!sharedIndexPromise) {
+    sharedIndexPromise = fetch(indexUrl)
+      .then(async (response) => {
+        if (!response.ok) {
+          throw new Error(String(response.status))
+        }
+        const payload = await response.json() as SearchIndexPayload
+        return decodeSearchIndex(payload)
+      })
+      .catch(() => {
+        sharedIndexPromise = null
+        return null
+      })
+  }
+  return sharedIndexPromise
 }
 
 export function filterSearchPosts(

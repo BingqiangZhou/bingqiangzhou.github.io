@@ -8,7 +8,7 @@ export const themeConfig: ThemeConfig = {
     // site subtitle
     subtitle: 'TO BE, TO UP.',
     // site description
-    description: 'TO BE, TO UP.',
+    description: 'Bingqiang Zhou 的个人博客，记录 AI 前沿、Agent 与 AI 编程实践、开源工具评测、深度阅读与个人成长思考。',
     // author name
     author: 'Bingqiang Zhou',
     // site url

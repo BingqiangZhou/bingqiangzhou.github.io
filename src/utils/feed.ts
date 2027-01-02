@@ -14,7 +14,11 @@ const { title, description, url, author } = themeConfig.site
  * Render a post through the real site pipeline (KaTeX, containers, Shiki, ...)
  * and reduce the result to feed-reader-friendly HTML.
  */
-async function renderPostContent(container: AstroContainer, post: CollectionEntry<'posts'>): Promise<string> {
+async function renderPostContent(
+  container: AstroContainer,
+  post: CollectionEntry<'posts'>,
+  postUrl: string,
+): Promise<string> {
   const { Content } = await render(post)
   const html = await container.renderToString(Content)
   const root = parse(html, {
@@ -37,6 +41,11 @@ async function renderPostContent(container: AstroContainer, post: CollectionEntr
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
     code.replaceWith(`<code>${escaped}</code>`)
+  })
+
+  // Mermaid diagrams render client-side in the browser; show a helpful link in feed readers
+  root.querySelectorAll('pre.mermaid').forEach((el) => {
+    el.replaceWith(`<blockquote><p>此处包含 Mermaid 交互流程图，请<a href="${postUrl}">前往原文查看</a>。</p></blockquote>`)
   })
 
   // KaTeX markup needs the site's stylesheet; fall back to the TeX source
@@ -101,7 +110,7 @@ async function _generateFeed() {
     description,
     id: siteURL,
     link: siteURL,
-    language: 'zh',
+    language: 'zh-CN',
     copyright: `Copyright © ${new Date().getFullYear()} ${author}`,
     updated: new Date(),
     generator: `${title} (Astro)`,
@@ -132,7 +141,8 @@ async function _generateFeed() {
     const slug = post.data.abbrlink || post.id
     const link = new URL(`posts/${slug}/`, siteURL).toString()
 
-    const postContent = await renderPostContent(container, post)
+    const postContent = await renderPostContent(container, post, link)
+    const ogImage = new URL(`${base}/og/${post.id}.png`, url).toString()
     // publishDate -> Atom:<published>, RSS:<pubDate>
     const publishDate = new Date(post.data.published)
     // updateDate -> Atom:<updated>, RSS has no update tag
@@ -144,6 +154,7 @@ async function _generateFeed() {
       title: post.data.title,
       id: link,
       link,
+      image: ogImage,
       description: getPostDescription(post, 'feed'),
       content: postContent,
       author: [

@@ -58,6 +58,32 @@ const prevTimelineSlug = prevTimelinePost
 const nextTimelineSlug = nextTimelinePost
   ? (nextTimelinePost.data.abbrlink || nextTimelinePost.id)
   : ''
+
+const postBreadcrumbs = [
+  {
+name: '首页',
+url: withBase('/'),
+},
+  ...(primaryCollection
+    ? [
+{
+name: primaryCollection.collection.title,
+url: withBase(`/collections/${primaryCollection.collection.slug}/`),
+},
+]
+    : category
+      ? [
+{
+name: category,
+url: withBase(`/search/?category=${encodeURIComponent(category)}`),
+},
+]
+      : []),
+  {
+name: post.data.title,
+url: withBase(`/posts/${slug}/`),
+},
+]
 ---
 
 <Layout
@@ -70,6 +96,9 @@ const nextTimelineSlug = nextTimelinePost
   updated={post.data.updated}
   category={category}
   tags={post.data.tags}
+  words={remarkPluginFrontmatter.words}
+  minutes={remarkPluginFrontmatter.minutes}
+  breadcrumbs={postBreadcrumbs}
 >
   <article
     id="post-article"

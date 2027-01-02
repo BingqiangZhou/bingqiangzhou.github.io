@@ -22,21 +22,25 @@ const navItems = [
   {
     href: '/',
     label: ui.posts,
+    isActive: isPostActive,
     className: getNavItemClass(isPostActive),
   },
   {
     href: '/collections/',
     label: ui.collections,
+    isActive: isCollectionActive,
     className: getNavItemClass(isCollectionActive),
   },
   {
     href: '/search/',
     label: ui.search,
+    isActive: isSearchActive,
     className: getNavItemClass(isSearchActive),
   },
   {
     href: '/about/',
     label: ui.about,
+    isActive: isAboutActive,
     className: getNavItemClass(isAboutActive),
   },
 ]
@@ -56,6 +60,7 @@ const navItems = [
       <li>
         <a
           href={withBase(item.href)}
+          aria-current={item.isActive ? 'page' : undefined}
           class={item.className}
         >
           {item.label}

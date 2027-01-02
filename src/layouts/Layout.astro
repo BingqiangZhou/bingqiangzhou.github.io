@@ -1,4 +1,5 @@
 ---
+import type { BreadcrumbItem } from '@/layouts/Head.astro'
 import Button from '@/components/Button.astro'
 import Footer from '@/components/Footer.astro'
 import Header from '@/components/Header.astro'
@@ -28,6 +29,11 @@ interface Props {
   updated?: Date
   category?: string
   tags?: string[]
+  words?: number
+  minutes?: number
+  noindex?: boolean
+  breadcrumbs?: BreadcrumbItem[]
+  pageSchemaType?: 'CollectionPage' | 'ProfilePage'
 }
 
 const {
@@ -40,6 +46,11 @@ const {
   updated,
   category,
   tags,
+  words,
+  minutes,
+  noindex = false,
+  breadcrumbs,
+  pageSchemaType,
 } = Astro.props
 const { isHome, isPost: isDetailPage, isCollection, isSearch, isTag, isAbout } = getPageInfo(Astro.url.pathname)
 const fontStyle = themeConfig.global.fontStyle === 'serif'
@@ -54,8 +65,28 @@ const fontStyle = themeConfig.global.fontStyle === 'serif'
     isDetailPage ? 'scroll-smooth' : '',
   ]}
 >
-  <Head {postTitle} {postDescription} {postSlug} {hasMath} {published} {updated} {category} {tags} />
+  <Head
+    {postTitle}
+    {postDescription}
+    {postSlug}
+    {hasMath}
+    {published}
+    {updated}
+    {category}
+    {tags}
+    {words}
+    {minutes}
+    {noindex}
+    {breadcrumbs}
+    {pageSchemaType}
+  />
   <body>
+    <a
+      href="#main-content"
+      class="sr-only focus:(not-sr-only fixed left-4 top-4 z-100 rounded-md bg-primary px-3.5 py-2 text-3.5 c-background font-medium shadow-md)"
+    >
+      跳至正文
+    </a>
     <div
       class:list={[
         'mx-auto max-w-205.848 min-h-vh w-full px-[min(7.25vw,3.731rem)] pb-10 pt-7 min-h-dvh',
@@ -67,7 +98,7 @@ const fontStyle = themeConfig.global.fontStyle === 'serif'
     >
       <Header />
       <Navbar />
-      <main class="mb-12">
+      <main id="main-content" tabindex="-1" class="mb-12 outline-none">
         <slot />
       </main>
       <Footer />

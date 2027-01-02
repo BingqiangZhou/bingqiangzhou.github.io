@@ -65,6 +65,17 @@ if (stats.totalPosts > 0) {
   postTitle={ui.about}
   postDescription="关于本站与作者"
   hasMath={Boolean(remarkPluginFrontmatter?.hasMath)}
+  pageSchemaType="ProfilePage"
+  breadcrumbs={[
+    {
+name: '首页',
+url: withBase('/'),
+},
+    {
+name: ui.about,
+url: withBase('/about/'),
+},
+  ]}
 >
   {/* Solid flush sticky top bar (102.67px aligned with left site title & xl right rail) */}
   <AboutBar startYear={startYear} totalPosts={stats.totalPosts} />
@@ -285,34 +296,10 @@ if (stats.totalPosts > 0) {
 </Layout>
 
 <script>
+import { copyText } from '@/utils/clipboard'
 import { findLastPassedIndex, rollSlotItem } from '@/utils/sticky-ui'
 
 let cleanupAboutPage: (() => void) | undefined
-
-function copyTextFallback(text: string): Promise<void> {
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    return navigator.clipboard.writeText(text)
-  }
-  return new Promise((resolve) => {
-    const textarea = document.createElement('textarea')
-    textarea.value = text
-    textarea.setAttribute('readonly', '')
-    textarea.style.position = 'fixed'
-    textarea.style.opacity = '0'
-    document.body.appendChild(textarea)
-    textarea.select()
-    try {
-      const legacyCopy = (document as unknown as Record<string, unknown>).execCommand
-      if (typeof legacyCopy === 'function') {
-        legacyCopy.call(document, 'copy')
-      }
-    }
-    finally {
-      textarea.remove()
-      resolve()
-    }
-  })
-}
 
 function initAboutPage() {
   cleanupAboutPage?.()
@@ -481,7 +468,10 @@ function initAboutPage() {
       if (!value) {
         return
       }
-      copyTextFallback(value).then(() => {
+      void copyText(value).then((ok) => {
+        if (!ok) {
+          return
+        }
         const textEl = copyBtn.querySelector<HTMLElement>('[data-copy-text]') ?? copyBtn
         const original = copyBtn.dataset.copyLabel || '复制'
         textEl.textContent = '已复制'
@@ -495,7 +485,7 @@ function initAboutPage() {
           copyBtn.classList.remove('is-copied')
         }, 1800)
         resetTimers.set(copyBtn, timer)
-      }).catch(() => {})
+      })
       return
     }
 

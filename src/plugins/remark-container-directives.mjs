@@ -22,9 +22,18 @@ function getLabelText(node) {
   return collectText(node).trim()
 }
 
+function escapeHtml(text) {
+  return String(text)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+}
+
 // Admonition Blocks
 function createAdmonition(node, type, title) {
-  const titleSpan = `<span class="admonition-title">${title}</span>`
+  const titleSpan = `<span class="admonition-title">${escapeHtml(title)}</span>`
 
   node.data ??= {}
   node.data.hName = 'blockquote'
@@ -40,7 +49,7 @@ function createAdmonition(node, type, title) {
 
 // Collapsible Sections
 function createFoldSection(node, title) {
-  const summary = `<summary>${title}</summary>`
+  const summary = `<summary>${escapeHtml(title)}</summary>`
 
   node.data ??= {}
   node.data.hName = 'details'

@@ -18,6 +18,15 @@ body {
 body::selection {
   --at-apply: 'bg-highlight';
 }
+:where(a, button, summary, input, [tabindex]):focus-visible {
+  outline: 2px solid oklch(var(--un-preset-theme-colors-primary) / 0.55);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+#main-content:focus,
+#main-content:focus-visible {
+  outline: none;
+}
 
 /* Highlight Hover Animation >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> */
 .highlight-static,
@@ -72,10 +81,19 @@ h4:hover .heading-anchor-link svg:hover {
   --at-apply: 'fixed z-1000 cursor-zoom-out transition-transform duration-300';
 }
 .zoom-svg-container {
-  --at-apply: 'fixed inset-0 z-1000 flex cursor-zoom-out items-center justify-center p-6 sm:p-10';
+  --at-apply: 'fixed inset-0 z-1000 flex items-center justify-center overflow-auto p-6 sm:p-10';
+}
+.zoom-svg-container.is-scrollable {
+  --at-apply: 'items-start justify-start';
 }
 .zoom-svg-container svg {
-  --at-apply: 'max-h-[88vh] max-w-[92vw] rounded bg-background p-4 shadow-lg';
+  --at-apply: 'm-auto max-h-[88vh] max-w-[92vw] cursor-zoom-in rounded bg-background p-4 shadow-lg';
+}
+.zoom-svg-container.is-natural svg {
+  --at-apply: 'max-h-none max-w-none cursor-zoom-out';
+}
+.zoom-close-btn {
+  --at-apply: 'fixed right-5 top-5 z-1001 flex size-9 cursor-pointer items-center justify-center rounded-full border border-secondary/25 bg-background/90 text-4 c-primary shadow-sm backdrop-blur transition-colors hover:(border-secondary/50 bg-highlight/60)';
 }
 
 /* Code Copy Button >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> */

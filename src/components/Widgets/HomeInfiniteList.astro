@@ -1,5 +1,5 @@
 <script>
-import type { HomeFeedItem, TimelineIndexPayload } from '@/utils/home-feed'
+import type { HomeFeedItem } from '@/utils/home-feed'
 import type {
   CalendarLabels,
   CalendarView,
@@ -7,6 +7,7 @@ import type {
   PreparedTimelineIndex,
 } from '@/utils/timeline-calendar'
 import { isHomePage } from '@/utils/page'
+import { loadSharedSearchIndex } from '@/utils/search-index'
 import {
   findLastPassedIndex,
   focusDialogPanel,
@@ -22,7 +23,7 @@ import {
 // Unified home page controller:
 // 1. Infinite scroll for /home-feed/N.json (merging same-day rows across chunk boundaries)
 // 2. Live scroll-push date tracking for the solid sticky top horizontal bar
-// 3. Lazy-loaded /timeline-index.json powering the calendar popover/drawer & ?date=/?month= filters
+// 3. Shared lazy-loaded /search-index.json powering the calendar popover/drawer & ?date=/?month= filters
 // 4. Back navigation state restoration & View Transitions compatibility
 const STATE_KEY = 'home-feed-state'
 const DESKTOP_MQ = window.matchMedia('(min-width: 1024px)')
@@ -74,13 +75,12 @@ function fetchChunk(feedBase: string, page: number): Promise<HomeFeedItem[]> {
 
 function loadTimelineIndex(indexUrl: string): Promise<PreparedTimelineIndex> {
   if (!cachedIndexPromise) {
-    cachedIndexPromise = fetch(indexUrl)
-      .then(async (response) => {
-        if (!response.ok) {
-          throw new Error(String(response.status))
+    cachedIndexPromise = loadSharedSearchIndex(indexUrl)
+      .then((posts) => {
+        if (!posts) {
+          throw new Error('Failed to load shared site index')
         }
-        const payload = await response.json() as TimelineIndexPayload
-        return prepareTimelineIndex(payload)
+        return prepareTimelineIndex(posts)
       })
       .catch((error) => {
         cachedIndexPromise = null
@@ -203,7 +203,7 @@ async function initHomeFeed() {
 
   const totalPages = Number(feed.dataset.pages ?? 0)
   const feedBase = feed.dataset.base ?? '/home-feed'
-  const indexUrl = feed.dataset.indexUrl ?? '/timeline-index.json'
+  const indexUrl = feed.dataset.indexUrl ?? '/search-index.json'
   const postBase = feed.dataset.postBase ?? '/posts'
 
   loadedPages = 0

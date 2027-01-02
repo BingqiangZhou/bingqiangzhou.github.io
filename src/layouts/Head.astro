@@ -4,6 +4,11 @@ import katexCSS from 'katex/dist/katex.min.css?url'
 import { base, themeConfig } from '@/config'
 import { isHomePage } from '@/utils/page'
 
+export interface BreadcrumbItem {
+  name: string
+  url: string
+}
+
 interface Props {
   postTitle?: string
   postDescription?: string
@@ -13,6 +18,11 @@ interface Props {
   updated?: Date
   category?: string
   tags?: string[]
+  words?: number
+  minutes?: number
+  noindex?: boolean
+  breadcrumbs?: BreadcrumbItem[]
+  pageSchemaType?: 'CollectionPage' | 'ProfilePage'
 }
 
 // Props
@@ -25,6 +35,11 @@ const {
   updated,
   category,
   tags = [],
+  words,
+  minutes,
+  noindex = false,
+  breadcrumbs = [],
+  pageSchemaType,
 } = Astro.props
 
 // Site Configuration
@@ -36,75 +51,138 @@ const { google = '', bing = '', yandex = '', baidu = '' } = verification
 
 // Site Metadata
 const metaTheme = defaultMode === 'dark'
-? darkMode
-: lightMode
+  ? darkMode
+  : lightMode
 const siteTitle = title
 const siteSubtitle = subtitle
 const siteDescription = description
 
 // Page Metadata
 const pageTitle = postTitle
-? `${postTitle} | ${siteTitle}`
-: `${siteTitle} - ${siteSubtitle}`
+  ? `${postTitle} | ${siteTitle}`
+  : `${siteTitle} - ${siteSubtitle}`
 const pageDescription = postDescription || siteDescription
 // OGP requires og:image to be an absolute URL — social crawlers do not resolve relative paths
 const pageImage = postSlug
   ? new URL(`${base}/og/${postSlug}.png`, Astro.url.origin)
   : new URL(`${base}/icons/og-default.png`, Astro.url.origin)
+const ogImageAlt = postTitle ?? siteTitle
 
 // The 404 page is served for every unknown URL — it must not declare itself canonical
 const is404 = Astro.url.pathname.startsWith('/404')
 const isHome = isHomePage(Astro.url.pathname)
+const siteHomeHref = new URL(`${base}/`, Astro.url.origin).href
+const githubUrl = themeConfig.footer.links.find(l => l.name.toLowerCase() === 'github')?.url
 
-// Structured data (JSON-LD) for posts and home page
-const jsonLd = postSlug && published
-  ? {
-      '@context': 'https://schema.org',
-      '@type': 'BlogPosting',
-      'headline': postTitle ?? siteTitle,
-      'description': pageDescription,
-      'image': pageImage.href,
-      'datePublished': published.toISOString(),
-      'dateModified': (updated ?? published).toISOString(),
-      'inLanguage': 'zh-CN',
-      'author': {
-        '@type': 'Person',
-        'name': author,
-        'url': new URL(`${base}/`, Astro.url.origin).href,
-      },
-      'mainEntityOfPage': {
-        '@type': 'WebPage',
-        '@id': Astro.url.href,
-      },
-      ...(category
-        ? {
-            articleSection: category,
-          }
-        : {}),
-      ...(tags.length > 0
-        ? {
-            keywords: tags.join(', '),
-          }
-        : {}),
-    }
-  : isHome
-    ? {
-        '@context': 'https://schema.org',
-        '@type': 'WebSite',
-        'name': siteTitle,
-        'description': siteDescription,
-        'url': new URL(`${base}/`, Astro.url.origin).href,
-        'inLanguage': 'zh-CN',
-        'author': {
-          '@type': 'Person',
-          'name': author,
-        },
-        'potentialAction': {
-          '@type': 'SearchAction',
-          'target': `${new URL(`${base}/search/`, Astro.url.origin).href}?q={search_term_string}`,
-          'query-input': 'required name=search_term_string',
-        },
-      }
+function safeJsonLd(data: unknown): string {
+  return JSON.stringify(data).replace(/</g, '\\u003c')
+}
+
+// Structured data (JSON-LD)
+const graphNodes: Record<string, unknown>[] = []
+
+if (postSlug && published) {
+  graphNodes.push({
+    '@type': 'BlogPosting',
+    'headline': postTitle ?? siteTitle,
+    'description': pageDescription,
+    'image': pageImage.href,
+    'datePublished': published.toISOString(),
+    'dateModified': (updated ?? published).toISOString(),
+    'inLanguage': 'zh-CN',
+    'author': {
+      '@type': 'Person',
+      'name': author,
+      'url': siteHomeHref,
+    },
+    'publisher': {
+      '@type': 'Person',
+      'name': author,
+      'url': siteHomeHref,
+    },
+    'mainEntityOfPage': {
+      '@type': 'WebPage',
+      '@id': Astro.url.href,
+    },
+    ...(category
+? { articleSection: category }
+: {}),
+    ...(tags.length > 0
+? {
+keywords: tags.join(', '),
+}
+: {}),
+    ...(words && words > 0
+? { wordCount: words }
+: {}),
+    ...(minutes && minutes > 0
+? { timeRequired: `PT${minutes}M` }
+: {}),
+  })
+}
+else if (isHome) {
+  graphNodes.push({
+    '@type': 'WebSite',
+    'name': siteTitle,
+    'description': siteDescription,
+    'url': siteHomeHref,
+    'inLanguage': 'zh-CN',
+    'author': {
+      '@type': 'Person',
+      'name': author,
+    },
+    'potentialAction': {
+      '@type': 'SearchAction',
+      'target': `${new URL(`${base}/search/`, Astro.url.origin).href}?q={search_term_string}`,
+      'query-input': 'required name=search_term_string',
+    },
+  })
+}
+else if (pageSchemaType === 'CollectionPage') {
+  graphNodes.push({
+    '@type': 'CollectionPage',
+    'name': postTitle ?? siteTitle,
+    'description': pageDescription,
+    'url': Astro.url.href,
+    'inLanguage': 'zh-CN',
+  })
+}
+else if (pageSchemaType === 'ProfilePage') {
+  graphNodes.push({
+    '@type': 'ProfilePage',
+    'name': postTitle ?? siteTitle,
+    'description': pageDescription,
+    'url': Astro.url.href,
+    'inLanguage': 'zh-CN',
+    'mainEntity': {
+      '@type': 'Person',
+      'name': author,
+      'url': siteHomeHref,
+      ...(githubUrl
+? {
+sameAs: [githubUrl],
+}
+: {}),
+    },
+  })
+}
+
+if (breadcrumbs.length > 0 && !is404) {
+  graphNodes.push({
+    '@type': 'BreadcrumbList',
+    'itemListElement': breadcrumbs.map((crumb, idx) => ({
+      '@type': 'ListItem',
+      'position': idx + 1,
+      'name': crumb.name,
+      'item': new URL(crumb.url, Astro.url.origin).href,
+    })),
+  })
+}
+
+const jsonLd = graphNodes.length === 1
+  ? { '@context': 'https://schema.org', ...graphNodes[0] }
+  : graphNodes.length > 1
+    ? { '@context': 'https://schema.org', '@graph': graphNodes }
     : null
 ---
 
@@ -125,7 +203,9 @@ const jsonLd = postSlug && published
 <meta name="author" content={author} />
 <meta name="generator" content={Astro.generator} />
 <meta name="theme-color" content={metaTheme} />
-{is404 && <meta name="robots" content="noindex" />}
+{is404
+  ? <meta name="robots" content="noindex" />
+  : noindex && <meta name="robots" content="noindex, follow" />}
 
 <!-- Preload -->
 <link rel="preload" href={`${base}/fonts/EarlySummer-VF-Split/EarlySummer-VF-Subset.woff2`} as="font" type="font/woff2" crossorigin />
@@ -146,13 +226,17 @@ const jsonLd = postSlug && published
 <meta property="og:title" content={pageTitle} />
 <meta property="og:description" content={pageDescription} />
 <meta property="og:image" content={pageImage} />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={ogImageAlt} />
 {postSlug && published && <meta property="article:published_time" content={published.toISOString()} />}
 {postSlug && (updated || published) && <meta property="article:modified_time" content={(updated ?? published)!.toISOString()} />}
 {postSlug && <meta property="article:author" content={author} />}
 {postSlug && tags.map(tag => <meta property="article:tag" content={tag} />)}
 <meta name="twitter:card" content="summary_large_image" />
 {twitterID && <meta name="twitter:site" content={twitterID} />}
-{jsonLd && <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+{jsonLd && <script is:inline type="application/ld+json" set:html={safeJsonLd(jsonLd)} />}
 
 <!-- Site Verification -->
 {google && <meta name="google-site-verification" content={google} />}

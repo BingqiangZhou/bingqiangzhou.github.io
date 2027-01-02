@@ -1,17 +1,8 @@
 <script>
+import { copyText } from '@/utils/clipboard'
+
 const timeoutMap = new WeakMap<Element, number>()
 const labelMap = new WeakMap<Element, string>()
-
-async function copyToClipboard(text: string): Promise<boolean> {
-  try {
-    await navigator.clipboard.writeText(text)
-    return true
-  }
-  catch (error) {
-    console.error('[CodeCopyButton] Failed to copy:', error)
-    return false
-  }
-}
 
 function flashCopiedState(el: Element, copiedLabel: string, fallbackLabel: string) {
   if (!labelMap.has(el)) {
@@ -47,7 +38,7 @@ async function handleCopyClick(e: MouseEvent) {
     if (!text) {
       return
     }
-    if (await copyToClipboard(text)) {
+    if (await copyText(text)) {
       flashCopiedState(button, '已复制', '复制代码')
     }
     return
@@ -66,7 +57,7 @@ async function handleCopyClick(e: MouseEvent) {
     return
   }
   const fullUrl = new URL(href, location.href).href
-  if (await copyToClipboard(fullUrl)) {
+  if (await copyText(fullUrl)) {
     flashCopiedState(anchor, '已复制段落链接', '定位到此章节')
   }
 }

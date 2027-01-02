@@ -79,13 +79,15 @@ Sitemap.
 - `prefetch.defaultStrategy` is `'hover'` (not `'viewport'`) to avoid prefetching dozens of
   posts while scrolling, complemented by a lightweight `pointerdown` prefetch listener in
   `src/layouts/Layout.astro` for quick clicks and touch taps.
-- **Static timeline & search indexes**:
-  - `src/pages/timeline-index.json.ts` serves a compact lazy-loaded date/heatmap index for the
-    homepage vertical timeline calendar (`TimelineCalendar.astro` + `src/utils/timeline-calendar.ts`).
-  - `src/pages/search/index.astro` server-renders the first 12 posts (`SEARCH_PAGE_SIZE` in
-    `src/utils/search-index.ts`) for instant paint, while `src/pages/search-index.json.ts` powers
-    infinite scroll and multi-tag/year facet filtering without waiting on Pagefind WASM (Pagefind
-    loads on demand only when a keyword query is entered).
+- **Unified static site index**:
+  - `src/pages/search-index.json.ts` serves a single dictionary-and-tuple static metadata index
+    shared in-memory across the homepage vertical timeline calendar (`TimelineCalendar.astro` +
+    `src/utils/timeline-calendar.ts`), `/search/` infinite scroll & multi-tag/year facet filtering
+    (Pagefind WASM loads on demand only when a keyword query is entered), and `/tags/[tag]/`
+    chunked scrolling & long-tail rail expansion.
+  - `src/pages/search/index.astro` server-renders the first 12 posts (`SEARCH_PAGE_SIZE`), and
+    `src/pages/tags/[tag].astro` server-renders the first 30 posts (`TAG_PAGE_SIZE`) for instant
+    paint without inflating static HTML.
 
 ### Single-language design
 
@@ -98,7 +100,7 @@ re-introduce locale plumbing.
 
 ## Where things live (source map)
 
-- `src/pages/` — all pages (home, `home-feed/[page].json.ts`, `timeline-index.json.ts`, `search-index.json.ts`, collections, posts, tags, about, search, feeds, OG)
+- `src/pages/` — all pages (home, `home-feed/[page].json.ts`, `search-index.json.ts`, collections, posts, tags, about, search, feeds, OG)
 - `src/content/collections/` — collection (合集) Markdown files (`<slug>.md` with `title`, `description`, `status`, `sort`, `numbered`, `startFromZero`, `pin`, plus optional body intro)
 - `src/components/` — Astro components (`PostItem`, `PostList`, `PostMeta`, `PostDate`, `TimelineSection`, `Widgets`: `TimelineBar`/`TimelineCalendar`, `CollectionsIndexBar`/`Rail`, `CollectionBar`/`Rail`, `SearchBar`/`Rail`, `AboutBar`/`Rail`, `TOC`, `CollectionNav`, `BackToTopFloat`, `CodeCopyButton`, `ImageZoom`, `MediaEmbed`, `SoundEffect`, `SearchShortcut`, `HomeInfiniteList`)
 - `src/plugins/` — custom remark/rehype plugins (`remark-container-directives`, `remark-text-directives`, `remark-reading-time`, `rehype-katex-cjk-warning`, `rehype-heading-anchor`, `rehype-image-processor`, `rehype-external-links`, `rehype-table-wrapper`, `rehype-code-copy-button`)
@@ -137,10 +139,12 @@ Posts live in `src/content/posts/` as `.md` files. Schema is defined in `src/con
 - **Body**: No H1 (`# title`) in the body — frontmatter `title` renders as the page `<h1>`. Start
   the body directly with text, blockquotes, or H2+.
 - **URL**: post URLs use `abbrlink` if set, otherwise the file's `id` (filename without extension).
-- **Images & Animations**: `public/assets/images/<year>/<yearmonthday>/`, **lossless WebP format** —
-  convert all new static images and animated GIFs to **lossless WebP** before committing:
-  - Static images (PNG/JPG/etc.): `sharp(file).rotate().webp({ lossless: true, effort: 6 })` (sharp is installed; if an already-lossy JPG/JPEG grows larger under lossless WebP, keep the original to avoid bloat).
+- **Images & Animations**: `public/assets/images/<year>/<yearmonthday>/`, **hybrid WebP format** —
+  convert all new static images and animated GIFs to WebP before committing (or run `pnpm optimize-images`):
+  - UI screenshots / diagrams / crisp text graphics: `sharp(file).rotate().webp({ lossless: true, effort: 6 })` (keep lossless when compact).
+  - Photographs / AI-generated illustrations / already-lossy JPGs: `sharp(file).rotate().webp({ quality: 85, smartSubsample: true, effort: 6 })` (avoids 2x–6x lossless bloat while preserving high visual fidelity).
   - Animated GIFs: `ffmpeg -y -i input.gif -c:v libwebp_anim -lossless 1 -compression_level 6 -q:v 100 -loop 0 -an output.webp` (preserves all frames with zero pixel loss).
+  - Videos (`.mp4`): H.264 CRF 26–28 with `-movflags +faststart` for immediate progressive streaming.
   - PNG only where tooling demands it (`public/icons/favicon.png`, `og-logo.png`, `og-default.png`).
 
 ## Repo workflows — use the skills

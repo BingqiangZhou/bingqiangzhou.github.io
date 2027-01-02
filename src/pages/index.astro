@@ -55,7 +55,7 @@ const initialDayCount = regularCounts.dayCounts.get(initialDate) ?? (latestRegul
     id="home-feed"
     data-pages={totalPages}
     data-base={withBase('/home-feed')}
-    data-index-url={withBase('/timeline-index.json')}
+    data-index-url={withBase('/search-index.json')}
     data-post-base={withBase('/posts')}
   >
     <TimelineSection years={years} activeDate={initialDate} />

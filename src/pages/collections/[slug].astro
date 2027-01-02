@@ -65,6 +65,21 @@ function formatIsoDate(date: Date) {
   postTitle={collection.title}
   postDescription={collection.description}
   hasMath={Boolean(remarkPluginFrontmatter?.hasMath)}
+  pageSchemaType="CollectionPage"
+  breadcrumbs={[
+    {
+name: '首页',
+url: withBase('/'),
+},
+    {
+name: ui.collections,
+url: withBase('/collections/'),
+},
+    {
+name: collection.title,
+url: withBase(`/collections/${collection.slug}/`),
+},
+  ]}
 >
   <CollectionBar
     title={collection.title}

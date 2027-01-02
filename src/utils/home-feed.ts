@@ -1,7 +1,7 @@
 // Home page timeline & infinite scroll helpers.
 // First HOME_INITIAL posts are SSR-rendered; follow-up chunks stream from
 // /home-feed/[page].json. Full lightweight metadata for the calendar & date
-// filtering streams on demand from /timeline-index.json.
+// filtering streams on demand from the shared /search-index.json.
 export const HOME_INITIAL = 30
 export const HOME_CHUNK = 30
 
@@ -24,13 +24,6 @@ export interface TimelinePostEntry {
   minutes: number
   description: string
   pinned?: boolean
-}
-
-export interface TimelineIndexPayload {
-  total: number
-  minYear: number
-  maxYear: number
-  posts: TimelinePostEntry[]
 }
 
 export interface TimelinePeriodCounts {

@@ -9,9 +9,9 @@ const headerTitle = title
 const headerSubtitle = subtitle
 
 const isDetailPage = isPost
-const hasOwnHeading = isPost || isCollectionDetail || isTag
+const is404 = Astro.url.pathname.startsWith('/404')
+const hasOwnHeading = isPost || isCollectionDetail || isTag || is404
 const TitleTag = hasOwnHeading ? 'h2' : 'h1'
-const SubtitleTag = hasOwnHeading ? 'div' : 'h2'
 ---
 
 <header
@@ -39,7 +39,7 @@ const SubtitleTag = hasOwnHeading ? 'div' : 'h2'
   </TitleTag>
 
   {headerSubtitle && (
-    <SubtitleTag
+    <p
       class:list={[
         'text-3.5 c-secondary/80 italic font-navbar lg:(mt-3 text-3.5 leading-none tracking-[0.12em])',
         isDetailPage
@@ -49,6 +49,6 @@ const SubtitleTag = hasOwnHeading ? 'div' : 'h2'
       aria-hidden={isDetailPage}
     >
       {headerSubtitle}
-    </SubtitleTag>
+    </p>
   )}
 </header>

@@ -7,6 +7,9 @@ import { visit } from 'unist-util-visit'
 function createFigure(imgNode, isInGallery = false) {
   const altText = imgNode.properties?.alt
   const shouldSkipCaption = !altText || altText.startsWith('_')
+  if (typeof altText === 'string' && altText.startsWith('_')) {
+    imgNode.properties.alt = altText.slice(1).trimStart()
+  }
   if (shouldSkipCaption && !isInGallery) {
     return imgNode
   }
@@ -147,6 +150,9 @@ async function applyImageAttributes(tree, base) {
 
   visit(tree, (node) => {
     if (node.type === 'element' && node.tagName === 'img' && node.properties?.src) {
+      if (typeof node.properties.alt === 'string' && node.properties.alt.startsWith('_')) {
+        node.properties.alt = node.properties.alt.slice(1).trimStart()
+      }
       const idx = imageIndex++
       tasks.push(async () => {
         const props = node.properties

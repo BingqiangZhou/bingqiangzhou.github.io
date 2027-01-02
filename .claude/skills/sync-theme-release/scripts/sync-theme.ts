@@ -35,6 +35,7 @@ const MIRROR_DIRS = [
   'src/layouts',
   'src/pages',
   'src/plugins',
+  'src/scripts',
   'src/styles',
   'src/types',
   'src/utils',
@@ -60,6 +61,7 @@ const OVERWRITE_FILES = [
   'public/icons/og-logo.png',
   'scripts/check-posts.ts',
   'scripts/format-posts.ts',
+  'scripts/optimize-images.ts',
   'src/content.config.ts',
   'src/env.d.ts',
   'src/ui.ts',
@@ -69,6 +71,7 @@ const OVERWRITE_FILES = [
 const WATCH_FILES = [
   'package.json',
   'src/config.ts',
+  'src/taxonomy.ts',
   'scripts/new-post.ts',
 ] as const
 
@@ -438,7 +441,7 @@ async function runSync(source: string, targetDir: string, version: string | unde
 
   // 5. Warn if watched files changed on `main` since last sync
   if (lastSynced && tryGit(['cat-file', '-e', `${lastSynced}^{commit}`]) !== null) {
-    for (const file of ['src/config.ts', 'scripts/new-post.ts']) {
+    for (const file of ['src/config.ts', 'src/taxonomy.ts', 'scripts/new-post.ts']) {
       const diff = git(['diff', `${lastSynced}..${source}`, '--', file])
       if (diff) {
         console.log(`⚠️  Watch file changed on ${source} since ${lastSynced}: ${file}`)

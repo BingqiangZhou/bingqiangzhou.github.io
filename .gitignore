@@ -25,14 +25,18 @@ package-lock.json
 
 # agent session artifacts (Claude Code local settings; skills/ stays tracked)
 .claude/settings.local.json
+.claude/scheduled_tasks.lock
 
 # local research notes, never deployable content
 /out/
 
-# local agent scratch data
+# local agent scratch & tool cache data
 .workbuddy/memory/
 .zcode/tmp/
 .zcode/plans/
+.ruff_cache/
+.screenshots/
+.tmp-video/
 
 # auto-managed standalone theme sync cache (see .claude/skills/sync-theme-release)
 .cache/

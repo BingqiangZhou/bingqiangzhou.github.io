@@ -1,4 +1,4 @@
-import type { HomeFeedItem, TimelineIndexPayload, TimelinePostEntry } from '@/utils/home-feed'
+import type { HomeFeedItem, TimelinePostEntry } from '@/utils/home-feed'
 
 export type FilterType = 'date' | 'month' | null
 export type CalendarView = 'month' | 'year' | 'ym-picker'
@@ -44,14 +44,14 @@ export interface CalendarRenderState {
 
 const WEEKDAYS = ['一', '二', '三', '四', '五', '六', '日']
 
-export function prepareTimelineIndex(payload: TimelineIndexPayload): PreparedTimelineIndex {
+export function prepareTimelineIndex(posts: TimelinePostEntry[]): PreparedTimelineIndex {
   const byDate = new Map<string, TimelinePostEntry[]>()
   const byMonth = new Map<string, TimelinePostEntry[]>()
   const dateCounts = new Map<string, number>()
   const monthCounts = new Map<string, number>()
   const yearCounts = new Map<string, number>()
 
-  for (const post of payload.posts) {
+  for (const post of posts) {
     const d = post.date
     const ym = d.slice(0, 7)
     const y = d.slice(0, 4)
@@ -76,8 +76,8 @@ export function prepareTimelineIndex(payload: TimelineIndexPayload): PreparedTim
   }
 
   return {
-    total: payload.total,
-    posts: payload.posts,
+    total: posts.length,
+    posts,
     byDate,
     byMonth,
     dateCounts,
@@ -317,12 +317,12 @@ export function renderFilteredTimeline(
           const li = createEl('li', 'tl-dyn-post-li')
           li.dataset.slug = post.slug
 
-          const h3 = createEl('h3', 'tl-dyn-post-title')
+          const h2 = createEl('h2', 'tl-dyn-post-title')
           const link = createEl('a', 'tl-dyn-post-link', post.title)
           link.href = `${postBase}/${post.slug}/`
-          h3.append(link)
+          h2.append(link)
           if (post.pinned) {
-            h3.append(
+            h2.append(
               createEl('span', 'tl-count-badge ml-2 inline-block align-middle rounded-full px-1.75 py-0.5 text-2.75 font-normal leading-none', '置顶'),
             )
           }
@@ -343,7 +343,7 @@ export function renderFilteredTimeline(
           timeWrap.append(createEl('span', undefined, `${post.minutes} 分钟`))
           meta.append(timeWrap)
 
-          li.append(h3, meta)
+          li.append(h2, meta)
 
           if (post.description) {
             li.append(createEl('p', 'tl-dyn-post-desc', post.description))

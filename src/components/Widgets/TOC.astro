@@ -18,6 +18,31 @@ const filteredHeadings = showHeadings
 const primaryCollection = collectionContexts[0] ?? null
 const hasHeadings = filteredHeadings.length > 0
 const hasAnyPanel = hasHeadings || Boolean(primaryCollection)
+
+// Cap embedded collection links per post to O(1) so long-running series
+// (e.g. daily-log / if-2027) never cause quadratic O(N^2) HTML growth.
+const TOC_COLLECTION_WINDOW = 30
+let colWindowStart = 0
+let colWindowEnd = 0
+if (primaryCollection) {
+  const total = primaryCollection.collection.posts.length
+  if (total <= TOC_COLLECTION_WINDOW) {
+    colWindowStart = 0
+    colWindowEnd = total
+  }
+  else {
+    const half = Math.floor(TOC_COLLECTION_WINDOW / 2)
+    colWindowStart = Math.max(0, Math.min(primaryCollection.index - half, total - TOC_COLLECTION_WINDOW))
+    colWindowEnd = colWindowStart + TOC_COLLECTION_WINDOW
+  }
+}
+const visibleCollectionChapters = primaryCollection
+  ? primaryCollection.collection.posts.slice(colWindowStart, colWindowEnd)
+  : []
+const omittedBefore = colWindowStart
+const omittedAfter = primaryCollection
+  ? primaryCollection.collection.posts.length - colWindowEnd
+  : 0
 ---
 
 {hasAnyPanel && (
@@ -151,7 +176,16 @@ const hasAnyPanel = hasHeadings || Boolean(primaryCollection)
             id="article-toc-collection-list"
             class="art-toc-pop-body min-h-0 flex-1 overflow-y-auto space-y-1"
           >
-            {primaryCollection.collection.posts.map((chapter, chapterIdx) => {
+            {omittedBefore > 0 && (
+              <a
+                href={withBase(`/collections/${primaryCollection.collection.slug}/`)}
+                class="block rounded px-2 py-1 text-2.75 c-secondary/60 font-time transition-colors hover:(bg-secondary/5 c-primary)"
+              >
+                ↑ 前面还有 {omittedBefore} 篇 · 查看完整目录 ↗
+              </a>
+            )}
+            {visibleCollectionChapters.map((chapter, offset) => {
+              const chapterIdx = colWindowStart + offset
               const chapterSlug = chapter.data.abbrlink || chapter.id
               const chapterLabel = primaryCollection.collection.numbered
                 ? formatChapterNumber(chapter, chapterIdx, primaryCollection.collection.startFromZero)
@@ -178,6 +212,14 @@ const hasAnyPanel = hasHeadings || Boolean(primaryCollection)
                     </a>
                   )
             })}
+            {omittedAfter > 0 && (
+              <a
+                href={withBase(`/collections/${primaryCollection.collection.slug}/`)}
+                class="block rounded px-2 py-1 text-2.75 c-secondary/60 font-time transition-colors hover:(bg-secondary/5 c-primary)"
+              >
+                ↓ 后面还有 {omittedAfter} 篇 · 查看完整目录 ↗
+              </a>
+            )}
           </div>
         </div>
       )}

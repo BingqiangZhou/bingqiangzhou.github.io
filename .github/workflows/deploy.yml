@@ -48,6 +48,9 @@ jobs:
       - name: Lint
         run: pnpm lint
 
+      - name: Check posts
+        run: pnpm check:posts --strict
+
       - name: Build site
         run: pnpm build
 
