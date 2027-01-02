@@ -183,7 +183,7 @@ function createTimelinePostLi(
 
   const meta = createEl('div', 'mt-1.25 flex flex-wrap items-center text-3.25 c-muted leading-snug')
   if (post.category) {
-    const catLink = createEl('a', 'inline-flex items-center gap-1.5 tracking-wide transition-colors hover:(c-primary underline underline-offset-4)')
+    const catLink = createEl('a', 'inline-flex items-center gap-1.5 tracking-wide transition-colors hover:c-primary hover:underline hover:underline-offset-4')
     catLink.href = `${searchBase}/?category=${encodeURIComponent(post.category)}`
     const tagDot = createEl('span', 'h-1.25 w-1.25 shrink-0 rounded-full bg-current')
     tagDot.setAttribute('aria-hidden', 'true')

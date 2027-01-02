@@ -485,7 +485,7 @@ function initSearch() {
         const btn = document.createElement('button')
         btn.type = 'button'
         btn.dataset.addTag = relTag
-        btn.className = 'inline-flex cursor-pointer items-center gap-1 border border-secondary/15 rounded-full px-2.25 py-0.5 text-3 c-secondary transition-colors hover:(border-secondary/45 bg-highlight/50 c-primary)'
+        btn.className = 'inline-flex cursor-pointer items-center gap-1 border border-secondary/15 rounded-full px-2.25 py-0.5 text-3 c-secondary transition-colors hover:border-secondary/45 hover:bg-highlight/50 hover:c-primary'
         btn.title = `叠加筛选「${soloTag}」+「${relTag}」`
         const nameSpan = document.createElement('span')
         nameSpan.textContent = `#${relTag}`

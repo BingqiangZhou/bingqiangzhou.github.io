@@ -35,13 +35,14 @@
 │   │   ├── posts/        # 博客文章（Markdown）
 │   │   ├── collections/  # 合集配置与简介
 │   │   └── about/        # 关于页内容
-│   ├── pages/            # 页面路由、首页分片/时间线/搜索索引与 RSS/Atom/OG 端点
+│   ├── pages/            # 页面路由、共享静态索引、/llms.txt、/posts/[slug].md 与 RSS/Atom/OG 端点
 │   ├── components/       # 页面组件与交互小部件
 │   ├── plugins/          # 自定义 Remark / Rehype 插件
 │   ├── config.ts         # 站点信息与主题配置
+│   ├── taxonomy.ts       # 内容体裁、核心主题与标签校验配置
 │   └── content.config.ts # 内容集合 Schema
-├── scripts/              # 新建文章、CJK 排版格式化与内容体检脚本
-└── public/assets/images/ # 静态图片资源（WebP）
+├── scripts/              # 新建文章、CJK 排版格式化、WebP 图片优化与内容体检脚本
+└── public/assets/images/ # 静态图片资源（混合 WebP）
 ```
 
 ## 本地开发
@@ -56,10 +57,11 @@ pnpm dev
 | 命令 | 说明 |
 | --- | --- |
 | `pnpm dev` | 类型检查并启动本地开发服务器 |
-| `pnpm build` | 类型检查与生产构建（含 Pagefind 搜索索引与静态分片） |
+| `pnpm build` | 类型检查与生产构建（含 Pagefind 搜索索引与共享静态索引） |
 | `pnpm preview` | 本地预览生产构建结果 |
-| `pnpm new-post <文件名>` | 生成新文章模板（支持 `--collection` / `--tag`） |
+| `pnpm new-post <文件名>` | 生成新文章模板（支持 `--category` / `--tag` / `--collection`） |
 | `pnpm format-posts` | 格式化全部内容文件的中英文标点与空格 |
+| `pnpm optimize-images` | 智能混合 WebP 优化 `public/assets/images/` 静态配图并自动更新引用 |
 | `pnpm check:posts` | 体检文章断链、图片完整/格式、CJK 加粗陷阱、正文 H1 与标签规范（支持 `--strict` / `--orphans`） |
 | `pnpm lint` / `pnpm lint:fix` | 运行 ESLint 代码检查 / 自动修复 |
 

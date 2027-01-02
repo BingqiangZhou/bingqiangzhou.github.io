@@ -96,7 +96,7 @@ export function createInkSpinePostCard(
         const catBtn = document.createElement('button')
         catBtn.type = 'button'
         catBtn.dataset.cardCategory = card.category
-        catBtn.className = 'cursor-pointer c-secondary transition-colors hover:(c-primary underline underline-offset-4)'
+        catBtn.className = 'cursor-pointer c-secondary transition-colors hover:c-primary hover:underline hover:underline-offset-4'
         catBtn.title = `按「${card.category}」体裁筛选`
         catBtn.textContent = card.category
         meta.appendChild(catBtn)
@@ -117,7 +117,7 @@ export function createInkSpinePostCard(
           const btn = document.createElement('button')
           btn.type = 'button'
           btn.dataset.addTag = tg
-          btn.className = 'cursor-pointer transition-colors hover:(c-primary underline underline-offset-4)'
+          btn.className = 'cursor-pointer transition-colors hover:c-primary hover:underline hover:underline-offset-4'
           btn.title = `叠加筛选「#${tg}」`
           btn.textContent = `#${tg}`
           tagsWrap.appendChild(btn)
@@ -125,7 +125,7 @@ export function createInkSpinePostCard(
         else if (linkTags) {
           const a = document.createElement('a')
           a.href = resolveTagHref(tg, tagBase, searchBase)
-          a.className = 'transition-colors hover:(c-primary underline underline-offset-4)'
+          a.className = 'transition-colors hover:c-primary hover:underline hover:underline-offset-4'
           a.textContent = `#${tg}`
           tagsWrap.appendChild(a)
         }
