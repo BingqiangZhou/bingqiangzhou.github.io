@@ -18,14 +18,14 @@ const { years, activeDate = '' } = Astro.props
       <span class="select-none text-3.75 c-primary font-semibold tracking-wider font-time">
         {yearGroup.year}
       </span>
-      <span class="select-none text-3 c-secondary/50 font-time">
+      <span class="select-none text-3 c-muted font-time">
         {yearGroup.yearCount} 篇
       </span>
     </div>
 
     {yearGroup.months.map(monthGroup => (
       <div class="mb-6" data-month={monthGroup.ym}>
-        <div class="mb-4 flex items-center gap-2 text-3.25 c-secondary/60 font-time">
+        <div class="mb-4 flex items-center gap-2 text-3.25 c-muted font-time">
           <button
             type="button"
             data-timeline-month={monthGroup.ym}

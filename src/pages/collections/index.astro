@@ -97,7 +97,7 @@ function getPreviewPost(col: ResolvedCollection) {
             )}
             <span>{section.label}</span>
           </span>
-          <span class="select-none text-3 c-secondary/55 font-time">
+          <span class="select-none text-3 c-muted font-time">
             {section.items.length} 卷
           </span>
         </div>
@@ -132,7 +132,7 @@ function getPreviewPost(col: ResolvedCollection) {
 
                 <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                   <div class="min-w-0 flex flex-wrap items-baseline gap-2">
-                    <h2 class="inline c-primary font-medium leading-snug lg:text-4.5 cjk:tracking-wide">
+                    <h2 class="inline text-4.25 c-primary font-medium leading-snug lg:text-4.5 cjk:tracking-wide">
                       <a
                         href={withBase(`/collections/${collection.slug}/`)}
                         class="transition-colors hover:c-primary/75"
@@ -144,17 +144,17 @@ function getPreviewPost(col: ResolvedCollection) {
                       {collection.posts.length} 篇
                     </span>
                     {!collection.numbered && (
-                      <span class="shrink-0 border border-secondary/15 rounded px-1.5 py-0.25 text-2.75 c-secondary/65 leading-tight">
+                      <span class="shrink-0 border border-secondary/15 rounded px-1.5 py-0.25 text-3 c-muted leading-tight">
                         {ui.collectionColumn}
                       </span>
                     )}
                   </div>
-                  <time datetime={latestIso} class="shrink-0 text-3 c-secondary/60 font-time">
+                  <time datetime={latestIso} class="shrink-0 text-3 c-muted font-time">
                     {latestIso}
                   </time>
                 </div>
 
-                <div class="mt-1 flex flex-wrap items-center gap-x-1.75 gap-y-0.5 text-3.25 c-secondary/65 leading-snug font-time">
+                <div class="mt-1 flex flex-wrap items-center gap-x-1.75 gap-y-0.5 text-3.25 c-muted leading-snug font-time">
                   {collection.totalWords > 0 && (
                     <>
                       <span>{formatCollectionWords(collection.totalWords)}</span>
@@ -172,13 +172,13 @@ function getPreviewPost(col: ResolvedCollection) {
                   )}
                 </div>
 
-                <p class="mt-1.5 text-pretty text-3.5 c-secondary/80 leading-relaxed lg:text-3.75 cjk:tracking-wide">
+                <p class="mt-1.5 text-pretty text-3.5 c-secondary/85 leading-relaxed lg:text-3.75 cjk:tracking-wide">
                   {collection.description}
                 </p>
 
                 {previewPost && (
                   <div class="mt-2 min-w-0 flex items-center gap-2 text-3.25">
-                    <span class="shrink-0 rounded bg-secondary/7 px-1.5 py-0.25 text-2.75 c-secondary/70 leading-tight">
+                    <span class="shrink-0 rounded bg-secondary/7 px-1.5 py-0.25 text-3 c-muted leading-tight">
                       {section.previewBadge}
                     </span>
                     <a

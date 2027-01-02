@@ -1,7 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content'
 import { getCollection, render } from 'astro:content'
-import CalendarIcon from '@/assets/icons/calendar-icon.svg'
 import PostDate from '@/components/PostDate.astro'
 import CollectionNav from '@/components/Widgets/CollectionNav.astro'
 import RelatedAndBacklinks from '@/components/Widgets/RelatedAndBacklinks.astro'
@@ -52,7 +51,6 @@ const primaryCollection = collectionContexts[0] ?? null
 const hasToc = hasHeadings || Boolean(primaryCollection)
 const publishedIso = timelineCtx?.dateIso ?? post.data.published.toISOString().split('T')[0]
 const dateTimelineHref = withBase(`/?date=${publishedIso}`)
-const sameDayCount = timelineCtx?.sameDayCount ?? 1
 const prevTimelinePost = timelineCtx?.prev ?? null
 const nextTimelinePost = timelineCtx?.next ?? null
 const prevTimelineSlug = prevTimelinePost
@@ -162,7 +160,7 @@ const postBreadcrumbs = [
 
     {/* Article Header */}
     <header
-      class="mb-9"
+      class="mb-8 border-b border-secondary/10 pb-6"
       data-pagefind-meta={category
         ? `category:${category}`
         : undefined}
@@ -172,7 +170,7 @@ const postBreadcrumbs = [
         {post.data.title}
       </h1>
 
-      {/* Meta Row: Left = Published Date (-> Same-Day Timeline), Word Count, Reading Time | Right = #Tags + Collection Toggle */}
+      {/* Row 1: Published Date (-> Same-Day Timeline), Word Count, Reading Time | Collection Toggle */}
       <div
         id="post-date"
         class="mt-3.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2"
@@ -180,7 +178,7 @@ const postBreadcrumbs = [
         data-pagefind-meta={`date:${publishedIso}`}
         data-pagefind-sort={`date:${publishedIso}`}
       >
-        <div class="max-w-full shrink-0 text-3.25 c-secondary/70 font-time">
+        <div class="max-w-full text-3.25 c-muted font-time">
           <PostDate
             date={post.data.published}
             updatedDate={post.data.updated}
@@ -189,62 +187,63 @@ const postBreadcrumbs = [
             dateHref={dateTimelineHref}
           />
         </div>
-        {(category || post.data.tags?.length > 0 || primaryCollection) && (
-          <div class="no-heti ml-auto max-w-full min-w-0 flex flex-wrap items-center justify-end gap-x-3 gap-y-1.5">
-            {(category || post.data.tags?.length > 0) && (
-              <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-3 c-secondary/60">
-                {category && (
-                  <a
-                    href={withBase(`/search/?category=${encodeURIComponent(category)}`)}
-                    class="inline-flex items-center gap-1.5 c-secondary/85 transition-colors hover:(c-primary underline underline-offset-4)"
-                  >
-                    <span class="h-1.25 w-1.25 shrink-0 rounded-full bg-current" aria-hidden="true" />
-                    <span>{category}</span>
-                  </a>
-                )}
-                {post.data.tags?.map(tag => (
-                  <a
-                    href={getTagHref(tag)}
-                    class="transition-colors hover:(c-primary underline underline-offset-4)"
-                  >
-                    #{tag}
-                  </a>
-                ))}
-              </div>
-            )}
-            {primaryCollection && (
-              <button
-                id="article-collection-trigger"
-                type="button"
-                data-article-collection-toggle
-                data-default-title={`展开合集「${primaryCollection.collection.title}」目录`}
-                aria-controls="article-toc"
-                aria-expanded="false"
-                title={`展开合集「${primaryCollection.collection.title}」目录`}
-                class="ui-cjk-control max-w-full inline-flex cursor-pointer items-center gap-1.5 border border-secondary/20 rounded-full px-2.5 py-0.75 text-3 c-primary leading-[1.25] transition-colors hover:(border-secondary/50 bg-highlight/60)"
-              >
-                <span class="truncate">{primaryCollection.collection.title}</span>
-                <span class="shrink-0 text-2.75 c-secondary/70 leading-[1.25] font-time">
-                  {primaryCollection.index + 1}/{primaryCollection.collection.posts.length}
-                </span>
-                <span
-                  aria-hidden="true"
-                  data-collection-chevron
-                  class="shrink-0 text-2.5 c-secondary/65 leading-none transition-transform duration-150"
-                >
-                  ▸
-                </span>
-              </button>
-            )}
-          </div>
+        {primaryCollection && (
+          <button
+            id="article-collection-trigger"
+            type="button"
+            data-article-collection-toggle
+            data-default-title={`展开合集「${primaryCollection.collection.title}」目录`}
+            aria-controls="article-toc"
+            aria-expanded="false"
+            title={`展开合集「${primaryCollection.collection.title}」目录`}
+            class="no-heti ui-cjk-control max-w-full inline-flex cursor-pointer items-center gap-1.5 border border-secondary/20 rounded-full px-2.5 py-0.75 text-3 c-primary leading-[1.25] transition-colors hover:(border-secondary/50 bg-highlight/60)"
+          >
+            <span class="truncate">{primaryCollection.collection.title}</span>
+            <span class="shrink-0 text-2.75 c-muted leading-[1.25] font-time">
+              {primaryCollection.index + 1}/{primaryCollection.collection.posts.length}
+            </span>
+            <span
+              aria-hidden="true"
+              data-collection-chevron
+              class="shrink-0 text-2.75 c-muted leading-none transition-transform duration-150"
+            >
+              ▸
+            </span>
+          </button>
         )}
       </div>
+
+      {/* Row 2: Left-aligned Category & #Tags */}
+      {(category || post.data.tags?.length > 0) && (
+        <div
+          class="no-heti mt-2.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-3 c-muted"
+          data-pagefind-ignore
+        >
+          {category && (
+            <a
+              href={withBase(`/search/?category=${encodeURIComponent(category)}`)}
+              class="inline-flex items-center gap-1.5 c-secondary transition-colors hover:(c-primary underline underline-offset-4)"
+            >
+              <span class="h-1.25 w-1.25 shrink-0 rounded-full bg-current" aria-hidden="true" />
+              <span>{category}</span>
+            </a>
+          )}
+          {post.data.tags?.map(tag => (
+            <a
+              href={getTagHref(tag)}
+              class="transition-colors hover:(c-primary underline underline-offset-4)"
+            >
+              #{tag}
+            </a>
+          ))}
+        </div>
+      )}
 
       {/* Non-intrusive Reading Position Resume Pill (shown on >= 8 min posts with saved progress) */}
       {readingMinutes >= 8 && (
         <div
           id="post-resume-banner"
-          class="no-heti mt-4 hidden flex-wrap items-center justify-between gap-2 border border-secondary/15 rounded-lg bg-secondary/4 px-3.5 py-2 text-3 c-secondary/85"
+          class="no-heti mt-4 hidden flex-wrap items-center justify-between gap-2 border border-secondary/15 rounded-lg bg-secondary/4 px-3.5 py-2 text-3 c-secondary"
           data-pagefind-ignore
           data-msg-prompt={ui.postResumePrompt}
           data-msg-fallback={ui.postResumePromptFallback}
@@ -261,7 +260,7 @@ const postBreadcrumbs = [
             <button
               id="post-resume-dismiss"
               type="button"
-              class="cursor-pointer c-secondary/60 transition-colors hover:c-primary"
+              class="cursor-pointer c-muted transition-colors hover:c-primary"
             >
               {ui.postResumeDismiss}
             </button>
@@ -272,7 +271,7 @@ const postBreadcrumbs = [
       {/* Quiet Staleness Notice for Fast-Moving Technical Posts Older Than 1 Year */}
       {isStaleTechPost && (
         <p
-          class="no-heti mt-4 border-l-2 border-secondary/25 rounded-r bg-secondary/4 px-3.5 py-2 text-3.25 c-secondary/75 leading-relaxed"
+          class="no-heti mt-4 border-l-2 border-secondary/25 rounded-r bg-secondary/4 px-3.5 py-2 text-3.25 c-muted leading-relaxed"
           data-pagefind-ignore
         >
           {ui.postStaleNotice.replace('{date}', refIso)}
@@ -286,7 +285,6 @@ const postBreadcrumbs = [
         headings={headings}
         collectionContexts={collectionContexts}
         showHeadings={hasHeadings}
-        minutes={readingMinutes}
       />
     )}
 
@@ -295,52 +293,13 @@ const postBreadcrumbs = [
       <Content />
     </div>
 
-    {/* End-of-Article Colophon, Same-Day Timeline Backlink & Agent-Native Markdown Actions */}
+    {/* End-of-Article Pause Divider */}
     <div
-      class="no-heti mt-14 flex flex-col items-center gap-3 text-center"
+      class="no-heti mt-14 select-none text-center text-3.75 c-secondary/30 tracking-[0.55em]"
+      aria-hidden="true"
       data-pagefind-ignore
     >
-      <div class="select-none text-3.75 c-secondary/30 tracking-[0.55em]" aria-hidden="true">
-        * * *
-      </div>
-      <div class="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-3.25 c-secondary/65">
-        <span class="font-time">写于 {publishedIso}</span>
-        <span class="select-none opacity-40" aria-hidden="true">·</span>
-        <a
-          href={dateTimelineHref}
-          class="inline-flex items-center gap-1 c-primary transition-opacity hover:(underline underline-offset-4)"
-        >
-          <CalendarIcon aria-hidden="true" class="aspect-square w-3.25 shrink-0" />
-          <span>{ui.timelineSameDay}（共 {sameDayCount} 篇）</span>
-        </a>
-        <span class="select-none opacity-40" aria-hidden="true">·</span>
-        <a
-          href={withBase('/')}
-          class="inline-flex items-center gap-1 c-primary transition-opacity hover:(underline underline-offset-4)"
-        >
-          <span>{ui.timelineAllPosts} →</span>
-        </a>
-      </div>
-      <div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-3 c-secondary/60">
-        <button
-          type="button"
-          data-copy-markdown-url={markdownUrl}
-          data-default-label={ui.postCopyMarkdown}
-          data-copied-label={ui.postMarkdownCopied}
-          class="cursor-pointer transition-colors hover:(c-primary underline underline-offset-4)"
-        >
-          <span data-md-copy-label>{ui.postCopyMarkdown}</span>
-        </button>
-        <span class="select-none opacity-35" aria-hidden="true">·</span>
-        <a
-          href={markdownUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="transition-colors hover:(c-primary underline underline-offset-4)"
-        >
-          {ui.postViewMarkdown} ↗
-        </a>
-      </div>
+      * * *
     </div>
 
     {/* Collection Navigation OR Semantic Knowledge Graph + Chronological Adjacent Navigation */}
@@ -368,7 +327,7 @@ const postBreadcrumbs = [
                       href={withBase(`/posts/${prevTimelineSlug}/`)}
                       class="group block border border-secondary/12 rounded-lg bg-secondary/2.5 p-3.5 text-left transition-colors hover:(border-secondary/30 bg-secondary/4)"
                     >
-                      <span class="block text-3 c-secondary/55 font-time">
+                      <span class="block text-3 c-muted font-time">
                         ← {ui.timelinePrevPost} · {prevTimelinePost.data.published.toISOString().split('T')[0]}
                       </span>
                       <span class="mt-1 block text-3.5 c-primary/90 leading-snug transition-colors group-hover:(c-primary underline underline-offset-4)">
@@ -384,7 +343,7 @@ const postBreadcrumbs = [
                           href={withBase(`/posts/${nextTimelineSlug}/`)}
                           class="group block border border-secondary/12 rounded-lg bg-secondary/2.5 p-3.5 transition-colors hover:(border-secondary/30 bg-secondary/4) sm:text-right"
                         >
-                          <span class="block text-3 c-secondary/55 font-time">
+                          <span class="block text-3 c-muted font-time">
                             {ui.timelineNextPost} · {nextTimelinePost.data.published.toISOString().split('T')[0]} →
                           </span>
                           <span class="mt-1 block text-3.5 c-primary/90 leading-snug transition-colors group-hover:(c-primary underline underline-offset-4)">
@@ -397,7 +356,7 @@ const postBreadcrumbs = [
                           href={withBase('/')}
                           class="group block border border-secondary/12 rounded-lg bg-secondary/2.5 p-3.5 transition-colors hover:(border-secondary/30 bg-secondary/4) sm:text-right"
                         >
-                          <span class="block text-3 c-secondary/55 font-time">{ui.timelineLatestPost}</span>
+                          <span class="block text-3 c-muted font-time">{ui.timelineLatestPost}</span>
                           <span class="mt-1 block text-3.5 c-primary/90 leading-snug transition-colors group-hover:(c-primary underline underline-offset-4)">
                             {ui.timelineBackHome} →
                           </span>

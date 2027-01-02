@@ -468,7 +468,7 @@ function initSearch() {
     const frag = document.createDocumentFragment()
     if (desc) {
       const p = document.createElement('p')
-      p.className = 'text-pretty text-3.5 c-secondary/82 leading-relaxed cjk:tracking-wide'
+      p.className = 'text-pretty text-3.5 c-secondary/85 leading-relaxed cjk:tracking-wide'
       p.textContent = desc
       frag.appendChild(p)
     }
@@ -477,7 +477,7 @@ function initSearch() {
       const row = document.createElement('div')
       row.className = 'flex flex-wrap items-center gap-1.5 text-3'
       const lbl = document.createElement('span')
-      lbl.className = 'mr-0.5 text-2.75 c-secondary/60'
+      lbl.className = 'mr-0.5 text-3 c-muted'
       lbl.textContent = labelRelated
       row.appendChild(lbl)
 
@@ -485,12 +485,12 @@ function initSearch() {
         const btn = document.createElement('button')
         btn.type = 'button'
         btn.dataset.addTag = relTag
-        btn.className = 'inline-flex cursor-pointer items-center gap-1 border border-secondary/15 rounded-full px-2.25 py-0.5 text-2.75 c-secondary/85 transition-colors hover:(border-secondary/45 bg-highlight/50 c-primary)'
+        btn.className = 'inline-flex cursor-pointer items-center gap-1 border border-secondary/15 rounded-full px-2.25 py-0.5 text-3 c-secondary transition-colors hover:(border-secondary/45 bg-highlight/50 c-primary)'
         btn.title = `叠加筛选「${soloTag}」+「${relTag}」`
         const nameSpan = document.createElement('span')
         nameSpan.textContent = `#${relTag}`
         const countSpan = document.createElement('span')
-        countSpan.className = 'font-time opacity-55'
+        countSpan.className = 'text-2.75 font-time opacity-75'
         countSpan.textContent = String(cnt)
         btn.append(nameSpan, countSpan)
         row.appendChild(btn)
@@ -551,7 +551,7 @@ function initSearch() {
     clearInputBtn.classList.toggle('inline-flex', hasText)
     if (barIcon) {
       barIcon.classList.toggle('c-primary', hasText)
-      barIcon.classList.toggle('c-secondary/60', !hasText)
+      barIcon.classList.toggle('c-muted', !hasText)
     }
   }
 
@@ -670,7 +670,7 @@ function initSearch() {
     activeFiltersEl.classList.add('flex')
 
     const label = document.createElement('span')
-    label.className = 'c-secondary/60'
+    label.className = 'c-muted'
     label.textContent = labelActive
     activeFiltersEl.appendChild(label)
 
@@ -704,7 +704,7 @@ function initSearch() {
     const clearBtn = document.createElement('button')
     clearBtn.type = 'button'
     clearBtn.dataset.searchResetFilters = ''
-    clearBtn.className = 'ml-1 cursor-pointer c-secondary/65 underline underline-offset-4 transition-colors hover:c-primary'
+    clearBtn.className = 'ml-1 cursor-pointer c-muted underline underline-offset-4 transition-colors hover:c-primary'
     clearBtn.textContent = labelClearFilters
     activeFiltersEl.appendChild(clearBtn)
   }
@@ -738,6 +738,7 @@ function initSearch() {
     tagBase,
     searchBase,
     linkTags: false,
+    interactiveFacets: true,
   }
 
   const renderLocalItem = (post: SearchPostItem) =>
@@ -1229,6 +1230,12 @@ function initSearch() {
     const categoryBtn = event.target.closest<HTMLButtonElement>('button[data-search-category]')
     if (categoryBtn) {
       toggleCategory(categoryBtn.dataset.searchCategory ?? '')
+      return
+    }
+
+    const cardCategoryBtn = event.target.closest<HTMLButtonElement>('button[data-card-category]')
+    if (cardCategoryBtn) {
+      toggleCategory(cardCategoryBtn.dataset.cardCategory ?? '')
       return
     }
 

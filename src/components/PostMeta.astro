@@ -15,7 +15,7 @@ interface Props {
 const { category, date, updatedDate, minutes, hideDate = false, class: className } = Astro.props
 ---
 
-<div class:list={['mt-1.25 flex flex-wrap items-center text-3.25 c-secondary/70 leading-snug', className]}>
+<div class:list={['mt-1.25 flex flex-wrap items-center text-3.25 c-muted leading-snug', className]}>
   {category && (
     <>
       <a

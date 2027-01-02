@@ -22,7 +22,7 @@ const placeholder = ui.searchPlaceholder.replace('{n}', String(totalPosts))
       <SearchIcon
         id="search-bar-icon"
         aria-hidden="true"
-        class="aspect-square w-3.75 shrink-0 c-secondary/60 transition-colors"
+        class="aspect-square w-3.75 shrink-0 c-muted transition-colors"
         fill="currentColor"
       />
       <input
@@ -33,12 +33,12 @@ const placeholder = ui.searchPlaceholder.replace('{n}', String(totalPosts))
         autocomplete="off"
         autocapitalize="off"
         enterkeyhint="search"
-        class="srch-input min-w-0 w-full bg-transparent text-3.75 c-primary leading-[1.35] outline-none placeholder:c-secondary/50"
+        class="srch-input min-w-0 w-full bg-transparent text-3.75 c-primary leading-[1.35] outline-none placeholder:c-muted"
       />
       <button
         id="search-clear-btn"
         type="button"
-        class="hidden shrink-0 cursor-pointer items-center justify-center rounded-full p-1 text-3.25 c-secondary/65 leading-none transition-colors hover:c-primary"
+        class="hidden shrink-0 cursor-pointer items-center justify-center rounded-full p-1 text-3.25 c-muted leading-none transition-colors hover:c-primary"
         aria-label={ui.searchClearInput}
         title={ui.searchClearInput}
       >
@@ -50,7 +50,7 @@ const placeholder = ui.searchPlaceholder.replace('{n}', String(totalPosts))
     <div class="flex shrink-0 items-center gap-2 text-3 sm:gap-2.5">
       <span
         id="search-count"
-        class="hidden shrink-0 text-3.25 c-secondary/65 font-time sm:inline"
+        class="hidden shrink-0 text-3.25 c-muted font-time sm:inline"
         aria-live="polite"
       >
         {ui.searchResultCount.replace('{n}', String(totalPosts))}

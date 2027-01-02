@@ -106,13 +106,13 @@ url: withBase(`/collections/${collection.slug}/`),
     </h1>
 
     {/* Human-Readable Metadata Row */}
-    <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-3.25 c-secondary/75 font-time">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-3.25 c-muted font-time">
       <span
         class:list={[
-          'inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-2.75 leading-none',
+          'inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-3 leading-none',
           collection.status === 'ongoing'
             ? 'tl-count-badge'
-            : 'border border-secondary/20 c-secondary/80',
+            : 'border border-secondary/20 c-secondary',
         ]}
       >
         {collection.status === 'ongoing' && (
@@ -179,7 +179,7 @@ url: withBase(`/collections/${collection.slug}/`),
 
       <span
         id="collection-read-summary"
-        class="hidden text-3 c-secondary/60 font-time sm:ml-auto"
+        class="hidden text-3 c-muted font-time sm:ml-auto"
         title="点击任意章节左侧圆点可手动切换已读状态"
       />
     </div>
@@ -215,7 +215,7 @@ url: withBase(`/collections/${collection.slug}/`),
           ? '章节目录'
           : '时间归档'}
       </span>
-      <span id="collection-visible-count" class="text-3 c-secondary/60 font-time">
+      <span id="collection-visible-count" class="text-3 c-muted font-time">
         {collection.posts.length} 篇
       </span>
     </div>
@@ -233,7 +233,7 @@ url: withBase(`/collections/${collection.slug}/`),
         <button
           id="collection-filter-clear"
           type="button"
-          class="absolute right-2.25 hidden cursor-pointer text-3 c-secondary/60 transition-colors hover:c-primary"
+          class="absolute right-2.25 hidden cursor-pointer text-3 c-muted transition-colors hover:c-primary"
           aria-label="清除筛选"
         >
           ✕
@@ -282,13 +282,13 @@ url: withBase(`/collections/${collection.slug}/`),
                   <div class="flex items-baseline gap-2.5 lg:gap-3">
                     <span
                       data-ch-num
-                      class="w-6 shrink-0 select-none text-3.25 c-secondary/55 font-semibold font-time lg:w-6.5"
+                      class="w-6 shrink-0 select-none text-3.25 c-muted font-semibold font-time lg:w-6.5"
                     >
                       {chapterNo}
                     </span>
 
                     <div class="min-w-0 flex-1">
-                      <h2 class="c-primary font-medium leading-snug lg:text-4.25 cjk:tracking-wide">
+                      <h2 class="text-4.25 c-primary font-medium leading-snug lg:text-4.5 cjk:tracking-wide">
                         <a
                           class="transition-colors hover:c-primary/75"
                           href={withBase(`/posts/${slug}/`)}
@@ -297,7 +297,7 @@ url: withBase(`/collections/${collection.slug}/`),
                         </a>
                       </h2>
 
-                      <div class="mt-1 flex flex-wrap items-center gap-x-1.75 gap-y-0.5 text-3 c-secondary/65 leading-snug font-time">
+                      <div class="mt-1 flex flex-wrap items-center gap-x-1.75 gap-y-0.5 text-3 c-muted leading-snug font-time">
                         {category && (
                           <>
                             <span>{category}</span>
@@ -324,7 +324,7 @@ url: withBase(`/collections/${collection.slug}/`),
                         </span>
                       </div>
 
-                      <p class="mt-1.5 text-pretty text-3.5 c-secondary/80 leading-relaxed cjk:tracking-wide">
+                      <p class="mt-1.5 text-pretty text-3.5 c-secondary/85 leading-relaxed cjk:tracking-wide">
                         {desc}
                       </p>
                     </div>
@@ -344,7 +344,7 @@ url: withBase(`/collections/${collection.slug}/`),
                 data-month-label={`${group.year} 年 ${group.month} 月`}
                 class="mb-7 scroll-mt-32"
               >
-                <div class="mb-4 flex items-center gap-2.5 text-3.25 c-secondary/65 font-time">
+                <div class="mb-4 flex items-center gap-2.5 text-3.25 c-muted font-time">
                   <div class="h-0.25 w-6 bg-secondary/20" />
                   <span class="c-primary font-semibold">
                     {group.year} 年 {group.month} 月
@@ -380,7 +380,7 @@ url: withBase(`/collections/${collection.slug}/`),
                         />
 
                         <div class="flex items-baseline justify-between gap-3">
-                          <h2 class="min-w-0 flex-1 c-primary font-medium leading-snug lg:text-4.25 cjk:tracking-wide">
+                          <h2 class="min-w-0 flex-1 text-4.25 c-primary font-medium leading-snug lg:text-4.5 cjk:tracking-wide">
                             <a
                               class="transition-colors hover:c-primary/75"
                               href={withBase(`/posts/${slug}/`)}
@@ -390,14 +390,14 @@ url: withBase(`/collections/${collection.slug}/`),
                           </h2>
                           <a
                             href={withBase(`/?date=${publishedIso}`)}
-                            class="shrink-0 text-3 c-secondary/60 font-time transition-colors hover:(c-primary underline underline-offset-4)"
+                            class="shrink-0 text-3 c-muted font-time transition-colors hover:(c-primary underline underline-offset-4)"
                             title={`查看 ${publishedIso} 当天时间线`}
                           >
                             <time datetime={publishedIso}>{md}</time>
                           </a>
                         </div>
 
-                        <div class="mt-1 flex flex-wrap items-center gap-x-1.75 text-3 c-secondary/65 leading-snug font-time">
+                        <div class="mt-1 flex flex-wrap items-center gap-x-1.75 text-3 c-muted leading-snug font-time">
                           <span>{post.remarkPluginFrontmatter.minutes} 分钟</span>
                           <span
                             data-read-badge
@@ -408,7 +408,7 @@ url: withBase(`/collections/${collection.slug}/`),
                           </span>
                         </div>
 
-                        <p class="mt-1.5 text-pretty text-3.5 c-secondary/80 leading-relaxed cjk:tracking-wide">
+                        <p class="mt-1.5 text-pretty text-3.5 c-secondary/85 leading-relaxed cjk:tracking-wide">
                           {desc}
                         </p>
                       </li>
@@ -420,7 +420,7 @@ url: withBase(`/collections/${collection.slug}/`),
           </div>
         )}
 
-    <p id="collection-filter-empty" class="hidden py-10 text-center text-3.5 c-secondary/65" aria-live="polite" />
+    <p id="collection-filter-empty" class="hidden py-10 text-center text-3.5 c-muted" aria-live="polite" />
   </div>
 </Layout>
 
@@ -492,7 +492,7 @@ function syncReadUi() {
     const numEl = li.querySelector<HTMLElement>('[data-ch-num]')
     if (numEl) {
       numEl.classList.toggle('c-primary', isRead)
-      numEl.classList.toggle('c-secondary/55', !isRead)
+      numEl.classList.toggle('c-muted', !isRead)
     }
   }
 

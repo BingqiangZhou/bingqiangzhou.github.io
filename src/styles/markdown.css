@@ -107,7 +107,7 @@
 
 /* Images */
 .heti :where(img:not(.no-heti):not(.no-heti *)) {
-  --at-apply: 'mx-auto cursor-zoom-in';
+  --at-apply: 'mx-auto cursor-zoom-in rounded-md border border-secondary/10';
 }
 .heti :where(img:not(figure img):not(.no-heti):not(.no-heti *)) {
   --at-apply: 'my-6';
@@ -116,7 +116,7 @@
   --at-apply: 'my-6 w-full';
 }
 .heti :where(figcaption) {
-  --at-apply: 'mt-2.5 text-center text-sm c-secondary/80';
+  --at-apply: 'mt-2.5 text-center text-sm c-muted';
 }
 .heti :is(h1, h2, h3, h4, h5, h6, img, figure) + :is(img, figure) {
   --at-apply: 'mt-4';
@@ -127,16 +127,16 @@
 
 /* Code Blocks */
 .heti :where(pre) {
-  --at-apply: 'overflow-auto uno-round-border px-4 py-3 bg-secondary/5!';
+  --at-apply: 'overflow-auto uno-round-border px-4 py-3 font-mono bg-secondary/5!';
   scrollbar-width: thin;
-  scrollbar-color: oklch(var(--un-preset-theme-colors-secondary) / 0) transparent;
+  scrollbar-color: oklch(var(--un-preset-theme-colors-secondary) / 0.12) transparent;
   transition: scrollbar-color 0.3s ease-out;
 }
 .heti :where(pre):hover {
-  scrollbar-color: oklch(var(--un-preset-theme-colors-secondary) / 0.15) transparent;
+  scrollbar-color: oklch(var(--un-preset-theme-colors-secondary) / 0.26) transparent;
 }
 .heti pre code {
-  --at-apply: 'border-none bg-transparent p-0';
+  --at-apply: 'border-none bg-transparent p-0 text-3.5 leading-[1.72] break-normal!';
   counter-reset: line;
 }
 html.dark .heti pre span {
@@ -154,16 +154,15 @@ html.dark .heti pre span {
 
 /* Inline Code */
 .heti :where(code) {
-  --at-apply: 'uno-round-border bg-secondary/5 px-0.4em py-0.15em text-0.85em tracking-normal cjk:break-all';
+  --at-apply: 'uno-round-border bg-secondary/5 px-0.4em py-0.15em text-0.85em font-mono tracking-normal cjk:break-all';
 }
 .heti code span.line {
-  --at-apply: 'relative pl-9';
+  --at-apply: 'relative pl-10';
 }
 .heti code span.line::before {
-  --at-apply: 'absolute left-0 w-6 select-none c-secondary/40 leading-1.9em';
+  --at-apply: 'absolute left-0 w-7 select-none text-right c-muted/65 leading-[1.72] font-time';
   content: counter(line);
   counter-increment: line;
-  direction: rtl;
 }
 
 /* Blockquotes */
@@ -171,7 +170,7 @@ html.dark .heti pre span {
   --at-apply: 'my-6 border-l-2.5 border-secondary/35 border-solid rounded-r-md bg-secondary/4 px-4.5 py-3 c-primary/85';
 }
 .heti blockquote[class*="admonition-"] {
-  --at-apply: 'py-2.5 c-secondary';
+  --at-apply: 'py-3 c-secondary';
 }
 .heti blockquote blockquote {
   --at-apply: 'py-0';
@@ -224,10 +223,13 @@ html.dark .heti .table-wrapper {
   --at-apply: 'border-b-secondary/35 bg-secondary/4 c-primary font-semibold whitespace-nowrap';
 }
 .heti tr :where(td:first-child, th:first-child) {
-  --at-apply: 'pl-2';
+  --at-apply: 'pl-3.5';
 }
 .heti tr :where(td:last-child, th:last-child) {
-  --at-apply: 'pr-2';
+  --at-apply: 'pr-3.5';
+}
+.heti tbody tr {
+  --at-apply: 'transition-colors hover:bg-secondary/3';
 }
 .heti tbody tr:last-child :where(td) {
   --at-apply: 'border-b-0';
@@ -257,6 +259,13 @@ html.dark .heti .table-wrapper {
 }
 .heti :where(ul, ol) :where(ul, ol) :where(ul) {
   --at-apply: 'list-square';
+}
+.heti :where(ul.contains-task-list) {
+  --at-apply: 'list-none! pl-1';
+}
+.heti :where(li.task-list-item > input[type="checkbox"]) {
+  --at-apply: 'mr-2 align-[-0.1em]';
+  accent-color: oklch(var(--un-preset-theme-colors-primary));
 }
 .heti :where(li) {
   --at-apply: 'mt-0.35em list-unset';
@@ -304,6 +313,15 @@ html.dark .heti :where(u) {
 }
 
 /* Footnotes */
+.heti section.footnotes {
+  --at-apply: 'mt-12 border-t border-secondary/15 pt-5 text-3.5 c-muted';
+}
+.heti section.footnotes ol {
+  --at-apply: 'my-0 pl-1.5em';
+}
+.heti section.footnotes p {
+  --at-apply: 'mb-2';
+}
 .heti :where(sub, sup) :where(a) {
   --at-apply: 'no-underline';
 }

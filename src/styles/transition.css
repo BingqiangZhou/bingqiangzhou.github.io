@@ -62,7 +62,9 @@ html.reduce-motion {
   .tl-anim-in-up,
   .tl-anim-out-up,
   .tl-anim-in-down,
-  .tl-anim-out-down {
+  .tl-anim-out-down,
+  .art-toc-shell.is-open,
+  #timeline-cal-panel:not(.hidden) {
     animation: none;
   }
 }

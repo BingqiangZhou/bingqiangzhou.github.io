@@ -181,7 +181,7 @@ function createTimelinePostLi(
     )
   }
 
-  const meta = createEl('div', 'mt-1.25 flex flex-wrap items-center text-3.25 c-secondary/70 leading-snug')
+  const meta = createEl('div', 'mt-1.25 flex flex-wrap items-center text-3.25 c-muted leading-snug')
   if (post.category) {
     const catLink = createEl('a', 'inline-flex items-center gap-1.5 tracking-wide transition-colors hover:(c-primary underline underline-offset-4)')
     catLink.href = `${searchBase}/?category=${encodeURIComponent(post.category)}`
@@ -237,7 +237,7 @@ export function appendTimelineEntries(
       heading.append(
         createEl('div', 'h-0.25 w-10 bg-secondary/20 lg:w-11'),
         createEl('span', 'select-none text-3.75 c-primary font-semibold tracking-wider font-time', yearStr),
-        createEl('span', 'select-none text-3 c-secondary/50 font-time', `${yearCount} 篇`),
+        createEl('span', 'select-none text-3 c-muted font-time', `${yearCount} 篇`),
       )
       section.append(heading)
       feed.append(section)
@@ -248,7 +248,7 @@ export function appendTimelineEntries(
       monthBlock = createEl('div', 'mb-6')
       monthBlock.dataset.month = ym
 
-      const monthHead = createEl('div', 'mb-4 flex items-center gap-2 text-3.25 c-secondary/60 font-time')
+      const monthHead = createEl('div', 'mb-4 flex items-center gap-2 text-3.25 c-muted font-time')
       const monthBtn = createEl('button', 'tl-dyn-month-btn', `${monthNum} 月 · ${monthCount} 篇`)
       monthBtn.type = 'button'
       monthBtn.dataset.timelineMonth = ym
@@ -309,7 +309,7 @@ export function renderFilteredTimeline(
 
   if (entries.length === 0) {
     container.append(
-      createEl('p', 'py-8 text-3.75 c-secondary/65', '该时间范围内暂无文章。'),
+      createEl('p', 'py-8 text-3.75 c-muted', '该时间范围内暂无文章。'),
     )
     return
   }
@@ -356,13 +356,13 @@ export function renderFilteredTimeline(
     heading.append(
       createEl('div', 'h-0.25 w-10 bg-secondary/20 lg:w-11'),
       createEl('span', 'select-none text-3.75 c-primary font-semibold tracking-wider font-time', yg.year),
-      createEl('span', 'select-none text-3 c-secondary/50 font-time', `${index.yearCounts.get(yg.year) ?? 0} 篇`),
+      createEl('span', 'select-none text-3 c-muted font-time', `${index.yearCounts.get(yg.year) ?? 0} 篇`),
     )
     section.append(heading)
 
     for (const mg of yg.months) {
       const monthBlock = createEl('div', 'mb-6')
-      const monthHead = createEl('div', 'mb-4 flex items-center gap-2 text-3.25 c-secondary/60 font-time')
+      const monthHead = createEl('div', 'mb-4 flex items-center gap-2 text-3.25 c-muted font-time')
       const monthTotal = index.monthCounts.get(mg.ym) ?? mg.days.reduce((n, d) => n + d.posts.length, 0)
       const monthBtn = createEl('button', 'tl-dyn-month-btn', `${mg.monthNum} 月 · ${monthTotal} 篇`)
       monthBtn.type = 'button'
@@ -534,7 +534,7 @@ export function renderCalendarContent(
     const header = createEl('div', 'tl-hm-header')
     header.append(
       createEl('span', 'c-primary font-medium', labels.yearHeat.replace('{y}', String(state.calYear))),
-      createEl('span', 'c-secondary/60', `${index.yearCounts.get(String(state.calYear)) ?? 0} 篇`),
+      createEl('span', 'c-muted', `${index.yearCounts.get(String(state.calYear)) ?? 0} 篇`),
     )
 
     const scrollWrap = createEl('div', 'tl-hm-scroll')

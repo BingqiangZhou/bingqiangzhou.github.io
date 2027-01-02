@@ -34,7 +34,7 @@ const railOverflowCount = Math.max(0, divergentTags.length - ssrDivergentTags.le
 {/* Narrow / Mobile Horizontal Quick Tag Strip (< xl / 1280px): Core Topics + Top Divergent */}
 <div
   id="search-narrow-strip"
-  class="mb-4 flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-hidden xl:hidden"
+  class="h-scroll-fade mb-4 flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-hidden xl:hidden"
   aria-label="快捷标签筛选"
   data-pagefind-ignore
 >
@@ -84,7 +84,7 @@ const railOverflowCount = Math.max(0, divergentTags.length - ssrDivergentTags.le
     <div class="flex items-center gap-2 xl:(h-10 flex-1 justify-between)">
       <span class="text-3.25 c-primary font-semibold tracking-wider xl:hidden">{ui.searchFilterDrawerTitle}</span>
       <span class="hidden text-3.25 c-primary font-semibold tracking-wider xl:inline">{ui.searchTagIndex}</span>
-      <span id="search-rail-summary" class="hidden text-3 c-secondary/60 font-time xl:inline">
+      <span id="search-rail-summary" class="hidden text-3 c-muted font-time xl:inline">
         {ui.searchTagCountUnit.replace('{n}', String(totalTagCount))}
       </span>
       <button
@@ -100,7 +100,7 @@ const railOverflowCount = Math.max(0, divergentTags.length - ssrDivergentTags.le
     <button
       id="search-filter-close"
       type="button"
-      class="cursor-pointer rounded px-1.5 py-0.5 text-3.25 c-secondary/65 transition-colors xl:hidden hover:c-primary"
+      class="cursor-pointer rounded px-1.5 py-0.5 text-3.25 c-muted transition-colors xl:hidden hover:c-primary"
       aria-label="关闭筛选面板"
     >
       ✕
@@ -110,7 +110,7 @@ const railOverflowCount = Math.max(0, divergentTags.length - ssrDivergentTags.le
   <div class="min-h-0 flex flex-1 flex-col overflow-hidden px-4 pb-3.5 pt-2.5 xl:(px-0 pb-0 pt-0)">
     {/* Year Filter Pills */}
     <div
-      class="mb-2 mt-0.5 flex shrink-0 flex-wrap items-center gap-1 text-2.75 font-time"
+      class="mb-2 mt-0.5 flex shrink-0 flex-wrap items-center gap-1 text-3 font-time"
       role="group"
       aria-label="按年份筛选"
     >
@@ -130,7 +130,7 @@ const railOverflowCount = Math.max(0, divergentTags.length - ssrDivergentTags.le
           class="col-filter-pill border border-secondary/15 px-2 py-0.5"
         >
           <span>{year}</span>
-          <span class="ml-0.75 opacity-60" data-year-count>{count}</span>
+          <span class="ml-0.75 text-2.75 opacity-75" data-year-count>{count}</span>
         </button>
       ))}
     </div>
@@ -138,11 +138,11 @@ const railOverflowCount = Math.max(0, divergentTags.length - ssrDivergentTags.le
     {/* Category Filter Pills (Single-select content format) */}
     {categories.length > 0 && (
       <div class="mb-2 shrink-0 border-t border-secondary/10 pt-2">
-        <div class="mb-1.5 text-2.75 c-secondary/60 tracking-wider">
+        <div class="mb-1.5 text-3 c-muted tracking-wider">
           {ui.searchCategoryLabel}
         </div>
         <div
-          class="flex flex-wrap items-center gap-1 text-2.75"
+          class="flex flex-wrap items-center gap-1 text-3"
           role="group"
           aria-label="按体裁筛选"
         >
@@ -156,7 +156,7 @@ const railOverflowCount = Math.max(0, divergentTags.length - ssrDivergentTags.le
                 class="col-filter-pill border border-secondary/15 px-2 py-0.5"
               >
                 <span>{category}</span>
-                <span class="ml-0.75 font-time opacity-60" data-category-count>{count}</span>
+                <span class="ml-0.75 text-2.75 font-time opacity-75" data-category-count>{count}</span>
               </button>
             )
           })}
@@ -174,13 +174,13 @@ const railOverflowCount = Math.max(0, divergentTags.length - ssrDivergentTags.le
         spellcheck="false"
         placeholder={ui.searchTagFilterPlaceholder}
         aria-label="筛选标签"
-        class="w-full border-b border-secondary/15 bg-transparent py-1 pr-5 text-2.75 c-primary outline-none transition-colors focus:border-secondary/45 placeholder:c-secondary/45"
+        class="w-full border-b border-secondary/15 bg-transparent py-1 pr-5 text-3 c-primary outline-none transition-colors focus:border-secondary/45 placeholder:c-muted"
       />
       <button
         id="search-tag-filter-clear"
         type="button"
         aria-label="清空标签过滤"
-        class="absolute right-0 top-2.5 hidden cursor-pointer px-1 text-2.5 c-secondary/55 transition-colors hover:c-primary"
+        class="absolute right-0 top-2.5 hidden cursor-pointer px-1 text-3 c-muted transition-colors hover:c-primary"
       >
         ✕
       </button>
@@ -194,9 +194,9 @@ const railOverflowCount = Math.max(0, divergentTags.length - ssrDivergentTags.le
     >
       {coreTags.length > 0 && (
         <div id="search-tag-group-core" class="mb-3">
-          <div class="mb-1 flex items-center justify-between text-2.5 c-secondary/55 tracking-wider">
+          <div class="mb-1 flex items-center justify-between text-3 c-muted tracking-wider">
             <span>{ui.searchCoreTopicsLabel}</span>
-            <span class="font-time opacity-70">{coreTags.length}</span>
+            <span class="text-2.75 font-time opacity-80">{coreTags.length}</span>
           </div>
           <div class="art-spine-toc">
             {coreTags.map((tag) => {
@@ -211,7 +211,7 @@ const railOverflowCount = Math.max(0, divergentTags.length - ssrDivergentTags.le
                 >
                   <span class="flex items-baseline justify-between gap-2">
                     <span class="truncate">{tag}</span>
-                    <span class="shrink-0 text-2.75 font-time opacity-60" data-tag-count>{count}</span>
+                    <span class="shrink-0 text-2.75 font-time opacity-75" data-tag-count>{count}</span>
                   </span>
                 </a>
               )
@@ -222,9 +222,9 @@ const railOverflowCount = Math.max(0, divergentTags.length - ssrDivergentTags.le
 
       {divergentTags.length > 0 && (
         <div id="search-tag-group-divergent">
-          <div class="mb-1 flex items-center justify-between text-2.5 c-secondary/55 tracking-wider">
+          <div class="mb-1 flex items-center justify-between text-3 c-muted tracking-wider">
             <span>{ui.searchDivergentTagsLabel}</span>
-            <span class="font-time opacity-70">{divergentTags.length}</span>
+            <span class="text-2.75 font-time opacity-80">{divergentTags.length}</span>
           </div>
           <div id="search-divergent-list" class="art-spine-toc">
             {ssrDivergentTags.map((tag) => {
@@ -239,7 +239,7 @@ const railOverflowCount = Math.max(0, divergentTags.length - ssrDivergentTags.le
                 >
                   <span class="flex items-baseline justify-between gap-2">
                     <span class="truncate">{tag}</span>
-                    <span class="shrink-0 text-2.75 font-time opacity-60" data-tag-count>{count}</span>
+                    <span class="shrink-0 text-2.75 font-time opacity-75" data-tag-count>{count}</span>
                   </span>
                 </a>
               )
@@ -252,7 +252,7 @@ const railOverflowCount = Math.max(0, divergentTags.length - ssrDivergentTags.le
               data-overflow-count={railOverflowCount}
               data-label-expand={ui.searchTagExpandMore}
               data-label-collapse={ui.searchTagCollapse}
-              class="mt-1.5 cursor-pointer pl-3.5 text-2.75 c-secondary/65 transition-colors hover:(c-primary underline underline-offset-4)"
+              class="mt-1.5 cursor-pointer pl-3.5 text-3 c-muted transition-colors hover:(c-primary underline underline-offset-4)"
             >
               {ui.searchTagExpandMore.replace('{n}', String(railOverflowCount))}
             </button>
@@ -262,7 +262,7 @@ const railOverflowCount = Math.max(0, divergentTags.length - ssrDivergentTags.le
 
       <p
         id="search-tag-filter-empty"
-        class="hidden py-4 text-center text-2.75 c-secondary/55"
+        class="hidden py-4 text-center text-3 c-muted"
       >
         {ui.searchTagNoMatch}
       </p>

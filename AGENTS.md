@@ -94,8 +94,7 @@ Sitemap.
     `/posts/<slug>/` references) and IDF-weighted related posts (0 KB client JS), rendered by
     `RelatedAndBacklinks.astro` on every post page.
   - `src/pages/llms.txt.ts` publishes `/llms.txt`, and `src/pages/posts/[slug].md.ts` publishes a
-    clean raw Markdown twin at `/posts/<slug>.md` (linked via `<link rel="alternate" type="text/markdown">`
-    and a quiet one-click「复制 Markdown」button on every article page).
+    clean raw Markdown twin at `/posts/<slug>.md` (linked via `<link rel="alternate" type="text/markdown">`).
 
 ### Single-language design
 
@@ -205,6 +204,6 @@ All skills' descriptions are in Chinese. Follow the relevant skill rather than i
   desktop-only collection kind filter, English date format switches, and misleading `global.katex`
   flag; gated `ImageZoom`/`CodeCopyButton` (`hasProse`) and `MediaEmbed` (`hasMermaid`); converged
   `/tags/[tag]/` to the 14 `CORE_TAGS` hubs; unified `SearchRail` into one responsive lazy-hydrated
-  panel; added build-time Backlinks + IDF Related Posts, `/llms.txt` + `/posts/[slug].md` + Copy
-  Markdown, pure-CSS table scroll shadows, TOC reading progress/remaining time, image zoom captions,
-  long-form reading position resume, and stale technical post notices.
+  panel; added build-time Backlinks + IDF Related Posts, `/llms.txt` + `/posts/[slug].md`,
+  pure-CSS table scroll shadows, image zoom captions, long-form reading position resume,
+  and stale technical post notices.

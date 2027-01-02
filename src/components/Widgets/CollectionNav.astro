@@ -25,7 +25,7 @@ const { contexts } = Astro.props
         : ''
 
       return (
-        <section class="border border-secondary/15 rounded bg-secondary/3 p-4.5 lg:p-5.5">
+        <section class="border border-secondary/12 rounded-lg bg-secondary/2.5 p-4.5 lg:p-5.5">
           {/* Collection Header */}
           <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
             <a
@@ -34,7 +34,7 @@ const { contexts } = Astro.props
             >
               {ui.collections} · {collection.title}
             </a>
-            <span class="text-3.25 c-secondary/60 font-time">
+            <span class="text-3.25 c-muted font-time">
               第 {index + 1} / {collection.posts.length} 篇
             </span>
           </div>
@@ -46,14 +46,14 @@ const { contexts } = Astro.props
                 type="button"
                 data-article-collection-toggle
                 aria-controls="article-toc"
-                class="cursor-pointer c-secondary/75 transition-colors hover:(c-primary underline underline-offset-4)"
+                class="cursor-pointer c-muted transition-colors hover:(c-primary underline underline-offset-4)"
               >
                 {ui.collectionCatalog} ▸
               </button>
             )}
             <a
               href={withBase(`/collections/${collection.slug}/`)}
-              class="c-secondary/75 transition-colors hover:(c-primary underline underline-offset-4)"
+              class="c-muted transition-colors hover:(c-primary underline underline-offset-4)"
             >
               查看完整合集目录（共 {collection.posts.length} 篇）↗
             </a>
@@ -63,16 +63,16 @@ const { contexts } = Astro.props
           {(prev || next) && (
             <nav
               aria-label={`${collection.title} 上下篇导航`}
-              class="grid grid-cols-1 mt-5 gap-3 sm:grid-cols-2"
+              class="grid grid-cols-1 mt-4.5 gap-3 sm:grid-cols-2"
             >
               <div>
                 {prev && (
                   <a
                     href={withBase(`/posts/${prevSlug}/`)}
-                    class="group block text-left"
+                    class="group block border border-secondary/10 rounded-md bg-background/60 p-3 text-left transition-colors hover:(border-secondary/25 bg-background)"
                   >
-                    <span class="block text-3 c-secondary/55 font-time">← {ui.collectionPrev}</span>
-                    <span class="mt-0.5 block text-3.5 c-secondary/85 transition-colors group-hover:c-primary">
+                    <span class="block text-3 c-muted font-time">← {ui.collectionPrev}</span>
+                    <span class="mt-1 block text-3.5 c-primary/90 leading-snug transition-colors group-hover:(c-primary underline underline-offset-4)">
                       {prev.data.title}
                     </span>
                   </a>
@@ -82,10 +82,10 @@ const { contexts } = Astro.props
                 {next && (
                   <a
                     href={withBase(`/posts/${nextSlug}/`)}
-                    class="group block sm:text-right"
+                    class="group block border border-secondary/10 rounded-md bg-background/60 p-3 transition-colors hover:(border-secondary/25 bg-background) sm:text-right"
                   >
-                    <span class="block text-3 c-secondary/55 font-time">{ui.collectionNext} →</span>
-                    <span class="mt-0.5 block text-3.5 c-secondary/85 transition-colors group-hover:c-primary">
+                    <span class="block text-3 c-muted font-time">{ui.collectionNext} →</span>
+                    <span class="mt-1 block text-3.5 c-primary/90 leading-snug transition-colors group-hover:(c-primary underline underline-offset-4)">
                       {next.data.title}
                     </span>
                   </a>

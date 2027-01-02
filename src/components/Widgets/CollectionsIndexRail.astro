@@ -19,7 +19,7 @@ const { collections } = Astro.props
   <div class="shrink-0 pb-2">
     <div class="h-10 flex items-center justify-between">
       <span class="text-3.25 c-primary font-semibold tracking-wider">{ui.collectionIndexRail}</span>
-      <span id="collections-rail-count" class="text-3 c-secondary/60 font-time">
+      <span id="collections-rail-count" class="text-3 c-muted font-time">
         {collections.length} 卷
       </span>
     </div>
@@ -47,7 +47,7 @@ const { collections } = Astro.props
         >
           <span class="flex items-baseline justify-between gap-2">
             <span class="truncate">{col.title}</span>
-            <span class="shrink-0 text-2.75 font-time opacity-55">{col.posts.length}</span>
+            <span class="shrink-0 text-2.75 font-time opacity-75">{col.posts.length}</span>
           </span>
         </a>
       ))}

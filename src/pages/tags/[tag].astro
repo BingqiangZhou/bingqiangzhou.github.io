@@ -99,7 +99,7 @@ const pageDescription = tagDescription
         </h1>
         <span
           id="tag-visible-count"
-          class="shrink-0 text-3.25 c-secondary/65 font-time"
+          class="shrink-0 text-3.25 c-muted font-time"
           data-total-count={posts.length}
         >
           {ui.searchResultCount.replace('{n}', String(posts.length))}
@@ -119,7 +119,7 @@ const pageDescription = tagDescription
   {/* Narrow / Mobile Horizontal Core Topic Strip (< xl / 1280px) */}
   <div
     id="tag-narrow-strip"
-    class="relative mb-5 flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-hidden xl:hidden"
+    class="h-scroll-fade relative mb-5 flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-hidden xl:hidden"
     aria-label="切换其他核心主题"
     data-pagefind-ignore
   >
@@ -151,22 +151,22 @@ const pageDescription = tagDescription
       data-pagefind-ignore
     >
       {tagDescription && (
-        <p class="text-pretty text-3.5 c-secondary/82 leading-relaxed cjk:tracking-wide">
+        <p class="text-pretty text-3.5 c-secondary/85 leading-relaxed cjk:tracking-wide">
           {tagDescription}
         </p>
       )}
 
       {relatedTags.length > 0 && (
         <div class="flex flex-wrap items-center gap-1.5 text-3">
-          <span class="mr-0.5 text-2.75 c-secondary/60">{ui.tagRelatedTopics}</span>
+          <span class="mr-0.5 text-3 c-muted">{ui.tagRelatedTopics}</span>
           {relatedTags.map(rel => (
             <a
               href={withBase(`/search/?tag=${encodeURIComponent(`${tag},${rel.tag}`)}`)}
-              class="inline-flex items-center gap-1 border border-secondary/15 rounded-full px-2.25 py-0.5 text-2.75 c-secondary/85 transition-colors hover:(border-secondary/45 bg-highlight/50 c-primary)"
+              class="inline-flex items-center gap-1 border border-secondary/15 rounded-full px-2.25 py-0.5 text-3 c-secondary transition-colors hover:(border-secondary/45 bg-highlight/50 c-primary)"
               title={`在搜索页查看「${tag}」与「${rel.tag}」的交集文章`}
             >
               <span>#{rel.tag}</span>
-              <span class="font-time opacity-55">{rel.count}</span>
+              <span class="text-2.75 font-time opacity-75">{rel.count}</span>
             </a>
           ))}
         </div>
@@ -183,20 +183,20 @@ const pageDescription = tagDescription
             type="button"
             data-tag-cat=""
             aria-pressed="true"
-            class="col-filter-pill is-active border border-transparent text-2.75"
+            class="col-filter-pill is-active border border-transparent text-3"
           >
             <span>{ui.tagAllCategories}</span>
-            <span class="ml-1 font-time opacity-65">{posts.length}</span>
+            <span class="ml-1 text-2.75 font-time opacity-75">{posts.length}</span>
           </button>
           {categoryFacets.map(cat => (
             <button
               type="button"
               data-tag-cat={cat.name}
               aria-pressed="false"
-              class="col-filter-pill border border-secondary/15 text-2.75"
+              class="col-filter-pill border border-secondary/15 text-3"
             >
               <span>{cat.name}</span>
-              <span class="ml-1 font-time opacity-60">{cat.count}</span>
+              <span class="ml-1 text-2.75 font-time opacity-75">{cat.count}</span>
             </button>
           ))}
         </div>
@@ -214,7 +214,7 @@ const pageDescription = tagDescription
     <div class="shrink-0 pb-1.5">
       <div class="h-10 flex items-center justify-between gap-2">
         <span class="text-3.25 c-primary font-semibold tracking-wider">{ui.tagIndexHeading}</span>
-        <span class="text-3 c-secondary/60 font-time">
+        <span class="text-3 c-muted font-time">
           {coreTags.length} 主题
         </span>
       </div>
@@ -239,7 +239,7 @@ const pageDescription = tagDescription
             >
               <span class="flex items-baseline justify-between gap-2">
                 <span class="truncate">{itemTag}</span>
-                <span class="shrink-0 text-2.75 font-time opacity-60">{count}</span>
+                <span class="shrink-0 text-2.75 font-time opacity-75">{count}</span>
               </span>
             </a>
           )
@@ -250,7 +250,7 @@ const pageDescription = tagDescription
     <div class="shrink-0 border-t border-secondary/10 pt-2">
       <a
         href={withBase('/search/')}
-        class="block text-2.75 c-secondary/65 transition-colors hover:(c-primary underline underline-offset-4)"
+        class="block text-3 c-muted transition-colors hover:(c-primary underline underline-offset-4)"
       >
         {ui.tagBrowseAllInSearch.replace('{n}', String(allTags.length))} →
       </a>
@@ -292,14 +292,14 @@ const pageDescription = tagDescription
               {post.data.title}
             </a>
           </h2>
-          <div class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-3.25 c-secondary/65 leading-snug">
+          <div class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-3.25 c-muted leading-snug">
             <span class="font-time">{publishedIso}</span>
             {(category || otherTags.length > 0 || colInfo) && (
               <span class="select-none opacity-35" aria-hidden="true">·</span>
             )}
-            {category && <span class="c-secondary/90">{category}</span>}
+            {category && <span class="c-secondary">{category}</span>}
             {otherTags.length > 0 && (
-              <span class="inline-flex flex-wrap items-center gap-x-2 gap-y-0.5 text-3 c-secondary/60">
+              <span class="inline-flex flex-wrap items-center gap-x-2 gap-y-0.5 text-3 c-muted">
                 {otherTags.map(tg => (
                   <a
                     href={getTagHref(tg)}
@@ -313,14 +313,14 @@ const pageDescription = tagDescription
             {colInfo && (
               <a
                 href={withBase(`/collections/${colInfo.slug}/`)}
-                class="tl-count-badge inline-flex items-center rounded-full px-2 py-0.5 text-2.75 leading-none transition-opacity hover:opacity-80"
+                class="tl-count-badge inline-flex items-center rounded-full px-2 py-0.5 text-3 leading-none transition-opacity hover:opacity-80"
               >
                 {colInfo.title}
               </a>
             )}
           </div>
           {summary && (
-            <p class="mt-2 text-pretty text-3.5 c-secondary/82 leading-[1.68] lg:text-3.75 cjk:tracking-wide">
+            <p class="mt-2 text-pretty text-3.5 c-secondary/85 leading-[1.68] lg:text-3.75 cjk:tracking-wide">
               {summary}
             </p>
           )}
@@ -333,7 +333,7 @@ const pageDescription = tagDescription
     <>
       <div id="tag-sentinel" class="h-1" aria-hidden="true" />
       <noscript>
-        <p class="mb-10 text-3.5 c-secondary/60">
+        <p class="mb-10 text-3.5 c-muted">
           仅显示最近 {TAG_PAGE_SIZE} 篇，完整列表请前往 <a href={searchInTagHref}>搜索页</a> 查看。
         </p>
       </noscript>

@@ -45,7 +45,16 @@ const initialDayCount = regularCounts.dayCounts.get(initialDate) ?? (latestRegul
 
   {/* Pinned Posts (shown below top bar when present) */}
   {pinnedPosts.length > 0 && (
-    <section id="pinned-posts" class="mb-7.5">
+    <section id="pinned-posts" class="mb-8 border-b border-secondary/10 pb-2">
+      <div class="mb-4 flex items-center gap-3">
+        <div class="h-0.25 w-10 bg-secondary/20 lg:w-11" />
+        <span class="select-none text-3.5 c-primary font-semibold tracking-wider">
+          置顶
+        </span>
+        <span class="select-none text-3 c-muted font-time">
+          {pinnedPosts.length} 篇
+        </span>
+      </div>
       <PostList posts={pinnedPosts} pinned={true} />
     </section>
   )}
@@ -72,10 +81,10 @@ const initialDayCount = regularCounts.dayCounts.get(initialDate) ?? (latestRegul
       <button
         id="home-feed-status"
         type="button"
-        class="mb-7.5 hidden cursor-pointer text-3.5 c-secondary/60 font-time transition-colors hover:c-primary"
+        class="mb-7.5 hidden cursor-pointer text-3.5 c-muted font-time transition-colors hover:c-primary"
       />
       <noscript>
-        <p class="mb-7.5 text-3.5 c-secondary/60">
+        <p class="mb-7.5 text-3.5 c-muted">
           仅显示最近 {HOME_INITIAL} 篇，完整列表请浏览 <a href={withBase('/search/')}>搜索页</a>。
         </p>
       </noscript>

@@ -29,7 +29,7 @@ const { totalCollections, totalPosts, ongoingCount, completedCount } = Astro.pro
       >
         <div class="art-slot-item" data-slot-key="top">
           <span class="shrink-0 text-3.75 c-primary font-semibold tracking-wide">{ui.collections}</span>
-          <span class="ml-2 hidden truncate text-3.25 c-secondary/65 font-time sm:inline">
+          <span class="ml-2 hidden truncate text-3.25 c-muted font-time sm:inline">
             {totalCollections} 卷 · {totalPosts} 篇
           </span>
         </div>
@@ -84,7 +84,7 @@ const { totalCollections, totalPosts, ongoingCount, completedCount } = Astro.pro
 </div>
 
 {/* Mobile-only compact meta & sort strip below sticky bar */}
-<div class="mb-5 flex items-center justify-between text-3 c-secondary/65 font-time sm:hidden" data-pagefind-ignore>
+<div class="mb-5 flex items-center justify-between text-3 c-muted font-time sm:hidden" data-pagefind-ignore>
   <span>共 {totalCollections} 卷 · 收录 {totalPosts} 篇</span>
   <button
     type="button"

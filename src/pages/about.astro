@@ -61,7 +61,7 @@ const wordsExact = `${stats.totalWords.toLocaleString('zh-CN')} 字`
             </p>
           )}
           {motto && (
-            <p class="mt-2 text-3.5 c-secondary/65 tracking-[0.12em] font-navbar italic">
+            <p class="mt-2 text-3.5 c-muted tracking-[0.12em] font-navbar italic">
               {motto}
             </p>
           )}
@@ -80,7 +80,7 @@ const wordsExact = `${stats.totalWords.toLocaleString('zh-CN')} 字`
             <div class="text-5.5 c-primary font-semibold leading-tight font-time">
               {stats.totalPosts}
             </div>
-            <div class="mt-1 text-3 c-secondary/65">
+            <div class="mt-1 text-3 c-muted">
               篇文章
             </div>
           </a>
@@ -89,7 +89,7 @@ const wordsExact = `${stats.totalWords.toLocaleString('zh-CN')} 字`
             <div class="text-5.5 c-primary font-semibold leading-tight font-time">
               {wordsLabel}
             </div>
-            <div class="mt-1 text-3 c-secondary/65">
+            <div class="mt-1 text-3 c-muted">
               累计字数
             </div>
           </div>
@@ -101,7 +101,7 @@ const wordsExact = `${stats.totalWords.toLocaleString('zh-CN')} 字`
             <div class="text-5.5 c-primary font-semibold leading-tight font-time">
               {collections.length}
             </div>
-            <div class="mt-1 text-3 c-secondary/65">
+            <div class="mt-1 text-3 c-muted">
               卷合集 · {allTags.length} 标签
             </div>
           </a>
@@ -113,7 +113,7 @@ const wordsExact = `${stats.totalWords.toLocaleString('zh-CN')} 字`
             <div class="text-5.5 c-primary font-semibold leading-tight font-time">
               {stats.activeDays}
             </div>
-            <div class="mt-1 text-3 c-secondary/65">
+            <div class="mt-1 text-3 c-muted">
               个写作日
             </div>
           </a>
@@ -139,7 +139,7 @@ const wordsExact = `${stats.totalWords.toLocaleString('zh-CN')} 字`
           {ui.aboutColophonTitle}
         </h2>
         {stats.firstPost && stats.latestPost && (
-          <span class="text-3 c-secondary/60 font-time">
+          <span class="text-3 c-muted font-time">
             {stats.firstPost.dateIso} — {stats.latestPost.dateIso}
           </span>
         )}
@@ -163,7 +163,7 @@ const wordsExact = `${stats.totalWords.toLocaleString('zh-CN')} 字`
                     <span class="c-primary/90 font-medium transition-colors group-hover:c-primary">
                       {year} 年
                     </span>
-                    <span class="c-secondary/65 transition-colors group-hover:c-primary">
+                    <span class="c-muted transition-colors group-hover:c-primary">
                       {count} 篇
                     </span>
                   </div>
@@ -185,10 +185,10 @@ const wordsExact = `${stats.totalWords.toLocaleString('zh-CN')} 字`
             <div class="mb-2.5 text-3.25 c-primary font-semibold tracking-wide">
               {ui.aboutBuildAndFeed}
             </div>
-            <dl class="text-3 c-secondary/80 space-y-2">
+            <dl class="text-3 c-secondary/85 space-y-2">
               {stats.firstPost && (
                 <div class="flex items-baseline justify-between gap-3">
-                  <dt class="shrink-0 c-secondary/60">{ui.aboutFirstPost}</dt>
+                  <dt class="shrink-0 c-muted">{ui.aboutFirstPost}</dt>
                   <dd class="min-w-0 truncate text-right font-time">
                     <a
                       href={withBase(`/posts/${stats.firstPost.slug}/`)}
@@ -202,7 +202,7 @@ const wordsExact = `${stats.totalWords.toLocaleString('zh-CN')} 字`
               )}
               {stats.latestPost && (
                 <div class="flex items-baseline justify-between gap-3">
-                  <dt class="shrink-0 c-secondary/60">{ui.aboutLatestPost}</dt>
+                  <dt class="shrink-0 c-muted">{ui.aboutLatestPost}</dt>
                   <dd class="min-w-0 truncate text-right font-time">
                     <a
                       href={withBase(`/posts/${stats.latestPost.slug}/`)}
@@ -216,7 +216,7 @@ const wordsExact = `${stats.totalWords.toLocaleString('zh-CN')} 字`
               )}
               {collections.length > 0 && (
                 <div class="flex items-baseline justify-between gap-3">
-                  <dt class="shrink-0 c-secondary/60">{ui.aboutCollectionStatus}</dt>
+                  <dt class="shrink-0 c-muted">{ui.aboutCollectionStatus}</dt>
                   <dd class="text-right font-time">
                     <a
                       href={withBase('/collections/')}
@@ -228,7 +228,7 @@ const wordsExact = `${stats.totalWords.toLocaleString('zh-CN')} 字`
                 </div>
               )}
               <div class="flex items-baseline justify-between gap-3">
-                <dt class="shrink-0 c-secondary/60">{ui.aboutFeeds}</dt>
+                <dt class="shrink-0 c-muted">{ui.aboutFeeds}</dt>
                 <dd class="flex items-center justify-end gap-1.5">
                   <a
                     href={withBase('/rss.xml')}

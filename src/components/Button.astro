@@ -18,13 +18,15 @@ const {
   <button
     id="theme-toggle-button"
     type="button"
-    class="aspect-square w-4 c-secondary active:scale-90 hover:c-primary"
+    class="inline-flex cursor-pointer items-center justify-center rounded-full p-2.5 c-secondary transition-[color,transform] -m-2.5 active:scale-90 hover:c-primary"
     data-light-mode={lightMode}
     data-dark-mode={darkMode}
     aria-label="切换浅色/深色主题"
+    title="切换浅色/深色主题"
   >
     <ThemeToggleIcon
       aria-hidden="true"
+      class="aspect-square w-4"
       fill="currentColor"
     />
   </button>
@@ -32,9 +34,21 @@ const {
 
 <!-- Theme Toggle Script >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> -->
 <script>
+function syncThemeButtonAria(isDark: boolean) {
+  const themeButton = document.getElementById('theme-toggle-button')
+  if (!themeButton) {
+    return
+  }
+  themeButton.setAttribute('aria-pressed', isDark ? 'true' : 'false')
+  themeButton.title = isDark
+    ? '当前深色模式（点击切换浅色）'
+    : '当前浅色模式（点击切换深色）'
+}
+
 // Apply theme changes
 function applyTheme(isDark: boolean, persist = true) {
   document.documentElement.classList.toggle('dark', isDark)
+  syncThemeButtonAria(isDark)
 
   // Update meta theme-color tag
   const metaThemeColor = document.head.querySelector('meta[name="theme-color"]')
@@ -68,8 +82,11 @@ function handleThemeToggle(e: MouseEvent) {
     return
   }
 
-  // If reduceMotion is enabled, update theme directly
-  if (document.documentElement.classList.contains('reduce-motion')) {
+  // If reduceMotion is enabled or View Transitions unavailable, update theme directly
+  if (
+    document.documentElement.classList.contains('reduce-motion')
+    || typeof document.startViewTransition !== 'function'
+  ) {
     toggleTheme()
     return
   }
@@ -97,5 +114,8 @@ function handleSystemChange(event: MediaQueryListEvent) {
 }
 
 document.addEventListener('click', handleThemeToggle)
+document.addEventListener('astro:page-load', () => {
+  syncThemeButtonAria(document.documentElement.classList.contains('dark'))
+})
 window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', handleSystemChange)
 </script>

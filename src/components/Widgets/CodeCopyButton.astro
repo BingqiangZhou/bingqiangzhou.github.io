@@ -3,7 +3,6 @@ import { copyText } from '@/utils/clipboard'
 
 const timeoutMap = new WeakMap<Element, number>()
 const labelMap = new WeakMap<Element, string>()
-const markdownCache = new Map<string, string>()
 
 function flashCopiedState(el: Element, copiedLabel: string, fallbackLabel: string) {
   if (!labelMap.has(el)) {
@@ -32,49 +31,7 @@ async function handleCopyClick(e: MouseEvent) {
     return
   }
 
-  // 1. Copy raw Markdown button on article pages
-  const mdBtn = e.target.closest<HTMLButtonElement>('[data-copy-markdown-url]')
-  if (mdBtn) {
-    const url = mdBtn.dataset.copyMarkdownUrl
-    if (!url || mdBtn.dataset.busy === '1') {
-      return
-    }
-    const textEl = mdBtn.querySelector<HTMLElement>('[data-md-copy-label]') ?? mdBtn
-    const defaultLabel = mdBtn.dataset.defaultLabel ?? textEl.textContent ?? '复制 Markdown'
-    const copiedLabel = mdBtn.dataset.copiedLabel ?? '已复制 Markdown'
-    mdBtn.dataset.busy = '1'
-    try {
-      let markdown = markdownCache.get(url)
-      if (markdown === undefined) {
-        const res = await fetch(url)
-        if (!res.ok) {
-          throw new Error(String(res.status))
-        }
-        markdown = await res.text()
-        markdownCache.set(url, markdown)
-      }
-      if (await copyText(markdown)) {
-        textEl.textContent = copiedLabel
-        mdBtn.classList.add('copied')
-        const prev = timeoutMap.get(mdBtn)
-        if (prev) {
-          clearTimeout(prev)
-        }
-        timeoutMap.set(mdBtn, window.setTimeout(() => {
-          textEl.textContent = defaultLabel
-          mdBtn.classList.remove('copied')
-          timeoutMap.delete(mdBtn)
-        }, 1800))
-      }
-    }
-    catch {}
-    finally {
-      delete mdBtn.dataset.busy
-    }
-    return
-  }
-
-  // 2. Code block copy button
+  // 1. Code block copy button
   const button = e.target.closest('.code-copy-button')
   if (button) {
     const text = button.parentElement?.querySelector('pre > code')?.textContent
@@ -87,7 +44,7 @@ async function handleCopyClick(e: MouseEvent) {
     return
   }
 
-  // 3. Heading anchor link: keep native hash jump and also copy full section URL
+  // 2. Heading anchor link: keep native hash jump and also copy full section URL
   if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
     return
   }

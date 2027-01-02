@@ -11,9 +11,9 @@
 - **极简排版**：中文字体排印与亮/暗双色主题（oklch 暖调水墨体系），桌面 `xl+` 三栏齐平布局，首页配备竖向墨水脊线时间线与写作日历/热力图
 - **知识网络与合集体系**：构建期零 JS 反向链接（「被以下文章引用」）与 IDF 加权相关文章推荐（「延伸阅读」）；合集支持状态筛选、本地已读追踪与文章内双标签目录及上下篇导航（`src/content/collections/`）
 - **全文检索与主题聚落**：首屏 SSR + 单一共享静态索引（`/search-index.json`）即时驱动首页滚加载、日历、多标签/年份/体裁分面筛选与长尾标签懒水合，按需加载 Pagefind 进行关键词全文检索；14 个核心主题提供独立 `/tags/[tag]/` 主题页
-- **深度长文阅读体验**：TOC 内嵌阅读进度与预计剩余时间、万字长文非侵入式断点续读、宽表格纯 CSS 横向滚动阴影提示、图片放大图注展示与旧技术评测静默时效提示
+- **深度长文阅读体验**：万字长文非侵入式断点续读、宽表格纯 CSS 横向滚动阴影提示、图片放大图注展示与旧技术评测静默时效提示
 - **轻量性能**：统一 `160ms` `root` View Transition 与 `pointerdown` 预加载、按页按需挂载正文/公式/Mermaid 脚本、全站混合 WebP 图片与构建期固有宽高/懒加载
-- **写作与分发友好**：支持 Shiki 语法高亮、KaTeX 数学公式、Mermaid 图表（点击放大）、自定义提示框（`:::note/tip/important/warning/caution`）；自动生成 OG 分享卡片（`astro-og-canvas`）、RSS / Atom 订阅、Sitemap，以及面向 AI Agent 的 `/llms.txt`、`/posts/<slug>.md` 纯净原文与一键「复制 Markdown」
+- **写作与分发友好**：支持 Shiki 语法高亮、KaTeX 数学公式、Mermaid 图表（点击放大）、自定义提示框（`:::note/tip/important/warning/caution`）；自动生成 OG 分享卡片（`astro-og-canvas`）、RSS / Atom 订阅、Sitemap，以及面向 AI Agent 的 `/llms.txt` 与 `/posts/<slug>.md` 纯净原文
 
 ## 使用同款主题（`astro-retypeset-blog`）
 

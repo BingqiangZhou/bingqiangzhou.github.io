@@ -65,10 +65,7 @@ const fontStyle = themeConfig.global.fontStyle === 'serif'
 
 <html
   lang="zh-CN"
-  class:list={[
-    fontStyle,
-    isDetailPage ? 'scroll-smooth' : '',
-  ]}
+  class={fontStyle}
 >
   <Head
     {postTitle}
@@ -96,7 +93,8 @@ const fontStyle = themeConfig.global.fontStyle === 'serif'
     <div
       class:list={[
         'mx-auto max-w-205.848 min-h-vh w-full px-[min(7.25vw,3.731rem)] pb-10 pt-7 min-h-dvh',
-        'lg:(mb-12 ml-[max(20rem,calc(50vw-24rem))] mr-[2rem] max-w-[min(calc(75vw-16rem),50rem)] min-h-full p-0)',
+        'lg:(mb-12 ml-[19.5rem] mr-8 max-w-[min(calc(100%-22.5rem),48rem)] min-h-full p-0)',
+        'xl:(ml-[max(19.5rem,calc(50%-24rem))] max-w-[min(calc(100%-38.5rem),48rem)])',
         (isHome || isCollection || isSearch || isTag)
 ? 'lg:mt-0'
 : 'lg:mt-12',

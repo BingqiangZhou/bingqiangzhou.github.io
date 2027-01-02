@@ -459,7 +459,7 @@ async function initHomeFeed() {
     if (!loadedIndex) {
       calBody!.replaceChildren()
       const msg = document.createElement('p')
-      msg.className = 'py-8 text-center text-3.25 c-secondary/60 font-time'
+      msg.className = 'py-8 text-center text-3.25 c-muted font-time'
       msg.textContent = calPanel!.dataset.msgLoading ?? '加载日历索引中…'
       calBody!.append(msg)
 
@@ -471,7 +471,7 @@ async function initHomeFeed() {
         calBody!.replaceChildren()
         const retry = document.createElement('button')
         retry.type = 'button'
-        retry.className = 'w-full cursor-pointer py-8 text-center text-3.25 c-secondary/75 hover:c-primary'
+        retry.className = 'w-full cursor-pointer py-8 text-center text-3.25 c-muted hover:c-primary'
         retry.textContent = calPanel!.dataset.msgFailed ?? '日历索引加载失败，点击重试'
         retry.onclick = () => {
           void openCalendar(trigger)

@@ -9,10 +9,9 @@ interface Props {
   headings: MarkdownHeading[]
   collectionContexts?: PostCollectionContext[]
   showHeadings?: boolean
-  minutes?: number
 }
 
-const { headings = [], collectionContexts = [], showHeadings = true, minutes = 0 } = Astro.props
+const { headings = [], collectionContexts = [], showHeadings = true } = Astro.props
 const filteredHeadings = showHeadings
   ? headings.filter(heading => heading.depth >= 2 && heading.depth <= 4)
   : []
@@ -110,7 +109,7 @@ const omittedAfter = primaryCollection
         <button
           id="article-toc-close"
           type="button"
-          class="cursor-pointer rounded px-1.5 py-0.5 text-3.25 c-secondary/65 transition-colors xl:hidden hover:c-primary"
+          class="cursor-pointer rounded px-1.5 py-0.5 text-3.25 c-muted transition-colors xl:hidden hover:c-primary"
           aria-label="关闭目录"
         >
           ✕
@@ -159,16 +158,16 @@ const omittedAfter = primaryCollection
             hasHeadings ? 'hidden' : 'flex',
           ]}
         >
-          <div class="flex shrink-0 items-baseline justify-between gap-2 px-4 pt-3 text-3 c-secondary/65 xl:(mb-2 px-1 pt-0)">
+          <div class="flex shrink-0 items-baseline justify-between gap-2 px-4 pt-3 text-3 c-muted xl:(mb-2 px-1 pt-0)">
             <a
               href={withBase(`/collections/${primaryCollection.collection.slug}/`)}
               class="min-w-0 inline-flex items-center gap-1 c-primary/90 font-medium transition-colors hover:(c-primary underline underline-offset-4)"
               title={`进入合集页：${primaryCollection.collection.title}`}
             >
               <span class="truncate">{primaryCollection.collection.title}</span>
-              <span aria-hidden="true" class="shrink-0 text-2.75 opacity-55">↗</span>
+              <span aria-hidden="true" class="shrink-0 text-2.75 opacity-70">↗</span>
             </a>
-            <span class="shrink-0 text-2.75 font-time opacity-65">
+            <span class="shrink-0 text-2.75 font-time opacity-80">
               {primaryCollection.index + 1}/{primaryCollection.collection.posts.length}
             </span>
           </div>
@@ -180,7 +179,7 @@ const omittedAfter = primaryCollection
             {omittedBefore > 0 && (
               <a
                 href={withBase(`/collections/${primaryCollection.collection.slug}/`)}
-                class="block rounded px-2 py-1 text-2.75 c-secondary/60 font-time transition-colors hover:(bg-secondary/5 c-primary)"
+                class="block rounded px-2 py-1 text-3 c-muted font-time transition-colors hover:(bg-secondary/5 c-primary)"
               >
                 ↑ 前面还有 {omittedBefore} 篇 · 查看完整目录 ↗
               </a>
@@ -199,16 +198,16 @@ const omittedAfter = primaryCollection
                       data-collection-current
                       class="flex items-baseline gap-2 rounded bg-highlight/60 px-2 py-1.25 text-3 c-primary font-semibold"
                     >
-                      <span class="shrink-0 text-2.75 font-time opacity-60">{chapterLabel}</span>
+                      <span class="shrink-0 text-2.75 font-time opacity-75">{chapterLabel}</span>
                       <span class="line-clamp-2 leading-snug">{chapter.data.title}</span>
                     </div>
                   )
                 : (
                     <a
                       href={withBase(`/posts/${chapterSlug}/`)}
-                      class="flex items-baseline gap-2 rounded px-2 py-1.25 text-3 c-secondary/75 transition-colors hover:(bg-secondary/5 c-primary)"
+                      class="flex items-baseline gap-2 rounded px-2 py-1.25 text-3 c-muted transition-colors hover:(bg-secondary/5 c-primary)"
                     >
-                      <span class="shrink-0 text-2.75 font-time opacity-50">{chapterLabel}</span>
+                      <span class="shrink-0 text-2.75 font-time opacity-75">{chapterLabel}</span>
                       <span class="line-clamp-2 leading-snug">{chapter.data.title}</span>
                     </a>
                   )
@@ -216,24 +215,12 @@ const omittedAfter = primaryCollection
             {omittedAfter > 0 && (
               <a
                 href={withBase(`/collections/${primaryCollection.collection.slug}/`)}
-                class="block rounded px-2 py-1 text-2.75 c-secondary/60 font-time transition-colors hover:(bg-secondary/5 c-primary)"
+                class="block rounded px-2 py-1 text-3 c-muted font-time transition-colors hover:(bg-secondary/5 c-primary)"
               >
                 ↓ 后面还有 {omittedAfter} 篇 · 查看完整目录 ↗
               </a>
             )}
           </div>
-        </div>
-      )}
-
-      {/* Quiet Reading Progress & Estimated Remaining Time */}
-      {minutes > 0 && (
-        <div
-          id="article-toc-progress"
-          data-total-minutes={minutes}
-          class="flex shrink-0 items-center justify-between gap-2 border-t border-secondary/10 px-4 py-2 text-2.75 c-secondary/55 font-time xl:(px-0 pb-0 pt-2)"
-        >
-          <span id="article-toc-progress-pct">0%</span>
-          <span id="article-toc-progress-rem">约剩 {minutes} 分钟</span>
         </div>
       )}
     </aside>
@@ -265,10 +252,6 @@ let tocNavEl: HTMLElement | null = null
 let colPanelEl: HTMLElement | null = null
 let colListEl: HTMLElement | null = null
 let backdropEl: HTMLElement | null = null
-let progressEl: HTMLElement | null = null
-let progressPctEl: HTMLElement | null = null
-let progressRemEl: HTMLElement | null = null
-let totalReadingMinutes = 0
 let activeTocLinkEl: HTMLElement | null = null
 let tocLinkMap = new Map<string, HTMLElement>()
 let lastTriggerEl: HTMLElement | null = null
@@ -294,31 +277,16 @@ function syncActiveTocLinks(targetId: string) {
   }
 }
 
-function updateReadingProgress(y: number, maxScroll: number) {
-  if (!progressPctEl || !progressRemEl || totalReadingMinutes <= 0) {
-    return
-  }
-  const ratio = maxScroll > 0
-    ? Math.min(Math.max(y / maxScroll, 0), 1)
-    : 0
-  const pct = Math.round(ratio * 100)
-  progressPctEl.textContent = `${pct}%`
-  progressRemEl.textContent = ratio >= 0.96
-    ? '已读完'
-    : `约剩 ${Math.max(1, Math.ceil(totalReadingMinutes * (1 - ratio)))} 分钟`
-}
-
 function updateActiveTocHeading() {
   ticking = false
   rafId = null
 
-  const y = window.scrollY
-  const maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 0)
-  updateReadingProgress(y, maxScroll)
-
   if (!tocNavEl || headingEls.length === 0) {
     return
   }
+
+  const y = window.scrollY
+  const maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 0)
 
   // Determine current active heading in O(log N)
   let activeIdx = findLastPassedIndex(headingEls, TOC_SCROLL_THRESHOLD)
@@ -584,10 +552,6 @@ function cleanupArticleToc() {
   colPanelEl = null
   colListEl = null
   backdropEl = null
-  progressEl = null
-  progressPctEl = null
-  progressRemEl = null
-  totalReadingMinutes = 0
   activeTocLinkEl = null
   tocLinkMap = new Map()
   lastTriggerEl = null
@@ -610,10 +574,6 @@ function setupArticleToc() {
   colPanelEl = document.getElementById('article-toc-panel-collection')
   colListEl = document.getElementById('article-toc-collection-list')
   backdropEl = document.getElementById('article-toc-backdrop')
-  progressEl = document.getElementById('article-toc-progress')
-  progressPctEl = document.getElementById('article-toc-progress-pct')
-  progressRemEl = document.getElementById('article-toc-progress-rem')
-  totalReadingMinutes = Number.parseInt(progressEl?.dataset.totalMinutes ?? '0', 10) || 0
   collectionTriggerEl = document.getElementById('article-collection-trigger') as HTMLButtonElement | null
   activeTab = tocNavEl
     ? 'toc'
@@ -651,12 +611,12 @@ function setupArticleToc() {
     })
   }
 
-  if ((tocNavEl && headingEls.length > 0) || totalReadingMinutes > 0) {
+  if (tocNavEl && headingEls.length > 0) {
     if (window.scrollY > 0) {
       updateActiveTocHeading()
     }
     else {
-      // SSR already marks #post-title-top as active & 0% progress; skip forced layout before VT snapshot
+      // SSR already marks #post-title-top as active; skip forced layout before VT snapshot
       lastActiveId = 'post-title-top'
     }
     window.addEventListener('scroll', requestScrollUpdate, { passive: true })

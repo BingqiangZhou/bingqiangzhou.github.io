@@ -101,7 +101,7 @@ h4:hover .heading-anchor-link svg:hover {
 
 /* Code Copy Button >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> */
 .code-lang {
-  --at-apply: 'pointer-events-none absolute right-2.8 top-2.5 z-10 select-none text-2.75 c-secondary/45 font-mono uppercase tracking-wider transition-opacity duration-150';
+  --at-apply: 'pointer-events-none absolute right-2.8 top-2.5 z-10 select-none text-2.75 c-muted font-mono uppercase tracking-wider transition-opacity duration-150';
 }
 .code-block-wrapper:hover .code-lang,
 .code-block-wrapper:focus-within .code-lang {
@@ -163,17 +163,29 @@ html.dark {
   --tl-badge-fg: oklch(88% 0.005 298);
   --tl-heat-1: oklch(0.32 0.006 298);
   --tl-heat-2: oklch(0.44 0.007 298);
-  --tl-heat-3: oklch(0.60 0.007 298);
+  --tl-heat-3: oklch(0.50 0.007 298);
   --tl-heat-4: oklch(0.82 0.006 298);
   --tl-heat-4-fg: oklch(18% 0.005 298);
 }
 
 /* Shared Sticky Top Bar & CJK Control Metrics >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> */
 .sticky-top-bar {
-  transition: border-color 0.18s ease;
+  transition: border-color 0.18s ease, background-color 0.18s ease;
 }
 .sticky-top-bar.is-stuck {
   border-bottom-color: oklch(var(--un-preset-theme-colors-secondary) / 0.14);
+  background-color: oklch(var(--un-preset-theme-colors-background) / 0.92);
+  backdrop-filter: blur(8px);
+}
+/* Horizontal mobile strip right-edge scroll fade hint */
+.h-scroll-fade {
+  padding-right: 1.5rem;
+  mask-image: linear-gradient(to right, black 0%, black calc(100% - 24px), transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, black 0%, black calc(100% - 24px), transparent 100%);
+}
+/* Floating dock iOS home-bar safe area */
+#floating-actions {
+  bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
 }
 /* Use EarlySummer metrics first on CJK UI controls so STIX's Latin descender strut doesn't shift CJK text vertically */
 html.font-serif .ui-cjk-control,
@@ -303,7 +315,7 @@ html.font-serif .abt-copy-btn {
   padding: 0.125rem 0.375rem;
   font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
-  color: oklch(var(--un-preset-theme-colors-secondary) / 0.65);
+  color: oklch(var(--un-preset-theme-colors-muted));
   transition: color 0.15s ease, opacity 0.15s ease;
 }
 .tl-cal-year-btn:hover {
@@ -316,7 +328,7 @@ html.font-serif .abt-copy-btn {
 .tl-cal-year-count {
   margin-left: 0.125rem;
   font-size: 0.6875rem;
-  opacity: 0.55;
+  opacity: 0.78;
 }
 .tl-cal-tabs {
   display: inline-flex;
@@ -329,7 +341,7 @@ html.font-serif .abt-copy-btn {
   cursor: pointer;
   border-radius: 0.25rem;
   padding: 0.125rem 0.375rem;
-  color: oklch(var(--un-preset-theme-colors-secondary) / 0.6);
+  color: oklch(var(--un-preset-theme-colors-muted));
   transition: color 0.15s ease;
 }
 .tl-cal-tab:hover,
@@ -390,8 +402,8 @@ html.font-serif .abt-copy-btn {
   gap: 0.25rem;
   margin-bottom: 0.375rem;
   text-align: center;
-  font-size: 0.6875rem;
-  color: oklch(var(--un-preset-theme-colors-secondary) / 0.65);
+  font-size: 0.75rem;
+  color: oklch(var(--un-preset-theme-colors-muted));
 }
 .tl-cal-grid-7 {
   display: grid;
@@ -525,8 +537,8 @@ html.font-serif .abt-copy-btn {
   align-items: center;
   justify-content: space-between;
   margin-top: 0.5rem;
-  font-size: 0.6875rem;
-  color: oklch(var(--un-preset-theme-colors-secondary) / 0.6);
+  font-size: 0.75rem;
+  color: oklch(var(--un-preset-theme-colors-muted));
 }
 .tl-hm-legend {
   display: flex;
@@ -587,9 +599,12 @@ html.font-serif .abt-copy-btn {
   margin-top: 1.5rem;
 }
 .tl-dyn-post-title {
+  font-size: 1.0625rem;
   font-weight: 500;
   line-height: 1.375;
   color: oklch(var(--un-preset-theme-colors-primary));
+}
+.tl-dyn-post-title:is(:lang(zh), :lang(ja), :lang(ko)) {
   letter-spacing: 0.025em;
 }
 .tl-dyn-post-link {
@@ -604,7 +619,9 @@ html.font-serif .abt-copy-btn {
   text-wrap: pretty;
   font-size: 0.875rem;
   line-height: 1.625;
-  color: oklch(var(--un-preset-theme-colors-secondary) / 0.8);
+  color: oklch(var(--un-preset-theme-colors-secondary) / 0.85);
+}
+.tl-dyn-post-desc:is(:lang(zh), :lang(ja), :lang(ko)) {
   letter-spacing: 0.025em;
 }
 @media (min-width: 1024px) {
@@ -650,7 +667,7 @@ html.font-serif .abt-copy-btn {
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 0.8125rem;
-  color: oklch(var(--un-preset-theme-colors-secondary) / 0.65);
+  color: oklch(var(--un-preset-theme-colors-muted));
   transition: color 0.15s ease;
 }
 .art-slot-col-link:hover {
@@ -667,7 +684,7 @@ html.font-serif .abt-copy-btn {
 
 @media (min-width: 1280px) {
   .side-rail-panel {
-    width: min(max(calc(25vw - 9.5rem), calc(50vw - 31.5rem)), 22rem);
+    width: min(max(13.5rem, calc(50vw - 29.5rem)), 20rem);
   }
 }
 
@@ -692,10 +709,10 @@ html.font-serif .abt-copy-btn {
 .art-spine-item {
   position: relative;
   display: block;
-  padding: 0.2rem 0;
+  padding: 0.22rem 0;
   font-size: 0.8125rem;
   line-height: 1.48;
-  color: oklch(var(--un-preset-theme-colors-secondary) / 0.65);
+  color: oklch(var(--un-preset-theme-colors-muted));
   text-decoration: none;
   transition: color 0.15s ease;
 }
@@ -706,7 +723,7 @@ html.font-serif .abt-copy-btn {
   content: '';
   position: absolute;
   left: -0.84rem;
-  top: 0.6rem;
+  top: 0.62rem;
   width: 7px;
   height: 7px;
   border-radius: 999px;
@@ -722,18 +739,17 @@ html.font-serif .abt-copy-btn {
   width: 5px;
   height: 5px;
   left: -0.78rem;
-  top: 0.65rem;
+  top: 0.67rem;
 }
 .art-spine-item.is-h4 {
   padding-left: 1.15rem;
   font-size: 0.75rem;
-  opacity: 0.85;
 }
 .art-spine-item.is-h4::before {
   width: 4px;
   height: 4px;
   left: -0.75rem;
-  top: 0.68rem;
+  top: 0.7rem;
 }
 .art-spine-item.is-active {
   color: oklch(var(--un-preset-theme-colors-primary));
@@ -764,7 +780,7 @@ html.dark .art-toc-backdrop {
 .art-toc-popover {
   left: 0.75rem;
   right: 0.75rem;
-  bottom: 0.75rem;
+  bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
   max-height: 68dvh;
   border-radius: 0.75rem;
   border: 1px solid oklch(var(--un-preset-theme-colors-secondary) / 0.16);
@@ -774,6 +790,25 @@ html.dark .art-toc-backdrop {
 }
 html.dark .art-toc-popover {
   box-shadow: 0 14px 36px -8px oklch(5% 0.005 298 / 0.6);
+}
+@media (max-width: 1023px) {
+  #timeline-cal-panel {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+}
+@keyframes popoverSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.art-toc-shell.is-open,
+#timeline-cal-panel:not(.hidden) {
+  animation: popoverSlideIn 160ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 @media (min-width: 640px) {
   .art-toc-popover {
@@ -807,7 +842,7 @@ html.dark .art-toc-popover {
     top: 3rem;
     /* Leave clearance above the single desktop back-to-top button (bottom-6 + 36px height) */
     bottom: 5.25rem;
-    width: min(max(calc(25vw - 9.5rem), calc(50vw - 31.5rem)), 22rem);
+    width: min(max(13.5rem, calc(50vw - 29.5rem)), 20rem);
     max-height: none;
     z-index: 20;
     border: none;
@@ -815,6 +850,10 @@ html.dark .art-toc-popover {
     background-color: transparent;
     backdrop-filter: none;
     box-shadow: none;
+    animation: none;
+  }
+  .art-toc-shell.is-open {
+    animation: none;
   }
   html.dark .art-toc-shell {
     box-shadow: none;
@@ -844,7 +883,7 @@ html.dark .art-toc-popover {
 }
 .art-toc-tab {
   cursor: pointer;
-  color: oklch(var(--un-preset-theme-colors-secondary) / 0.62);
+  color: oklch(var(--un-preset-theme-colors-muted));
   transition: color 0.15s ease;
 }
 .art-toc-tab:hover,
@@ -922,6 +961,11 @@ html.reduce-motion .art-collection-cue {
   padding: 0;
   cursor: pointer;
 }
+.col-dot-btn::after {
+  content: '';
+  position: absolute;
+  inset: -10px;
+}
 .col-dot-btn:hover {
   transform: scale(1.18);
 }
@@ -945,7 +989,7 @@ html.reduce-motion .col-dot-pulse {
   cursor: pointer;
   border-radius: 999px;
   padding: 0.125rem 0.625rem;
-  color: oklch(var(--un-preset-theme-colors-secondary) / 0.65);
+  color: oklch(var(--un-preset-theme-colors-muted));
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 .col-filter-pill:hover {
@@ -976,7 +1020,7 @@ html.reduce-motion .col-dot-pulse {
   flex-shrink: 0;
   font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
-  color: oklch(var(--un-preset-theme-colors-secondary) / 0.62);
+  color: oklch(var(--un-preset-theme-colors-muted));
 }
 
 /* Collapsible Editorial Long Intro Card (e.g. IF 2027 5000-char intro) */
@@ -1017,7 +1061,7 @@ html.reduce-motion .col-dot-pulse {
   transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 .col-search-input::placeholder {
-  color: oklch(var(--un-preset-theme-colors-secondary) / 0.5);
+  color: oklch(var(--un-preset-theme-colors-muted));
 }
 .col-search-input:focus {
   outline: none;
@@ -1103,7 +1147,6 @@ html.reduce-motion .col-dot-pulse {
   #tag-narrow-strip,
   .abt-copy-btn,
   .zoom-caption,
-  [data-copy-markdown-url],
   [data-col-actions],
   #timeline-cal-panel,
   #timeline-cal-backdrop,

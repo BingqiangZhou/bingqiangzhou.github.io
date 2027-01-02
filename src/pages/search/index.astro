@@ -82,7 +82,7 @@ const initialPosts = posts.slice(0, SEARCH_PAGE_SIZE)
     data-label-related={ui.tagRelatedTopics}
   >
     {/* Mobile-only compact live count row (desktop shows count inside #search-bar) */}
-    <div id="search-mobile-count" class="mb-3 hidden text-3 c-secondary/65 font-time sm:hidden" />
+    <div id="search-mobile-count" class="mb-3 hidden text-3 c-muted font-time sm:hidden" />
 
     {/* Active Filter Chips Bar (visible only when tag, category, or year filter is active) */}
     <div id="search-active-filters" class="mb-5 hidden flex-wrap items-center gap-2 text-3" />
@@ -95,7 +95,7 @@ const initialPosts = posts.slice(0, SEARCH_PAGE_SIZE)
     />
 
     {/* Transient Status Message (searching / missing index) */}
-    <div id="search-status" class="mb-4 hidden text-3.25 c-secondary/70 font-time" />
+    <div id="search-status" class="mb-4 hidden text-3.25 c-muted font-time" />
 
     {/* Ink-Spine Result Stream (first page SSR-rendered for instant paint) */}
     <ul
@@ -129,7 +129,7 @@ const initialPosts = posts.slice(0, SEARCH_PAGE_SIZE)
               </a>
             </h2>
             {hasMeta && (
-              <div class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-3.25 c-secondary/65 leading-snug">
+              <div class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-3.25 c-muted leading-snug">
                 {publishedIso && (
                   <span class="font-time">{publishedIso}</span>
                 )}
@@ -137,19 +137,33 @@ const initialPosts = posts.slice(0, SEARCH_PAGE_SIZE)
                   <span class="select-none opacity-35" aria-hidden="true">·</span>
                 )}
                 {category && (
-                  <span class="c-secondary/90">{category}</span>
+                  <button
+                    type="button"
+                    data-card-category={category}
+                    class="cursor-pointer c-secondary transition-colors hover:(c-primary underline underline-offset-4)"
+                    title={`按「${category}」体裁筛选`}
+                  >
+                    {category}
+                  </button>
                 )}
                 {topicTags.length > 0 && (
-                  <span class="inline-flex flex-wrap items-center gap-x-2 gap-y-0.5 text-3 c-secondary/60">
+                  <span class="inline-flex flex-wrap items-center gap-x-2 gap-y-0.5 text-3 c-muted">
                     {topicTags.map(tg => (
-                      <span>#{tg}</span>
+                      <button
+                        type="button"
+                        data-add-tag={tg}
+                        class="cursor-pointer transition-colors hover:(c-primary underline underline-offset-4)"
+                        title={`叠加筛选「#${tg}」`}
+                      >
+                        #{tg}
+                      </button>
                     ))}
                   </span>
                 )}
                 {colInfo && (
                   <a
                     href={withBase(`/collections/${encodeURIComponent(colInfo.slug)}/`)}
-                    class="tl-count-badge inline-flex items-center rounded-full px-2 py-0.5 text-2.75 leading-none transition-opacity hover:opacity-80"
+                    class="tl-count-badge inline-flex items-center rounded-full px-2 py-0.5 text-3 leading-none transition-opacity hover:opacity-80"
                   >
                     {colInfo.title}
                   </a>
@@ -157,7 +171,7 @@ const initialPosts = posts.slice(0, SEARCH_PAGE_SIZE)
               </div>
             )}
             {summary && (
-              <p class="mt-2 text-pretty text-3.5 c-secondary/82 leading-[1.68] lg:text-3.75 cjk:tracking-wide">
+              <p class="mt-2 text-pretty text-3.5 c-secondary/85 leading-[1.68] lg:text-3.75 cjk:tracking-wide">
                 {summary}
               </p>
             )}
@@ -187,7 +201,7 @@ const initialPosts = posts.slice(0, SEARCH_PAGE_SIZE)
       <p id="search-empty-title" class="text-3.75 c-primary font-medium">
         {ui.searchNoResults}
       </p>
-      <p class="mt-2 text-3.25 c-secondary/65">
+      <p class="mt-2 text-3.25 c-muted">
         {ui.searchEmptyHint}
       </p>
       <div id="search-empty-actions" class="mt-5 hidden justify-center">

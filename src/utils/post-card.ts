@@ -19,6 +19,7 @@ export interface PostCardOptions {
   searchBase?: string
   excludeTag?: string
   linkTags?: boolean
+  interactiveFacets?: boolean
 }
 
 function resolveTagHref(tag: string, tagBase: string, searchBase: string): string {
@@ -40,6 +41,7 @@ export function createInkSpinePostCard(
     searchBase = '/search',
     excludeTag = '',
     linkTags = false,
+    interactiveFacets = false,
   } = options
 
   const li = document.createElement('li')
@@ -72,7 +74,7 @@ export function createInkSpinePostCard(
 
   if (hasMeta) {
     const meta = document.createElement('div')
-    meta.className = 'mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-3.25 c-secondary/65 leading-snug'
+    meta.className = 'mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-3.25 c-muted leading-snug'
 
     if (card.date) {
       const dateSpan = document.createElement('span')
@@ -90,17 +92,37 @@ export function createInkSpinePostCard(
     }
 
     if (card.category) {
-      const catSpan = document.createElement('span')
-      catSpan.className = 'c-secondary/90'
-      catSpan.textContent = card.category
-      meta.appendChild(catSpan)
+      if (interactiveFacets) {
+        const catBtn = document.createElement('button')
+        catBtn.type = 'button'
+        catBtn.dataset.cardCategory = card.category
+        catBtn.className = 'cursor-pointer c-secondary transition-colors hover:(c-primary underline underline-offset-4)'
+        catBtn.title = `按「${card.category}」体裁筛选`
+        catBtn.textContent = card.category
+        meta.appendChild(catBtn)
+      }
+      else {
+        const catSpan = document.createElement('span')
+        catSpan.className = 'c-secondary'
+        catSpan.textContent = card.category
+        meta.appendChild(catSpan)
+      }
     }
 
     if (displayTags.length > 0) {
       const tagsWrap = document.createElement('span')
-      tagsWrap.className = 'inline-flex flex-wrap items-center gap-x-2 gap-y-0.5 text-3 c-secondary/60'
+      tagsWrap.className = 'inline-flex flex-wrap items-center gap-x-2 gap-y-0.5 text-3 c-muted'
       for (const tg of displayTags) {
-        if (linkTags) {
+        if (interactiveFacets) {
+          const btn = document.createElement('button')
+          btn.type = 'button'
+          btn.dataset.addTag = tg
+          btn.className = 'cursor-pointer transition-colors hover:(c-primary underline underline-offset-4)'
+          btn.title = `叠加筛选「#${tg}」`
+          btn.textContent = `#${tg}`
+          tagsWrap.appendChild(btn)
+        }
+        else if (linkTags) {
           const a = document.createElement('a')
           a.href = resolveTagHref(tg, tagBase, searchBase)
           a.className = 'transition-colors hover:(c-primary underline underline-offset-4)'
@@ -121,7 +143,7 @@ export function createInkSpinePostCard(
       colLink.href = card.collectionSlug
         ? `${collectionBase}/${encodeURIComponent(card.collectionSlug)}/`
         : `${collectionBase}/`
-      colLink.className = 'tl-count-badge inline-flex items-center rounded-full px-2 py-0.5 text-2.75 leading-none transition-opacity hover:opacity-80'
+      colLink.className = 'tl-count-badge inline-flex items-center rounded-full px-2 py-0.5 text-3 leading-none transition-opacity hover:opacity-80'
       colLink.textContent = card.collectionTitle
       meta.appendChild(colLink)
     }
@@ -131,14 +153,14 @@ export function createInkSpinePostCard(
 
   if (card.excerptHtml) {
     const p = document.createElement('p')
-    p.className = 'mt-2 text-pretty text-3.5 c-secondary/82 leading-[1.68] lg:text-3.75 cjk:tracking-wide'
+    p.className = 'mt-2 text-pretty text-3.5 c-secondary/85 leading-[1.68] lg:text-3.75 cjk:tracking-wide'
     // Pagefind excerpts are sanitized and only contain <mark> tags
     p.innerHTML = card.excerptHtml
     li.appendChild(p)
   }
   else if (card.excerptText) {
     const p = document.createElement('p')
-    p.className = 'mt-2 text-pretty text-3.5 c-secondary/82 leading-[1.68] lg:text-3.75 cjk:tracking-wide'
+    p.className = 'mt-2 text-pretty text-3.5 c-secondary/85 leading-[1.68] lg:text-3.75 cjk:tracking-wide'
     p.textContent = card.excerptText
     li.appendChild(p)
   }

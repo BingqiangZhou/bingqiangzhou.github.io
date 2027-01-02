@@ -17,6 +17,7 @@ export default defineConfig({
       theme: {
         dark: {
           colors: {
+            muted: 'oklch(68% 0.005 298)',
             ...dark,
             note: 'oklch(70.7% 0.165 254.624 / 0.8)', // blue-400
             tip: 'oklch(76.5% 0.177 163.223 / 0.8)', // emerald-400
@@ -30,6 +31,7 @@ export default defineConfig({
   ],
   theme: {
     colors: {
+      muted: 'oklch(52% 0.005 298)',
       ...light,
       note: 'oklch(48.8% 0.243 264.376 / 0.8)', // blue-700
       tip: 'oklch(50.8% 0.118 165.612 / 0.8)', // emerald-700
@@ -67,6 +69,20 @@ export default defineConfig({
         'Times New Roman',
         'Times',
         'serif',
+      ],
+      mono: [
+        'JetBrains Mono',
+        'Fira Code',
+        'ui-monospace',
+        'SFMono-Regular',
+        'Menlo',
+        'Monaco',
+        'Consolas',
+        'PingFang SC',
+        'Hiragino Sans GB',
+        'Microsoft YaHei',
+        'Noto Sans CJK SC',
+        'monospace',
       ],
     },
   },
